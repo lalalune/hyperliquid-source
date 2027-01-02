@@ -28,7 +28,8 @@ def build_deps():
     for path,name,digest in [
             (RPC,'jsonrpsee_types','06307a0ee2174f085f6a3cd114bf10d44f0cbe4e3050fee0c52635762de5ca8f'),
             (JSON,'tikv_jemallocator','ca5f4f19f424a22a4b6db3525e96823a4fc350a049cf6c305da5259ebd274c35')]:
-        assert hashlib.sha256((path/'Cargo.lock').read_bytes()).hexdigest()==digest
+        if not (hashlib.sha256((path/'Cargo.lock').read_bytes()).hexdigest()==digest):
+            raise AssertionError()
         out=Path('work/paired')/name
         env=os.environ.copy()
         if path==RPC:
@@ -62,21 +63,30 @@ def callers():
     for start,pc,store,call,base,drop in [
             (0x16bffa0,0x16c04e1,'48894710',0x16c0589,PRIMARY[0],DROPS[0]),
             (0x5bd74a0,0x5bd784a,'49894610',0x5bd7977,PRIMARY[1],DROPS[1])]:
-        assert start<=pc<call<ends[start]
-        assert read(pc,3)==bytes.fromhex('488d05') and delta(read(pc,7),pc,3)==base
-        assert read(pc+7,4)==bytes.fromhex(store)
-        assert read(call,1)==bytes([232]) and delta(read(call,5),call,1)==drop
-        assert {s for s,a in img.relative.items() if a==drop}=={base,base-32}
+        if not (start<=pc<call<ends[start]):
+            raise AssertionError()
+        if not (read(pc,3)==bytes.fromhex('488d05') and delta(read(pc,7),pc,3)==base):
+            raise AssertionError()
+        if not (read(pc+7,4)==bytes.fromhex(store)):
+            raise AssertionError()
+        if not (read(call,1)==bytes([232]) and delta(read(call,5),call,1)==drop):
+            raise AssertionError()
+        if not ({s for s,a in img.relative.items() if a==drop}=={base,base-32}):
+            raise AssertionError()
         sites.append([hex(x) for x in (start,ends[start],pc,base,call,drop)])
     # Find all complete bodies with this load shape and this constant.
     shape=read(METHODS[0][4],14)
     def same_load(buf,a):
         return len(buf)==14 and buf[:6]+buf[10:]==shape[:6]+shape[10:] and delta(buf,a,6)==ID
     ids={a for a,b in ends.items() if b-a==14 and same_load(read(a,14),a)}
-    assert ids=={row[4] for row in METHODS}
-    assert {s for s,a in img.relative.items() if a in ids}=={base+56 for base in PRIMARY}
-    assert not same_load(shape,METHODS[1][4])
-    assert read(ID,16).hex()=='67ca9ee6b1fdc2c5df25dc7b1896b99d'
+    if not (ids=={row[4] for row in METHODS}):
+        raise AssertionError()
+    if not ({s for s,a in img.relative.items() if a in ids}=={base+56 for base in PRIMARY}):
+        raise AssertionError()
+    if not (not same_load(shape,METHODS[1][4])):
+        raise AssertionError()
+    if not (read(ID,16).hex()=='67ca9ee6b1fdc2c5df25dc7b1896b99d'):
+        raise AssertionError()
     return sites
 
 
@@ -97,42 +107,57 @@ def check(objects):
         return elf,sec,sym['st_value']
 
     def table(e,section,va,offsets):
-        assert section.data()==read(va,section.data_size) and section.data_size==max(offsets)+8
+        if not (section.data()==read(va,section.data_size) and section.data_size==max(offsets)+8):
+            raise AssertionError()
         rows=rels(e,section)
-        assert [r['r_offset'] for r in rows]==offsets
-        assert all(r['r_info_type']==1 and r['r_addend']==0 for r in rows)
-        assert [j for j in range(0,section.data_size,8) if va+j in img.relative]==offsets
+        if not ([r['r_offset'] for r in rows]==offsets):
+            raise AssertionError()
+        if not (all(r['r_info_type']==1 and r['r_addend']==0 for r in rows)):
+            raise AssertionError()
+        if not ([j for j in range(0,section.data_size,8) if va+j in img.relative]==offsets):
+            raise AssertionError()
         return {r['r_offset']:resolve(e,r) for r in rows}
 
     load,=rels(main,main.get_section_by_name('.text.erase'))
-    assert load['r_info_type']==2 and load['r_addend']==-4
+    if not (load['r_info_type']==2 and load['r_addend']==-4):
+        raise AssertionError()
     e,t,pos=resolve(main,load)
-    assert not pos and struct.unpack_from('<QQ',t.data(),8)==(56,8)
+    if not (not pos and struct.unpack_from('<QQ',t.data(),8)==(56,8)):
+        raise AssertionError()
     records={}
     type_ids=set()
     for side,base in enumerate(PRIMARY):
         offsets=[0,24,32,40,48,56,64,72,80]
         slots=table(e,t,base,offsets)
         up,display,pos=slots.pop(40)
-        assert not pos and img.relative[base+40]==base-32
+        if not (not pos and img.relative[base+40]==base-32):
+            raise AssertionError()
         second=table(up,display,base-32,[0,24])
         for i,j in [(0,0),(24,32)]:
-            assert second[i][1].name==slots[j][1].name
-            assert img.relative[base-32+i]==img.relative[base+j]
-        assert slots[48][1].name!=slots[72][1].name
+            if not (second[i][1].name==slots[j][1].name):
+                raise AssertionError()
+            if not (img.relative[base-32+i]==img.relative[base+j]):
+                raise AssertionError()
+        if not (slots[48][1].name!=slots[72][1].name):
+            raise AssertionError()
         for (index,(elf,sec,pos)),a,role in zip(slots.items(),METHODS[side],ROLES,strict=True):
-            assert img.relative[base+index]==a and not pos and role in sec.name
+            if not (img.relative[base+index]==a and not pos and role in sec.name):
+                raise AssertionError()
             if index<40:
-                assert 'jsonrpsee_types..error..ErrorObject' in sec.name
+                if not ('jsonrpsee_types..error..ErrorObject' in sec.name):
+                    raise AssertionError()
             if a in records:
-                assert index==32 and records[a]['section']==sec.name
+                if not (index==32 and records[a]['section']==sec.name):
+                    raise AssertionError()
                 continue
             source=sec.data()
             target=read(a,ends[a]-a)
-            assert len(target)==len(source)
+            if not (len(target)==len(source)):
+                raise AssertionError()
             fn,=[s for s in elf.get_section_by_name('.symtab').iter_symbols()
                  if s['st_info']['type']=='STT_FUNC' and s['st_shndx']==elf.get_section_index(sec.name)]
-            assert fn['st_size']==len(source) and fn['st_value']==0
+            if not (fn['st_size']==len(source) and fn['st_value']==0):
+                raise AssertionError()
             literals=(0x47c3b1,0x47c3bc,0x47c283) if not side else (0x941097,0x9410a2,0x941018)
             fields=FIELDS[side]
             dests={0:[0x64df4a0]*2,24:[literals[0],0x459e80,fields[0][0],0x64dfad0,literals[1],
@@ -142,61 +167,75 @@ def check(objects):
             excluded=set()
             for r,d in zip(rels(elf,sec),dests,strict=True):
                 off=r['r_offset']
-                assert r['r_addend']==-4 and delta(target,a,off)==d
+                if not (r['r_addend']==-4 and delta(target,a,off)==d):
+                    raise AssertionError()
                 sym=elf.get_section_by_name('.symtab').get_symbol(r['r_info_sym'])
                 got={0x64df4a0:('_rjem_sdallocx',0x635de30),0x64dfad0:('DebugStruct5field',0x167d950),
                      0x64df6f0:('fmt5write',0x1680500)}
-                assert r['r_info_type']==(9 if d in got else 2)
+                if not (r['r_info_type']==(9 if d in got else 2)):
+                    raise AssertionError()
                 info=[off,r['r_info_type'],hex(d)]
                 if d in got:
                     tag,callee=got[d]
-                    assert tag in sym.name and img.relative[d]==callee in ends
+                    if not (tag in sym.name and img.relative[d]==callee in ends):
+                        raise AssertionError()
                     info.append(hex(callee))
                 else:
                     unit,data,start=resolve(elf,r)
                     if d==ID:
                         value=data.data()[start:start+16]
-                        assert len(value)==16 and value!=read(ID,16)
+                        if not (len(value)==16 and value!=read(ID,16)):
+                            raise AssertionError()
                         type_ids.add(value.hex())
                     elif d==0x2f1ea20:
-                        assert 'Debug' in data.name and len(data.data())==ends[d]-d
+                        if not ('Debug' in data.name and len(data.data())==ends[d]-d):
+                            raise AssertionError()
                     elif d in [p for p,_,_ in fields]:
                         _,drop,method=next(row for row in fields if row[0]==d)
-                        assert not start
+                        if not (not start):
+                            raise AssertionError()
                         fs=table(unit,data,d,[0,24] if drop else [24])
-                        assert 'Debug' in fs[24][1].name and img.relative[d+24]==method
+                        if not ('Debug' in fs[24][1].name and img.relative[d+24]==method):
+                            raise AssertionError()
                         if drop:
-                            assert 'drop_in_place' in fs[0][1].name and img.relative[d]==drop
+                            if not ('drop_in_place' in fs[0][1].name and img.relative[d]==drop):
+                                raise AssertionError()
                         info.extend([hex(drop),hex(method)])
                     else:
                         n={literals[0]:11,literals[1]:7,literals[2]:40,0x459e80:4,0x45a158:4,
                            0x46e92e:2,0x46e84c:1,0x43b857:2}[d]
-                        assert data.data()[start:start+n]==read(d,n)
+                        if not (data.data()[start:start+n]==read(d,n)):
+                            raise AssertionError()
                 binds.append(info)
                 excluded.update(range(off,off+4))
             def valid(buf):
                 return len(buf)==len(source) and all(i in excluded or x==y for i,(x,y) in
                     enumerate(zip(buf,source))) and all(delta(buf,a,row[0])==int(row[2],16) for row in binds)
-            assert valid(target) and not valid(target[:-1])
+            if not (valid(target) and not valid(target[:-1])):
+                raise AssertionError()
             for offset in [0]+[row[0] for row in binds]:
                 bad=bytearray(target)
                 bad[offset]^=1
-                assert not valid(bad)
+                if not (not valid(bad)):
+                    raise AssertionError()
             raw=sum(x==y for x,y in zip(source,target))
             print(hex(a),role,len(source),raw,len(source)-len(excluded),len(binds))
             records[a]=dict(start=hex(a),end=hex(ends[a]),section=sec.name,role=role,raw=raw,
                             source=source.hex(),target=target.hex(),fields=binds,cfi=unwind(elf,sec,a))
-    assert set(records)==FRONT and len(records)==15 and len(type_ids)==1
+    if not (set(records)==FRONT and len(records)==15 and len(type_ids)==1):
+        raise AssertionError()
     return dict(sha256=SHA,sites=callers(),source_id=type_ids.pop(),target_id=read(ID,16).hex(),rows=list(records.values()))
 
 
 if __name__=='__main__':
     flags=build_deps()
     obj=build(flags)
-    assert obj==build(flags)
+    if not (obj==build(flags)):
+        raise AssertionError()
     result=check(obj)
     path=HERE/'paired.json'
     if sys.argv[1:]==['--write']:
         path.write_text(json.dumps(result,indent=2)+'\n')
     else:
-        assert result==json.loads(path.read_bytes())
+        if not (result==json.loads(path.read_bytes())):
+            raise AssertionError()
