@@ -11,8 +11,10 @@ VA, SIZE = 0x46DE680, 496
 
 def build_delta(records, bodies_sha, census_sha):
     r, = records
-    assert r["start"] == VA and r["end"] == VA + SIZE and r["comparison"]["relocation_qualified"]
-    assert r["source_body_sha256"] == bodies_sha
+    if not (r["start"] == VA and r["end"] == VA + SIZE and r["comparison"]["relocation_qualified"]):
+        raise AssertionError()
+    if not (r["source_body_sha256"] == bodies_sha):
+        raise AssertionError()
     code, evidence = [str(HERE.relative_to(ROOT) / f) for f in ("bodies.bin", "census.json")]
     w = dict(id=WINDOW_PREFIX + format(VA, "x"), label="Paired token totals in input order (0x46de680)",
              component="assets", target="node115", start=VA, end=VA + SIZE,
