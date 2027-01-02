@@ -70,7 +70,7 @@ def sha_objects(deps,legacy):
         for path in sorted(deps.glob("thinlto_w3_revm41-*.sha2-*.rcgu.o.rcgu.o")):
             yield path.name,ELFFile(BytesIO(path.read_bytes()))
     else:
-        lib, = deps.glob("libsha2-*.rlib")
+        lib, = sorted(deps.glob("libsha2-*.rlib"))
         yield from K["archive_objects"](lib)
 
 
