@@ -74,7 +74,7 @@ def label(name):
 def run(units, target):
     env = {**os.environ, 'CARGO_TARGET_DIR': target, 'CARGO_INCREMENTAL': '0',
            'CARGO_PROFILE_RELEASE_CODEGEN_UNITS': str(units), 'RUSTFLAGS': '-Csymbol-mangling-version=v0'}
-    for old in glob.glob(target+'/release/deps/gossip_signer_set-*'):
+    for old in sorted(glob.glob(target+'/release/deps/gossip_signer_set-*')):
         os.remove(old)
     subprocess.run(['cargo', '+1.95.0', 'rustc', '--release', '--locked', '--offline', '-q', '--', '-Csave-temps'],
                    cwd=HERE/'probe', env=env, check=True)
