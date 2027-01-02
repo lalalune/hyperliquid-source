@@ -24,7 +24,7 @@ class ActionWireClosingTable(unittest.TestCase):
 
     def test_summary_is_the_sum_of_the_tables(self):
         made = close.summary(self.rows, close.load('callees.tsv'), close.load('data.tsv'))
-        self.assertEqual(json.loads(json.dumps(made)), json.loads((PACKET / 'summary.json').read_text()))
+        self.assertEqual(json.loads(json.dumps(made)), json.loads((PACKET / 'summary.json').read_text(encoding='utf-8')))
 
     def test_columns_follow_from_node_115(self):
         self.assertEqual(close.check(self.node, self.rows[::60]), [])
