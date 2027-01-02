@@ -37,7 +37,7 @@ def build(code):
         root = Path(tmp)
         (root/"row.rs").write_text(code)
         sp.run(flags, cwd=root, check=True)
-        objs = list(root.glob("row.row.*.rcgu.o"))
+        objs = list(sorted(root.glob("row.row.*.rcgu.o")))
         symbols = {k:v for obj in objs for k,v in extract(obj, "^project$|3row|insert|IntoIter|BTreeSet").items()}
         return symbols
 def read(va,n,section=".text"):
