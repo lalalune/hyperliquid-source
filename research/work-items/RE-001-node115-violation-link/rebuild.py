@@ -286,7 +286,7 @@ def run(out):
                   raw_equal_before=equal, bytes=len(after), records=records, companions=companions)
     (out / "unlinked.bin").write_bytes(before)
     (out / "linked.bin").write_bytes(after)
-    (out / "comparison.json").write_text(json.dumps(report, indent=2) + "\n")
+    (out / "comparison.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
     return report
 
 
