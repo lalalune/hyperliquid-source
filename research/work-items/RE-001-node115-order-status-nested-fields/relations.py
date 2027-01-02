@@ -33,12 +33,14 @@ def reference_normalize(text):
     return b'0.0' if trimmed==b'-0.0' else trimmed
 
 def hex_string(value,o):
-    assert len(value)==o['cloid_bytes']
+    if not (len(value)==o['cloid_bytes']):
+        raise AssertionError()
     return (o['hex_prefix']+b''.join(bytes([o['hex_digits'][b>>4],o['hex_digits'][b&15]]) for b in value)).decode()
 
 def project(kind,mode,memory,formatted,o):
     present=memory[o['option_offset']]
-    assert present in [0,1] and mode in [0,1]
+    if not (present in [0,1] and mode in [0,1]):
+        raise AssertionError()
     fields=[]
     if kind=='filled':
         fields=[(o['size_key'],normalize(formatted[o['size_offset']],o).decode()),(o['price_key'],normalize(formatted[o['price_offset']],o).decode())]
