@@ -49,7 +49,7 @@ def build_temp_layout(mutate=None):
     pkt = os.path.join(tmp, "research", "work-items",
                        "RE-001-node115-lu-opt-groups21-25-leaves")
     os.makedirs(pkt)
-    for f in os.listdir(PACKET_DIR):
+    for f in sorted(os.listdir(PACKET_DIR)):
         shutil.copy2(os.path.join(PACKET_DIR, f), os.path.join(pkt, f))
     tools = os.path.join(tmp, "tools")
     os.makedirs(tools)
