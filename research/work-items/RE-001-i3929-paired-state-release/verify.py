@@ -62,6 +62,7 @@ shift = sec[".text"]["offset"] - sec[".text"]["address"]
 
 
 def data(s):
+    check(shift >= 0, "ELF shift is negative")
     return elf[s+shift:ends[s]+shift]
 
 
