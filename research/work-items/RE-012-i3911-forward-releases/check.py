@@ -67,7 +67,7 @@ def extract(path):
     # Traverse references from the actual constructor. The two 222-byte
     # releases have the same unrelocated bytes and different destinations.
     sections = {}
-    for p in path.glob('probe.probe.*.rcgu.o'):
+    for p in sorted(path.glob('probe.probe.*.rcgu.o')):
         obj = v.Object(p)
         for n, sec, pos, size, kind in obj.symbols:
             if sec and kind == 2 and not pos:
