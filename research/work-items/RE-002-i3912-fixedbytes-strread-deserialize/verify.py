@@ -157,6 +157,7 @@ def compare(body, edges, captured):
     for off, kind, addend, name in edges:
         # A call to a local function names the .text section symbol, so its addend is the section offset - 4.
         local = kind in PC_KINDS and name.startswith(".text+")
+        check(0 <= off and off + 4 <= len(body), "relocation field outside body at +%d" % off)
         check(kind in PC_KINDS + GOT_KINDS and (addend == -4 or kind == 2 or local), "relocation kind at +%d" % off)
         check(not mask & set(range(off, off + 4)), "overlapping fields")
         mask.update(range(off, off + 4))
