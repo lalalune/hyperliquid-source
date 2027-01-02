@@ -96,10 +96,10 @@ def check(t, va, rels):
 def build():
     h = Path(os.environ.get("DEDUP_HARNESS", HERE / "harness"))  # controls build an edited copy
     env = dict(os.environ, RUSTFLAGS="-C save-temps", CARGO_TARGET_DIR=str(OUT / "target"))
-    for p in (OUT / "target/release/deps").glob("dg-*"): p.unlink()
+    for p in sorted((OUT / "target/release/deps").glob("dg-*")): p.unlink()
     subprocess.run(["cargo", "+1.95.0", "build", "--release", "--locked"], cwd=h, env=env, check=True)
     shutil.rmtree(OUT / "objects", ignore_errors=True); (OUT / "objects").mkdir()
-    for p in (OUT / "target/release/deps").glob("dg-*.dg-*.dg.*-cgu.*.rcgu.o.rcgu.o"): shutil.move(str(p), OUT / "objects" / p.name.split(".", 2)[2])
+    for p in sorted((OUT / "target/release/deps").glob("dg-*.dg-*.dg.*-cgu.*.rcgu.o.rcgu.o")): shutil.move(str(p), OUT / "objects" / p.name.split(".", 2)[2])
 
 def compiled():
     out = {}; obs = [objfile.Obj(p.read_bytes(), p.name) for p in sorted((OUT / "objects").iterdir())]
