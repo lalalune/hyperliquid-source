@@ -43,7 +43,7 @@ def fields(body):
 def build():
     with tempfile.TemporaryDirectory() as tmp:
         d = Path(tmp)
-        for p in (ROOT / 'harness').glob('*.rs'):
+        for p in sorted((ROOT / 'harness').glob('*.rs')):
             (d / p.name).write_bytes(p.read_bytes())
         # Keep the original allocator declaration, without linking a driver or std.
         with (d / 'l1.rs').open('a') as f:
