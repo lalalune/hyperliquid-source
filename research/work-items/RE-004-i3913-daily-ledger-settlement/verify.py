@@ -102,6 +102,7 @@ class Panic(Exception):
 
 def raw(image, va, count):
     offset = image.offset(va)
+    require(0 <= offset and 0 <= count and offset + count <= len(image.blob), "raw extent")
     return bytes(image.blob[offset:offset + count])
 
 
