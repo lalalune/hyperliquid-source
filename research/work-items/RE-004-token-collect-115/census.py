@@ -60,7 +60,7 @@ def place(body, fields, target):
 def objects(directory, name, fields):
     wanted = {name, fields[1]["symbol"], fields[2]["symbol"]}
     found = {}
-    for path in directory.glob("address.*rcgu.o"):
+    for path in sorted(directory.glob("address.*rcgu.o")):
         with path.open("rb") as stream:
             e = ELFFile(stream)
             table = e.get_section_by_name(".symtab")
