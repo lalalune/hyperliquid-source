@@ -43,18 +43,22 @@ def build():
                             capture_output=True, text=True)
     (WORK / 'build.log').write_text(result.stderr)
     missing = sorted(set(re.findall(r'undefined symbol: (\w+)', result.stderr)))
-    assert result.returncode == 101 and 'ext_is_held' in missing, result.stderr[-1500:]
-    assert all(s.startswith(('ext_', 'EXT_')) for s in missing)
+    if not (result.returncode == 101 and 'ext_is_held' in missing):
+        raise AssertionError(result.stderr[-1500:])
+    if not (all(s.startswith(('ext_', 'EXT_')) for s in missing)):
+        raise AssertionError()
     print('expected unresolved link', result.returncode, *missing)
     obj, = (WORK / 'build/release/deps').glob('foundation_core_logic_wave1-*.foundation_core_logic_wave1.*.rcgu.o')
-    assert obj.name in result.stderr
+    if not (obj.name in result.stderr):
+        raise AssertionError()
     return obj
 
 
 def data(elf, section, addr, length):
     sec = elf.get_section_by_name(section)
     off = addr - sec['sh_addr']
-    assert 0 <= off <= sec['sh_size'] - length
+    if not (0 <= off <= sec['sh_size'] - length):
+        raise AssertionError()
     elf.stream.seek(sec['sh_offset'] + off)
     return elf.stream.read(length)
 
@@ -66,14 +70,19 @@ def i32(buf, off):
 def fde(elf, addr, entry, size, table=None):
     raw = data(elf, '.eh_frame', addr, 21)
     cie = addr + 4 - i32(raw, 4)
-    assert addr + 8 + i32(raw, 8) == entry and i32(raw, 12) == size
+    if not (addr + 8 + i32(raw, 8) == entry and i32(raw, 12) == size):
+        raise AssertionError()
     header = data(elf, '.eh_frame', cie, 24)
     if table:
-        assert header[8:17] == b'\x01zPLR\0\x01\x78\x10' and header[23] == 0x1b
-        assert data(elf, '.eh_frame', cie+24, 1) == b'\x1b'
-        assert raw[16] == 4 and addr + 17 + i32(raw, 17) == table
+        if not (header[8:17] == b'\x01zPLR\0\x01\x78\x10' and header[23] == 0x1b):
+            raise AssertionError()
+        if not (data(elf, '.eh_frame', cie+24, 1) == b'\x1b'):
+            raise AssertionError()
+        if not (raw[16] == 4 and addr + 17 + i32(raw, 17) == table):
+            raise AssertionError()
     else:
-        assert header[8:17] == b'\x01zR\0\x01\x78\x10\x01\x1b' and raw[16] == 0
+        if not (header[8:17] == b'\x01zR\0\x01\x78\x10\x01\x1b' and raw[16] == 0):
+            raise AssertionError()
     print(f'FDE {addr:#x} CIE {cie:#x} [{entry:#x},{entry+size:#x})')
     return data(elf, '.eh_frame', addr, 4 + i32(raw, 0))
 
@@ -82,10 +91,12 @@ def decode(elf, entry, size):
     code = data(elf, '.text', entry, size)
     ins = list(MD.disasm(code, entry))
     labels = {i.address for i in ins}
-    assert sum(i.size for i in ins) == size
+    if not (sum(i.size for i in ins) == size):
+        raise AssertionError()
     for i in ins:
         if i.group(cs.CS_GRP_JUMP) and i.operands[0].type == cs.CS_OP_IMM:
-            assert i.operands[0].imm in labels
+            if not (i.operands[0].imm in labels):
+                raise AssertionError()
     return code, ins
 
 
@@ -100,21 +111,25 @@ def relocs(obj, name):
 
 def compare_text(obj, name, target):
     own = obj.get_section_by_name(name).data()
-    assert len(own) == len(target)
+    if not (len(own) == len(target)):
+        raise AssertionError()
     mask = set()
     symbols = {}
     for off, kind, add, dest in relocs(obj, name):
-        assert kind in (2, 4, 9) and add == -4 and off+4 <= len(own)
+        if not (kind in (2, 4, 9) and add == -4 and off+4 <= len(own)):
+            raise AssertionError()
         mask.update(range(off, off+4))
         symbols[off] = dest
     diff = {i for i, (a, b) in enumerate(zip(own, target)) if a != b}
-    assert diff <= mask
+    if not (diff <= mask):
+        raise AssertionError()
     print('text raw', len(own)-len(diff), '/', len(own), 'outside RELA', len(own)-len(mask))
     return symbols
 
 
 def cleanup(table, ins, expected, entry):
-    assert table[:4] == bytes.fromhex('ffff0115') and table[25:] == bytes(3)
+    if not (table[:4] == bytes.fromhex('ffff0115') and table[25:] == bytes(3)):
+        raise AssertionError()
     stream = iter(table[4:25])
 
     def uleb():
@@ -122,7 +137,8 @@ def cleanup(table, ins, expected, entry):
         if first < 128:
             return first
         last = next(stream)
-        assert 0 < last < 128
+        if not (0 < last < 128):
+            raise AssertionError()
         return (first & 127) + 128 * last
 
     spans = []
@@ -130,14 +146,18 @@ def cleanup(table, ins, expected, entry):
     end = ins[-1].address + ins[-1].size - entry
     for _ in range(4):
         start, length, pad, action = (uleb() for _ in range(4))
-        assert not action and start in labels and length > 0
-        assert start == (spans[-1][1] if spans else 0x26)
+        if not (not action and start in labels and length > 0):
+            raise AssertionError()
+        if not (start == (spans[-1][1] if spans else 0x26)):
+            raise AssertionError()
         if pad and pad not in labels:
             raise ValueError('landing inside instruction')
         spans.append((start, start+length, pad))
-    assert not list(stream) and spans[-1][1] == end
+    if not (not list(stream) and spans[-1][1] == end):
+        raise AssertionError()
     calls = [i for i in ins if i.mnemonic == 'call']
-    assert len(calls) == len(expected)
+    if not (len(calls) == len(expected)):
+        raise AssertionError()
     for i, want in zip(calls, expected):
         pc = i.address + i.size - 1 - entry
         actual, = [pad for lo, hi, pad in spans if lo <= pc < hi]
@@ -151,13 +171,18 @@ def compare_unwind(obj, name, target_frame, table):
     lsda = '.gcc_except_table.' + name
     offset, = [off for off, kind, add, dest in relocs(obj, '.eh_frame')
                if dest == text and kind == 2 and add == 0]
-    assert (offset+9, 2, 0, lsda) in list(relocs(obj, '.eh_frame'))
+    if not ((offset+9, 2, 0, lsda) in list(relocs(obj, '.eh_frame'))):
+        raise AssertionError()
     frame = obj.get_section_by_name('.eh_frame').data()[offset-8:offset+52]
-    assert len(target_frame) == len(frame) == 60
+    if not (len(target_frame) == len(frame) == 60):
+        raise AssertionError()
     # CIE distance and two relocated pointers are layout-dependent.
-    assert frame[:4] == target_frame[:4] and frame[12:17] == target_frame[12:17]
-    assert frame[21:] == target_frame[21:]
-    assert obj.get_section_by_name(lsda).data() == table
+    if not (frame[:4] == target_frame[:4] and frame[12:17] == target_frame[12:17]):
+        raise AssertionError()
+    if not (frame[21:] == target_frame[21:]):
+        raise AssertionError()
+    if not (obj.get_section_by_name(lsda).data() == table):
+        raise AssertionError()
     print('CFI 39/39', frame[21:].hex(), 'LSDA 28/28', table.hex())
 
 
@@ -165,7 +190,8 @@ def destination(i):
     op = i.operands[0]
     if op.type == cs.CS_OP_IMM:
         return op.imm
-    assert op.type == cs.CS_OP_MEM and op.mem.base == cs.x86.X86_REG_RIP
+    if not (op.type == cs.CS_OP_MEM and op.mem.base == cs.x86.X86_REG_RIP):
+        raise AssertionError()
     return i.address + i.size + op.mem.disp
 
 
@@ -181,26 +207,34 @@ def caller(elf, obj, n, entry, size, frame, lsda, init, track, drop, drop_frame,
     spans = cleanup(table, ins, expected, entry)
     print('relative ranges (start,end,landing)', spans)
     calls = [i for i in ins if i.mnemonic == 'call']
-    assert [destination(i) for i in calls] == [
-        0x64dffe0, 0x64df4b8, *([0x64df4a0]*n), track, init, drop, 0x63f0a50]
-    assert ins[-5].address == entry+pad
-    assert [i.mnemonic for i in ins[-5:]] == ['mov', 'mov', 'call', 'mov', 'call']
-    assert [i.op_str for i in ins[-5:] if i.mnemonic == 'mov'] == [
-        'r14, rax', 'rdi, rbx', 'rdi, r14']
+    if not ([destination(i) for i in calls] == [
+        0x64dffe0, 0x64df4b8, *([0x64df4a0]*n), track, init, drop, 0x63f0a50]):
+        raise AssertionError()
+    if not (ins[-5].address == entry+pad):
+        raise AssertionError()
+    if not ([i.mnemonic for i in ins[-5:]] == ['mov', 'mov', 'call', 'mov', 'call']):
+        raise AssertionError()
+    if not ([i.op_str for i in ins[-5:] if i.mnemonic == 'mov'] == [
+        'r14, rax', 'rdi, rbx', 'rdi, r14']):
+        raise AssertionError()
     names = [symbols[i.address-entry+i.size-4] for i in calls]
     roles = ['ext_is_held', '__eprint'] + ['_rjem_sdallocx']*n + [
         'tracking_', 'initialize', 'drop_in_place', '_Unwind_Resume']
     for i, symbol, role, landing in zip(calls, names, roles, expected):
-        assert role in symbol
+        if not (role in symbol):
+            raise AssertionError()
         print(f'{i.address:x} {i.mnemonic} {i.op_str} -> {destination(i):x} {role} cleanup={landing}')
     fde(elf, drop_frame, drop, length)
     body, cleanup_ins = decode(elf, drop, length)
     releases = compare_text(obj, names[-2], body)
-    assert len(releases) == n and set(releases.values()) == {'_rjem_sdallocx'}
+    if not (len(releases) == n and set(releases.values()) == {'_rjem_sdallocx'}):
+        raise AssertionError()
     for i in cleanup_ins:
         if i.mnemonic in ('call', 'jmp'):
-            assert destination(i) == 0x64df4a0
-            assert i.address-drop+i.size-4 in releases
+            if not (destination(i) == 0x64df4a0):
+                raise AssertionError()
+            if not (i.address-drop+i.size-4 in releases):
+                raise AssertionError()
             print(f'{i.address:x} {i.mnemonic} {i.op_str} -> 64df4a0')
     for delta, reason in [(1, 'landing inside instruction'), (3, 'wrong cleanup edge')]:
         corrupt = bytearray(table)
@@ -208,34 +242,42 @@ def caller(elf, obj, n, entry, size, frame, lsda, init, track, drop, drop_frame,
         try:
             cleanup(corrupt, ins, expected, entry)
         except ValueError as e:
-            assert str(e) == reason
+            if not (str(e) == reason):
+                raise AssertionError()
             print('rejected LSDA pad +', delta, reason)
         else:
             raise AssertionError('accepted corrupt LSDA')
 
 
 def main():
-    assert digest(TARGET) == SHA
+    if not (digest(TARGET) == SHA):
+        raise AssertionError()
     print('node115', SHA, 'capstone', cs.__version__, 'pyelftools', elftools.__version__)
     print(subprocess.check_output(['rustc', '+1.95.0', '-V'], text=True).strip())
     objpath = build()
     with TARGET.open('rb') as t, objpath.open('rb') as o:
         elf, obj = ELFFile(t), ELFFile(o)
-        assert obj['e_type'] == 'ET_REL'
+        if not (obj['e_type'] == 'ET_REL'):
+            raise AssertionError()
         slots = {0x64dffe0: 0x154cd10, 0x64df4b8: 0x5c9b900, 0x64df4a0: 0x635de30}
         entries = struct.iter_unpack('<QQq', elf.get_section_by_name('.rela.dyn').data())
         matches = [(addr, info, add) for addr, info, add in entries if addr in slots]
-        assert sorted(matches) == sorted((a, 8, v) for a, v in slots.items())
+        if not (sorted(matches) == sorted((a, 8, v) for a, v in slots.items())):
+            raise AssertionError()
         print('RELATIVE', [(hex(a), hex(v)) for a, v in slots.items()])
         plt, = MD.disasm(data(elf, '.plt', 0x63f0a50, 6), 0x63f0a50)
-        assert plt.mnemonic == 'jmp' and destination(plt) == 0x64ee178
+        if not (plt.mnemonic == 'jmp' and destination(plt) == 0x64ee178):
+            raise AssertionError()
         slot, = [r for r in elf.get_section_by_name('.rela.plt').iter_relocations()
                  if r['r_offset'] == destination(plt)]
-        assert slot['r_info_type'] == 7
-        assert elf.get_section_by_name('.dynsym').get_symbol(slot['r_info_sym']).name == '_Unwind_Resume'
+        if not (slot['r_info_type'] == 7):
+            raise AssertionError()
+        if not (elf.get_section_by_name('.dynsym').get_symbol(slot['r_info_sym']).name == '_Unwind_Resume'):
+            raise AssertionError()
         fde(elf, 0xcb5f24, 0x154cd10, 299)
         _, probe = decode(elf, 0x154cd10, 299)
-        assert len(probe) == 80 and probe[7].op_str == 'byte ptr [rdi + 0x20], 1'
+        if not (len(probe) == 80 and probe[7].op_str == 'byte ptr [rdi + 0x20], 1'):
+            raise AssertionError()
         print('probe', hex(probe[7].address), probe[7].mnemonic, probe[7].op_str)
         caller(elf, obj, 3, 0x14c2a40, 268, 0x1046ca4, 0x172b34,
                0x15d3214, 0x154c2c0, 0x14c5640, 0xcadefc, 69)
