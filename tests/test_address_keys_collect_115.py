@@ -49,8 +49,8 @@ class AddressKeysCollect(unittest.TestCase):
         data = ELF.read_bytes()
         cls.sha = sha256(data).hexdigest()
         cls.img = build.base.Image(data)
-        cls.doc = json.loads((HERE / "windows.json").read_text())
-        cls.bodies = {b["key"]: b for b in json.loads((HERE / "bodies.json").read_text())["bodies"]}
+        cls.doc = json.loads((HERE / "windows.json").read_text(encoding='utf-8'))
+        cls.bodies = {b["key"]: b for b in json.loads((HERE / "bodies.json").read_text(encoding='utf-8'))["bodies"]}
         cls.blob = (HERE / "bodies.bin").read_bytes()
         reg = load_registry(ROOT)
         # The rows as this packet registered them, under any rust-alloc relocation fill wave.
