@@ -58,7 +58,7 @@ target_record = _W1["target_record"]
 def linked_program(row):
     """LLVM pads the last FDE of an object to 8 bytes; a linked FDE is padded to 4 unless it was also last in its target object."""
     prog = bytes.fromhex(row["program"])
-    if row.get("last_in_object") and not row.get("target_last_in_object") and prog.endswith(b"\x00\x00\x00\x00"):
+    if len(prog) > 4 and row.get("last_in_object") and not row.get("target_last_in_object") and prog.endswith(b"\x00\x00\x00\x00"): 
         return prog[:-4]
     return prog
 
