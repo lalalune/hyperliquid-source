@@ -43,7 +43,7 @@ def sha(b):
 
 
 def build(deps, reverse=False):
-    lib, = deps.glob("libtikv_jemallocator-*.rlib")
+    lib, = sorted(deps.glob("libtikv_jemallocator-*.rlib"))
     with tempfile.TemporaryDirectory(dir=ROOT / "work") as tmp:
         src = HERE / "drop.rs"
         if reverse:
@@ -56,7 +56,7 @@ def build(deps, reverse=False):
                         "--extern", "tikv_jemallocator=" + str(lib), str(src)],
                        cwd=tmp, check=True)
         functions = {}
-        for path in Path(tmp).glob("*.rcgu.o"):
+        for path in sorted(Path(tmp).glob("*.rcgu.o")):
             data = path.read_bytes()
             obj = unwind.Object(data)
             elf = ELFFile(io.BytesIO(data))
