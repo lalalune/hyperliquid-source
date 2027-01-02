@@ -168,7 +168,13 @@ def read_window_source(root: Path, w: dict, file_cache: dict) -> bytes:
 
 def check_code_overlaps(all_ws: list) -> int:
     iv = sorted((to_int(w["start"]), to_int(w["end"])) for w in all_ws if w.get("target") in (None, "node115"))
-    return sum(1 for i in range(1, len(iv)) if iv[i][0] < iv[i - 1][1])
+    count = 0
+    furthest = None
+    for start, end in iv:
+        if furthest is not None and start < furthest:
+            count += 1
+        furthest = end if furthest is None else max(furthest, end)
+    return count
 
 
 def load_pinned_functions(pkt: Path) -> list:
