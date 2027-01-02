@@ -37,7 +37,7 @@ TABLE = json.loads((HERE / "operands.json").read_text()) if (HERE / "operands.js
 def norm(symbol):
     if "anon." in symbol:
         return "anon"
-    return re.sub(r"17h[0-9a-f]{16}E.*$", "", symbol)
+    return re.sub(r"17h[0-9a-fA-F]{16}E.*$", "", symbol)
 
 
 def operands_of(obj, symbol):
