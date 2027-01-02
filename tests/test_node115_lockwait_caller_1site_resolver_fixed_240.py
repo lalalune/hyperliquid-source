@@ -176,7 +176,7 @@ def main():
                     "lockwait_caller_1site_resolver_fixed_240.hex",
                     "lockwait_caller_1site_resolver_fixed_240.objdump.txt"}
     check("packet dir file set exact (no temp files)",
-          set(os.listdir(PACKET)) == expect_files,
+          set(sorted(os.listdir(PACKET))) == expect_files,
           str(sorted(os.listdir(PACKET))))
 
     # 10. records.json parses; window and site fields are as decoded.
