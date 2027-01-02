@@ -351,7 +351,7 @@ class UserReplyTest(unittest.TestCase):
             digest, name = line.split("  ")
             self.assertNotIn(name, listed)
             listed[name] = digest
-        packet = sorted(p.name for p in WORK.iterdir() if p.is_file() and p.name != "MANIFEST.sha256")
+        packet = sorted(p.name for p in sorted(WORK.iterdir()) if p.is_file() and p.name != "MANIFEST.sha256")
         self.assertEqual(sorted(listed), packet)
         for name, digest in listed.items():
             self.assertEqual(hashlib.sha256((WORK / name).read_bytes()).hexdigest(), digest, name)
