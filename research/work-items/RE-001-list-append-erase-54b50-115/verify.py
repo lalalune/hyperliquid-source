@@ -49,30 +49,30 @@ def fresh_excerpt(start, end):
 
 
 # 1. Target digest.
-artifacts = json.loads((ROOT / "provenance/artifacts.json").read_text())
+artifacts = json.loads((ROOT / "provenance/artifacts.json").read_text(encoding="utf-8"))
 want = next(f["sha256"] for f in artifacts["files"]
             if f["path"] == "artifacts/node/115/hl-node")
 if sha256(BIN.read_bytes()).hexdigest() != want:
     fail("binary digest mismatch")
 
 # 2. Manifest.
-for line in (HERE / "MANIFEST.sha256").read_text().splitlines():
+for line in (HERE / "MANIFEST.sha256").read_text(encoding="utf-8").splitlines():
     digest, name = line.split("  ", 1)
     if sha256((HERE / name).read_bytes()).hexdigest() != digest:
         fail(f"manifest mismatch for {name}")
 
 # 3. Excerpt regeneration (header normalized to the bare binary name,
 # matching export_excerpts.py, so the check is not machine-specific).
-if fresh_excerpt(MAIN_START, MAIN_END) != (HERE / "main.txt").read_text():
+if fresh_excerpt(MAIN_START, MAIN_END) != (HERE / "main.txt").read_text(encoding="utf-8"):
     fail("main.txt does not regenerate byte-for-byte")
-if fresh_excerpt(ERASE_START, ERASE_END) != (HERE / "erase.txt").read_text():
+if fresh_excerpt(ERASE_START, ERASE_END) != (HERE / "erase.txt").read_text(encoding="utf-8"):
     fail("erase.txt does not regenerate byte-for-byte")
 
 # 4. Line bytes vs raw binary.
 data = BIN.read_bytes()
 for name, minimum in (("main.txt", 20), ("erase.txt", 32)):
     checked = 0
-    for line in (HERE / name).read_text().splitlines():
+    for line in (HERE / name).read_text(encoding="utf-8").splitlines():
         m = re.match(r"\s*([0-9a-f]+):\t([0-9a-f ]+?)(?:\t|$)", line)
         if not m:
             continue
@@ -89,7 +89,7 @@ for name, minimum in (("main.txt", 20), ("erase.txt", 32)):
 frames = subprocess.run(
     ["readelf", "--debug-dump=frames-interp", str(BIN)],
     capture_output=True, text=True, check=True).stdout
-for line in (HERE / "frames.txt").read_text().splitlines():
+for line in (HERE / "frames.txt").read_text(encoding="utf-8").splitlines():
     if line not in frames:
         fail(f"FDE not found: {line}")
 
@@ -107,7 +107,7 @@ if (era["direct_calls"], era["tail_jumps"]) != (8, 0):
 for tsv, key in (("callers.tsv", "append"),
                  ("erase_callers.tsv", "erase")):
     sites = set()
-    for line in (HERE / tsv).read_text().splitlines()[1:]:
+    for line in (HERE / tsv).read_text(encoding="utf-8").splitlines()[1:]:
         site, kind, _, _ = line.split("\t")
         sites.add((int(site, 16), kind))
     fresh_sites = {(int(va, 16), kind)
@@ -125,11 +125,11 @@ relocs = subprocess.run(
 for needle in ("5d54b50", "5d54ba0"):
     if needle in relocs:
         fail(f"relocation found for {needle}")
-if (HERE / "relocations.txt").read_text() != "":
+if (HERE / "relocations.txt").read_text(encoding="utf-8") != "":
     fail("relocations.txt is not empty")
 
 # 8. Semantic records only.
-records = json.loads((HERE / "records.json").read_text())
+records = json.loads((HERE / "records.json").read_text(encoding="utf-8"))
 blob = json.dumps(records)
 if "mnemonic" in blob or "instructions" in blob:
     fail("records.json carries line-level detail")
