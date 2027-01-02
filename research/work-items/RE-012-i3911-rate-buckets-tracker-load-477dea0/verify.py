@@ -110,7 +110,7 @@ def _build_once(
     if target_dir is not None:
         deps = tdir / "release/deps"
         if deps.is_dir():
-            for old_o in deps.glob("rate_buckets_tracker_477dea0-*.rcgu.o"):
+            for old_o in sorted(deps.glob("rate_buckets_tracker_477dea0-*.rcgu.o")):
                 old_o.unlink()
     env = dict(
         os.environ,
