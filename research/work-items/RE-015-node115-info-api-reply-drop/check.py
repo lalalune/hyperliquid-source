@@ -38,7 +38,7 @@ def require(ok, what):
 
 def build(target_dir):
     env = dict(os.environ, CARGO_TARGET_DIR=str(target_dir), RUSTFLAGS='--cap-lints=allow')
-    for old in (Path(target_dir) / 'release/deps').glob('mybin*'):
+    for old in sorted((Path(target_dir) / 'release/deps').glob('mybin*')):
         old.unlink()
     subprocess.run(BUILD, cwd=HERE / 'harness', env=env, check=True)
     found = []
