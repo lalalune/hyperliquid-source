@@ -100,7 +100,7 @@ def callers(data, frames, relative):
 def objects(folder):
     found = {}
     for path, stem, offset in [(folder, '4pair17', 37), (folder/'server', '5fixed17', 32)]:
-        f, = path.glob('channels.channels*.rcgu.o')
+        f, = sorted(path.glob('channels.channels*.rcgu.o'))
         e = ELFFile(io.BytesIO(f.read_bytes()))
         syms = {s.name: s for s in e.get_section_by_name('.symtab').iter_symbols()
                 if s['st_size'] and s['st_info']['type'] == 'STT_FUNC'}
