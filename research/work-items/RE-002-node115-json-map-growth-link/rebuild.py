@@ -60,7 +60,7 @@ def generate(base, directory, image, alternate):
         return prior["read_va"](image, v, size)
 
     def unit(name, key, folder=directory):
-        path, = folder.glob("w7_serde_json_rmp_exact-*."+name+"-*-cgu."+key+".rcgu.o.rcgu.o")
+        path, = sorted(folder.glob("w7_serde_json_rmp_exact-*."+name+"-*-cgu."+key+".rcgu.o.rcgu.o"))
         return prior["NAME"]["Object"](path.read_bytes())
 
     units = {key: unit("serde_json", key) for key in ("01", "05", "06", "07", "09", "10", "11")}
