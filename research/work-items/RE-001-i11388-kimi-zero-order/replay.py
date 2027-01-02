@@ -78,7 +78,8 @@ def symbol_body(path):
         elf = ELFFile(stream)
         symbols = [s for s in elf.get_section_by_name(".symtab").iter_symbols()
                    if s.name == "destroy"]
-        assert len(symbols) == 1, (path, len(symbols))
+        if not (len(symbols) == 1):
+            raise AssertionError((path, len(symbols)))
         symbol = symbols[0]
         section = elf.get_section(symbol["st_shndx"])
         stream.seek(section["sh_offset"] + symbol["st_value"] - section["sh_addr"])
@@ -141,7 +142,8 @@ def compile_layout(directory):
         "rustc", "+1.95.0", "--crate-name", "zero_order_layout", "--edition=2021",
         "--crate-type=lib", f"--emit=metadata={output}", str(LAYOUT),
     ])
-    assert output.is_file() and output.stat().st_size
+    if not (output.is_file() and output.stat().st_size):
+        raise AssertionError()
 
 
 def decoder():
@@ -152,7 +154,8 @@ def decoder():
 
 def disassemble(body, address):
     rows = list(decoder().disasm(body, address))
-    assert sum(row.size for row in rows) == len(body)
+    if not (sum(row.size for row in rows) == len(body)):
+        raise AssertionError()
     return rows
 
 
@@ -212,7 +215,8 @@ def rip_referents(body, address):
 
 
 def difference_offsets(target, source):
-    assert len(target) == len(source), "extent mismatch"
+    if not (len(target) == len(source)):
+        raise AssertionError("extent mismatch")
     return [offset for offset, pair in enumerate(zip(target, source)) if pair[0] != pair[1]]
 
 
@@ -238,69 +242,98 @@ def registry_record():
     path = ROOT / "research/byte-windows/dep-rust-core-02.json"
     rows = json.loads(path.read_text())["windows"]
     matches = [row for row in rows if row.get("id") == "node115-alt-l1map-ops-2e8ac00"]
-    assert len(matches) == 1
+    if not (len(matches) == 1):
+        raise AssertionError()
     row = matches[0]
-    assert (row["start"], row["end"]) == (START, END)
-    assert row["evidence"] == "research/work-items/RE-001-node115-alt-l1map-ops/records.json"
-    assert row["target_body_sha256"] == EXPECTED_TARGET_BODY_SHA256
-    assert row["source"]["body_sha256"] == EXPECTED_CURRENT_BODY_SHA256
-    assert row["source"]["offset"] == 831 and row["source"]["length"] == LENGTH
-    assert row["relocations"]["pointer"] == ["records", 105, "relocations"]
+    if not ((row["start"], row["end"]) == (START, END)):
+        raise AssertionError()
+    if not (row["evidence"] == "research/work-items/RE-001-node115-alt-l1map-ops/records.json"):
+        raise AssertionError()
+    if not (row["target_body_sha256"] == EXPECTED_TARGET_BODY_SHA256):
+        raise AssertionError()
+    if not (row["source"]["body_sha256"] == EXPECTED_CURRENT_BODY_SHA256):
+        raise AssertionError()
+    if not (row["source"]["offset"] == 831 and row["source"]["length"] == LENGTH):
+        raise AssertionError()
+    if not (row["relocations"]["pointer"] == ["records", 105, "relocations"]):
+        raise AssertionError()
     return row
 
 
 def make_observations():
     image = load_image(TARGET, EXPECTED_SHA256)
-    assert image.exact_fde(START) == (START, END)
+    if not (image.exact_fde(START) == (START, END)):
+        raise AssertionError()
     target = bytes(image.blob[image.offset(START):image.offset(START) + LENGTH])
-    assert digest(target) == EXPECTED_TARGET_BODY_SHA256
+    if not (digest(target) == EXPECTED_TARGET_BODY_SHA256):
+        raise AssertionError()
 
     records = json.loads((OPS_PACKET / "records.json").read_text())
     registered_record = records["records"][105]
-    assert registered_record["start"] == START and registered_record["end"] == END
+    if not (registered_record["start"] == START and registered_record["end"] == END):
+        raise AssertionError()
     current_function = records["functions"][registered_record["function"]]
     symbol = current_function["symbol"]
-    assert current_function["length"] == LENGTH and current_function["source_offset"] == 831
+    if not (current_function["length"] == LENGTH and current_function["source_offset"] == 831):
+        raise AssertionError()
 
     with tempfile.TemporaryDirectory(prefix=".replay-", dir=PACKET) as temporary:
         temporary = Path(temporary)
         built, current_file = build_current(temporary / "current-cargo")
-        assert symbol in built
+        if not (symbol in built):
+            raise AssertionError()
         current_entry = built[symbol]
         current_code, current_relocations, current_table = ops.describe(current_entry)
         target_body, operands = ops.compare(ops.insert.Target(), START, current_code,
                                             current_relocations, current_table)
-        assert target_body == target
+        if not (target_body == target):
+            raise AssertionError()
 
         stub_object = temporary / "stub.o"
         run(["cc", "-c", str(STUB), "-o", str(stub_object)])
         first = build_socket(temporary / "socket-one", stub_object)
         second = build_socket(temporary / "socket-two", stub_object)
-        assert first["file_bytes"] == second["file_bytes"], "two linked SocketAddr probes differ"
+        if not (first["file_bytes"] == second["file_bytes"]):
+            raise AssertionError("two linked SocketAddr probes differ")
         compile_layout(temporary)
 
-    assert len(current_code) == LENGTH
-    assert digest(current_code) == EXPECTED_CURRENT_BODY_SHA256
-    assert current_relocations == current_function["relocations"]
-    assert current_table.hex() == current_function["exception_table"]
-    assert current_table.hex() == "ffff0110009b0700009b070db70700a807110000"
-    assert registered_record["target_body_sha256"] == digest(target)
-    assert registered_record["source_body_sha256"] == digest(current_code)
-    assert registered_record["source_offset"] == current_function["source_offset"]
-    assert registered_record["operands"] == operands
-    assert registered_record["relocations"] == [
+    if not (len(current_code) == LENGTH):
+        raise AssertionError()
+    if not (digest(current_code) == EXPECTED_CURRENT_BODY_SHA256):
+        raise AssertionError()
+    if not (current_relocations == current_function["relocations"]):
+        raise AssertionError()
+    if not (current_table.hex() == current_function["exception_table"]):
+        raise AssertionError()
+    if not (current_table.hex() == "ffff0110009b0700009b070db70700a807110000"):
+        raise AssertionError()
+    if not (registered_record["target_body_sha256"] == digest(target)):
+        raise AssertionError()
+    if not (registered_record["source_body_sha256"] == digest(current_code)):
+        raise AssertionError()
+    if not (registered_record["source_offset"] == current_function["source_offset"]):
+        raise AssertionError()
+    if not (registered_record["operands"] == operands):
+        raise AssertionError()
+    if not (registered_record["relocations"] == [
         {"offset": row["offset"], "kind": row["kind"], "width": 4, "addend": row["addend"]}
         for row in current_relocations
-    ]
+    ]):
+        raise AssertionError()
     masks = {offset for row in current_relocations
              for offset in range(row["offset"], row["offset"] + 4)}
-    assert tuple(row["offset"] for row in current_relocations) == EXPECTED_RELOCATION_OFFSETS
-    assert len(masks) == 32
+    if not (tuple(row["offset"] for row in current_relocations) == EXPECTED_RELOCATION_OFFSETS):
+        raise AssertionError()
+    if not (len(masks) == 32):
+        raise AssertionError()
 
     socket = first["body"]
-    assert len(socket) == LENGTH and digest(socket) == EXPECTED_SOCKET_BODY_SHA256
-    assert first["relocations"] == second["relocations"]
-    assert tuple(int(row["offset"], 16) for row in first["relocations"]) == EXPECTED_RELOCATION_OFFSETS
+    if not (len(socket) == LENGTH and digest(socket) == EXPECTED_SOCKET_BODY_SHA256):
+        raise AssertionError()
+    if not (first["relocations"] == second["relocations"]):
+        raise AssertionError()
+    if not (tuple(int(row["offset"], 16) for row in first["relocations"]) == EXPECTED_RELOCATION_OFFSETS):
+        raise AssertionError()
     # Site, kind and width match; raw linked-object addends for the two local
     # Location constants legitimately differ from the Cargo object's normalized
     # constant relocations. The existing comparator validates their referents.
@@ -308,43 +341,60 @@ def make_observations():
                     for row in first["relocations"]]
     current_sites = [(row["offset"], row["kind"], row["width"])
                      for row in registered_record["relocations"]]
-    assert socket_sites == current_sites
+    if not (socket_sites == current_sites):
+        raise AssertionError()
 
     current_differences = difference_offsets(target, current_code)
     current_non_relocation = [offset for offset in current_differences if offset not in masks]
     socket_differences = difference_offsets(target, socket)
     socket_non_relocation = [offset for offset in socket_differences if offset not in masks]
-    assert not current_non_relocation
-    assert len(current_differences) == 32
-    assert tuple(socket_non_relocation) == EXPECTED_SOCKET_DIFFERENCES
-    assert len(socket_differences) == 36
+    if not (not current_non_relocation):
+        raise AssertionError()
+    if not (len(current_differences) == 32):
+        raise AssertionError()
+    if not (tuple(socket_non_relocation) == EXPECTED_SOCKET_DIFFERENCES):
+        raise AssertionError()
+    if not (len(socket_differences) == 36):
+        raise AssertionError()
 
     target_zero = target[ZERO_START:ZERO_END]
     current_zero = current_code[ZERO_START:ZERO_END]
     socket_zero = socket[ZERO_START:ZERO_END]
-    assert target_zero == current_zero == bytes.fromhex("31c04531e4")
-    assert socket_zero == bytes.fromhex("4531e431c0")
+    if not (target_zero == current_zero == bytes.fromhex("31c04531e4")):
+        raise AssertionError()
+    if not (socket_zero == bytes.fromhex("4531e431c0")):
+        raise AssertionError()
     target_effect = checked_zero_effect(target_zero)
     socket_effect = checked_zero_effect(socket_zero)
-    assert target_effect == socket_effect
+    if not (target_effect == socket_effect):
+        raise AssertionError()
 
     # The first downstream comparison consumes R12 and replaces all flags used
     # by JB. RAX is first consumed by the later LEA. Both objects have identical
     # bytes from the end of the zero block through the byte before relocation 2.
     downstream = target[ZERO_END:NEXT_RELOCATION]
-    assert current_code[ZERO_END:NEXT_RELOCATION] == downstream
-    assert socket[ZERO_END:NEXT_RELOCATION] == downstream
+    if not (current_code[ZERO_END:NEXT_RELOCATION] == downstream):
+        raise AssertionError()
+    if not (socket[ZERO_END:NEXT_RELOCATION] == downstream):
+        raise AssertionError()
     rows = [row for row in disassemble(target, START)
             if ZERO_END <= row.address - START < NEXT_RELOCATION]
-    assert f"{rows[0].mnemonic} {rows[0].op_str}" == "movzx ecx, word ptr [rdi + 0x272]"
-    assert rows[0].address - START == ZERO_END
-    assert f"{rows[1].mnemonic} {rows[1].op_str}" == "cmp r12, rcx"
-    assert rows[1].address - START == 0x16A
-    assert f"{rows[2].mnemonic} {rows[2].op_str}" == "jb 0x2e8acba"
+    if not (f"{rows[0].mnemonic} {rows[0].op_str}" == "movzx ecx, word ptr [rdi + 0x272]"):
+        raise AssertionError()
+    if not (rows[0].address - START == ZERO_END):
+        raise AssertionError()
+    if not (f"{rows[1].mnemonic} {rows[1].op_str}" == "cmp r12, rcx"):
+        raise AssertionError()
+    if not (rows[1].address - START == 0x16A):
+        raise AssertionError()
+    if not (f"{rows[2].mnemonic} {rows[2].op_str}" == "jb 0x2e8acba"):
+        raise AssertionError()
     first_r12 = first_register_read(rows, {"r12", "r12d", "r12w", "r12b"})
     first_rax = first_register_read(rows, {"rax", "eax", "ax", "al"})
-    assert first_r12 == {"offset": "0x16a", "instruction": "cmp r12, rcx"}
-    assert first_rax == {"offset": "0x190", "instruction": "lea r12, [rax + 1]"}
+    if not (first_r12 == {"offset": "0x16a", "instruction": "cmp r12, rcx"}):
+        raise AssertionError()
+    if not (first_rax == {"offset": "0x190", "instruction": "lea r12, [rax + 1]"}):
+        raise AssertionError()
 
     negative_controls = {
         "xor_ecx_instead_of_eax": rejected_zero_control(bytes.fromhex("31c94531e4")),
@@ -355,13 +405,15 @@ def make_observations():
 
     target_referents = rip_referents(target, START)
     original_slot = target_referents[EXPECTED_RELOCATION_OFFSETS[0]]["slot"]
-    assert original_slot == 0x64DF4A0
+    if not (original_slot == 0x64DF4A0):
+        raise AssertionError()
     mutated_relocation = bytearray(target)
     struct.pack_into("<i", mutated_relocation, EXPECTED_RELOCATION_OFFSETS[0],
                      struct.unpack_from("<i", mutated_relocation,
                                         EXPECTED_RELOCATION_OFFSETS[0])[0] + 4)
     mutated_slot = rip_referents(mutated_relocation, START)[EXPECTED_RELOCATION_OFFSETS[0]]["slot"]
-    assert mutated_slot != original_slot
+    if not (mutated_slot != original_slot):
+        raise AssertionError()
     first_relocation = current_relocations[0]
     try:
         ops.insert.resolve(ops.insert.Target(), START, bytes(mutated_relocation),
@@ -490,7 +542,8 @@ def main():
         OBSERVATIONS.write_text(json.dumps(observed, indent=2, sort_keys=True) + "\n")
     else:
         expected = json.loads(OBSERVATIONS.read_text())
-        assert observed == expected, "fresh observations differ; use --record only after reviewing every difference"
+        if not (observed == expected):
+            raise AssertionError("fresh observations differ; use --record only after reviewing every difference")
     current = observed["current_object"]
     socket = observed["socket_addr_object"]
     print(json.dumps({
