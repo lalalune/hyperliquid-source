@@ -18,7 +18,7 @@ COMPONENT = {0x1718b60: "foundation", 0x171ab30: "evm-rpc"}
 
 class TestEvmRpcAlloyTxDrops115(unittest.TestCase):
     def test_manifest(self):
-        rows = [line.split(None, 1) for line in (PACKET / "MANIFEST.sha256").read_text().splitlines()]
+        rows = [line.split(None, 1) for line in (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines()]
         self.assertGreaterEqual(len(rows), 6)
         for digest, name in rows:
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
@@ -32,14 +32,14 @@ class TestEvmRpcAlloyTxDrops115(unittest.TestCase):
         self.assertIn("5/5 negative controls rejected", res.stdout)
 
     def test_registry_entries(self):
-        records = json.loads((PACKET / "records.json").read_text())["records"]
-        shard = json.loads((ROOT / "research/byte-windows/fp-evm-rpc.json").read_text())
+        records = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))["records"]
+        shard = json.loads((ROOT / "research/byte-windows/fp-evm-rpc.json").read_text(encoding='utf-8'))
         # Each row as this packet registered it, before the RE-002 rust-core relocation waves filled its fields from #115.
         windows = [unfilled(w) for w in shard["windows"]]
         by_start = {w["start"]: w for w in windows
                     if w["source"]["path"].startswith("research/work-items/" + PACKET.name)}
         self.assertEqual(sorted(by_start), [0x1718b60, 0x171ab30])
-        main = json.loads((ROOT / "research/byte-windows.json").read_text())["windows"]
+        main = json.loads((ROOT / "research/byte-windows.json").read_text(encoding='utf-8'))["windows"]
         for start in (0x1718020, 0x1718120, 0x1718220):  # already registered callees, not re-registered here
             self.assertTrue(any(w["start"] == start for w in main))
         for i, rec in enumerate(records):
@@ -53,7 +53,7 @@ class TestEvmRpcAlloyTxDrops115(unittest.TestCase):
             self.assertEqual(w["relocations"]["pointer"], ["records", i, "relocations"])
             self.assertEqual(w.get("dependency"), DEPENDENCY[rec["start"]])
             self.assertEqual(w["component"], COMPONENT[rec["start"]])
-        pins = json.loads((ROOT / "research/byte-windows.json").read_text())["evidence_sha256"]
+        pins = json.loads((ROOT / "research/byte-windows.json").read_text(encoding='utf-8'))["evidence_sha256"]
         for name in ("bodies.bin", "records.json"):
             rel = "research/work-items/" + PACKET.name + "/" + name
             self.assertEqual(pins[rel], hashlib.sha256((ROOT / rel).read_bytes()).hexdigest())
