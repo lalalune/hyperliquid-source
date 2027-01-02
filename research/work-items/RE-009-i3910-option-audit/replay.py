@@ -130,7 +130,7 @@ def replay():
 
 
 if __name__ == "__main__":
-    cli = argparse.ArgumentParser(description=__doc__)
+    cli = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     cli.add_argument("--emit", type=Path, help="write a fresh comparison to a new private directory")
     args = cli.parse_args()
     outputs = replay()
