@@ -56,15 +56,18 @@ def functions(folder):
 
 def check(root):
     data = Path('artifacts/node/115/hl-node').read_bytes()
-    assert digest(data) == SHA
+    if not (digest(data) == SHA):
+        raise AssertionError()
     elf = ELFFile(io.BytesIO(data))
     text = elf.get_section_by_name('.text')
-    assert text['sh_addr']-text['sh_offset'] == 4096
+    if not (text['sh_addr']-text['sh_offset'] == 4096):
+        raise AssertionError()
     frames = {r['start']: r for r in lib['eh_frame_records'](data)[1]}
     ledger = BASE/'RE-001-node115-fde-residual-ledger-s3/residual.tsv'
     source = list(functions(root/'isolated'))
     control = sorted(s['st_size'] for _, s in functions(root/'stock') if 'opt..Timed' in s.name)
-    assert control == [3, 735, 969]
+    if not (control == [3, 735, 969]):
+        raise AssertionError()
     md = Cs(CS_ARCH_X86, CS_MODE_64)
     md.detail = True
 
@@ -73,12 +76,14 @@ def check(root):
 
     def decode(a):
         ops = list(md.disasm(code(a), a))
-        assert sum(i.size for i in ops) == len(code(a))
+        if not (sum(i.size for i in ops) == len(code(a))):
+            raise AssertionError()
         return {i.address: i for i in ops}
 
     def call(ops, addr, dest):
         i = ops[addr]
-        assert i.mnemonic == 'call' and i.size == 5 and i.op_str == hex(dest)
+        if not (i.mnemonic == 'call' and i.size == 5 and i.op_str == hex(dest)):
+            raise AssertionError()
         return dict(site=addr, destination=dest, raw=i.bytes.hex())
 
     records = []
@@ -90,7 +95,8 @@ def check(root):
         names = DIRECT if direct else BUFFER
         dests = dict(zip(dict.fromkeys(names), edges, strict=True))
         row, = [line.split('\t') for line in ledger.read_text().splitlines() if line.startswith(hex(va)+'\t')]
-        assert not row[-1] and int(row[1], 16) == frames[va]['end'] == va+n
+        if not (not row[-1] and int(row[1], 16) == frames[va]['end'] == va+n):
+            raise AssertionError()
         pair, = [x for x in source if 'opt..Timed' in x[1].name and x[1]['st_size'] == n]
         body, refs = shared['extract'](*pair)
         if body not in blob:
@@ -98,27 +104,37 @@ def check(root):
         target = code(va)
         outer = decode(wrapper)
         load = outer[wrapper+30]
-        assert load.mnemonic == 'lea' and load.address+load.size+load.disp == key
-        assert outer[wrapper+37].op_str == 'edx, 0x11'
-        assert list(elf.address_offsets(key, 17)) == [key]
-        assert data[key:key+17] == b'user_to_evm_state'
+        if not (load.mnemonic == 'lea' and load.address+load.size+load.disp == key):
+            raise AssertionError()
+        if not (outer[wrapper+37].op_str == 'edx, 0x11'):
+            raise AssertionError()
+        if not (list(elf.address_offsets(key, 17)) == [key]):
+            raise AssertionError()
+        if not (data[key:key+17] == b'user_to_evm_state'):
+            raise AssertionError()
         chain = [call(outer, wrapper+269, caller), call(decode(caller), site, va)]
         ops = decode(va)
         rows, helpers = [], {}
         for ref, name in zip(refs, names, strict=True):
             dest = dests[name]
             symbol = ref['symbol']
-            assert ref['addend'] == -4
+            if not (ref['addend'] == -4):
+                raise AssertionError()
             rows.append(dict(ref, expected=dest))
             pos = va+ref['offset']
             if name in ('g', 't', 'b', 'T', 'Time'):
-                assert ref['type'] == 2
+                if not (ref['type'] == 2):
+                    raise AssertionError()
                 op = ops[pos-3]
-                assert op.mnemonic == 'lea' and op.address+op.size+op.disp == dest
-                assert list(elf.address_offsets(dest, len(name))) == [dest]
-                assert literal(pair[0], symbol) == data[dest:dest+len(name)] == name.encode()
+                if not (op.mnemonic == 'lea' and op.address+op.size+op.disp == dest):
+                    raise AssertionError()
+                if not (list(elf.address_offsets(dest, len(name))) == [dest]):
+                    raise AssertionError()
+                if not (literal(pair[0], symbol) == data[dest:dest+len(name)] == name.encode()):
+                    raise AssertionError()
                 continue
-            assert ref['type'] == 4 and name in symbol
+            if not (ref['type'] == 4 and name in symbol):
+                raise AssertionError()
             call(ops, pos-1, dest)
             helper, = [x for x in source if x[1].name == symbol.removeprefix('.text.')]
             src = helper[0].get_section(helper[1]['st_shndx']).data()
@@ -128,35 +144,47 @@ def check(root):
             if len(src) == len(dst) and name != 'convert':
                 _, rels = shared['extract'](*helper)
                 ctrl.update(relocations=rels, comparison=bp.compare(src, dst, rels))
-                assert ctrl['comparison']['relocation_qualified']
+                if not (ctrl['comparison']['relocation_qualified']):
+                    raise AssertionError()
             if name == 'convert':
-                assert len(src) == 78 and src == dst
+                if not (len(src) == 78 and src == dst):
+                    raise AssertionError()
             if name == 'send_time':
-                assert len(dst) == 172
+                if not (len(dst) == 172):
+                    raise AssertionError()
                 time = decode(dest)
                 ctrl['time_calls'] = [int(time[dest+k].op_str, 16) for k in (65, 113)]
-                assert all(time[dest+k].mnemonic == 'call' for k in (65, 113))
-                assert ctrl['time_calls'][0] == {
+                if not (all(time[dest+k].mnemonic == 'call' for k in (65, 113))):
+                    raise AssertionError()
+                if not (ctrl['time_calls'][0] == {
                     0x226f130: 0x227e960, 0x41a0380: 0x41b0a80,
-                    0x226cf70: 0x227e5c0, 0x419a5c0: 0x41b0e20}[dest]
-            assert helpers.setdefault(name, ctrl) == ctrl
-        assert good(va, body, target, rows)
-        assert not good(va+1, body, target, rows)
-        assert not good(va, body, target[:-1], rows)
+                    0x226cf70: 0x227e5c0, 0x419a5c0: 0x41b0e20}[dest]):
+                    raise AssertionError()
+            if not (helpers.setdefault(name, ctrl) == ctrl):
+                raise AssertionError()
+        if not (good(va, body, target, rows)):
+            raise AssertionError()
+        if not (not good(va+1, body, target, rows)):
+            raise AssertionError()
+        if not (not good(va, body, target[:-1], rows)):
+            raise AssertionError()
         for k in range(n):
             corrupt = bytearray(target)
             corrupt[k] ^= 1
-            assert not good(va, body, corrupt, rows)
+            if not (not good(va, body, corrupt, rows)):
+                raise AssertionError()
         records.append(dict(start=va, end=va+n, key=key, key_load=load.bytes.hex(), caller_chain=chain,
                             helpers=helpers, symbol=pair[1].name, fde=frames[va],
                             unwind=cfi(pair, data, frames[va]), source_offset=blob.index(body),
                             source_body_sha256=digest(body), target_body_sha256=digest(target),
                             relocations=rows, comparison=bp.compare(body, target, rows)))
-    assert len(blob) == 1751
+    if not (len(blob) == 1751):
+        raise AssertionError()
     for i, r in enumerate(records):
         a = r['start']
         off = r['source_offset']
-        assert not good(a, blob[off:off+len(code(a))], code(a), records[i ^ 1]['relocations'])
+        if not (not good(a, blob[off:off+len(code(a))], code(a), records[i ^ 1]['relocations'])):
+            raise AssertionError()
     h = BASE/'RE-006-node115-orderbook-twap-writers/harness'
     vendor = Path('src/node115-db/vendor/rmp-0.8.14/src')
     touched = [Path(x) for x in ('marker.rs', 'encode/mod.rs', 'encode/str.rs')]
@@ -178,7 +206,8 @@ def register(doc, files):
         key = f'node115-residual-user-evm-rows-{a:x}'
         for w in existing:
             if w['target'] == 'node115' and a < w['end'] and r['end'] > w['start']:
-                assert w['id'] == key
+                if not (w['id'] == key):
+                    raise AssertionError()
         windows.append(dict(
             id=key, component='abci', target='node115', start=a, end=r['end'],
             label=f'ABCI user_to_evm_state row g t b T MessagePack writer ({a:#x})',
@@ -218,7 +247,8 @@ def stable(doc):
 
 
 if __name__ == '__main__':
-    assert __debug__
+    if not (__debug__):
+        raise AssertionError()
     ap = argparse.ArgumentParser()
     ap.add_argument('root', type=Path)
     ap.add_argument('--register', action='store_true')
@@ -228,6 +258,8 @@ if __name__ == '__main__':
     if args.register:
         register(doc, files)
     else:
-        assert (P/'bodies.bin').read_bytes() == blob
-        assert stable(json.loads((P/'comparison.json').read_bytes())) == stable(doc)
+        if not ((P/'bodies.bin').read_bytes() == blob):
+            raise AssertionError()
+        if not (stable(json.loads((P/'comparison.json').read_bytes())) == stable(doc)):
+            raise AssertionError()
     print(bp.summarize([r['comparison'] for r in doc['records']]))
