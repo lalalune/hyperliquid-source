@@ -20,7 +20,7 @@ SLOTS = {0x2a: (0x64ec928, 0x5c9af30), 0x49: (0x64ec938, 0x5c9b290),
 
 def compile_std(tmp):
     _, meta = p["prior"]["w"]["compile_object"](tmp, Path(sys.argv[1]))
-    [std] = tmp.glob("glue.std-*.rcgu.o")
+    [std] = sorted(tmp.glob("glue.std-*.rcgu.o"))
     blocks = {b.split("'")[1][5:]: b for b in run("readelf", "-Wr", std).split("\n\n")
               if b.startswith("Relocation section '.rela.")}
     [section] = [s for s in blocks if s.startswith(".text.") and s.endswith("12default_hook")]
