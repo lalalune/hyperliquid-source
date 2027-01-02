@@ -54,7 +54,8 @@ def extract(t, directory):
                         continue
                 # ThinLTO may import the same cleanup function in multiple units.
                 if a in found:
-                    assert found[a][1][1] == body and a not in CALLERS
+                    if not (found[a][1][1] == body and a not in CALLERS):
+                        raise AssertionError()
                 else:
                     found[a] = obj, fn
     return found
@@ -63,13 +64,16 @@ def extract(t, directory):
 def resolve(t, code, address, rel, expected):
     result = []
     for r, want in zip(rel, expected, strict=True):
-        assert r['type'] in (2, 4, 9) and r['addend'] == -4
+        if not (r['type'] in (2, 4, 9) and r['addend'] == -4):
+            raise AssertionError()
         x = r['offset']
         dest = address + x + 4 + struct.unpack_from('<i', code, x)[0]
         value = t.rel.get(dest) if r['type'] == 9 else dest
-        assert value == want, (hex(address), hex(x), hex(dest), value)
+        if not (value == want):
+            raise AssertionError((hex(address), hex(x), hex(dest), value))
         if r['type'] != 2 and want != RESUME:
-            assert value in t.fde
+            if not (value in t.fde):
+                raise AssertionError()
         result.append([hex(dest), hex(value)])
     return result
 
@@ -81,16 +85,19 @@ def compare(t, target, frames, directory):
         obj, fn = found[a]
         code = target.body(a)
         body = fn[1]
-        assert len(body) == len(code)
+        if not (len(body) == len(code)):
+            raise AssertionError()
         _, bad, data = census.operand_check(t, obj, fn, a)
-        assert not bad
+        if not (not bad):
+            raise AssertionError()
         rel = census.rows_for(fn)
         names = census.demangle([r.pop('symbol') for r in rel])
         names = ['anon.' if n.startswith('anon.') else n for n in names]
         symbol, = census.demangle([fn[0]])
         bindings = resolve(t, code, a, rel, expected)
         result = census.byte_progress.compare(body, code, rel)
-        assert result['relocation_qualified']
+        if not (result['relocation_qualified']):
+            raise AssertionError()
         row = dict(start=a, end=t.fde[a], symbol=symbol, relocations=rel,
                    names=names, bindings=bindings, body_sha256=digest(body),
                    target_body_sha256=digest(code), **result)
@@ -98,8 +105,10 @@ def compare(t, target, frames, directory):
         if a not in CALLERS:
             helpers.append(row)
             continue
-        assert data == [b'duplicate key']
-        assert model in names[expected.index(0x43bbb80)]
+        if not (data == [b'duplicate key']):
+            raise AssertionError()
+        if not (model in names[expected.index(0x43bbb80)]):
+            raise AssertionError()
         caller, site = CALLERS[a]
         f, = [f for f in frames if f['start'] == a]
         row.update(component='foundation', dependency=None, offset=len(pool),
@@ -113,7 +122,8 @@ def compare(t, target, frames, directory):
         controls = [(a, edited)]
         controls.extend((b, target.body(b)) for b in (*CALLERS, 0x375cb50) if b != a)
         for address, control in controls:
-            assert census.byte_progress.compare(body, control, rel)['relocation_qualified']
+            if not (census.byte_progress.compare(body, control, rel)['relocation_qualified']):
+                raise AssertionError()
             try:
                 resolve(t, control, address, rel, expected)
             except AssertionError:
@@ -123,14 +133,19 @@ def compare(t, target, frames, directory):
     for row in windows:
         for name, (_, dest) in zip(row['names'], row['bindings'], strict=True):
             if dest in by_va:
-                assert name == by_va[dest], (name, by_va[dest])
-    assert len(set(w['symbol'] for w in windows)) == 3
-    assert len(set(w['body_sha256'] for w in windows)) == 1
-    assert len(set(w['names'][5] for w in windows)) == 3
+                if not (name == by_va[dest]):
+                    raise AssertionError((name, by_va[dest]))
+    if not (len(set(w['symbol'] for w in windows)) == 3):
+        raise AssertionError()
+    if not (len(set(w['body_sha256'] for w in windows)) == 1):
+        raise AssertionError()
+    if not (len(set(w['names'][5] for w in windows)) == 3):
+        raise AssertionError()
     for a, b in ((0x36d3780, 0x36d2cb0), (0x36d2cb0, 0x36d3780)):
         fn = found[a][1]
         mismatch = census.byte_progress.compare(fn[1], target.body(b), census.rows_for(fn))
-        assert not mismatch['relocation_qualified']
+        if not (not mismatch['relocation_qualified']):
+            raise AssertionError()
         print('rejected swapped cleanup', hex(a), hex(b), mismatch['non_relocation_difference_offsets'][:8])
     print('rejected nine visitor swaps and three changed growth operands')
     doc = dict(target_sha256=census.SHA, windows_total=len(windows), bytes_total=len(pool),
@@ -142,7 +157,8 @@ def compare(t, target, frames, directory):
 def edges(t, target):
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
     for a, (caller, site) in CALLERS.items():
-        assert (site, 5, 'call', hex(a)) in md.disasm_lite(target.body(caller), caller)
+        if not ((site, 5, 'call', hex(a)) in md.disasm_lite(target.body(caller), caller)):
+            raise AssertionError()
     for a, offset, dest in [
         (0x4035850, 0x2b4, 0x3c98000), (0x3c98000, 0x204, 0x3752080),
         (0x4035850, 0x317, 0x3c9b2c0), (0x3c9b2c0, 0x232, 0x3722e70),
@@ -151,20 +167,25 @@ def edges(t, target):
         (0x3cb0dd0, 0x251, 0x430a870), (0x411e5d0, 0x308, 0x3ca1ae0),
         (0x3ca1ae0, 0x232, 0x374d230),
     ]:
-        assert (a + offset, 5, 'call', hex(dest)) in md.disasm_lite(target.body(a), a)
+        if not ((a + offset, 5, 'call', hex(dest)) in md.disasm_lite(target.body(a), a)):
+            raise AssertionError()
     for a, offset, name in [
         (0x4035850, 0x5a4, b'vks'), (0x4035850, 0x9d1, b'hvs'),
         (0x40c3180, 0x5a4, b'vks'), (0x40c3180, 0x9e1, b'hvs'),
         (0x411e5d0, 0x5a5, b'vks'), (0x411e5d0, 0x854, b'hvs'),
     ]:
         lea = a + offset
-        assert t.read(lea, 3) == b'\x48\x8d\x05'
+        if not (t.read(lea, 3) == b'\x48\x8d\x05'):
+            raise AssertionError()
         addr = lea + 7 + struct.unpack('<i', t.read(lea + 3, 4))[0]
-        assert t.read(addr, len(name)) == name
+        if not (t.read(addr, len(name)) == name):
+            raise AssertionError()
         print(hex(lea), hex(addr), name.decode())
     grow = [(m, op) for _, _, m, op in md.disasm_lite(target.body(0x43bbb80), 0x43bbb80)]
-    assert ('mov', 'r9d, 0x40') in grow and ('mov', 'r8d, 8') in grow
-    assert target.plt_import(RESUME) == '_Unwind_Resume'
+    if not (('mov', 'r9d, 0x40') in grow and ('mov', 'r8d, 8') in grow):
+        raise AssertionError()
+    if not (target.plt_import(RESUME) == '_Unwind_Resume'):
+        raise AssertionError()
 
 
 if __name__ == '__main__':
@@ -172,20 +193,24 @@ if __name__ == '__main__':
     parser.add_argument('dirs', nargs=2, type=Path)
     parser.add_argument('--write', action='store_true')
     args = parser.parse_args()
-    assert args.dirs[0].resolve() != args.dirs[1].resolve()
+    if not (args.dirs[0].resolve() != args.dirs[1].resolve()):
+        raise AssertionError()
     t, target = census.Target(), rebuild.Target()
     print('node115', digest(t.raw))
     edges(t, target)
     cies, frames = eh_frame_records(t.raw)
     for f in frames:
         if f['start'] in CALLERS:
-            assert cies[f['cie']]['personality_slot'] == 0x64efa28
+            if not (cies[f['cie']]['personality_slot'] == 0x64efa28):
+                raise AssertionError()
     first, second = [compare(t, target, frames, d) for d in args.dirs]
-    assert first == second
+    if not (first == second):
+        raise AssertionError()
     for name, data in zip(('bodies.bin', 'census.json'), first):
         if args.write:
             (HERE / name).write_bytes(data)
-        assert (HERE / name).read_bytes() == data
+        if not ((HERE / name).read_bytes() == data):
+            raise AssertionError()
         print(name, digest(data))
     census.HERE = HERE
     census.verify()
