@@ -25,7 +25,7 @@ def arguments(run, crate):
 def fingerprint(run, crate, profile="release"):
     package = crate.replace("_", "-")
     folder = out / run / profile / ".fingerprint"
-    record, = folder.glob(f"{package}-*/lib-{crate}.json")
+    record, = sorted(folder.glob(f"{package}-*/lib-{crate}.json"))
     values = json.loads(record.read_text())
     return {key: values[key] for key in ("path", "profile", "deps", "rustc", "rustflags")}
 
@@ -55,7 +55,7 @@ def probe(fees_meta, segments_meta):
     externs = {}
     for name in names:
         crate = name.replace("-", "_")
-        path, = deps.glob(f"lib{crate}-*.rmeta")
+        path, = sorted(deps.glob(f"lib{crate}-*.rmeta"))
         externs[crate] = path
     first = compile_lib("node115_fees", "2024", fees / "src/lib.rs", fees_meta, externs, dest)
     second = compile_lib("node115_fee_segments", "2021", CRATE / "src/lib.rs", segments_meta,
