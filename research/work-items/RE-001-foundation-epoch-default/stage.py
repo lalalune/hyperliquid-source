@@ -8,5 +8,6 @@ subprocess.run([sys.executable, "-B", "research/work-items/RE-001-foundation-use
 lib = h / "l/src/lib.rs"
 text = lib.read_text()
 mark = "ValidatorState>, pub start_time: Time"
-assert text.count(mark) == 1
+if not (text.count(mark) == 1):
+    raise AssertionError()
 lib.write_text(text.replace(mark, "ValidatorState>, #[serde(default)] pub start_time: Time"))
