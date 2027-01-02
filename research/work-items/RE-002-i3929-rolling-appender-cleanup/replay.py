@@ -34,7 +34,7 @@ def build(flags):
         root = Path(tmp)
         (root / "appender.rs").write_bytes((HERE / "appender.rs").read_bytes())
         subprocess.run(flags, cwd=root, check=True)
-        path, = root.glob("appender.appender.*.rcgu.o")
+        path, = sorted(root.glob("appender.appender.*.rcgu.o"))
         obj = Object(path.read_bytes())
         names = {n: (i, off, size) for syms, i, off, size in obj.functions() for n in syms}
         name, = [n for n in names if "drop_in_place$LT$appender..Appender$GT$" in n]
