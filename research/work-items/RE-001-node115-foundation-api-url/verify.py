@@ -63,6 +63,7 @@ def pointers(im,b,s,dest,words,targets,roots):
 
 def bind(im,a,b,op,roots):
     p,k,d,(n,s,v) = op
+    require(v >= 0, "negative value offset")
     dest = cal['disp'](im,a+p)
     base = dest-4-d
     label = symbol(b,n,s)
