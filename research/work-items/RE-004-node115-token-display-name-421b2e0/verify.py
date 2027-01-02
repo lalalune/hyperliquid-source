@@ -77,6 +77,8 @@ def parse_elf_tables(data: bytes):
 
 
 def read_va(data: bytes, sec: dict, va: int, size: int) -> bytes:
+    if size < 0 or not sec["address"] <= va or va + size > sec["address"] + sec["size"]:
+        raise ValueError('read outside section')
     off = sec["offset"] + (va - sec["address"])
     return data[off:off + size]
 
