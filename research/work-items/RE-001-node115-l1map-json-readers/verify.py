@@ -255,6 +255,7 @@ def tls_fields(body, src, rel):
     """Name the psABI relaxation of each thread-local field from the node bytes; byte_progress.compare then checks it."""
     for r in rel:
         o = r['offset']
+        assert 0 <= o and o + (8 if r['kind'] == 19 else 4) <= len(body), 'tls field extent'
         if r['kind'] == 22:
             r['relaxation'] = 'gottpoff-ie-le'
         elif r['kind'] == 19:
