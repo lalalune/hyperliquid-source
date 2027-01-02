@@ -17,7 +17,7 @@ class TestAgyL1SharedBatch1(unittest.TestCase):
     def test_manifest_sha256_complete_and_valid(self):
         manifest = PACKET / "MANIFEST.sha256"
         self.assertTrue(manifest.is_file())
-        lines = [l.strip() for l in manifest.read_text().splitlines() if l.strip()]
+        lines = [l.strip() for l in manifest.read_text(encoding='utf-8').splitlines() if l.strip()]
         seen = set()
         for line in lines:
             digest, rel = line.split("  ", 1)
@@ -41,10 +41,10 @@ class TestAgyL1SharedBatch1(unittest.TestCase):
         self.assertEqual(sum(r["size"] for r in doc["records"]), 3452)
 
     def test_shard_registered_pinned_and_disjoint(self):
-        shard = json.loads(SHARD.read_text())
+        shard = json.loads(SHARD.read_text(encoding='utf-8'))
         self.assertEqual(shard["schema_version"], 1)
         self.assertEqual(len(shard["windows"]), 5)
-        bw = json.loads((ROOT / "research/byte-windows.json").read_text())
+        bw = json.loads((ROOT / "research/byte-windows.json").read_text(encoding='utf-8'))
         self.assertIn("research/byte-windows/agy-l1shared-batch1.json", bw["shards"])
         for rel in (
             "research/work-items/RE-001-node115-agy-l1shared-batch1/bodies.bin",
