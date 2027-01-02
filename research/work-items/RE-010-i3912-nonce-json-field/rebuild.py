@@ -174,7 +174,7 @@ def controls(image, path, name, body, linked):
 
 
 def build(directory):
-    require(not directory.exists() or not any(directory.iterdir()), 'build directory must be new or empty')
+    require(not directory.exists() or not any(sorted(directory.iterdir())), 'build directory must be new or empty')
     staged = ROOT / 'work/serde-json-nonce-noinline'
     if not staged.exists():
         subprocess.run(['python3', str(HERE / 'harness/prepare.py')], check=True)
@@ -226,7 +226,7 @@ def check_manifest():
         checksum, name = line.split('  ', 1)
         expected[name] = checksum
     actual = {str(path.relative_to(HERE)): digest(path.read_bytes())
-              for path in HERE.rglob('*') if path.is_file() and path.name != 'MANIFEST.sha256'
+              for path in sorted(HERE.rglob('*')) if path.is_file() and path.name != 'MANIFEST.sha256'
               and '__pycache__' not in path.parts}
     require(actual == expected, 'manifest entries or hashes differ')
     return len(actual)
