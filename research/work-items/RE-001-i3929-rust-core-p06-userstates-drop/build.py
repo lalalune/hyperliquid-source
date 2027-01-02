@@ -35,7 +35,8 @@ def pin_lines(pairs):
 def reorder(text, struct, order):
     """Put the fields of pub struct NAME in the given order; attribute lines move with the field below them."""
     head = 'pub struct ' + struct + ' ' + chr(123) + chr(10)
-    assert text.count(head) == 1, struct
+    if not (text.count(head) == 1):
+        raise AssertionError(struct)
     i = text.index(head) + len(head)
     j = text.index(chr(10) + chr(125) + chr(10), i) + 1
     fields, attrs = dict(), []
@@ -44,7 +45,8 @@ def reorder(text, struct, order):
         if line.strip().startswith('pub '):
             fields[line.split(':')[0].split()[-1]] = ''.join(attrs)
             attrs = []
-    assert not attrs and sorted(fields) == sorted(order), struct
+    if not (not attrs and sorted(fields) == sorted(order)):
+        raise AssertionError(struct)
     return text[:i] + ''.join(fields[f] for f in order) + text[j:]
 
 
@@ -61,7 +63,8 @@ def prepare(work, pin=True):
     for name, pairs in PINS.items() if pin else ():
         p = dst / name
         s = p.read_text()
-        assert s.count(RUN) == 1, name
+        if not (s.count(RUN) == 1):
+            raise AssertionError(name)
         p.write_text(s.replace(RUN, RUN + pin_lines(pairs)))
     return dst
 
