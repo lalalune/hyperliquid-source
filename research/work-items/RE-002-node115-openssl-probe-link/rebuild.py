@@ -62,7 +62,7 @@ def load(args):
     deps = args.ssl_dir/"x86_64-unknown-linux-gnu/release/deps"
     for u, prefix, crate in ((A, "altguard", "openssl"), (P, "certprobe5", "openssl_probe"),
                              (Q, "certprobe", "openssl_probe"), (M, "certprobe5", "std")):
-        objects = {f.read_bytes() for f in deps.glob(f"{prefix}-*.{crate}-*.rcgu.o.rcgu.o")}
+        objects = {f.read_bytes() for f in sorted(deps.glob(f"{prefix}-*.{crate}-*.rcgu.o.rcgu.o"))}
         raw, = objects
         obj = e.objects[u] = db.Object(raw)
         for sym, _, j, v in obj.syms:
