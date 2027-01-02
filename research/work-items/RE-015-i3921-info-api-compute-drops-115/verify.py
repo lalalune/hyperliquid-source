@@ -9,6 +9,14 @@ import struct
 import subprocess
 import tempfile
 
+def _strict_object_pairs_268_0134(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
 HERE = Path(__file__).resolve().parent
 spec = importlib.util.spec_from_file_location("service_drop", HERE.parent / "RE-015-i3921-info-api-service-drop-115/verify.py")
 service = importlib.util.module_from_spec(spec)
@@ -46,7 +54,7 @@ def witnesses(node):
     pads = {f["start"]: poll.batch10.call_sites(node.read(f["lsda"], 256)) for f in frames if f["start"] in DROPS}
     parents = {}
     for start, (b, caller, offset, method) in DROPS.items():
-        doc = json.loads((batch(b) / "records.json").read_text())
+        doc = json.loads((batch(b) / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_268_0134)
         row, = doc["records"]
         require(doc["target"] == service.TARGET and row["start"] == caller and row["end"] == node.fdes[caller],
                 "poll identity")
@@ -196,7 +204,7 @@ def main():
         if args.generate:
             records.write_text(json.dumps(rebuilt[0], indent=2) + "\n")
             binary.write_bytes(rebuilt[1])
-    doc, body = json.loads(records.read_text()), binary.read_bytes()
+    doc, body = json.loads(records.read_text(), object_pairs_hook=_strict_object_pairs_268_0134), binary.read_bytes()
     check(doc, body, node, witness)
     if args.rebuild:
         require(rebuilt == (doc, body), "rebuild differs")
