@@ -5,6 +5,13 @@ from pathlib import Path
 import runpy
 import sys
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / 'RE-001-node115-text-builders-2dacee0'))
 from builders import FIXED, FREE, RESUME, PANIC, c, check_cie, edge, fde_extents, helper
@@ -83,7 +90,7 @@ def support(t, market, tree, tree_name, sort, stable, trees):
     assert len(f[1]) == 401 and len(code) == 376
     rel = c.rows_for(f)[:7]
     assert [r['offset'] for r in rel] == [23, 88, 207, 271, 310, 331, 344]
-    assert all(r['type'] in (4, 9) and r['addend'] == -4 for r in rel)
+    assert _strict_all(r['type'] in (4, 9) and r['addend'] == -4 for r in rel)
     dest = linked(tree, code, rel)
     assert dest == [vector, 0x64df480, bulk, FREE, 0x26c8a00, 0x64df490, slot]
     assert t.rel[slot] == drift and t.rel[0x64df490] == 0x141e251
