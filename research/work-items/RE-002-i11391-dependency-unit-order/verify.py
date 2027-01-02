@@ -26,7 +26,16 @@ def require(ok, what):
 
 def quiet(f):
     with contextlib.redirect_stdout(io.StringIO()):
-        return json.loads(json.dumps(f([])))
+        value = f([])
+    def keys(v):
+        if isinstance(v, dict):
+            return all(type(k) is str and keys(x) for k, x in v.items())
+        if isinstance(v, (list, tuple)):
+            return all(keys(x) for x in v)
+        return True
+    if not keys(value):
+        raise ValueError("non-string dict key in recomputed result")
+    return json.loads(json.dumps(value))
 
 
 def main(argv):
