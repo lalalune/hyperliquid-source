@@ -64,14 +64,14 @@ def build():
     deps = target / "release/deps"
     args = ["rustc", "+1.95.0", *evm.FLAGS, "-L", f"dependency={deps}"]
     for name in ("eq_lib", "indexmap"):
-        lib, = deps.glob(f"lib{name}-*.rlib")
+        lib, = sorted(deps.glob(f"lib{name}-*.rlib"))
         args += ["--extern", f"{name}={lib}"]
     with tempfile.TemporaryDirectory(dir=work) as tmp:
         for name, data in inputs().items():
             (Path(tmp) / name).write_bytes(data)
         subprocess.run([*args, "main.rs"], cwd=tmp, check=True)
         found = []
-        for path in Path(tmp).glob("main.main.*.rcgu.o"):
+        for path in sorted(Path(tmp).glob("main.main.*.rcgu.o")):
             obj = d.Object(path.read_bytes())
             for func in obj.functions:
                 if func[0].startswith("_ZN4main9admission11check_class17h"):
