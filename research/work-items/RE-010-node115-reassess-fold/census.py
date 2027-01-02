@@ -74,7 +74,7 @@ pub fn extend(rows: &mut Vec<Entry>, r: Entry) { rows.push(r) }
                                 "-Ccodegen-units=7", "-Cllvm-args=--import-instr-limit=120"],
                        cwd=path, env=env, check=True)
         found = {}
-        for obj in (path / "target/release/deps").glob("bridge_jobs.bridge_jobs.*.rcgu.o"):
+        for obj in sorted((path / "target/release/deps").glob("bridge_jobs.bridge_jobs.*.rcgu.o")):
             blob = obj.read_bytes()
             elf = ELFFile(io.BytesIO(blob))
             for sym in elf.get_section_by_name(".symtab").iter_symbols():
