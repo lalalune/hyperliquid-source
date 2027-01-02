@@ -242,7 +242,7 @@ class ArtifactControls(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             out = Path(directory)
             re21.emit(self.data, out)
-            self.assertGreater(len(list(out.iterdir())), 5)
+            self.assertGreater(len(list(sorted(out.iterdir()))), 5)
             for fresh in sorted(out.iterdir()):
                 with self.subTest(name=fresh.name):
                     self.assertEqual(fresh.read_bytes(), (evidence / fresh.name).read_bytes())
