@@ -46,7 +46,8 @@ def node_wrappers(node, sec, frames, rel) -> dict[str, list[int]]:
             callers.setdefault(d, set()).add(starts[bisect.bisect_right(starts, t["address"] + i) - 1])
     out = dict()
     for b0, (s, _, _) in enc.items():
-        assert len(callers[s]) == 1, b0
+        if len(callers.get(s, ())) != 1:
+            raise ValueError("wrapper caller count for %s" % b0)
         c = next(iter(callers[s]))
         if frames[c]["end"] - c == 564:
             out[b0] = [c, frames[c]["end"], s]
