@@ -106,7 +106,7 @@ def resolve(p, args, facts):
     source = bytes.fromhex((path / "rebuilt.hex").read_text())
     all_rows = {r["start"]: r for r in contents["records"]+contents["rechecked"]}
     candidates = {v: r for v, r in all_rows.items() if "insert_recursing" in r["symbol"]}
-    files = sorted(x for x in args.build.glob("map_probe-*.rcgu.o")
+    files = sorted(x for x in sorted(args.build.glob("map_probe-*.rcgu.o"))
                    if x.name.split(".")[1].startswith(("foundation_map_replay-", "std-", "alloc-", "core-")))
     p.symbols, _ = T["objects"](files)
     groups = defaultdict(list)
