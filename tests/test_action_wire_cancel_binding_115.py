@@ -37,7 +37,7 @@ class CancellationBinding(unittest.TestCase):
         source = w['source']
         self.assertEqual(ROOT/source['path'], HERE/'payload.hex')
         self.assertEqual(source['offset'], 0)
-        body = bytes.fromhex((HERE/'payload.hex').read_text())
+        body = bytes.fromhex((HERE/'payload.hex').read_text(encoding='utf-8'))
         self.assertEqual(body.hex(), r['builds'][0]['CancelByCloid']['caller'])
         self.assertEqual(source['body_sha256'], proof.digest(body))
         old = w['prior_candidate']
