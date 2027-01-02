@@ -100,6 +100,8 @@ def extract(directory):
 
 
 def read(im, address, length):
+    if length < 0:
+        raise ValueError('negative read length')
     off = im.offset(address)
     return im.blob[off:off+length]
 
