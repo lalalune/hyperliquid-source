@@ -53,7 +53,7 @@ def main():
                 text = text.replace(old, new)
             v.check(changed, f"no edit for {label}")
             (harness / file).write_text(text)
-            for old in Path(td, "target").glob("release/deps/rpc_read-*"):
+            for old in sorted(Path(td, "target").glob("release/deps/rpc_read-*")):
                 old.unlink()
             built = v.build(harness, Path(td) / "target")
             for name in broken:
