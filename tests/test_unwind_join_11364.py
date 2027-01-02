@@ -16,8 +16,8 @@ def run(*options):
 
 class UnwindJoin(unittest.TestCase):
     def test_list_and_summary_agree(self):
-        summary = json.loads((PACKET / 'summary.json').read_text())
-        rows = [line.split('\t') for line in (PACKET / 'open.tsv').read_text().splitlines()[1:]]
+        summary = json.loads((PACKET / 'summary.json').read_text(encoding='utf-8'))
+        rows = [line.split('\t') for line in (PACKET / 'open.tsv').read_text(encoding='utf-8').splitlines()[1:]]
         self.assertEqual(sum(v['functions'] for v in summary['all'].values()), 135313)
         for state, want in summary['all'].items():
             some = [r for r in rows if r[2] == state]
