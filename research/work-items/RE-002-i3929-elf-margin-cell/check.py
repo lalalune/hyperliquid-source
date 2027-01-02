@@ -49,7 +49,7 @@ def disp(p):
 
 
 def load(pattern):
-    path, = root.glob(pattern)
+    path, = sorted(root.glob(pattern))
     return u.Object(path.read_bytes())
 
 
