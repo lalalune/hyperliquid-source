@@ -17,6 +17,16 @@ from pathlib import Path
 
 from elftools.elf.elffile import ELFFile
 
+def _strict_object_pairs_267_0104(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
+
 HERE = Path(__file__).resolve().parent.relative_to(Path.cwd())
 SIBLING = Path('research/work-items/RE-001-node115-checked-bool-collect')
 spec = importlib.util.spec_from_file_location('replay', SIBLING / 'replay.py')
@@ -85,7 +95,7 @@ def main(argv):
     mode = argv[0]
     assert mode in ('--record', '--register', '--check')
     if mode == '--check':
-        recheck(json.loads(DOC.read_text()), BIN.read_bytes())
+        recheck(json.loads(DOC.read_text(), object_pairs_hook=_strict_object_pairs_267_0104), BIN.read_bytes())
         return
     raw, doc = build(argv[1])
     text = (json.dumps(doc, indent=2) + chr(10)).encode()
