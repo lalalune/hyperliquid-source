@@ -42,6 +42,8 @@ REQ = ROOT / "research/work-items/RE-002-node115-deps-wave-requests"
 
 
 def load(name):
+    if not name or '/' in name or '\\' in name or name in ('.', '..'):
+        raise ValueError(f'invalid module name {name!r}')
     spec = importlib.util.spec_from_file_location(name, HERE / f"{name}.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
