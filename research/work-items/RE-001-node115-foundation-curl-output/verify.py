@@ -53,6 +53,8 @@ def callers(im,md,refs):
         data = read(im,a,end-a)
         require(any(p==pc and n==6 and op=='call' for p,n,op,_ in md.disasm_lite(data,a)),
                 'call instruction')
+        if a in hits:
+            raise ValueError('duplicate caller function')
         hits[a] = dict(start=a,end=end,pc=pc,body_sha256=digest(data))
     require([r['pc'] for r in hits.values()]==[0x1585cec,0x158669c,0x158706c,0x1587a5d,
                                                0x15882a6,0x50d99c3],'call sites')
