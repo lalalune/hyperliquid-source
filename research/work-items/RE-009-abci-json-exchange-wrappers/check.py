@@ -56,7 +56,7 @@ def build():
             "-Copt-level=3", "-Coverflow-checks=yes", "-Ccodegen-units=16", "--emit=obj",
             "-Ldependency=" + str(deps.relative_to(ROOT))]
     for name in ("serde", "serde_json"):
-        lib, = deps.glob(f"lib{name}-*.rlib")
+        lib, = sorted(deps.glob(f"lib{name}-*.rlib"))
         args.extend(["--extern", f"{name}={lib.relative_to(ROOT)}"])
     with tempfile.TemporaryDirectory(dir=OUT) as tmp:
         run([*args, HERE / "json.rs", "--out-dir", tmp])
