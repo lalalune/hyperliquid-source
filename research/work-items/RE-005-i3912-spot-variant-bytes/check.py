@@ -35,7 +35,7 @@ def collect(folder):
         name, b, fields = next(row for row in functions if len(row[1]) == size and 'SpotDeployAction' in row[0])
         accepted[a] = ((name, b, fields), 'literals')
         (_, raw, _, cie, cfi, lsda), = [
-            z for path in folder.glob('*.rcgu.o') if path.read_bytes()[:4] == b'\x7fELF'
+            z for path in sorted(folder.glob('*.rcgu.o')) if path.read_bytes()[:4] == b'\x7fELF'
             for z in U.object_frames(OBJ.Object(path.read_bytes()), {size}) if z[0] == name]
         assert raw == b
         helper, = [v for _, (k, v) in fields if k == 'symbol' and 'unknown_variant' in v]
