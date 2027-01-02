@@ -8,6 +8,13 @@ import sys
 from replay import HERE, OLD, BANDS, base, sha
 import closure
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 REV = 'bdff2bb1966fdfc520f3a32ed22fa8d27dd4b1ef'
 
 
@@ -125,7 +132,7 @@ def main():
     summary.update(members=len(proposed),frontier=len(reached),
                    multiple_frontiers=sum(len(v)>1 for v in reached.values()))
     assert len(rows) == len(proposed)+len(reached)+len(cuts)
-    assert all(len(paths_by_va[a])==len(v) for a,v in reached.items())
+    assert _strict_all(len(paths_by_va[a])==len(v) for a,v in reached.items())
     print(len(proposed),len(reached),summary['multiple_frontiers'])
     write = '--write' in sys.argv
     closure.HERE = HERE
