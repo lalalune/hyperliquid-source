@@ -110,7 +110,7 @@ def pick(objs, unit):
 
 
 def one_label(table, symbol):
-    found = [k for k in table if k in symbol]
+    found = [k for k in table if k and k in symbol]
     require(len(found) == 1, 'no unique label for ' + symbol[-60:])
     return found[0]
 
