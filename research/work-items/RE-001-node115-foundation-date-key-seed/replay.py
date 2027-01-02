@@ -24,27 +24,37 @@ FIELDS = [(4, 0x3f479f0, 0x3f479f0), (9, 0x64e08f8, 0x5c56b60),
 def bind(t, code, fields):
     for r, (kind, slot, dest) in zip(fields, FIELDS, strict=True):
         pos = r['offset']
-        assert (r['type'], r['addend']) == (kind, -4)
-        assert A + pos + 4 + struct.unpack_from('<i', code, pos)[0] == slot
+        if not ((r['type'], r['addend']) == (kind, -4)):
+            raise AssertionError()
+        if not (A + pos + 4 + struct.unpack_from('<i', code, pos)[0] == slot):
+            raise AssertionError()
         if kind == 9:
-            assert t.rel[slot] == dest
+            if not (t.rel[slot] == dest):
+                raise AssertionError()
         if kind != 2:
-            assert dest in t.fde
+            if not (dest in t.fde):
+                raise AssertionError()
 
 
 def location(t, obj, sym, older):
     i, off, size = obj.referent(sym, 0)
-    assert size == 24
+    if not (size == 24):
+        raise AssertionError()
     kind, path, add = obj.relocs[i][off]
-    assert (kind, add) == (1, 0)
+    if not ((kind, add) == (1, 0)):
+        raise AssertionError()
     n, line, col = struct.unpack_from('<QII', obj.bytes(i), off + 8)
     start = path['st_value']
     suffix = b'serde_json-1.0.140/src/read.rs' if older else b'serde_json-1.0.154/src/read.rs'
-    assert obj.bytes(path['st_shndx'])[start:start+n].endswith(suffix)
-    assert (line, col) == (570 if older else 597, 9)
+    if not (obj.bytes(path['st_shndx'])[start:start+n].endswith(suffix)):
+        raise AssertionError()
+    if not ((line, col) == (570 if older else 597, 9)):
+        raise AssertionError()
     va = FIELDS[3][1]
-    assert struct.unpack('<QII', t.read(va+8, 16)) == (60, 570, 9)
-    assert t.read(t.rel[va], 60).endswith(b'serde_json/src/read.rs')
+    if not (struct.unpack('<QII', t.read(va+8, 16)) == (60, 570, 9)):
+        raise AssertionError()
+    if not (t.read(t.rel[va], 60).endswith(b'serde_json/src/read.rs')):
+        raise AssertionError()
     print(f'Location serde_json/src/read.rs, probe {line}:{col} vs target 570:9')
 
 
@@ -55,12 +65,16 @@ def cfi(t, frame, obj, fn):
     raw = obj.bytes(i)
     start = loc - 8
     cie = start + 4 - struct.unpack_from('<I', raw, start + 4)[0]
-    assert frame['lsda'] is None
-    assert raw[cie:cie+24] == t.read(frame['cie'], 24)
+    if not (frame['lsda'] is None):
+        raise AssertionError()
+    if not (raw[cie:cie+24] == t.read(frame['cie'], 24)):
+        raise AssertionError()
     original = t.read(frame['fde'], 44)
     compiled = raw[start:start+44]
-    assert compiled[:4] == original[:4] == struct.pack('<I', 40)
-    assert compiled[12:] == original[12:] and compiled[8:12] == bytes(4)
+    if not (compiled[:4] == original[:4] == struct.pack('<I', 40)):
+        raise AssertionError()
+    if not (compiled[12:] == original[12:] and compiled[8:12] == bytes(4)):
+        raise AssertionError()
     print('CIE', raw[cie:cie+24].hex(), 'object FDE', compiled.hex(), 'target', original.hex())
 
 
@@ -69,7 +83,8 @@ def edges(t):
     def instructions(a):
         return {x: (op, text) for x, _, op, text in md.disasm_lite(t.read(a, t.fde[a]-a), a)}
     for caller, site in [(CALLER, SITE), (0x3741960, 0x37419d5), (0x3758e60, 0x3758ef9)]:
-        assert instructions(caller)[site] == ('call', hex(A))
+        if not (instructions(caller)[site] == ('call', hex(A))):
+            raise AssertionError()
         print(hex(caller), hex(site), 'calls', hex(A))
     decoded = instructions(A)
     for site, op, text in [
@@ -90,7 +105,8 @@ def edges(t):
         (0x3f47dce, 'mov', 'qword ptr [rbx], 0'),
         (0x3f47de4, 'mov', 'dword ptr [rbx + 4], eax'),
     ]:
-        assert decoded[site] == (op, text), decoded[site]
+        if not (decoded[site] == (op, text)):
+            raise AssertionError(decoded[site])
         print(hex(site), op, text)
 
 
@@ -107,34 +123,45 @@ def helpers(t, obj, fn, functions, definitions):
         (_, helper), = functions[name]
         body = helper[1]
         code = t.read(a, t.fde[a] - a)
-        assert len(body) == len(code)
+        if not (len(body) == len(code)):
+            raise AssertionError()
         result = census.byte_progress.compare(body, code, census.rows_for(helper))
-        assert result['relocation_qualified']
+        if not (result['relocation_qualified']):
+            raise AssertionError()
         print('callee control', hex(a), digest(body), digest(code), result)
         for (pos, kind, sym, add), spec in zip(helper[2], targets, strict=True):
             dest = a + pos + 4 + struct.unpack_from('<i', code, pos)[0]
-            assert (kind, add, dest) == spec
+            if not ((kind, add, dest) == spec):
+                raise AssertionError()
             if kind == 9:
-                assert t.rel[dest] == {0x64df520: 0x1681da0, 0x64e1b48: 0x1627430}[dest]
+                if not (t.rel[dest] == {0x64df520: 0x1681da0, 0x64e1b48: 0x1627430}[dest]):
+                    raise AssertionError()
             if kind == 4:
-                assert dest in t.fde
+                if not (dest in t.fde):
+                    raise AssertionError()
             print('field', hex(pos), kind, add, hex(dest))
     # The two PC32 references point to the beginning and one-past-end.
     first, last = helper[2][:2]
-    assert first[2].name == last[2].name
+    if not (first[2].name == last[2].name):
+        raise AssertionError()
     table, sym = definitions[first[2].name]
     i, off, size = table.referent(sym, 0)
     base = 0x6405480
     data = table.bytes(i)[off:off+size]
-    assert size == 192 and data == t.read(base, size)
+    if not (size == 192 and data == t.read(base, size)):
+        raise AssertionError()
     pointers = {p-off: r for p, r in table.relocs[i].items() if off <= p < off+size}
-    assert sorted(pointers) == [56, 128] == [p for p in range(size) if base+p in t.rel]
+    if not (sorted(pointers) == [56, 128] == [p for p in range(size) if base+p in t.rel]):
+        raise AssertionError()
     for p, (kind, ref, add) in pointers.items():
-        assert (kind, add, t.rel[base+p]) == (1, 0, 0x46c5e8)
+        if not ((kind, add, t.rel[base+p]) == (1, 0, 0x46c5e8)):
+            raise AssertionError()
         src, sym = definitions[ref.name]
         section, at, length = src.referent(sym, 0)
-        assert length == 1 and src.bytes(section)[at:at+1] == t.read(t.rel[base+p], 1) == b'-'
-        assert int.from_bytes(data[p+8:p+16], 'little') == 1
+        if not (length == 1 and src.bytes(section)[at:at+1] == t.read(t.rel[base+p], 1) == b'-'):
+            raise AssertionError()
+        if not (int.from_bytes(data[p+8:p+16], 'little') == 1):
+            raise AssertionError()
     print('format table', hex(base), size, digest(data), 'two single hyphens at +56 and +128')
 
 
@@ -151,31 +178,41 @@ def compare(t, frame, directory, control=False, older=False):
     parent, = [(o, f) for copies in functions.values() for o, f in copies
                if digest(f[1]) == caller['body_sha256']]
     obj, fn = parent
-    assert census.byte_progress.compare(fn[1], t.read(CALLER, len(fn[1])), census.rows_for(fn))['relocation_qualified']
+    if not (census.byte_progress.compare(fn[1], t.read(CALLER, len(fn[1])), census.rows_for(fn))['relocation_qualified']):
+        raise AssertionError()
     pos, kind, sym, add = fn[2][0]
-    assert (pos, kind, add) == (SITE-CALLER+1, 4, -4)
+    if not ((pos, kind, add) == (SITE-CALLER+1, 4, -4)):
+        raise AssertionError()
     name = sym.name or obj.sections[sym['st_shndx']].name.removeprefix('.text.')
     (obj, fn), = functions[name]
     symbol, = census.demangle([name])
-    assert 'next_key_seed::<core::marker::PhantomData<row_reads::Date>>' in symbol
+    if not ('next_key_seed::<core::marker::PhantomData<row_reads::Date>>' in symbol):
+        raise AssertionError()
     body = fn[1]
     if control:
-        assert len(body) == 414
+        if not (len(body) == 414):
+            raise AssertionError()
         refs = [sym.name or obj.sections[sym['st_shndx']].name for _, _, sym, _ in fn[2]]
-        assert not any('has_next_key' in n for n in refs)
-        assert any('peek_error' in n for n in refs)
+        if not (not any('has_next_key' in n for n in refs)):
+            raise AssertionError()
+        if not (any('peek_error' in n for n in refs)):
+            raise AssertionError()
         print('single key control', len(body), digest(body), 'no call to has_next_key')
         return
-    assert len(body) == frame['end'] - A == 188
+    if not (len(body) == frame['end'] - A == 188):
+        raise AssertionError()
     code = t.read(A, len(body))
     fields = census.rows_for(fn)
-    assert not census.operand_check(t, obj, fn, A)[1]
+    if not (not census.operand_check(t, obj, fn, A)[1]):
+        raise AssertionError()
     bind(t, code, fields)
     metrics = census.byte_progress.compare(body, code, fields)
-    assert metrics['relocation_qualified']
+    if not (metrics['relocation_qualified']):
+        raise AssertionError()
     helper_sizes, names = {}, []
     for r, (_, kind, sym, _), (_, slot, dest) in zip(fields, fn[2], FIELDS, strict=True):
-        assert body[r['offset']:r['offset']+4] == bytes(4)
+        if not (body[r['offset']:r['offset']+4] == bytes(4)):
+            raise AssertionError()
         r.pop('symbol')
         if kind == 2:
             location(t, *definitions[sym.name], older)
@@ -189,7 +226,8 @@ def compare(t, frame, directory, control=False, older=False):
     names = census.demangle(names)
     for role, name in zip(('has_next_key', 'parse_str', 'NaiveDateVisitor', 'Location', 'add_overflow'),
                           names, strict=True):
-        assert role in name, name
+        if not (role in name):
+            raise AssertionError(name)
     print(hex(SITE), 'calls', hex(A), len(body), metrics['raw_equal_bytes'],
           metrics['equal_non_relocation_bytes'], names, helper_sizes)
     for path in sorted((directory / 'x86_64-unknown-linux-gnu/release/deps').glob('row_reads-*.chrono-*.o')):
@@ -203,7 +241,8 @@ def compare(t, frame, directory, control=False, older=False):
                for f in census.Obj(path).funcs if f[0] == parse]
     address = FIELDS[1][2]
     original = t.read(address, t.fde[address] - address)
-    assert (len(parsed), len(original)) == (1069, 619)
+    if not ((len(parsed), len(original)) == (1069, 619)):
+        raise AssertionError()
     print('parse_str extent mismatch', len(parsed), digest(parsed), len(original), digest(original))
     helpers(t, obj, fn, functions, definitions)
     cfi(t, frame, obj, fn)
@@ -217,13 +256,16 @@ def compare(t, frame, directory, control=False, older=False):
             except AssertionError:
                 continue
             raise AssertionError(i)
-    assert not census.byte_progress.compare(body, t.read(A+1, len(body)), fields)['relocation_qualified']
+    if not (not census.byte_progress.compare(body, t.read(A+1, len(body)), fields)['relocation_qualified']):
+        raise AssertionError()
     for idx, other in [(2, 0x472e8c0), (3, 0x6479d30)]:
-        assert other in t.fde or other in t.rel
+        if not (other in t.fde or other in t.rel):
+            raise AssertionError()
         changed = bytearray(code)
         pos = fields[idx]['offset']
         struct.pack_into('<i', changed, pos, other - A - pos - 4)
-        assert census.byte_progress.compare(body, changed, fields)['relocation_qualified']
+        if not (census.byte_progress.compare(body, changed, fields)['relocation_qualified']):
+            raise AssertionError()
         try:
             bind(t, changed, fields)
         except AssertionError:
@@ -245,26 +287,31 @@ if __name__ == '__main__':
     parser.add_argument('--control', required=True, type=Path)
     parser.add_argument('--older', type=Path)
     args = parser.parse_args()
-    assert args.dirs[0].resolve() != args.dirs[1].resolve()
+    if not (args.dirs[0].resolve() != args.dirs[1].resolve()):
+        raise AssertionError()
     t = census.Target()
     print('node115', digest(t.raw))
     edges(t)
     cies, frames = eh_frame_records(t.raw)
     frame, = [f for f in frames if f['start'] == A]
-    assert cies[frame['cie']]['augmentation'] == 'zR'
+    if not (cies[frame['cie']]['augmentation'] == 'zR'):
+        raise AssertionError()
     compare(t, frame, args.control, control=True)
     first, second = [compare(t, frame, d) for d in args.dirs]
-    assert first == second
+    if not (first == second):
+        raise AssertionError()
     if args.older:
         print('serde_json 1.0.140 control')
-        assert compare(t, frame, args.older, older=True) == first
+        if not (compare(t, frame, args.older, older=True) == first):
+            raise AssertionError()
     body, row = first
     doc = dict(target_sha256=census.SHA, windows_total=1, bytes_total=len(body),
                raw_equal_bytes=row['raw_equal_bytes'], windows=[row])
     for name, data in [('bodies.bin', body), ('census.json', json.dumps(doc, indent=2).encode()+b'\n')]:
         if args.write:
             (HERE / name).write_bytes(data)
-        assert (HERE / name).read_bytes() == data
+        if not ((HERE / name).read_bytes() == data):
+            raise AssertionError()
         print(name, digest(data))
     census.HERE = HERE
     census.verify()
