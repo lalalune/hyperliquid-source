@@ -38,7 +38,7 @@ class P19JsonEntry(unittest.TestCase):
             self.census.verify()
 
     def test_registry_rows(self):
-        shard = json.loads((ROOT / self.census.SHARD).read_text())["windows"]
+        shard = json.loads((ROOT / self.census.SHARD).read_text(encoding='utf-8'))["windows"]
         self.assertEqual([(w["start"], w["end"], w["target_body_sha256"]) for w in shard],
                          [(r["start"], r["end"], r["target_body_sha256"]) for r in self.rows])
         self.assertTrue(all(w["dependency"] == "vendored-crates" for w in shard))
@@ -59,7 +59,7 @@ class P19JsonEntry(unittest.TestCase):
         self.assertTrue(all(r["crate"] in ("rmp_serde", "serde_core") for r in self.rows))
 
     def test_manifest(self):
-        listed = dict(reversed(x.split("  ", 1)) for x in (PACKET / "MANIFEST.sha256").read_text().splitlines())
+        listed = dict(reversed(x.split("  ", 1)) for x in (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines())
         files = [p for p in PACKET.rglob("*") if p.is_file() and "__pycache__" not in p.parts and p.name != "MANIFEST.sha256"]
         self.assertEqual(set(listed), set(p.relative_to(PACKET).as_posix() for p in files))
         for name, value in listed.items():
