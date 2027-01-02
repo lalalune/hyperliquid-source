@@ -24,7 +24,7 @@ EXPECTED = {
 
 class TestActionWire4ed115(unittest.TestCase):
     def test_manifest(self):
-        for line in (HERE / 'MANIFEST.sha256').read_text().splitlines():
+        for line in (HERE / 'MANIFEST.sha256').read_text(encoding='utf-8').splitlines():
             expected, file = line.split('  ', 1)
             self.assertEqual(hashlib.sha256((HERE / file).read_bytes()).hexdigest(), expected, file)
 
@@ -66,7 +66,7 @@ class TestActionWire4ed115(unittest.TestCase):
         replay = subprocess.run([sys.executable, '-B', str(HERE / 'verify.py')], cwd=ROOT,
                                 capture_output=True, text=True)
         self.assertEqual(replay.returncode, 0, replay.stderr)
-        self.assertTrue((HERE / 'offline.log').read_text().endswith(replay.stdout))
+        self.assertTrue((HERE / 'offline.log').read_text(encoding='utf-8').endswith(replay.stdout))
         self.assertEqual(replay.stdout.count('CFI and LSDA agree'), 7)
 
 
