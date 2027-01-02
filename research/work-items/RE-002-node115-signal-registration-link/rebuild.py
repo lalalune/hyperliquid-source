@@ -55,7 +55,7 @@ def load(args, tmp):
         for n in range(count):
             suffix = str(n).zfill(2 if count == 16 else 1)
             u = "hook-"+prefix+"-"+suffix
-            path, = d.glob(f"hookprobe-*.{prefix}-*-cgu.{suffix}.rcgu.o.rcgu.o")
+            path, = sorted(d.glob(f"hookprobe-*.{prefix}-*-cgu.{suffix}.rcgu.o.rcgu.o"))
             o = e.objects[u] = db.Object(path.read_bytes())
             for s, _, i, v in o.syms:
                 if 0 < i < len(o.names) and s:
