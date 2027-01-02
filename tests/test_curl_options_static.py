@@ -34,7 +34,7 @@ class CurlOptionsTests(unittest.TestCase):
         self.assertEqual((len(self.report['owners']),sum(x['bytes'] for x in self.report['owners']),sum(x['instructions'] for x in self.report['owners'])),(8,4342,910))
         with tempfile.TemporaryDirectory() as directory:
             out=Path(directory);subject.generate(subject.TARGET,out)
-            for p in out.iterdir():self.assertEqual(p.read_bytes(),(subject.PACKET/p.name).read_bytes(),p.name)
+            for p in sorted(out.iterdir()):self.assertEqual(p.read_bytes(),(subject.PACKET/p.name).read_bytes(),p.name)
 
     def test_actual_overlapping_literal_and_numeric_counterfactual_all_four(self):
         for start in subject.BUILDERS:
