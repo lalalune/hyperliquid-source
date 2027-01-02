@@ -114,7 +114,7 @@ def main(names):
                        cwd=HERE/'probe', check=True)
         ext = ['--extern', 'hl_qtys=%s' % (tmp/'q/libhl_qtys.rlib')]
         for n in ('indexmap', 'node115_base', 'node115_assets', 'node115_fees'):
-            libs = glob.glob(str(deps/('lib%s-*.rlib' % n)))
+            libs = sorted(glob.glob(str(deps/('lib%s-*.rlib' % n))))
             assert len(libs) == 1, libs
             ext += ['--extern', '%s=%s' % (n, libs[0])]
         node = node_bytes(LO, HI-LO)
@@ -149,4 +149,4 @@ def main(names):
 
 
 if __name__ == '__main__':
-    main(sys.argv[1:] or sorted(p.stem for p in (HERE/'probe/variants').glob('*.rs')))
+    main(sys.argv[1:] or sorted(p.stem for p in sorted((HERE/'probe/variants').glob('*.rs'))))
