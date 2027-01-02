@@ -8,6 +8,13 @@ import sys
 
 import capstone
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 sys.path.insert(0, 'research/work-items/RE-001-node115-foundation-json-time')
 from replay import census as c, eh_frame_records, rebuild, unwind
 
@@ -382,7 +389,7 @@ def main():
         assert (site, 5, 'call', hex(START)) in md.disasm_lite(target.body(a), a)
         print(hex(a), hex(site), 'calls', hex(START))
     frame_map = {f['start']: f for f in frames if f['start'] in [STAGE, READ, RELEASE, START, 0x2aaf700]}
-    assert all(cies[f['cie']]['personality_slot'] == 0x64efa28 for f in frame_map.values())
+    assert _strict_all(cies[f['cie']]['personality_slot'] == 0x64efa28 for f in frame_map.values())
     first, second = [bundle(t, target, frame_map, p) for p in args.dirs[:2]]
     assert first == second
     negative = extract(args.dirs[2])[1]
