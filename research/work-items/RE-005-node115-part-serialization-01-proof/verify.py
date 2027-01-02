@@ -100,6 +100,8 @@ with target.open("rb") as f:
 
 cases = {}
 def case(data, result, charge, limit=None, left=1):
+    if isinstance(left, bool) or not 0 <= left <= len(data):
+        raise ValueError("case left out of data: %r" % (left,))
     key = f"{charge if limit is None else limit} {data.hex()}"
     assert key not in cases
     cases[key] = f"{result} {len(data)-left} {charge}"
