@@ -12,7 +12,7 @@ import capstone as cs
 
 sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent
-ap = ArgumentParser(description=__doc__)
+ap = ArgumentParser(description=__doc__, allow_abbrev=False)
 ap.add_argument('--root', type=Path, default=HERE.parents[2])
 ap.add_argument('--export', type=Path, help='write a fresh comparison to another directory')
 ap.add_argument('--propose', type=Path, help='write replacements without modifying any registries')
