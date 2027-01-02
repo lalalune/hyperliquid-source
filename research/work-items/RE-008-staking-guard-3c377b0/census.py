@@ -119,7 +119,7 @@ def build(source):
     with tempfile.TemporaryDirectory(dir=ROOT / 'work') as tmp:
         Path(tmp, 'probe.rs').write_bytes(source)
         subprocess.run(FLAGS, cwd=tmp, check=True)
-        for path in Path(tmp).glob('lib.probe.*.rcgu.o'):
+        for path in sorted(Path(tmp).glob('lib.probe.*.rcgu.o')):
             obj = ELFFile(io.BytesIO(path.read_bytes()))
             for sym in obj.get_section_by_name('.symtab').iter_symbols():
                 if not sym['st_size'] or sym['st_info'].type != 'STT_FUNC':
