@@ -24,7 +24,7 @@ CRATE = 'peer_counts'
 def rebuild():
     import glob, subprocess
     t = Path(os.environ['PROFILED_TARGET'])
-    for x in glob.glob(str(t / 'release/deps' / (CRATE + '*'))):
+    for x in sorted(glob.glob(str(t / 'release/deps' / (CRATE + '*')))):
         os.remove(x)
     subprocess.run(['cargo', '+1.95.0', 'rustc', '--release', '--offline', '--locked', '--manifest-path',
                     str(HERE / 'harness/Cargo.toml'), '--target-dir', str(t), '-j4', '--', '-Csave-temps',
