@@ -28,7 +28,7 @@ class BTreeLayoutCensus115Tests(unittest.TestCase):
     def setUpClass(cls):
         cls.node = NODE.read_bytes()
         cls.secs = sections(cls.node)
-        cls.census = json.loads((PACKET / 'census.json').read_text())
+        cls.census = json.loads((PACKET / 'census.json').read_text(encoding='utf-8'))
         cls.blob = (PACKET / 'bodies.bin').read_bytes()
         cls.registry = byte_progress.load_registry(ROOT)
 
@@ -40,7 +40,7 @@ class BTreeLayoutCensus115Tests(unittest.TestCase):
         raise AssertionError(f'unmapped {va:#x}')
 
     def test_manifest(self):
-        rows = [l.split('  ', 1) for l in (PACKET / 'MANIFEST.sha256').read_text().splitlines() if l.strip()]
+        rows = [l.split('  ', 1) for l in (PACKET / 'MANIFEST.sha256').read_text(encoding='utf-8').splitlines() if l.strip()]
         names = {r for _, r in rows}
         for required in ('README.md', 'census.py', 'census.json', 'bodies.bin', 'residual.py', 'residual.json',
                          'gen_harness.py', 'lib_template.rs', 'layouts.json', 'sibling-claims.json',
@@ -50,8 +50,8 @@ class BTreeLayoutCensus115Tests(unittest.TestCase):
             self.assertEqual(sha((PACKET / rel).read_bytes()), digest, rel)
 
     def test_generated_harness_is_current(self):
-        template = (PACKET / 'lib_template.rs').read_text()
-        lib = (PACKET / 'harness/lib_btl/src/lib.rs').read_text()
+        template = (PACKET / 'lib_template.rs').read_text(encoding='utf-8')
+        lib = (PACKET / 'harness/lib_btl/src/lib.rs').read_text(encoding='utf-8')
         head, tail = template.split('// CALLS')
         self.assertTrue(lib.startswith(head) and lib.endswith(tail))
 
@@ -198,7 +198,7 @@ class BTreeLayoutCensus115Tests(unittest.TestCase):
             self.assertEqual(labels[int(addr, 16)], name)
 
     def test_residual_classes_cover_scan(self):
-        res = json.loads((PACKET / 'residual.json').read_text())
+        res = json.loads((PACKET / 'residual.json').read_text(encoding='utf-8'))
         self.assertEqual(sum(c['fdes'] for c in res['classes'].values()), res['uncovered_library_location_fdes'])
         self.assertEqual(sum(c['bytes'] for c in res['classes'].values()), res['uncovered_library_location_bytes'])
         generic = res['classes']['sysroot-generic']
