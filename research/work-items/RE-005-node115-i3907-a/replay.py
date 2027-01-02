@@ -123,13 +123,13 @@ def check(d):
             print(*c,req,len(data),hashlib.sha256(data).hexdigest(),data[:12].hex())
         assert rust == target,(c,req,len(data),rust[0],len(rust[1]))
     print("exact matches",len(cases),"refused growth",sum(bool(t[0]) for t in expected))
-    (d/"check.rs").write_text((here/"check.rs").read_text())
-    source = (here/"row.rs").read_text()
+    (d/"check.rs").write_text((here/"check.rs").read_text(encoding="utf-8"), encoding="utf-8")
+    source = (here/"row.rs").read_text(encoding="utf-8")
     for label,old,new in [
         ("extra-proof-marker","self.header.encode(e)?;","self.header.encode(e)?; e.write_u8(0)?;"),
         ("split-fixed","e.write_bytes(&self.fixed)?;","for byte in self.fixed { e.write_u8(byte)?; }")]:
         assert source.count(old)==1
-        (d/"row.rs").write_text(source.replace(old,new))
+        (d/"row.rs").write_text(source.replace(old,new), encoding="utf-8")
         build(d,d/"check.rs",exe)
         bad = [c for c,a,b in zip(cases,expected,run(exe,cases),strict=True) if a!=b]
         assert bad
