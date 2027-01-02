@@ -58,6 +58,7 @@ def fde_parts(sec, at):
     """(program, augmentation data offset, augmentation length, augmentation) of the FDE record at `at`."""
     n, cie = struct.unpack_from('<II', sec, at)
     c = at + 4 - cie
+    need(0 <= c and at + 4 + n <= len(sec), "FDE extent")
     aug = sec[c + 9:sec.index(0, c + 9)].decode()
     ln, i = uleb(sec, at + 16)
     return sec[i + ln:at + 4 + n].rstrip(b'\0'), i, ln, aug
