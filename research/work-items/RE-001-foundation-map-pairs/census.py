@@ -171,7 +171,7 @@ def unwind(obj, name, sym, code, start, image, frames, expected):
 def check_trees(first, second, image, elf, frames, relative):
     """ThinLTO builds of the same map types, witnesses only."""
     def object_data(root):
-        path, = (root/"trees").glob("testmaps.testmaps.*-cgu.0.rcgu.o")
+        path, = sorted((root/"trees").glob("testmaps.testmaps.*-cgu.0.rcgu.o"))
         return path.read_bytes()
 
     data = object_data(first)
