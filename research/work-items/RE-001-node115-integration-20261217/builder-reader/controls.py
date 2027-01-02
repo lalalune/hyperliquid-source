@@ -23,7 +23,8 @@ with tempfile.TemporaryDirectory(dir="src") as copy:
         ("tree_value", "word(node, 8 + i * 8)", "word(node, i * 8)"),
         ("restored", "word(row, 24)", "word(row, 24)"),
     ):
-        assert original.count(before) == 1
+        if not (original.count(before) == 1):
+            raise AssertionError()
         file.write_text(original.replace(before, after))
         p = subprocess.run(cmd, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         print(tag, "exit", p.returncode)
@@ -31,6 +32,8 @@ with tempfile.TemporaryDirectory(dir="src") as copy:
             if any(s in line for s in ("left:", "right:", "Err(", "test result:", "pages=")):
                 print(line)
         if tag == "restored":
-            assert p.returncode == 0 and "byte_matches=266" in p.stdout, p.stdout
+            if not (p.returncode == 0 and "byte_matches=266" in p.stdout):
+                raise AssertionError(p.stdout)
         else:
-            assert p.returncode == 101 and "test decoded_reader_queries ... FAILED" in p.stdout, p.stdout
+            if not (p.returncode == 101 and "test decoded_reader_queries ... FAILED" in p.stdout):
+                raise AssertionError(p.stdout)
