@@ -22,7 +22,7 @@ from replaced_rows import ReplacedRows  # noqa: E402
 class TestAgyBridgeBatch1(unittest.TestCase):
     def test_manifest_sha256(self) -> None:
         manifest = PACKET / "MANIFEST.sha256"
-        lines = [ln.strip() for ln in manifest.read_text().splitlines() if ln.strip()]
+        lines = [ln.strip() for ln in manifest.read_text(encoding='utf-8').splitlines() if ln.strip()]
         self.assertGreaterEqual(len(lines), 9)
         for ln in lines:
             digest, rel = ln.split("  ", 1)
@@ -41,7 +41,7 @@ class TestAgyBridgeBatch1(unittest.TestCase):
 
     def test_registry_and_byte_progress_compare(self) -> None:
         reg = byte_progress.load_registry(ROOT)
-        shard_data = json.loads(SHARD.read_text())
+        shard_data = json.loads(SHARD.read_text(encoding='utf-8'))
         self.assertEqual(len(shard_data["windows"]), 2)
 
         # Verify evidence_sha256 pins in byte-windows.json
@@ -68,7 +68,7 @@ class TestAgyBridgeBatch1(unittest.TestCase):
         strtab = hl[shs[e_shstrndx][4] : shs[e_shstrndx][4] + shs[e_shstrndx][5]]
         text = next(s for s in shs if strtab[s[0] : strtab.index(0, s[0])] == b".text")
         bodies = (PACKET / "bodies.bin").read_bytes()
-        records = json.loads((PACKET / "records.json").read_text())
+        records = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))
 
         # A later packet may have filled the fields; the row it replaced must be the one of this packet.
         chain = ReplacedRows(ROOT, reg)
