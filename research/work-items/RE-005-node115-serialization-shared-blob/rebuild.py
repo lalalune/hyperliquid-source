@@ -39,7 +39,7 @@ def allocator(cache):
                     '--offline', '--locked', '-j', '3'], check=True, cwd=ROOT,
                    env=dict(os.environ, CARGO_TARGET_DIR=str(cache), RUSTFLAGS='-C save-temps'))
     deps = cache / TRIPLE / 'release/deps'
-    lib, = deps.glob('libtikv_jemallocator-*.rlib')
+    lib, = sorted(deps.glob('libtikv_jemallocator-*.rlib'))
     return lib
 
 
