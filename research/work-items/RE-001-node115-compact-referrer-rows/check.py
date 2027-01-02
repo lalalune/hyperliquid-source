@@ -34,58 +34,75 @@ def inspect(left, right):
     read = tools[0]
     base["references"](data, tools, fs)
     state = fs.range_of(0x3c1450c)["start"]
-    assert read(0x3c1450c, 7) == b"\x48\x8d\x35"+struct.pack("<i",0x7b9cba-0x3c14513)
-    assert read(0x7b9cba, 15) == b"referrer_states"
-    assert read(0x3c1452a, 7) == bytes.fromhex("498db7d0080000")
+    if not (read(0x3c1450c, 7) == b"\x48\x8d\x35"+struct.pack("<i",0x7b9cba-0x3c14513)):
+        raise AssertionError()
+    if not (read(0x7b9cba, 15) == b"referrer_states"):
+        raise AssertionError()
+    if not (read(0x3c1452a, 7) == bytes.fromhex("498db7d0080000")):
+        raise AssertionError()
     parent = 0x414f2d0
     edges = [(state, 0x3c145c5, parent), (0x4191f60, 0x4192308, 0x3c1f260),
              (0x4191f60, 0x419219e, 0x41bcd10), (0x41bcd10, 0x41bce48, 0x3c1f100)]
     edges.extend((parent, site, a) for a, _, site, _ in ROWS)
     for caller, site, dest in edges:
-        assert (site, dest) in base["calls"](img, fs, caller)
+        if not ((site, dest) in base["calls"](img, fs, caller)):
+            raise AssertionError()
     with (ITEMS/"RE-001-node115-fde-residual-ledger-s3/residual.tsv").open() as src:
         scope = {r[0]: r[1:] for r in csv.reader(src, delimiter="\t") if not r[-1]}
     candidates = base["extract"](left)
     repeat = base["extract"](right)
     for _, length, _, _ in ROWS:
         x, y = candidates[length], repeat[length]
-        assert x[:2] == y[:2] and x[3:] == y[3:]
+        if not (x[:2] == y[:2] and x[3:] == y[3:]):
+            raise AssertionError()
         for f, g in zip(x[2], y[2], strict=True):
             def stable(field):
                 return dict(field, symbol=re.sub(r"\.llvm\.[0-9]+$", "", field["symbol"]))
-            assert stable(f) == stable(g)
+            if not (stable(f) == stable(g)):
+                raise AssertionError()
     control = base["extract"](left+"-old")
-    assert control == base["extract"](right+"-old")
+    if not (control == base["extract"](right+"-old")):
+        raise AssertionError()
     # Parameterize the original checker with the destinations for this placement.
     bind = base["bind"]
     bind.__globals__.update(KEYS=KEYS, EDGE=EDGE)
     blob, records = b"", []
     for i, (va, size, site, changed) in enumerate(ROWS):
         frame = fs.range_of(va)
-        assert scope[hex(va)][:2] == [hex(va+size), str(size)]
-        assert frame["start"] == va and frame["end"] == va+size
+        if not (scope[hex(va)][:2] == [hex(va+size), str(size)]):
+            raise AssertionError()
+        if not (frame["start"] == va and frame["end"] == va+size):
+            raise AssertionError()
         sym, body, fields, obj, cie, lsda = candidates[size]
-        assert len(body) == size and "10Serializer"+("I" if i == 0 else "QI")+"NtNt" in sym
+        if not (len(body) == size and "10Serializer"+("I" if i == 0 else "QI")+"NtNt" in sym):
+            raise AssertionError()
         raw = read(va, size)
         bound = bind(fields, i, fs, read)
-        assert base["calls"](img, fs, va) == [(va+f["offset"]-1, f["symbol_va"]) for f in bound if f["kind"] == 4]
+        if not (base["calls"](img, fs, va) == [(va+f["offset"]-1, f["symbol_va"]) for f in bound if f["kind"] == 4]):
+            raise AssertionError()
         mask = [{k:f[k] for k in ("offset","width","kind","addend","label")} for f in bound]
         stats = pretty.compare(body, raw, mask)
-        assert stats["relocation_qualified"]
+        if not (stats["relocation_qualified"]):
+            raise AssertionError()
         old = control[size][1]
-        assert [x["offset"] for x in control[size][2]] == [x["offset"] for x in fields]
+        if not ([x["offset"] for x in control[size][2]] == [x["offset"] for x in fields]):
+            raise AssertionError()
         negative = pretty.compare(old, raw, mask)
-        assert negative["non_relocation_difference_offsets"] == [changed, changed+1]
-        assert old[changed:changed+2] == b"\x01\x75" and body[changed:changed+2] == b"\x00\x74"
+        if not (negative["non_relocation_difference_offsets"] == [changed, changed+1]):
+            raise AssertionError()
+        if not (old[changed:changed+2] == b"\x01\x75" and body[changed:changed+2] == b"\x00\x74"):
+            raise AssertionError()
         placed = bytearray(body)
         for field in bound:
             pos = field["offset"]
             struct.pack_into("<i", placed, pos, field["symbol_va"]-va-pos-4)
-        assert placed == raw
+        if not (placed == raw):
+            raise AssertionError()
         for j in range(size):
             bad = bytearray(raw)
             bad[j] ^= 1
-            assert bad != placed
+            if not (bad != placed):
+                raise AssertionError()
         unwind = base["unwind"](frame, obj, cie, lsda, tools)
         records.append(dict(start=va, end=va+size, symbol=sym, source_offset=len(blob),
                             source_body_sha256=digest(body), target_body_sha256=digest(raw),
@@ -97,7 +114,8 @@ def inspect(left, right):
 
 
 def register(doc, blob, report):
-    assert HERE.parent == ITEMS
+    if not (HERE.parent == ITEMS):
+        raise AssertionError()
     src, ev = str(HERE/"bodies.bin"), str(HERE/"comparison.json")
     windows = []
     existing = load()["windows"]
@@ -106,7 +124,8 @@ def register(doc, blob, report):
         key = f"node115-fees-compact-referrer-{a:x}"
         for w in existing:
             if w["target"] == "node115" and w["start"] < r["end"] and w["end"] > a:
-                assert w["id"] == key
+                if not (w["id"] == key):
+                    raise AssertionError()
         label = "referrer_states row MessagePack into "+("borrowed Vec" if i else "owned Vec")
         windows.append(dict(id=key, component="fees", target="node115",
                             start=a, end=r["end"], evidence=ev, label=label,
@@ -121,14 +140,17 @@ def register(doc, blob, report):
 
 
 if __name__ == "__main__":
-    assert __debug__ and sys.argv[3:] in ([], ["--write"], ["--register"])
-    assert sys.argv[1] != sys.argv[2]
+    if not (__debug__ and sys.argv[3:] in ([], ["--write"], ["--register"])):
+        raise AssertionError()
+    if not (sys.argv[1] != sys.argv[2]):
+        raise AssertionError()
     blob, doc = inspect(*sys.argv[1:3])
     report = (json.dumps(doc, indent=1)+"\n").encode()
     for name, content in [("bodies.bin", blob), ("comparison.json", report)]:
         if sys.argv[3:] == ["--write"]:
             (HERE/name).write_bytes(content)
-        assert (HERE/name).read_bytes() == content
+        if not ((HERE/name).read_bytes() == content):
+            raise AssertionError()
         print(name, digest(content))
     print("Linux x86-64 #115", doc["target_sha256"])
     for r in doc["records"]:
