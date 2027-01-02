@@ -155,7 +155,10 @@ def portable(node):
     raw, nested = bytes.fromhex(node[0]), node[1]
     if len(raw) != 24 or len(nested) != 1 or nested[0][0] != 0 or not nested[0][1]:
         return node
-    path = bytes.fromhex(nested[0][1][0])[:struct.unpack_from("<Q", raw, 8)[0]].decode("latin-1")
+    stored = bytes.fromhex(nested[0][1][0])
+    if struct.unpack_from("<Q", raw, 8)[0] > len(stored):
+        return node
+    path = stored[:struct.unpack_from("<Q", raw, 8)[0]].decode("latin-1")
     if not path.endswith(".rs") or "/src/" not in path:
         return node
     cut = path.rindex("/src/")
