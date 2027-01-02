@@ -7,7 +7,8 @@ import capstone as cs
 node = Path('artifacts/node/115/hl-node')
 elf = node.read_bytes()
 digest = sha256(elf).hexdigest()
-assert __debug__ and digest == 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
+if not (__debug__ and digest == 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'):
+    raise AssertionError()
 print('RE-012 #3921 Linux x86-64 #115', digest, sys.version.split()[0], cs.__version__)
 print(run(['rustc','+1.95.0','-Vv'],text=True))
 print(run(['readelf','--version'],text=True).splitlines()[0])
@@ -26,15 +27,18 @@ for a,b in [(base,end),(0x5a5b1e0,0x5a5b241),(0x4ef9360,0x4ef93fc),(0x4ecece0,0x
     for i in md.disasm(raw,a):
         code[i.address]=i
         print(hex(i.address),i.bytes.hex(),(i.mnemonic+' '+i.op_str).strip())
-    assert i.address+i.size==b
+    if not (i.address+i.size==b):
+        raise AssertionError()
 
 def pointer(a):
     return a+int.from_bytes(elf[a:a+4],'little',signed=True)
 
-assert pointer(fde+8)==base and elf[fde+16]==4
+if not (pointer(fde+8)==base and elf[fde+16]==4):
+    raise AssertionError()
 lsda=pointer(fde+17)
 print('FDE',hex(fde),elf[fde:fde+64].hex(),'LSDA',hex(lsda),elf[lsda:lsda+80].hex())
-assert elf[lsda:lsda+5]==bytes.fromhex('ff9b4d0146')
+if not (elf[lsda:lsda+5]==bytes.fromhex('ff9b4d0146')):
+    raise AssertionError()
 data=iter(elf[lsda+5:lsda+75])
 def leb():
     x=next(data)
@@ -46,8 +50,10 @@ for _ in range(12):
     row=(base+start,base+start+n,base+pad if pad else 0,action)
     print('region',*(hex(x) for x in row))
     rows.append(row)
-    assert row[0] in code and row[1] in [end,*code] and (not pad or row[2] in code)
-assert not list(data)
+    if not (row[0] in code and row[1] in [end,*code] and (not pad or row[2] in code)):
+        raise AssertionError()
+if not (not list(data)):
+    raise AssertionError()
 rels=run(['readelf','-rW',node],text=True).splitlines()
 slots={}
 for address,value in [(0x64e7130,base),(0x64df4a0,0x635de30),(0x64e1088,0x15516f0),
@@ -60,30 +66,38 @@ def target(i):
     op=i.operands[0]
     if op.type==2:
         return op.imm
-    assert i.reg_name(op.mem.base)=='rip'
+    if not (i.reg_name(op.mem.base)=='rip'):
+        raise AssertionError()
     return slots[i.address+i.size+op.mem.disp]
 
 empty=elf[0x649d610-0x2000:0x649d630-0x2000]
 print("empty table",empty.hex())
-assert empty==bytes(32)
+if not (empty==bytes(32)):
+    raise AssertionError()
 empty_rels=[s for s in rels if s.startswith(('000000000649d61','000000000649d62'))]
 print(*empty_rels)
-assert len(empty_rels)==1 and empty_rels[0].endswith(' 450150')
-assert target(code[0x4ecee37])==target(code[0x4ecee44])==0x1681da0
+if not (len(empty_rels)==1 and empty_rels[0].endswith(' 450150')):
+    raise AssertionError()
+if not (target(code[0x4ecee37])==target(code[0x4ecee44])==0x1681da0):
+    raise AssertionError()
 for va,lo,hi in [(0x2aef329,0x2aeaef0,0x2af0654),(0x2cba2b7,0x2cb6500,0x2cbbbdf)]:
     row, = [l for l in frames if f'pc={lo:016x}..{hi:016x}' in l]
     print(row)
     seq=list(md.disasm(elf[va-4096:va-4096+24],va))
-    assert [i.mnemonic for i in seq]==['lock dec','jne','lea','call']
-    assert seq[2].op_str=='rdi, [rsp + 0x2f30]' and target(seq[3])==base
+    if not ([i.mnemonic for i in seq]==['lock dec','jne','lea','call']):
+        raise AssertionError()
+    if not (seq[2].op_str=='rdi, [rsp + 0x2f30]' and target(seq[3])==base):
+        raise AssertionError()
     for i in seq:
         print(hex(i.address),i.bytes.hex(),i.mnemonic,i.op_str)
 for lo,hi,pad,action in rows:
     if action:
-        assert action==1 and target(code[pad])==0x1680cab
+        if not (action==1 and target(code[pad])==0x1680cab):
+            raise AssertionError()
     elif pad:
         calls=[i for a,i in code.items() if lo<=a<hi and i.mnemonic=='call']
-        assert len(calls)==1
+        if not (len(calls)==1):
+            raise AssertionError()
         print('cleanup edge',hex(calls[0].address),hex(target(calls[0])),hex(pad))
 
 # Branch conditions for synthetic owners with optional mask 3 and label length 28.
@@ -114,13 +128,15 @@ def project(mask,mode,fault):
         if op=='lea' and i.op_str.startswith(('rdi,','r15,')):
             arg=i.operands[1].mem.disp
         if op=='lock dec':
-            assert i.op_str=='qword ptr [rbx + 8]'
+            if not (i.op_str=='qword ptr [rbx + 8]'):
+                raise AssertionError()
             events.append(f'weak{weak-1}')
         if op in ('je','jne','ja'):
             if edges[a]:
                 pc=target(i)
         elif op=='ret':
-            assert not failed
+            if not (not failed):
+                raise AssertionError()
             break
         elif op in ('call','jmp'):
             dest=target(i)
@@ -128,7 +144,8 @@ def project(mask,mode,fault):
                 pc=dest
                 continue
             if dest==0x63f0a50:
-                assert failed
+                if not (failed):
+                    raise AssertionError()
                 break
             if dest==0x635de30:
                 if a==0x5a8bf21:
@@ -138,31 +155,39 @@ def project(mask,mode,fault):
                 elif a==0x5a8bfa7:
                     events.append('aux')
                 else:
-                    assert a in (0x5a8bfea,0x5a8c0ce)
+                    if not (a in (0x5a8bfea,0x5a8c0ce)):
+                        raise AssertionError()
                     events.append('free')
                     if op=='jmp':
                         break
                 continue
             if dest==0x4ef9360:
-                assert failed and arg==0x6c0
+                if not (failed and arg==0x6c0):
+                    raise AssertionError()
                 if mask>MAX-17:
-                    assert mask!=MAX and target(code[0x4ecedac])==0x4ecee3d
+                    if not (mask!=MAX and target(code[0x4ecedac])==0x4ecee3d):
+                        raise AssertionError()
                     events.append('recover')
                     continue
-                assert target(code[0x4ef93c0])==0x635de30
-                assert target(code[0x4ef93cf])==target(code[0x4ef93e9])==0x1681da0
+                if not (target(code[0x4ef93c0])==0x635de30):
+                    raise AssertionError()
+                if not (target(code[0x4ef93cf])==target(code[0x4ef93e9])==0x1681da0):
+                    raise AssertionError()
                 stride=code[0x5a8c03f].operands[1].imm
                 align=code[0x5a8c044].operands[1].imm
-                assert stride==align==16
+                if not (stride==align==16):
+                    raise AssertionError()
                 rounded=(((mask+1)*stride + align-1) & -align) & MAX
                 recovered=(mask+rounded+17)&MAX
-                assert rounded==span and recovered==size
+                if not (rounded==span and recovered==size):
+                    raise AssertionError()
                 events.append('recover')
                 if mask and recovered:
                     events.append(f'table{recovered:x}')
                 continue
             if dest==0x5a5b1e0:
-                assert arg==0x38 and failed and target(code[0x5a5b23c])==0x5a4d200
+                if not (arg==0x38 and failed and target(code[0x5a5b23c])==0x5a4d200):
+                    raise AssertionError()
                 if active:
                     events.extend(['aux','call40'])
                 continue
@@ -170,20 +195,25 @@ def project(mask,mode,fault):
                 events.append('count' if mask==MAX else 'size')
             else:
                 if dest==0x5a39fb0:
-                    assert arg in (0x168,0x410)
+                    if not (arg in (0x168,0x410)):
+                        raise AssertionError()
                 else:
-                    assert offsets[dest]==arg
+                    if not (offsets[dest]==arg):
+                        raise AssertionError()
                 events.append(f'call{arg:x}')
                 if arg==0x6c0 and mask>MAX-17:
                     events.append('row-size')
                 elif fault!=arg:
                     continue
-            assert not failed
+            if not (not failed):
+                raise AssertionError()
             failed=True
             (pc,action),=[(p,t) for l,h,p,t in rows if l<=a<h]
-            assert pc and not action
+            if not (pc and not action):
+                raise AssertionError()
         else:
-            assert op!='ud2'
+            if not (op!='ud2'):
+                raise AssertionError()
     else:
         raise AssertionError('no exit')
     return f'{mask:x} {mode} {fault:x} '+','.join(events)+(' resume' if failed else ' return')
@@ -199,9 +229,11 @@ print('expected',len(expected),'resume',sum(x.endswith('resume') for x in expect
 for name in ['debug','release','reverse','weak','recovery']:
     output=run(['work/mi-shared-drop/'+name])
     actual=output.decode().splitlines()
-    assert len(actual)==len(expected)
+    if not (len(actual)==len(expected)):
+        raise AssertionError()
     diff=[(x,y) for x,y in zip(expected,actual) if x!=y]
     print(name,len(actual),sha256(output).hexdigest(),'differences',len(diff),diff[:1])
     if name=='debug':
         print(*actual,sep='\n')
-    assert len(diff)==dict(debug=0,release=0,reverse=248,weak=248,recovery=40)[name]
+    if not (len(diff)==dict(debug=0,release=0,reverse=248,weak=248,recovery=40)[name]):
+        raise AssertionError()
