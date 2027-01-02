@@ -6,6 +6,16 @@ from elftools.elf.elffile import ELFFile
 P=Path(__file__).resolve().parent;R=P.parents[2]
 sys.path.insert(0,str(R/'tools'))
 from fde_extents import fde_extents
+
+def _strict_object_pairs_264_2334(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
 b=(R/'artifacts/node/115/hl-node').read_bytes();e=ELFFile(io.BytesIO(b))
 assert hashlib.sha256(b).hexdigest()=='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 def read(a,n):
@@ -27,8 +37,8 @@ for sec in e.iter_sections():
    if rel['r_offset'] in [0x64e4e70,0x64df508,0x6474550]:
     sy=e.get_section(sec['sh_link']).get_symbol(rel['r_info_sym']).name if rel['r_info_sym'] else ''
     relocs.append(dict(slot=rel['r_offset'],type=rel['r_info_type'],addend=rel['r_addend'],symbol=sy))
-w=json.load(open(R/'research/byte-windows.json'))
+w=json.load(open(R/'research/byte-windows.json'), object_pairs_hook=_strict_object_pairs_264_2334)
 subset=[v for v in w['windows'] if v['start']<=0x3b917f0<v['end']]
 chunks=[dict(va=0x3b917f0,hex=read(0x3b917f0,168).hex()),dict(va=0x44ec4e8,hex=read(0x44ec4e8,5).hex()),dict(va=0x3f13ab0,hex=read(0x3f13ab0,30).hex())]
-d=dict(target_sha256=hashlib.sha256(b).hexdigest(),ranges=ranges,chunks=chunks,dynamic_relocations=relocs,catalogue_subset=subset,seed_status=json.load(open(R/'research/catalogue/seed-candidates.json')),component=next(x for x in json.load(open(R/'research/components.json'))['components'] if x['id']=='fees'))
+d=dict(target_sha256=hashlib.sha256(b).hexdigest(),ranges=ranges,chunks=chunks,dynamic_relocations=relocs,catalogue_subset=subset,seed_status=json.load(open(R/'research/catalogue/seed-candidates.json'), object_pairs_hook=_strict_object_pairs_264_2334),component=next(x for x in json.load(open(R/'research/components.json'), object_pairs_hook=_strict_object_pairs_264_2334)['components'] if x['id']=='fees'))
 (P/'focused.json').write_text(json.dumps(d,indent=2)+'\n')
