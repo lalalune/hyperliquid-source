@@ -221,6 +221,8 @@ class Harness:
 
 
 def prefix(n):
+    if not 0 <= n < 1 << 64:
+        raise ValueError("prefix length out of range: %r" % (n,))
     if n < 251:
         return bytes([n])
     if n < 1 << 16:
