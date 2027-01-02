@@ -30,20 +30,20 @@ class AbciPcStockRmpTests(unittest.TestCase):
             for edit in edits:
                 doc = copy.deepcopy(self.doc)
                 edit(doc)
-                path.write_text(json.dumps(doc, indent=1) + "\n")
+                path.write_text(json.dumps(doc, indent=1) + "\n", encoding='utf-8')
                 with self.assertRaises(ValueError):
                     self.m["verify"]()
         finally:
             path.write_bytes(original)
 
     def test_build_uses_stock_rmp_serde(self):
-        build = (PACKET / "build.sh").read_text()
+        build = (PACKET / "build.sh").read_text(encoding='utf-8')
         self.assertIn("ff514bfd211e4cf9c7341fbface3735ceca4b7e46de9ff6df7ff92064d8eef83", build)
         self.assertNotIn("inline", build)
-        cargo = (PACKET / "Cargo.toml").read_text()
+        cargo = (PACKET / "Cargo.toml").read_text(encoding='utf-8')
         self.assertIn("path = \"../../../src/node-runtime/vendor/rmp-serde-1.3.0\"", cargo)
         self.assertIn("path = \"types\"", cargo)
-        log = (PACKET / "offline.log").read_text()
+        log = (PACKET / "offline.log").read_text(encoding='utf-8')
         self.assertIn("is_none 0x2bbb0b0 403 raw_equal 351 non-relocation differences 8", log)
         self.assertIn("same-crate 0x2bbb250 680 raw_equal 630 non-relocation differences 6", log)
         self.assertIn("identical", log)
