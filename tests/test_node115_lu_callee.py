@@ -17,7 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 BIN = ROOT / "artifacts/node/115/hl-node"
 PACKET = ROOT / "research/work-items/RE-001-node115-lu-callee"
-RECORDS = json.loads((PACKET / "records.json").read_text())
+RECORDS = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))
 DATA = BIN.read_bytes()
 
 
@@ -53,12 +53,12 @@ class TestCalleeEvidence(unittest.TestCase):
             self.assertEqual(len(raw), ex["bytes"])
             self.assertEqual(raw.hex(),
                              (PACKET / f"{ex['name']}.hex")
-                             .read_text().strip())
+                             .read_text(encoding='utf-8').strip())
             self.assertEqual(
                 [ln.strip() for ln in strict_lines(s, e)],
                 [ln.strip() for ln in
                  (PACKET / f"{ex['name']}.objdump.txt")
-                 .read_text().splitlines() if ln.strip()])
+                 .read_text(encoding='utf-8').splitlines() if ln.strip()])
 
     def test_tamper_control(self):
         # Flipping one exhibit byte must break the stored hex match.
@@ -68,7 +68,7 @@ class TestCalleeEvidence(unittest.TestCase):
         raw[0] ^= 0xFF
         self.assertNotEqual(
             bytes(raw).hex(),
-            (PACKET / f"{ex['name']}.hex").read_text().strip())
+            (PACKET / f"{ex['name']}.hex").read_text(encoding='utf-8').strip())
 
     def test_strict_counts(self):
         total = 0
