@@ -80,7 +80,7 @@ def main():
   entries=(P/'MANIFEST.sha256').read_text().splitlines()
   for line in entries:
    digest,name=line.split('  ',1);assert sha((P/name).read_bytes())==digest,name
-  assert {line.split('  ',1)[1] for line in entries}=={x.name for x in P.iterdir() if x.is_file() and x.name!='MANIFEST.sha256'}
+  assert {line.split('  ',1)[1] for line in entries}=={x.name for x in sorted(P.iterdir()) if x.is_file() and x.name!='MANIFEST.sha256'}
  target=ROOT/'artifacts/node/115/hl-node';data=target.read_bytes();assert sha(data)==SHA
  e=ELFFile(io.BytesIO(data))
  frames=run(['readelf','-W','--debug-dump=frames-interp',target]).stdout
