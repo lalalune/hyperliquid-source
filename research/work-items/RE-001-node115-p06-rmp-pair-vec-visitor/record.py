@@ -132,25 +132,25 @@ def variant(out, name, cargo_toml=None, drop=(), replace=None):
     shutil.rmtree(probe, ignore_errors=True)
     shutil.copytree(PROBE, probe)
     if cargo_toml:
-        (probe / 'Cargo.toml').write_text(cargo_toml)
+        (probe / 'Cargo.toml').write_text(cargo_toml, encoding="utf-8")
     lib, main = probe / 'l/src/lib.rs', probe / 'm/src/main.rs'
     for old, new in replace or ():
-        text = lib.read_text()
+        text = lib.read_text(encoding="utf-8")
         require(text.count(old) == 1, old)
-        lib.write_text(text.replace(old, new))
+        lib.write_text(text.replace(old, new), encoding="utf-8")
     for fn in drop:
-        text = lib.read_text()
+        text = lib.read_text(encoding="utf-8")
         start = text.index('\n\x23[inline(never)]\npub fn %s(' % fn)
         end = text.index('\n}\n', start) + 3
-        lib.write_text(text[:start] + text[end:])
-        main.write_text(main.read_text().replace('    std::hint::black_box(l::%s as *const ());\n' % fn, ''))
+        lib.write_text(text[:start] + text[end:], encoding="utf-8")
+        main.write_text(main.read_text(encoding="utf-8").replace('    std::hint::black_box(l::%s as *const ());\n' % fn, ''), encoding="utf-8")
     return probe
 
 
 def controls(out, target):
     """Each case is (label, variant arguments, expected): expected False must not qualify, None is recorded only."""
     rows = []
-    text = (PROBE / "Cargo.toml").read_text()
+    text = (PROBE / "Cargo.toml").read_text(encoding="utf-8")
     cases = []
     for units in (3, 4, 6, 8):
         new = re.sub(r"(\[profile.release.package.l\]\ncodegen-units = )\d+", r"\g<1>%d" % units, text)
