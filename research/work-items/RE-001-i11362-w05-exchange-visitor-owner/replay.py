@@ -10,7 +10,8 @@ sys.path.insert(0, str(ROOT / 'tools'))
 from foundation_lsda_call_site import parse_sections, walk_eh_frame
 SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 b = (ROOT / 'artifacts/node/115/hl-node').read_bytes()
-assert hashlib.sha256(b).hexdigest() == SHA
+if not (hashlib.sha256(b).hexdigest() == SHA):
+    raise AssertionError()
 secs = parse_sections(b)
 def at(va, n):
     for s in secs:
@@ -36,7 +37,8 @@ md = capstone.Cs(capstone.CS_ARCH_X86,capstone.CS_MODE_64); md.detail=True
 
 def insns(va):
     f=by[va]; code=at(va,f['range']); rows=list(md.disasm(code,va))
-    assert sum(i.size for i in rows)==len(code)
+    if not (sum(i.size for i in rows)==len(code)):
+        raise AssertionError()
     return rows
 
 def line(i): return [hex(i.address),i.bytes.hex(),i.mnemonic+' '+i.op_str]
@@ -95,11 +97,16 @@ res['additional_fdes']={hex(v):by[v] for v in selected if hex(v) not in res['fun
 res['field_dispatch']={'table_va':'0x4ac778','bytes':at(0x4ac778,240).hex(),
  'targets':[hex(0x4ac778+struct.unpack('<i',at(0x4ac778+4*i,4))[0]) for i in range(60)]}
 main_addresses={i.address for i in insns(0x1850600)}
-assert all(int(v,16) in main_addresses for v in res['field_dispatch']['targets'])
-assert res['field_dispatch']['targets'][0]=='0x1850c51'
-assert ptr(0x64e27b0)==0x347f020
-assert at(ptr(0x641f220),32)==b'struct Exchange with 59 elements'
-assert at(ptr(0x641f9b0),61)==b'/home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs'
+if not (all(int(v,16) in main_addresses for v in res['field_dispatch']['targets'])):
+    raise AssertionError()
+if not (res['field_dispatch']['targets'][0]=='0x1850c51'):
+    raise AssertionError()
+if not (ptr(0x64e27b0)==0x347f020):
+    raise AssertionError()
+if not (at(ptr(0x641f220),32)==b'struct Exchange with 59 elements'):
+    raise AssertionError()
+if not (at(ptr(0x641f9b0),61)==b'/home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs'):
+    raise AssertionError()
 res['owner_data']={
  'field_decoder_slot':{'va':'0x64e27b0','relative_addend':hex(ptr(0x64e27b0))},
  'expecting':{'record_va':'0x641f220','raw':at(0x641f220,16).hex(),'pointer':hex(ptr(0x641f220)), 'length':32,'text':at(ptr(0x641f220),32).decode()},
@@ -118,9 +125,11 @@ for va in (a0,a1):
   if any(o.type==x.X86_OP_MEM and o.mem.base==x.X86_REG_RIP for o in i.operands):
    code[off+i.disp_offset:off+i.disp_offset+i.disp_size]=bytes(i.disp_size)
  norm.append(bytes(code))
-assert norm[0]==norm[1]
+if not (norm[0]==norm[1]):
+    raise AssertionError()
 for i,j in zip(insns(a0),insns(a1)):
- assert i.address-a0==j.address-a1 and i.size==j.size
+ if not (i.address-a0==j.address-a1 and i.size==j.size):
+     raise AssertionError()
  if i.mnemonic=='call' and i.operands[0].type==x.X86_OP_IMM:
   pair_calls.append([hex(i.address-a0),hex(i.operands[0].imm),hex(j.operands[0].imm)])
  for oi,oj in zip(i.operands,j.operands):
@@ -157,13 +166,16 @@ for va,f in res['functions'].items():
 try: at(0,1)
 except ValueError: pass
 else: raise AssertionError('unallocated address accepted')
-assert hashlib.sha256(b[:64]+bytes([b[64]^1])+b[65:]).hexdigest()!=SHA
-assert 0x1850601 not in by
+if not (hashlib.sha256(b[:64]+bytes([b[64]^1])+b[65:]).hexdigest()!=SHA):
+    raise AssertionError()
+if not (0x1850601 not in by):
+    raise AssertionError()
 res['controls']=['unallocated VA zero rejected','one-byte digest corruption rejected','entry+1 is not an FDE entry','all 60 dispatch destinations are decoded instruction boundaries']
 out=json.dumps(res,indent=1)+'\n'
 if '--write' in sys.argv:
  (P/'measurements.json').write_text(out)
 else:
- assert (P/'measurements.json').read_text()==out, 'measurement drift'
+ if not ((P/'measurements.json').read_text()==out):
+     raise AssertionError('measurement drift')
  print('PASS digest, FDE extents, complete focused decodes, calls, RIP data references and incoming E8/E9 edges')
  print('PASS Exchange diagnostic, 60 field-dispatch targets, RELATIVE slots, strict twin comparison and 4 controls')
