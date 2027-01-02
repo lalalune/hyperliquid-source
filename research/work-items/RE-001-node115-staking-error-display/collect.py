@@ -63,6 +63,7 @@ def require(condition, message):
 
 
 def read_va(data, secs, address, size):
+    require(size > 0, 'empty read')
     matches = [s for s in secs if s['type'] != 8 and s['address'] <= address
                and address + size <= s['address'] + s['size']]
     require(len(matches) == 1, 'ambiguous or absent file mapping')
