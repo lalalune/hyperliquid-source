@@ -56,6 +56,7 @@ with TARGET.open("rb") as stream:
 
 
 def read(section, a, n):
+    check(n > 0, "non-positive read length")
     offset = a - section.sh_addr
     check(0 <= offset <= section.sh_size - n, "section bounds")
     start = section.sh_offset + offset
