@@ -59,7 +59,7 @@ def build(target):
     subprocess.run(['cargo', '+1.95.0', 'build', '--release', '--offline', '--locked', '--manifest-path',
                     str(HERE / 'harness/Cargo.toml')], check=True, env=environment)
     found = collections.defaultdict(set)
-    for path in target.glob('release/deps/*.o'):
+    for path in sorted(target.glob('release/deps/*.o')):
         if path.read_bytes()[:4] != b'\x7fELF':
             continue
         for name, body, fields in functions(path):
