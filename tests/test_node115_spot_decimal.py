@@ -20,7 +20,7 @@ class SpotDecimalTests(unittest.TestCase):
         cls.im=n.Image()
         if hashlib.sha256(cls.im.data).hexdigest()!=n.SHA:
             cls.im.close();raise ValueError('wrong115target')
-        cls.record=json.loads((PACKET/'FREEZE.json').read_text())
+        cls.record=json.loads((PACKET/'FREEZE.json').read_text(encoding='utf-8'))
     @classmethod
     def tearDownClass(cls):cls.im.close()
 
@@ -32,7 +32,7 @@ class SpotDecimalTests(unittest.TestCase):
         self.assertEqual(sorted(seen),self.record['visited_addresses'])
 
     def test_fifteen_actual_byte_controls(self):
-        controls=json.loads((PACKET/'native-controls.json').read_text());self.assertEqual(len(controls),15)
+        controls=json.loads((PACKET/'native-controls.json').read_text(encoding='utf-8'));self.assertEqual(len(controls),15)
         for c in controls:
             with self.subTest(name=c['name']):
                 changed=n.Image();changed.data=mmap.mmap(changed.view.file.fileno(),0,access=mmap.ACCESS_COPY)
