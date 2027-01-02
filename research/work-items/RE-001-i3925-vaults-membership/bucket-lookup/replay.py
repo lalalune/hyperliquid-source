@@ -40,7 +40,8 @@ class Bounds(Exception):
 
 
 def bounds(m):
-    assert m.regs[RDI] == m.regs[RSI] == 3
+    if not (m.regs[RDI] == m.regs[RSI] == 3):
+        raise AssertionError()
     raise Bounds
 
 
@@ -76,13 +77,17 @@ cases = [case(n, start, tag, depth, lane, i%20, mode)
          for i, lane in enumerate(range(16), depth*16+start)
          for mode in ('hit', 'miss', 'invalid')]
 expected, vm = replay(cases)
-assert {0x3ee6869, 0x3ee6829, 0x3ee6807, 0x3ee681a, 0x3ee6851} <= vm.seen
+if not ({0x3ee6869, 0x3ee6829, 0x3ee6807, 0x3ee681a, 0x3ee6851} <= vm.seen):
+    raise AssertionError()
 actual = subprocess.check_output(['work/vleaf/bucket'], input=b''.join(cases))
-assert actual == b''.join(expected)
+if not (actual == b''.join(expected)):
+    raise AssertionError()
 print(cpu.SHA256, len(cases), 'cases', len(actual), 'equal bytes', hashlib.sha256(actual).hexdigest())
 for va, old, new in [(0x3ee674a, 57, 58), (0x3ee67ef, 0x90, 0x91), (0x3ee67dc, 128, 127)]:
-    assert vm.read_code(va, 1) == bytes([old])
+    if not (vm.read_code(va, 1) == bytes([old])):
+        raise AssertionError()
     outputs, _ = replay(cases, {va:new})
     changed = sum(a != b for a,b in zip(expected, outputs))
-    assert changed
+    if not (changed):
+        raise AssertionError()
     print(hex(va), hex(old), '->', hex(new), changed, 'differences')
