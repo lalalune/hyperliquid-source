@@ -43,7 +43,7 @@ for swap, inverse, length in [(False, False, 1091), (True, False, 1069), (True, 
         for cmd in [library, binary]:
             subprocess.run(cmd, cwd=d, check=True)
         matches = []
-        for obj in root.glob('evaluate.evaluate*.rcgu.o'):
+        for obj in sorted(root.glob('evaluate.evaluate*.rcgu.o')):
             elf = ELFFile(io.BytesIO(obj.read_bytes()))
             sec = elf.get_section_by_name('.text.evaluate')
             if sec:
