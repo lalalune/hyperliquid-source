@@ -91,11 +91,11 @@ def relative(elf):
 def artifacts(target_dir):
     """Select complete, unrelocated functions in both files before opening the capture."""
     release = target_dir/"release"
-    obj, = (release/"deps").glob("hl_format_probe-*.hl_format_probe.*.rcgu.o")
+    obj, = sorted((release/"deps").glob("hl_format_probe-*.hl_format_probe.*.rcgu.o"))
     selectors = pointers(obj, sorted({name for name, *_ in SITES}))
     code = {}
     provenance = {}
-    files = [obj, *(release/"deps").glob("hl_format_probe-*.serde_core-*.rcgu.o")]
+    files = [obj, *sorted((release/"deps").glob("hl_format_probe-*.serde_core-*.rcgu.o"))]
     for path in files:
         raw = path.read_bytes()
         if raw[:4] != b"\x7fELF":
