@@ -32,7 +32,7 @@ class PendingRemovalsJsonTests(unittest.TestCase):
 
     def test_no_window_registered(self):
         root = PACKET.parents[2]
-        for f in (root / "research/byte-windows").glob("*.json"):
+        for f in sorted((root / "research/byte-windows").glob("*.json")):
             self.assertNotIn("node115-p05-pending-removals-json", f.read_text())
 
 
