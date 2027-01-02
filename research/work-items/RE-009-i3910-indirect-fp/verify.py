@@ -200,7 +200,7 @@ def controls(binary, inputs, records):
 
 
 def main():
-    cli = argparse.ArgumentParser(description=__doc__)
+    cli = argparse.ArgumentParser(allow_abbrev=False, description=__doc__)
     cli.add_argument("--registry", action="store_true", help="require the same first-party registry selection")
     cli.add_argument("--save", type=Path, help="write derived records instead of comparing the checked-in records")
     args = cli.parse_args()
