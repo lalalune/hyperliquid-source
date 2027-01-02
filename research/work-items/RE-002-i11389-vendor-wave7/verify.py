@@ -314,6 +314,8 @@ def mask_body(body: bytes, relocations: list[dict[str, Any]]) -> bytes:
     buf = bytearray(body)
     for r in relocations:
         off, w = r["offset"], r["width"]
+        if off < 0 or w < 0 or off + w > len(buf):
+            raise ValueError('relocation out of range')
         for i in range(off, off + w):
             buf[i] = 0
     return bytes(buf)
