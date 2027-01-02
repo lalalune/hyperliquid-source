@@ -12,7 +12,7 @@ PACKET = ROOT / "research/work-items/RE-007-node115-serde-field-visitors-2"
 
 class SerdeFieldVisitors2_115(unittest.TestCase):
     def test_manifest(self):
-        for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
+        for line in (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines():
             digest, name = line.split()
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
 
@@ -22,8 +22,8 @@ class SerdeFieldVisitors2_115(unittest.TestCase):
         self.assertIn("total  29 14685 14534", run.stdout)
 
     def test_registered_windows(self):
-        shard = json.loads((ROOT / "research/byte-windows/serde-field-visitors-2.json").read_text())["windows"]
-        records = json.loads((PACKET / "records.json").read_text())["records"]
+        shard = json.loads((ROOT / "research/byte-windows/serde-field-visitors-2.json").read_text(encoding='utf-8'))["windows"]
+        records = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))["records"]
         self.assertEqual({(w["id"], w["start"], w["end"]) for w in shard}, {(r["id"], r["start"], r["end"]) for r in records})
 
 
