@@ -59,6 +59,7 @@ def context(im):
     for parent, first, second, default in CALLS:
         decoded = {i.address: i for i in md.disasm(target(im, parent), parent)}
         for pc, dest in [(first, CASES[default][0]), (second, default)]:
+            require(pc in decoded, 'call site')
             require(bytes(decoded[pc].bytes) == b'\xe8'+struct.pack('<i', dest-pc-5), 'call')
         for start, (end, _) in RANGES.items():
             if not parent <= start < im.exact_fde(parent)[1]:
