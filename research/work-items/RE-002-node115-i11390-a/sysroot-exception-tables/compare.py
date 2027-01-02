@@ -91,7 +91,7 @@ limit = dict(zip(bounds, bounds[1:]))
 seen = set()
 stats = Counter()
 for crate in ('core', 'alloc', 'std'):
-    archive, = lib.glob('lib' + crate + '-*.rlib')
+    archive, = sorted(lib.glob('lib' + crate + '-*.rlib'))
     obj, = [x for x in command('ar', 't', archive).splitlines() if x.endswith('.o')]
     raw = check_output(['ar', 'p', archive, obj])
     print(archive.name, digest(archive.read_bytes()), obj, digest(raw))
