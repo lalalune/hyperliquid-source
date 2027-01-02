@@ -244,7 +244,11 @@ class Image:
         if name>=strings['size']:
             raise ValueError('Bad symbol name offset')
         start=strings['offset']+name
-        return self.data[start:self.data.index(b'\0',start,strings['offset']+strings['size'])].decode('ascii')
+        raw_name=self.data[start:self.data.index(b'\0',start,strings['offset']+strings['size'])]
+        try:
+            return raw_name.decode('ascii')
+        except UnicodeDecodeError:
+            raise ValueError('symbol name encoding is not ASCII')
 
 def load(root):
     data=(root/'artifacts/node/115/hl-node').read_bytes()
