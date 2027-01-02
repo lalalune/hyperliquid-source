@@ -15,7 +15,7 @@ HASHED = ALLOWED - {'MANIFEST.sha256'}
 
 
 def verify():
-    if {p.name for p in PACKET.iterdir()} != ALLOWED:
+    if {p.name for p in sorted(PACKET.iterdir())} != ALLOWED:
         raise ValueError('Packet file whitelist mismatch')
     entries = {}
     for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines():
