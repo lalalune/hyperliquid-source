@@ -70,8 +70,8 @@ def main():
     from owner_moves import before, types_before  # the owners and types of the day of this review
     table = types_before(csv.reader((tro.OWNERS / "type-owners.tsv").open(), delimiter="\t"))
     owners = {v[0]: dict(zip(table[0], v)) for v in table[1:]}
-    reg = json.loads((ROOT / "research/byte-windows.json").read_text())
-    shards = {p: json.loads((ROOT / p).read_text()) for p in reg["shards"]}
+    reg = json.loads((ROOT / "research/byte-windows.json").read_text(encoding="utf-8"))
+    shards = {p: json.loads((ROOT / p).read_text(encoding="utf-8")) for p in reg["shards"]}
     where = {}
     for p, d in shards.items():
         for i, w in enumerate(d.get("windows", [])):
@@ -89,7 +89,7 @@ def main():
                     t = next(iter(named))
                     if t in owners and owners[t]["owner"] != "component:foundation":
                         rows.append("%s\t%s\t%d\t%s\n" % (w["id"], hex(w["start"]), w["end"] - w["start"], t))
-        cand.write_text("window_id\tstart_va\tsize\ttype\n" + "".join(sorted(rows, key=lambda r: int(r.split("\t")[1], 16))))
+        cand.write_text("window_id\tstart_va\tsize\ttype\n" + "".join(sorted(rows, key=lambda r: int(r.split("\t")[1], 16))), encoding="utf-8")
     rows, todo = [], []
     for c in csv.DictReader(cand.open(), delimiter="\t"):
         loc = where.get(c["window_id"])
@@ -134,7 +134,7 @@ def main():
         size[v] = size.get(v, 0) + int(c["size"])
     summary = {"target_sha256": tro.SHA, "candidates": len(rows),
                "verdicts": {k: {"windows": tally[k], "bytes": size[k]} for k in sorted(tally)}}
-    (out / "summary.json").write_text(json.dumps(summary, indent=1) + "\n")
+    (out / "summary.json").write_text(json.dumps(summary, indent=1) + "\n", encoding="utf-8")
     print(json.dumps(summary))
     if "--apply" in sys.argv:
         touched = set()
@@ -144,9 +144,9 @@ def main():
             touched.add(p)
             moved.append("%s\t%s\t%s\n" % (w["id"], hex(w["start"]), target))
         for p in sorted(touched):
-            (ROOT / p).write_text(json.dumps(shards[p], separators=(",", ":")) + "\n")
+            (ROOT / p).write_text(json.dumps(shards[p], separators=(",", ":")) + "\n", encoding="utf-8")
         if moved:
-            (PACKET / "moved.tsv").write_text("window_id\tstart_va\tcomponent\n" + "".join(moved))
+            (PACKET / "moved.tsv").write_text("window_id\tstart_va\tcomponent\n" + "".join(moved), encoding="utf-8")
         print("rewrote", len(touched), "shards; moved", len(moved))
 
 
