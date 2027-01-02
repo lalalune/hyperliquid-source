@@ -9,6 +9,13 @@ import tempfile
 import capstone
 import elftools
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / 'RE-001-node115-text-builders-2dacee0'))
 from builders import c, check_cie, fde_extents, helper, imported, linked, sha, unwind
@@ -99,7 +106,7 @@ def run(t, frames):
         branches = compare(t, frames, alternate[tree_drop], tree, [step, value, step, rest, RESUME, PANIC])
         slices = compare(t, frames, primary[rows_symbol], part, [FREE, nested, deque, FREE, row, RESUME, PANIC])
         misses = [helper(t, *alternate['reset'], a), helper(t, *primary[tree_symbol], tree)]
-        assert all(x['status'] == 'length' for x in misses)
+        assert _strict_all(x['status'] == 'length' for x in misses)
         rows.append(dict(start=a, end=t.fde[a], symbol='L1Map reset with nested 64-byte vote rows',
                          component='foundation', dependency=None, callers=calls, offset=0,
                          body_sha256=sha(raw), target_body_sha256=info['target'], raw_equal_bytes=info['raw'],
