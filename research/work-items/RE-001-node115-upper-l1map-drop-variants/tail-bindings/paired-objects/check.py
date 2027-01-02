@@ -41,7 +41,7 @@ def build():
                         "-C", "opt-level=3", "-C", "overflow-checks=true", "-C", "lto=thin",
                         "-C", "codegen-units=1", "-C", "save-temps", "--out-dir", tmp,
                         str(HERE / "probe.rs")], check=True)
-        obj, = Path(tmp).glob("probe.probe.*-cgu.0.rcgu.o")
+        obj, = sorted(Path(tmp).glob("probe.probe.*-cgu.0.rcgu.o"))
         return extract(obj, "drop_in_place")
 
 
