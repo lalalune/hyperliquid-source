@@ -42,7 +42,8 @@ plain_register = base.register
 def attribution(symbol, plan, text):
     """Derived Clone of the book's own order type: orderbook component, first-party code (the callers are the book user
     state clones, e.g. node115-orderbook-row-clone-39161e0)."""
-    if symbol.startswith("<rec::UntriggeredOrder as core::clone::Clone>::clone"):
+    _p = "<rec::UntriggeredOrder as core::clone::Clone>::clone"
+    if symbol == _p or (symbol.startswith(_p) and not (symbol[len(_p)].isalnum() or symbol[len(_p)] == "_")):
         return "orderbook", None
     if symbol.startswith("core::ops::function::impls::<impl core::ops::function::FnMut<A> for &mut F>::call_mut"):
         return "orderbook", None    # the filter_map closure of rec::project (only scope.tsv extents are compared)
