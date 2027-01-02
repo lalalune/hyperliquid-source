@@ -198,7 +198,7 @@ def check(t, out):
 
 
 def main():
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument("--register", action="store_true")
     args = parser.parse_args()
     t = Target()
