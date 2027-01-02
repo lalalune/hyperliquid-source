@@ -20,7 +20,9 @@ def rows():
     for line in (PACKET / "excerpts.objdump.txt").read_text().splitlines():
         match = pattern.match(line)
         if match:
-            out[int(match.group(1), 16)] = bytes.fromhex(match.group(2))
+            value = bytes.fromhex(match.group(2))
+            assert len(value) <= 15, 'row length'
+            out[int(match.group(1), 16)] = value
     return out
 
 def main():
