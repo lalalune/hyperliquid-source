@@ -143,7 +143,8 @@ def unwind(obj, sym, frame, read):
     def full_record(address, size):
         if address == frame['fde']:
             length = int.from_bytes(read(address, 4), 'little')
-            assert 12 <= length < 4096
+            if not (12 <= length < 4096):
+                raise AssertionError()
             size = length + 4
         return read(address, size)
 
@@ -169,12 +170,14 @@ def build(out, cfg=None):
     result = {}
     for path in sorted(out.glob('driver.rows.*.rcgu.o')):
         obj = ELFFile(io.BytesIO(path.read_bytes()))
-        assert obj['e_type'] == 'ET_REL' and obj['e_machine'] == 'EM_X86_64'
+        if not (obj['e_type'] == 'ET_REL' and obj['e_machine'] == 'EM_X86_64'):
+            raise AssertionError()
         for sym in obj.get_section_by_name('.symtab').iter_symbols():
             if sym['st_info']['type'] != 'STT_FUNC' or not sym['st_size']:
                 continue
             sec = obj.get_section(sym['st_shndx'])
-            assert sym['st_value'] == 0 and sec.data_size == sym['st_size']
+            if not (sym['st_value'] == 0 and sec.data_size == sym['st_size']):
+                raise AssertionError()
             result.setdefault(sym.name, []).append((obj, sym, sec))
     return result
 
@@ -188,53 +191,67 @@ def check_data(obj, reloc, dest, dyn, read):
     sec = obj.get_section(ref['st_shndx'])
     data = sec.data()[ref['st_value']:]
     if dest < 0x1000000:
-        assert len(data) >= 20 and data == read(dest, len(data))
+        if not (len(data) >= 20 and data == read(dest, len(data))):
+            raise AssertionError()
         print('  literal', hex(dest), data)
         return
-    assert len(data) == 24 and data[8:] == read(dest+8, 16)
+    if not (len(data) == 24 and data[8:] == read(dest+8, 16)):
+        raise AssertionError()
     ptr, = obj.get_section_by_name('.rela'+sec.name).iter_relocations()
-    assert (ptr['r_offset'], ptr['r_info_type'], ptr['r_addend']) == (0, 1, 0)
+    if not ((ptr['r_offset'], ptr['r_info_type'], ptr['r_addend']) == (0, 1, 0)):
+        raise AssertionError()
     file = referent(obj, ptr)
     n = int.from_bytes(data[8:16], 'little')
     path = obj.get_section(file['st_shndx']).data()[file['st_value']:][:n]
     r = dyn[dest]
-    assert r['r_info_type'] == 8 and not r['r_info_sym']
-    assert path == read(r['r_addend'], n)
+    if not (r['r_info_type'] == 8 and not r['r_info_sym']):
+        raise AssertionError()
+    if not (path == read(r['r_addend'], n)):
+        raise AssertionError()
     print('  Location', hex(dest), hex(r['r_addend']), path, data[16:].hex())
 
 
 def switch_table(obj, sec, symbol, addr, read, decoder):
     table, count = SWITCHES[addr]
     words = obj.get_section(symbol['st_shndx'])
-    assert symbol['st_value'] == 0 and words.data() == bytes(count*4)
+    if not (symbol['st_value'] == 0 and words.data() == bytes(count*4)):
+        raise AssertionError()
     entries = obj.get_section_by_name('.rela'+words.name)
     result = []
     for i, r in enumerate(entries.iter_relocations()):
         ref = referent(obj, r)
-        assert (r['r_offset'], r['r_info_type']) == (4*i, 2)
-        assert obj.get_section(ref['st_shndx']).name == sec.name
+        if not ((r['r_offset'], r['r_info_type']) == (4*i, 2)):
+            raise AssertionError()
+        if not (obj.get_section(ref['st_shndx']).name == sec.name):
+            raise AssertionError()
         result.append(ref['st_value'] + r['r_addend'] - 4*i)
-    assert len(result) == count
+    if not (len(result) == count):
+        raise AssertionError()
     starts = {i.address for i in decoder.disasm(sec.data(), 0)}
-    assert set(result) <= starts
+    if not (set(result) <= starts):
+        raise AssertionError()
     raw = struct.pack(f'<{count}i', *(addr+x-table for x in result))
-    assert read(table, len(raw)) == raw
+    if not (read(table, len(raw)) == raw):
+        raise AssertionError()
     print('switch table', hex(table), count, 'entries', len(set(result)), 'blocks', sha(raw))
     return dict(start=table, offsets=result, sha256=sha(raw))
 
 
 def trace(objects, frames, read, decoder, text, dyn):
     roots = [k for k in objects if '16from_unique_rows' in k]
-    assert len(roots) == 2
+    if not (len(roots) == 2):
+        raise AssertionError()
     bindings = {}
     rows = {}
     for addr, tag in zip(TARGETS, ('16VoteGlobalAction', '5Outer')):
         name, = [k for k in roots if tag in k]
         bindings[addr], = objects[name]
         for start, site in CALLERS[addr]:
-            assert start <= site <= frames[start]['end'] - 5
+            if not (start <= site <= frames[start]['end'] - 5):
+                raise AssertionError()
             ins = {i.address: i for i in decoder.disasm(read(start, site+5-start), start)}[site]
-            assert ins.bytes[0] == 0xe8 and rel(ins.bytes, 1, site)+4 == addr
+            if not (ins.bytes[0] == 0xe8 and rel(ins.bytes, 1, site)+4 == addr):
+                raise AssertionError()
             print('caller', hex(start), hex(site), ins.bytes.hex(), '->', hex(addr))
 
     def visit(addr):
@@ -245,7 +262,8 @@ def trace(objects, frames, read, decoder, text, dyn):
         code = sec.data()
         frame = frames[addr]
         end = frame['end']
-        assert text['sh_addr'] <= addr < end <= text['sh_addr'] + text.data_size
+        if not (text['sh_addr'] <= addr < end <= text['sh_addr'] + text.data_size):
+            raise AssertionError()
         target = read(addr, end-addr)
         raw = sum(a == b for a, b in zip(code, target)) if len(code) == len(target) else None
         row = dict(start=addr, end=end, frame=frame, symbol=name, source_length=len(code),
@@ -256,12 +274,14 @@ def trace(objects, frames, read, decoder, text, dyn):
             row['status'] = 'unreviewed'
             return
         length, _, dests = MATCHES[addr]
-        assert len(code) == length == len(target)
+        if not (len(code) == length == len(target)):
+            raise AssertionError()
         expected = [(9 if d in SLOTS or d in (COPY, MOVE) else 4 if d in ROLES else 2, ROLES.get(d, "anon"), d) for d in dests]
         if addr in SWITCHES:
             # Bound this comparison at the three vote dispatchers. Preserve
             # child symbol names and target VAs without claiming their bodies.
-            assert dests[0] == SWITCHES[addr][0]
+            if not (dests[0] == SWITCHES[addr][0]):
+                raise AssertionError()
             imports = {BCMP: 'bcmp', MEMCMP: 'memcmp', FREE: '_rjem_sdallocx',
                        RESUME: '_Unwind_Resume', PANIC: 'panic_in_cleanup'}
             expected = [(2 if not i else 9 if d in SLOTS or d in (BCMP, MEMCMP) else 4,
@@ -269,17 +289,21 @@ def trace(objects, frames, read, decoder, text, dyn):
                         for i, d in enumerate(dests)]
         fields, symbols = prior.extract(obj, sec, expected, read)
         insns = list(decoder.disasm(target, addr))
-        assert sum(i.size for i in insns) == length
+        if not (sum(i.size for i in insns) == length):
+            raise AssertionError()
         by_end = {i.address+i.size-addr: i for i in insns}
         children = []
         for f, n, d in zip(fields, symbols, dests, strict=True):
             ins = by_end[f['offset']+4]
             if f['kind'] == 4:
-                assert ins.bytes[:-4] in (b'\xe8', b'\xe9')
+                if not (ins.bytes[:-4] in (b'\xe8', b'\xe9')):
+                    raise AssertionError()
             elif f['kind'] == 2:
-                assert ins.mnemonic == 'lea' and 'rip' in ins.op_str
+                if not (ins.mnemonic == 'lea' and 'rip' in ins.op_str):
+                    raise AssertionError()
             else:
-                assert ins.bytes[:-4] in (bytes.fromhex("4c8b35"), bytes.fromhex("488b05"), b'\x48\x8b\x2d', b'\x48\x8b\x1d', b'\xff\x15', b'\xff\x25', b'\x4c\x8b\x25', b'\x4c\x8b\x3d', b'\x4c\x8b\x2d')
+                if not (ins.bytes[:-4] in (bytes.fromhex("4c8b35"), bytes.fromhex("488b05"), b'\x48\x8b\x2d', b'\x48\x8b\x1d', b'\xff\x15', b'\xff\x25', b'\x4c\x8b\x25', b'\x4c\x8b\x3d', b'\x4c\x8b\x2d')):
+                    raise AssertionError()
             print(' ', hex(ins.address), ins.bytes.hex(), ROLES.get(d, 'data'), '->', hex(d))
             if addr in SWITCHES:
                 if f['kind'] == 2:
@@ -306,15 +330,20 @@ def trace(objects, frames, read, decoder, text, dyn):
             if not body[2].name.endswith('.' + body[1].name):
                 body, = [v for v in objects[body[2].name[6:]] if v[0] is body[0]
                          and v[1]['st_shndx'] == body[1]['st_shndx']]
-            assert bindings.setdefault(va, body) == body, hex(va)
+            if not (bindings.setdefault(va, body) == body):
+                raise AssertionError(hex(va))
             children.append(va)
-        assert prior.equal(addr, target, code, fields, dests)
-        assert not prior.equal(addr, target[1:], code, fields, dests)
-        assert not prior.equal(addr, target+b'\0', code, fields, dests)
+        if not (prior.equal(addr, target, code, fields, dests)):
+            raise AssertionError()
+        if not (not prior.equal(addr, target[1:], code, fields, dests)):
+            raise AssertionError()
+        if not (not prior.equal(addr, target+b'\0', code, fields, dests)):
+            raise AssertionError()
         for i in range(length):
             bad = bytearray(target)
             bad[i] ^= 1
-            assert not prior.equal(addr, bad, code, fields, dests)
+            if not (not prior.equal(addr, bad, code, fields, dests)):
+                raise AssertionError()
         row.update(status='relocation-qualified', destinations=dests, symbols=symbols,
                    relocations=fields, unwind=unwind(obj, sym, frame, read))
         print('  outside fields equal', length-4*len(fields), 'rejected short, long and', length, 'bit flips')
@@ -323,7 +352,8 @@ def trace(objects, frames, read, decoder, text, dyn):
 
     for addr in TARGETS:
         visit(addr)
-    assert set(rows) == MATCHES.keys() | GAPS
+    if not (set(rows) == MATCHES.keys() | GAPS):
+        raise AssertionError()
     blob = b''
     records = []
     for addr, label in zip(TARGETS, ('VoteGlobalAction and paired maps, 304-byte row',
@@ -341,7 +371,8 @@ def main():
     sys.path.insert(0, 'tools')
     from fde_extents import eh_frame_records
     image = Path('artifacts/node/115/hl-node').read_bytes()
-    assert sha(image) == SHA
+    if not (sha(image) == SHA):
+        raise AssertionError()
     print('RE-001 #3906 Linux x86-64 node #115', SHA, sys.version.split()[0],
           'capstone', capstone.__version__, 'pyelftools', elftools.__version__)
     run(['rustc', '+1.95.0', '-Vv'])
@@ -357,17 +388,23 @@ def main():
            for r in elf.get_section_by_name(sec).iter_relocations()}
     for slot, addr in SLOTS.items():
         r = dyn[slot]
-        assert r['r_info_type'] == 8 and not r['r_info_sym'] and r['r_addend'] == addr
+        if not (r['r_info_type'] == 8 and not r['r_info_sym'] and r['r_addend'] == addr):
+            raise AssertionError()
         print('RELATIVE', hex(slot), hex(addr))
     for slot, name in [(COPY, 'memcpy'), (MOVE, 'memmove'), (BCMP, 'bcmp'), (MEMCMP, 'memcmp')]:
         r = dyn[slot]
-        assert r['r_info_type'] == 6 and r['r_addend'] == 0
-        assert elf.get_section_by_name('.dynsym').get_symbol(r['r_info_sym']).name == name
+        if not (r['r_info_type'] == 6 and r['r_addend'] == 0):
+            raise AssertionError()
+        if not (elf.get_section_by_name('.dynsym').get_symbol(r['r_info_sym']).name == name):
+            raise AssertionError()
     stub = read(RESUME, 6)
-    assert stub[:2] == b'\xff\x25' and rel(stub, 2, RESUME)+4 == 0x64ee178
+    if not (stub[:2] == b'\xff\x25' and rel(stub, 2, RESUME)+4 == 0x64ee178):
+        raise AssertionError()
     r = dyn[0x64ee178]
-    assert r['r_info_type'] == 7 and r['r_addend'] == 0
-    assert elf.get_section_by_name('.dynsym').get_symbol(r['r_info_sym']).name == '_Unwind_Resume'
+    if not (r['r_info_type'] == 7 and r['r_addend'] == 0):
+        raise AssertionError()
+    if not (elf.get_section_by_name('.dynsym').get_symbol(r['r_info_sym']).name == '_Unwind_Resume'):
+        raise AssertionError()
     decoder = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
 
     with tempfile.TemporaryDirectory(dir='work') as tmp:
@@ -376,8 +413,10 @@ def main():
         wrong = build(Path(tmp) / 'ring', 'ring')
         lengths = sorted(v[0][2].data_size for k, v in wrong.items() if '16from_unique_rows' in k)
         print('allow ring for large rows, lengths', lengths)
-        assert len(lengths) == 2 and not set(lengths).intersection({356, 572})
-    assert first == second
+        if not (len(lengths) == 2 and not set(lengths).intersection({356, 572})):
+            raise AssertionError()
+    if not (first == second):
+        raise AssertionError()
     blob, rows, helpers = first
     for r in rows:
         print('two builds agree', hex(r['start']), r['raw_equal'], '/', r['source_length'], 'raw')
@@ -385,7 +424,8 @@ def main():
     for name, data in [('census.json', doc.encode()), ('bodies.bin', blob)]:
         if '--write' in sys.argv:
             (HERE / name).write_bytes(data)
-        assert data == (HERE / name).read_bytes()
+        if not (data == (HERE / name).read_bytes()):
+            raise AssertionError()
         print(name, sha(data))
 
 
