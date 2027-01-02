@@ -15,7 +15,7 @@ TRIPLE = "x86_64-unknown-linux-gnu"
 
 
 def load_compile_crate(harness):
-    tree = ast.parse((ROOT / REL).read_text())
+    tree = ast.parse((ROOT / REL).read_text(encoding='utf-8'))
     fn = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "compile_crate")
     ns = {"os": os, "shutil": shutil, "subprocess": subprocess, "json": json,
           "H": harness, "TRIPLE": TRIPLE}
@@ -29,18 +29,18 @@ class TemplatesStemTests(unittest.TestCase):
             tmp = Path(tmp)
             harness = tmp / "harness"
             (harness / "bin_sjb").mkdir(parents=True)
-            (harness / "bin_sjb/Cargo.toml").write_text('serde_json = "1.0.154"\n')
+            (harness / "bin_sjb/Cargo.toml").write_text('serde_json = "1.0.154"\n', encoding='utf-8')
             root = tmp / "root"
             deps = root / "target" / TRIPLE / "release/deps"
             deps.mkdir(parents=True)
             stale = deps / "hl_node115_sjb_bin-stale.d"
-            stale.write_text("stale")
+            stale.write_text("stale", encoding='utf-8')
             future = stale.stat().st_mtime_ns + 10**15
             os.utime(stale, ns=(future, future))
             (deps / "hl_node115_sjb_bin-stale.serde_json.rcgu.o").write_bytes(b"stale-obj")
 
             def fake_check_output(cmd, cwd=None, env=None):
-                (deps / "hl_node115_sjb_bin-fresh.d").write_text("fresh")
+                (deps / "hl_node115_sjb_bin-fresh.d").write_text("fresh", encoding='utf-8')
                 (deps / "hl_node115_sjb_bin-fresh.serde_json.rcgu.o").write_bytes(b"fresh-obj")
                 return json.dumps({"reason": "compiler-artifact", "fresh": False,
                                    "target": {"name": "hl_node115_sjb_bin"}}).encode()
