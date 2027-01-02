@@ -99,7 +99,7 @@ def compile_probe(target, archive, out, profile):
                         "--emit=link", "-Clto=thin", "-Csave-temps", "--out-dir", str(top), *flags, "--extern",
                         f"hyper={top}/libhyper.rlib", "--extern", f"tikv_jemallocator={deps}/lib{EXTERNS[-1]}.rlib",
                         "probe.rs"], cwd=HERE, check=True)
-        for f in top.glob("result_probe.*.rcgu.o"):
+        for f in sorted(top.glob("result_probe.*.rcgu.o")):
             if f.name.startswith(("result_probe.hyper.", "result_probe.result_probe.")):
                 shutil.copyfile(f, profile_dir / f.name)
     print(profile, pin, flush=True)
