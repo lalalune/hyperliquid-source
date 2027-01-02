@@ -96,6 +96,8 @@ def validate(text_va, text, fdes, starts, site, kind, target):
     if fde is None:
         return None
     start, end = fde
+    if end > text_va + len(text):
+        raise RuntimeError(f"FDE {start:#x}..{end:#x} extends past .text")
     off = start - text_va
     md = Cs(CS_ARCH_X86, CS_MODE_64)
     md.detail = False
