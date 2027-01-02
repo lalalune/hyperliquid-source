@@ -48,7 +48,7 @@ CONTROLS = {"one-unit": ("", "1")}
 
 
 def build(directory, control=None):
-    require(not directory.exists() or not any(directory.iterdir()), f"{directory} must be new or empty")
+    require(not directory.exists() or not any(sorted(directory.iterdir())), f"{directory} must be new or empty")
     env = dict(os.environ, RUSTFLAGS="-C save-temps", CARGO_TARGET_DIR=str(directory.resolve()))
     flags, units = CONTROLS.get(control, ("", None))
     env["RUSTFLAGS"] = " ".join(["-C save-temps", flags]).strip()
