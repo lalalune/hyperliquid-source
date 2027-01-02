@@ -93,6 +93,7 @@ def sha(data):
 
 
 def span(data, secs, va, length):
+    require(length >= 0, f"negative span length {length}")
     matches = [s for s in secs if s["type"] != 8 and s["address"] <= va
                and va + length <= s["address"] + s["size"]]
     require(len(matches) == 1, f"unmapped/ambiguous span {va:#x}+{length:#x}")
