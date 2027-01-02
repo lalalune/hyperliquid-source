@@ -25,7 +25,7 @@ def build(out):
     args = ["rustc", "+1.95.0", "--edition=2024", "-Copt-level=3", "-Crelocation-model=pic",
             "-Coverflow-checks=off", "-Ccodegen-units=16", "-Csave-temps", "-L", f"dependency={deps}"]
     for crate in ("node115_base", "parking_lot", "rustc_hash", "tikv_jemallocator"):
-        lib, = deps.glob(f"lib{crate}-*.rlib")
+        lib, = sorted(deps.glob(f"lib{crate}-*.rlib"))
         args.extend(["--extern", f"{crate}={lib}"])
     subprocess.run([*args, "--crate-type=rlib", "--crate-name=identity", "--out-dir", out,
                     src / "identity.rs"], cwd=ROOT, check=True)
