@@ -292,7 +292,7 @@ def propose(path, prior, result):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--objects", type=Path, help="re-extract compiler input from fresh build")
     parser.add_argument("--export", type=Path, help="write recomputed evidence to this existing directory")
     parser.add_argument("--propose", type=Path, help="emit replacements before registration")
