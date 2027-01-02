@@ -102,7 +102,7 @@ def lookup(node, chain_id):
 
 def listed(crate):
     ids = set()
-    for path in glob.glob(str(crate) + "/src/**/*.rs", recursive=True):
+    for path in sorted(glob.glob(str(crate) + "/src/**/*.rs", recursive=True)):
         found = re.search(r"pub enum NamedChain \{(.*?)\n\}", Path(path).read_text(), re.S)
         if found:
             ids |= set(int(x.replace("_", "")) for x in re.findall(r"[=]\s*([0-9_]+)\s*,", found.group(1)))
