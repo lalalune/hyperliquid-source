@@ -28,18 +28,22 @@ def text_bytes(data, va, size):
 
 def main():
     data = TARGET.read_bytes()
-    assert hashlib.sha256(data).hexdigest() == SHA == DATA["sha256"]
+    if not (hashlib.sha256(data).hexdigest() == SHA == DATA["sha256"]):
+        raise AssertionError()
     for row in DATA["windows"]:
         raw = bytes.fromhex(row["bytes"])
-        assert text_bytes(data, row["va"], len(raw)) == raw
+        if not (text_bytes(data, row["va"], len(raw)) == raw):
+            raise AssertionError()
     rela = sections(data)[".rela.dyn"]
     entries = {}
     for slot, info, addend in struct.iter_unpack("<QQq", data[rela[4]:rela[4] + rela[5]]):
         entries[slot] = (info, addend)
-    assert entries[int(DATA["relocation"]["slot"], 16)] == (DATA["relocation"]["type"], int(DATA["relocation"]["addend"], 16))
+    if not (entries[int(DATA["relocation"]["slot"], 16)] == (DATA["relocation"]["type"], int(DATA["relocation"]["addend"], 16))):
+        raise AssertionError()
     excerpt = (Path(__file__).parent / "excerpts.objdump.txt").read_text()
     for marker in ("15d7026", "15d70c2", "5cf9600", "5cf9664", "5cde590"):
-        assert marker in excerpt
+        if not (marker in excerpt):
+            raise AssertionError()
     print(json.dumps({"target_sha256": SHA, "windows_verified": 5,
                       "relocation_verified": True,
                       "captured_code_executed_or_emulated": False}, sort_keys=True))
