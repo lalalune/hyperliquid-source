@@ -154,7 +154,7 @@ def predict(image, prior, directory, o, s, hits, positions, refs, frames, all_fr
     sections = {x["name"]: x for x in prior["PREV"]["sections"](image)}
     ro, got = sections[".rodata"], sections[".got"]
     data = image[ro["offset"]:ro["offset"]+ro["size"]]
-    file, = directory.glob("w5_cli*.std-*.rcgu.o")
+    file, = sorted(directory.glob("w5_cli*.std-*.rcgu.o"))
     std = prior["NAME"]["Object"](file.read_bytes())
     source = o.symbol_bytes(s)
     wanted = {p: symbol(o, f) for p, k, a, f in o.rels(s[2])}
