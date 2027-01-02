@@ -31,6 +31,7 @@ def poll(rig):
 
 
 def trace(image, terminal, patches=None):
+    assert terminal in (-1, 0, 1), "unsupported terminal"
     rig = e.Rig(image, patches)
     rig.pointers_seen = []
     rig.slots[rig.pointers[0x64e2320]] = poll
