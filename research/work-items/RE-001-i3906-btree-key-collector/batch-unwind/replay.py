@@ -26,15 +26,15 @@ assert sha(image) == digest
 sec = {s["name"]:s for s in sections(image)}
 decoder = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
 extract = runpy.run_path("research/work-items/RE-001-node115-upper-l1map-drop-variants/build.py")["obj_functions"]
-source = (here.parent/"probe.rs").read_text().split("use std::collections")[0]
-source += (here.parent/"selection-order/selection.rs").read_text() + (here/"batch.rs").read_text()
+source = (here.parent/"probe.rs").read_text(encoding="utf-8").split("use std::collections")[0]
+source += (here.parent/"selection-order/selection.rs").read_text(encoding="utf-8") + (here/"batch.rs").read_text(encoding="utf-8")
 flags = "rustc +1.95.0 --edition=2021 --crate-type cdylib --emit=obj -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=1 -Clto=thin -Cllvm-args=-inline-threshold=225 -Csave-temps row.rs".split()
 
 
 def build(code):
     with tempfile.TemporaryDirectory(dir="work") as tmp:
         root = Path(tmp)
-        (root/"row.rs").write_text(code)
+        (root/"row.rs").write_text(code, encoding="utf-8")
         sp.run(flags, cwd=root, check=True)
         obj, = root.glob("row.row.*.rcgu.o")
         symbols = extract(obj, "^project$|3row4fill|drop_in_place.*(linked_list..IntoIter|btree..set..BTreeSet)")
@@ -220,9 +220,9 @@ output = dict(target=digest,source_sha256=sha(source.encode()),flags=flags,bindi
               records=records,narrow_rest=bad.hex(),wrong_landing=wrong.hex())
 encoded = json.dumps(output,indent=2)+"\n"
 if sys.argv[1:]==["--emit"]:
-    (here/"records.json").write_text(encoded)
+    (here/"records.json").write_text(encoded, encoding="utf-8")
 else:
-    assert (here/"records.json").read_text()==encoded
+    assert (here/"records.json").read_text(encoding="utf-8")==encoded
 print("RE-001 #3906 #115",digest,"capstone",capstone.__version__)
 print("Two builds identical. Full body sizes and LSDA rows [start,length,pad,action]")
 for k,v in records.items():
