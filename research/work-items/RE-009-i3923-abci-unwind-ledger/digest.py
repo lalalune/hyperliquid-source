@@ -46,7 +46,7 @@ def build(folder, out, *, neighbor=False):
 
 
 def main():
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument("--stdout", action="store_true")
     args = parser.parse_args()
     folder = ITEMS / LINKED_DIGEST
