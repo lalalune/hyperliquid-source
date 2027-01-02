@@ -146,16 +146,23 @@ holder = model.Holder("first")
 n1 = model.append(holder)
 holder.source_value = "second"
 n2 = model.append(holder)
-assert holder.values() == ["first", "second"]
-assert holder.sentinel.prev is n2
+if not (holder.values() == ["first", "second"]):
+    raise AssertionError()
+if not (holder.sentinel.prev is n2):
+    raise AssertionError()
 slot = model.Slot()
 model.install_handle(slot, n2)
-assert model.erase(holder, slot) == [("node", 0x18), ("cell", 8)]
-assert holder.values() == ["first"] and holder.size == 1
-assert slot.cell is None and n2.freed
+if not (model.erase(holder, slot) == [("node", 0x18), ("cell", 8)]):
+    raise AssertionError()
+if not (holder.values() == ["first"] and holder.size == 1):
+    raise AssertionError()
+if not (slot.cell is None and n2.freed):
+    raise AssertionError()
 empty = model.Slot()
-assert model.erase(holder, empty) == []
-assert holder.size == 1
+if not (model.erase(holder, empty) == []):
+    raise AssertionError()
+if not (holder.size == 1):
+    raise AssertionError()
 holder.check_links()
 
 print("ALL CHECKS PASSED")
