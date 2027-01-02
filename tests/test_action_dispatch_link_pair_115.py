@@ -15,17 +15,17 @@ class LinkPair(unittest.TestCase):
         verify.main([])
 
     def test_committed_copy(self):
-        record = json.loads((HERE / "records.json").read_text())
+        record = json.loads((HERE / "records.json").read_text(encoding='utf-8'))
         self.assertEqual(len(record["copies"]), 1)
-        code = bytes.fromhex((HERE / "58c06e0.hex").read_text())
+        code = bytes.fromhex((HERE / "58c06e0.hex").read_text(encoding='utf-8'))
         self.assertEqual(code, verify.target(0x58c06e0))
         self.assertEqual(len(code), 232)
         self.assertEqual(record["main_rs_sha256"], verify.d.digest((HERE / "main.rs").read_bytes()))
 
     def test_wrong_slot_fails(self):
-        record = json.loads((HERE / "records.json").read_text())
+        record = json.loads((HERE / "records.json").read_text(encoding='utf-8'))
         rel = record["rebuilt"]["relocations"]
-        code = bytes.fromhex((HERE / "58c06e0.hex").read_text())
+        code = bytes.fromhex((HERE / "58c06e0.hex").read_text(encoding='utf-8'))
         blank = bytearray(code)
         for r in rel:
             blank[r["offset"]:r["offset"] + 4] = bytes(4)
