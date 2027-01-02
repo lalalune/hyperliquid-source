@@ -69,7 +69,7 @@ with tempfile.TemporaryDirectory(dir='work') as td:
     subprocess.run(['rustc','--crate-type=staticlib','--emit=obj','-Copt-level=3',
                     '-Clto=thin','-Coverflow-checks=yes','-Csave-temps',
                     '-Cllvm-args=-dse-memoryssa-walklimit=1','layout.rs'],cwd=root,check=True)
-    obj, = root.glob('*layout*-cgu.*.rcgu.o')
+    obj, = sorted(root.glob('*layout*-cgu.*.rcgu.o'))
     rel = run('readelf','-Wr',obj)
     built,_ = prior['build'](src.decode())
     locations = {}
@@ -113,7 +113,7 @@ with tempfile.TemporaryDirectory(dir='work') as td:
     assert len(path) == 96 and path.endswith(b'/btree/navigate.rs\0')
     equal(data[0x43a956:0x43a956+96],path)
     print(path)
-    lib, = Path(run('rustc','--print','target-libdir').strip()).glob('libcore-*.rlib')
+    lib, = sorted(Path(run('rustc','--print','target-libdir').strip()).glob('libcore-*.rlib'))
     member, = [n for n in run('ar','t',lib).splitlines() if n.endswith('cgu.0.rcgu.o')]
     core = root/'core.o'
     core.write_bytes(subprocess.check_output(['ar','p',lib,member]))
