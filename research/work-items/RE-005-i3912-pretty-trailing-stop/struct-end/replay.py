@@ -25,7 +25,7 @@ def follow(im, start, site, prefix):
 
 
 def extract(folder, label):
-    path, = folder.glob("tagged_arm_rmp.tagged_arm_rmp.*.rcgu.o")
+    path, = sorted(folder.glob("tagged_arm_rmp.tagged_arm_rmp.*.rcgu.o"))
     with path.open("rb") as stream:
         obj = ELFFile(stream)
         table = obj.get_section_by_name(".rela"+label)
