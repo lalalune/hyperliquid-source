@@ -75,17 +75,18 @@ def raw_scan(text_va, text):
             yield site, kind, site + width + disp
             i += 1
     # 48 8d modrm rip-relative: mod=00 rm=101 -> modrm in 0x05..0x3d step 8
-    i = 0
-    while True:
-        i = text.find(b"\x48\x8d", i)
-        if i < 0 or i + 7 > n:
-            break
-        modrm = text[i + 2]
-        if modrm & 0xC7 == 0x05:
-            disp = struct.unpack_from("<i", text, i + 3)[0]
-            site = text_va + i
-            yield site, "lea", site + 7 + disp
-        i += 1
+    for rex in (0x48, 0x4C):
+        i = 0
+        while True:
+            i = text.find(bytes([rex, 0x8D]), i)
+            if i < 0 or i + 7 > n:
+                break
+            modrm = text[i + 2]
+            if modrm & 0xC7 == 0x05:
+                disp = struct.unpack_from("<i", text, i + 3)[0]
+                site = text_va + i
+                yield site, "lea", site + 7 + disp
+            i += 1
 
 
 def validate(text_va, text, fdes, starts, site, kind, target):
