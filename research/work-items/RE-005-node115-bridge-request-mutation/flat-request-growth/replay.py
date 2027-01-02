@@ -40,7 +40,7 @@ def build():
         check_call(["rustc","--edition=2024","-O","--crate-type=rlib",
                     "-Ccodegen-units=16","-Cllvm-args=-inline-threshold=100",here/"growth.rs"], cwd=tmp)
         check_call(["ar","x","libgrowth.rlib"], cwd=tmp)
-        return {p.name:p.read_bytes() for p in Path(tmp).glob("*.rcgu.o")}
+        return {p.name:p.read_bytes() for p in sorted(Path(tmp).glob("*.rcgu.o"))}
 
 
 objects = build()
