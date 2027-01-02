@@ -36,7 +36,7 @@ def dependencies(out):
             "--manifest-path", manifest, "-p", "rmp-serde", "--target-dir"]
     plain = out.parent / "rmp"
     subprocess.run(args + [plain], check=True)
-    dep, = (plain / "release/deps").glob("rmp_serde-*.d")
+    dep, = sorted((plain / "release/deps").glob("rmp_serde-*.d"))
     path = Path(dep.read_text().splitlines()[0].split()[1]).parents[1]
     check(path.name == "rmp-serde-1.3.0", "locked crate path")
     mapped = out.parent / "seq-mapped"
@@ -52,12 +52,12 @@ def compile_seq(out, mapped, source):
         deps = base / "release/deps"
         args += ["-L", "dependency=" + str(deps)]
         for name in names:
-            lib, = deps.glob("lib" + name + "-*.rlib")
+            lib, = sorted(deps.glob("lib" + name + "-*.rlib"))
             args += ["--extern", name + "=" + str(lib)]
     with tempfile.TemporaryDirectory(dir=out.parent) as tmp:
         Path(tmp, "wire.rs").write_text(source)
         subprocess.run(args + ["wire.rs", "--out-dir", "."], cwd=tmp, check=True)
-        objects = [f.read_bytes() for f in Path(tmp).glob("wire.wire.*.o")]
+        objects = [f.read_bytes() for f in sorted(Path(tmp).glob("wire.wire.*.o"))]
     (blob, obj), = [(b, o) for b in objects if (o := tx.q.object_function(b, "11collect_seq"))]
     elf = tx.ELFFile(BytesIO(blob))
     symbol, = [s.name for s in elf.get_section_by_name(".symtab").iter_symbols()
