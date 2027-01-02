@@ -76,7 +76,7 @@ class WarmTableTest(unittest.TestCase):
             digest, name = row.split("  ", 1)
             names.add(name)
             self.assertEqual(hashlib.sha256((FOLDER / name).read_bytes()).hexdigest(), digest, name)
-        on_disk = {p.name for p in FOLDER.iterdir() if p.name != "MANIFEST.sha256"}
+        on_disk = {p.name for p in sorted(FOLDER.iterdir()) if p.name != "MANIFEST.sha256"}
         self.assertEqual(names, on_disk)
 
 
