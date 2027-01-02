@@ -826,7 +826,7 @@ def check_export(objects):
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__)
+    ap = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     ap.add_argument('--write', action='store_true', help='write comparison and generated code')
     ap.add_argument('--compiler', type=Path, default=HERE/'compiler.json', help='fresh extract')
     ap.add_argument('--fill', choices=['cc', '90'], default='cc')
