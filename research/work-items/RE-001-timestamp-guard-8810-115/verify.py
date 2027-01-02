@@ -226,6 +226,8 @@ def va_bytes(vaddr, size):
         (p_type, _p_flags, p_offset, p_vaddr, _p_paddr, p_filesz,
          _p_memsz, _p_align) = struct.unpack_from("<IIQQQQQQ", data, off)
         if p_type == 1 and p_vaddr <= vaddr < p_vaddr + p_filesz:
+            if size < 0 or vaddr + size > p_vaddr + p_filesz:
+                fail("read at %#x crosses segment end" % vaddr)
             start = p_offset + (vaddr - p_vaddr)
             return data[start:start + size]
     fail("no LOAD segment for %#x" % vaddr)
