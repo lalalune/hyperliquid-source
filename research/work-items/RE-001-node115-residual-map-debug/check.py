@@ -61,7 +61,8 @@ def read(elf, address, size):
 
 def location(elf, rel, va, expected_size=80):
     _, length, line, column = struct.unpack('<QQII', read(elf, va, 24))
-    assert length == expected_size
+    if not (length == expected_size):
+        raise AssertionError()
     return [read(elf, rel[va], length).decode(), line, column]
 
 
@@ -80,25 +81,31 @@ def build(out):
             if not name.startswith(('<M<', '<&M<')):
                 continue
             sec = obj.get_section(sym['st_shndx'])
-            assert sym['st_value'] == 0 and sec.data_size == sym['st_size']
+            if not (sym['st_value'] == 0 and sec.data_size == sym['st_size']):
+                raise AssertionError()
             refs = []
             for r in obj.get_section_by_name('.rela' + sec.name).iter_relocations():
                 dest = syms.get_symbol(r['r_info_sym'])
                 kind = r['r_info_type']
-                assert r['r_addend'] == -4
+                if not (r['r_addend'] == -4):
+                    raise AssertionError()
                 label = dest.name or obj.get_section(dest['st_shndx']).name
                 entry = dict(offset=r['r_offset'], type=kind, addend=-4, symbol=label)
                 if label.startswith('.data.rel.ro.'):
-                    assert kind == 2
+                    if not (kind == 2):
+                        raise AssertionError()
                     vt = obj.get_section(dest['st_shndx'])
-                    assert struct.unpack('<QQQQ', vt.data()) == (0, 8, 8, 0)
+                    if not (struct.unpack('<QQQQ', vt.data()) == (0, 8, 8, 0)):
+                        raise AssertionError()
                     method, = obj.get_section_by_name('.rela' + label).iter_relocations()
-                    assert (method['r_offset'], method['r_info_type'], method['r_addend']) == (24, 1, 0)
+                    if not ((method['r_offset'], method['r_info_type'], method['r_addend']) == (24, 1, 0)):
+                        raise AssertionError()
                     m = syms.get_symbol(method['r_info_sym'])
                     label = m.name or obj.get_section(m['st_shndx']).name.removeprefix('.text.')
                     entry['method'] = demangle(label)
                 elif label.startswith('anon.'):
-                    assert kind == 2
+                    if not (kind == 2):
+                        raise AssertionError()
                     ref, = linked.get_section_by_name('.symtab').get_symbol_by_name(label)
                     addr, n = ref['st_value'], ref['st_size']
                     if n == 24:
@@ -108,9 +115,11 @@ def build(out):
                 else:
                     entry['demangled'] = demangle(label)
                 refs.append(entry)
-            assert name not in found
+            if not (name not in found):
+                raise AssertionError()
             found[name] = (sym.name, sec.data(), refs)
-    assert len(found) == len(CASES)
+    if not (len(found) == len(CASES)):
+        raise AssertionError()
     return found
 
 
@@ -138,47 +147,60 @@ def iterator_probes(out):
             if 'btree::map::Iter<' not in name or not name.endswith('>::next'):
                 continue
             sec = obj.get_section(sym['st_shndx'])
-            assert sym['st_value'] == 0 and sym['st_size'] == sec.data_size
+            if not (sym['st_value'] == 0 and sym['st_size'] == sec.data_size):
+                raise AssertionError()
             refs = []
             for r in obj.get_section_by_name('.rela'+sec.name).iter_relocations():
                 dest = syms.get_symbol(r['r_info_sym'])
-                assert r['r_addend'] == -4
+                if not (r['r_addend'] == -4):
+                    raise AssertionError()
                 entry = dict(offset=r['r_offset'], type=r['r_info_type'], addend=-4)
                 if r['r_info_type'] == 9:
-                    assert dest.name == '_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed'
+                    if not (dest.name == '_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed'):
+                        raise AssertionError()
                     entry['symbol'] = dest.name
                 else:
-                    assert r['r_info_type'] == 2
+                    if not (r['r_info_type'] == 2):
+                        raise AssertionError()
                     loc = obj.get_section(dest['st_shndx'])
                     ptr, n, line, col = struct.unpack('<QQII', loc.data())
-                    assert (ptr, n) == (0, 95)
+                    if not ((ptr, n) == (0, 95)):
+                        raise AssertionError()
                     link, = obj.get_section_by_name('.rela'+loc.name).iter_relocations()
-                    assert (link['r_offset'], link['r_info_type']) == (0, 1)
+                    if not ((link['r_offset'], link['r_info_type']) == (0, 1)):
+                        raise AssertionError()
                     string = syms.get_symbol(link['r_info_sym'])
                     offset = string['st_value'] + link['r_addend']
                     text = obj.get_section(string['st_shndx']).data()[offset:offset+n]
                     entry.update(symbol=loc.name, location=[text.decode(), line, col])
                 refs.append(entry)
-            assert [r['type'] for r in refs] == [2, 9, 2, 9]
-            assert name not in found
+            if not ([r['type'] for r in refs] == [2, 9, 2, 9]):
+                raise AssertionError()
+            if not (name not in found):
+                raise AssertionError()
             found[name] = (sym.name, sec.data(), refs)
     return found
 
 
 def compare_iters(probes, elf, rel, frames):
-    assert rel[0x64df830] == 0x1680c10
+    if not (rel[0x64df830] == 0x1680c10):
+        raise AssertionError()
     dest = [0x642fbc0, 0x64df830, 0x642e318, 0x64df830]
     records = []
     for va, pair in [(0x2389af0, 'LevelKey, LevelA'), (0x2389d20, 'Oid, OrderRowA')]:
         (symbol, source, refs), = [v for k, v in probes.items() if f'Iter<{pair}>' in k]
         target = read(elf, va, frames[va]['end']-va)
-        assert matches(va, source, target, refs, dest)
+        if not (matches(va, source, target, refs, dest)):
+            raise AssertionError()
         for i in (0, 2):
-            assert refs[i]['location'] == location(elf, rel, dest[i], 95)
-            assert refs[i]['location'][0].endswith('/collections/btree/navigate.rs')
+            if not (refs[i]['location'] == location(elf, rel, dest[i], 95)):
+                raise AssertionError()
+            if not (refs[i]['location'][0].endswith('/collections/btree/navigate.rs')):
+                raise AssertionError()
         for r, addr in zip(refs, dest):
             r['destination'] = addr
-        assert not matches(va, source, target, refs, dest[2:]+dest[:2])
+        if not (not matches(va, source, target, refs, dest[2:]+dest[:2])):
+            raise AssertionError()
         records.append(dict(frame=frames[va], symbol=symbol, source_body_sha256=sha(source),
                             target_body_sha256=sha(target), relocations=refs,
                             comparison=bp.compare(source, target, refs)))
@@ -187,7 +209,8 @@ def compare_iters(probes, elf, rel, frames):
 
 def measure():
     data = Path('artifacts/node/115/hl-node').read_bytes()
-    assert sha(data) == SHA
+    if not (sha(data) == SHA):
+        raise AssertionError()
     elf = ELFFile(io.BytesIO(data))
     rel = relatives(elf)
     frames = {r['start']: r for r in eh_frame_records(data)[1]}
@@ -196,58 +219,81 @@ def measure():
         a.mkdir()
         b.mkdir()
         built = build(a)
-        assert built == build(b)
+        if not (built == build(b)):
+            raise AssertionError()
         probes = iterator_probes(a)
-        assert probes == iterator_probes(b)
+        if not (probes == iterator_probes(b)):
+            raise AssertionError()
         helpers = compare_iters(probes, elf, rel, frames)
     records, blob, tables = [], b'', {}
-    assert rel[0x64e1ec0] == 0x167e3c0 and rel[0x64df6b8] == 0x1680e80
+    if not (rel[0x64e1ec0] == 0x167e3c0 and rel[0x64df6b8] == 0x1680e80):
+        raise AssertionError()
     for va, incoming, key, value, tree, kt, vt in CASES:
         size = 535 if key in ('LevelKey', 'Oid') else 519
-        assert frames[va]['end'] == va + size and frames[va]['lsda'] is None
+        if not (frames[va]['end'] == va + size and frames[va]['lsda'] is None):
+            raise AssertionError()
         if incoming in rel:
-            assert rel[incoming] == va
+            if not (rel[incoming] == va):
+                raise AssertionError()
             if size == 535:
-                assert struct.unpack('<QQQ', read(elf, incoming-24, 24)) == (0, 8, 8)
-                assert all(incoming-i not in rel for i in (24, 16, 8))
+                if not (struct.unpack('<QQQ', read(elf, incoming-24, 24)) == (0, 8, 8)):
+                    raise AssertionError()
+                if not (all(incoming-i not in rel for i in (24, 16, 8))):
+                    raise AssertionError()
             xref = 'R_X86_64_RELATIVE'
         else:
             ins = read(elf, incoming, 7)
-            assert ins[0] == 0xe8 or ins.startswith(bytes.fromhex('488d05'))
+            if not (ins[0] == 0xe8 or ins.startswith(bytes.fromhex('488d05'))):
+                raise AssertionError()
             count = 5 if ins[0] == 0xe8 else 7
-            assert incoming+count+struct.unpack_from('<i', ins, count-4)[0] == va
+            if not (incoming+count+struct.unpack_from('<i', ins, count-4)[0] == va):
+                raise AssertionError()
             xref = ins[:count].hex()
         prefix = '&' if va < 0x2e00000 else ''
         name = f'<{prefix}M<{key}, {value}> as core::fmt::Debug>::fmt'
         symbol, source, refs = built.pop(name)
         target = read(elf, va, size)
         expected = [0x46eadb, kt, vt, 0x64e1ec0, tree, 0x46e84c, 0x46e84f, 0x6407830, 0x64df6b8]
-        assert [r['type'] for r in refs] == [2,2,2,9,4,2,2,2,9]
-        assert matches(va, source, target, refs, expected)
-        assert not matches(va, source, target[:-1], refs, expected)
+        if not ([r['type'] for r in refs] == [2,2,2,9,4,2,2,2,9]):
+            raise AssertionError()
+        if not (matches(va, source, target, refs, expected)):
+            raise AssertionError()
+        if not (not matches(va, source, target[:-1], refs, expected)):
+            raise AssertionError()
         if size == 535:
             other, = [row[-1] for row in CASES if row[2] == key and row[3] != value]
             swapped = expected.copy()
             swapped[2] = other
-            assert not matches(va, source, target, refs, swapped)
+            if not (not matches(va, source, target, refs, swapped)):
+                raise AssertionError()
         for i in [0] + [r['offset'] for r in refs]:
             bad = bytearray(target)
             bad[i] ^= 1
-            assert not matches(va, source, bad, refs, expected)
+            if not (not matches(va, source, bad, refs, expected)):
+                raise AssertionError()
         for i in (0,5,6):
             literal = refs[i]['literal'].encode()
-            assert literal == read(elf, expected[i], len(literal))
-        assert refs[7]['location'] == location(elf, rel, expected[7])
-        assert 'DebugMap>::entry' in refs[3]['demangled']
-        assert 'panic_fmt' in refs[8]['demangled']
-        assert tree in frames and f'Iter<{key}, {value}>' in refs[4]['demangled']
+            if not (literal == read(elf, expected[i], len(literal))):
+                raise AssertionError()
+        if not (refs[7]['location'] == location(elf, rel, expected[7])):
+            raise AssertionError()
+        if not ('DebugMap>::entry' in refs[3]['demangled']):
+            raise AssertionError()
+        if not ('panic_fmt' in refs[8]['demangled']):
+            raise AssertionError()
+        if not (tree in frames and f'Iter<{key}, {value}>' in refs[4]['demangled']):
+            raise AssertionError()
         for i, field in ((1,key), (2,value)):
             addr = expected[i]
-            assert refs[i]['method'] == f'<&{field} as core::fmt::Debug>::fmt'
-            assert tables.setdefault(field, addr) == addr
-            assert struct.unpack('<QQQ', read(elf, addr, 24)) == (0,8,8)
+            if not (refs[i]['method'] == f'<&{field} as core::fmt::Debug>::fmt'):
+                raise AssertionError()
+            if not (tables.setdefault(field, addr) == addr):
+                raise AssertionError()
+            if not (struct.unpack('<QQQ', read(elf, addr, 24)) == (0,8,8)):
+                raise AssertionError()
             refs[i]['node_method'] = rel[addr+24]
-            assert rel[addr+24] in frames
+            if not (rel[addr+24] in frames):
+                raise AssertionError()
         for ref, dest in zip(refs, expected):
             ref['destination'] = dest
         records.append(dict(start=va, end=va+size, frame=frames[va], xref_va=incoming, xref=xref,
@@ -255,7 +301,8 @@ def measure():
                             source_body_sha256=sha(source), target_body_sha256=sha(target),
                             relocations=refs, comparison=bp.compare(source, target, refs)))
         blob += source
-    assert len(set(tables.values())) == len(tables)
+    if not (len(set(tables.values())) == len(tables)):
+        raise AssertionError()
     return dict(target_sha256=SHA, rust_sha256=sha((P/'mapfmt.rs').read_bytes()),
                 flags=FLAGS, records=records, iterator_helpers=helpers,
                 totals=bp.summarize([r['comparison'] for r in records])), blob
@@ -280,7 +327,8 @@ def register(doc, files):
     for old in bp.load_registry(Path.cwd())['windows']:
         for w in windows:
             if old['target']=='node115' and old['start'] < w['end'] and old['end'] > w['start']:
-                assert old['id'] == w['id']
+                if not (old['id'] == w['id']):
+                    raise AssertionError()
     for dep, shard in [('rust-core','dep-rust-core-02'), (None,'fp-foundation')]:
         upsert_windows([w for w in windows if w.get('dependency') == dep],
                        shard=f'research/byte-windows/{shard}.json',
@@ -288,7 +336,8 @@ def register(doc, files):
 
 
 if __name__ == '__main__':
-    assert __debug__ and sys.argv[1:] in ([], ['--register'])
+    if not (__debug__ and sys.argv[1:] in ([], ['--register'])):
+        raise AssertionError()
     doc, blob = measure()
     files = {P/'comparison.json': (json.dumps(doc, indent=2)+'\n').encode(), P/'bodies.bin': blob}
     if sys.argv[1:]:
@@ -297,5 +346,6 @@ if __name__ == '__main__':
         register(doc, files)
     else:
         for path, content in files.items():
-            assert path.read_bytes() == content
+            if not (path.read_bytes() == content):
+                raise AssertionError()
     print(doc['totals'])
