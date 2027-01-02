@@ -82,6 +82,7 @@ def validate(body, target, start, rels):
     result = compare(body, target, rels)
     require(result['relocation_qualified'], 'non-relocation difference')
     for r in rels:
+        require(0 <= r['offset'] <= len(target) - 4, 'relocation offset out of range')
         end = r['offset'] + 4
         require(start + end + struct.unpack_from('<i', target, end - 4)[0] == int(r['target_va'], 16), 'destination')
     return result
