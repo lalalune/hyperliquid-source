@@ -15,7 +15,7 @@ import node115_record20_equality as producer
 
 
 def main():
-    if {p.name for p in HERE.iterdir()} != {'README.md', 'records.json', 'verify.py', 'MANIFEST.sha256'}:
+    if {p.name for p in sorted(HERE.iterdir())} != {'README.md', 'records.json', 'verify.py', 'MANIFEST.sha256'}:
         raise ValueError('packet file set changed')
     rows = (HERE / 'MANIFEST.sha256').read_text().splitlines()
     paths = []
