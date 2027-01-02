@@ -35,7 +35,7 @@ class VariantCursorStaticTests(unittest.TestCase):
         cls.report = analyze(cls.data, ARTIFACT)
 
     def test_native_regeneration_matches_retained_packet(self):
-        retained = json.loads((PACKET_DIR / 'records.json').read_text())
+        retained = json.loads((PACKET_DIR / 'records.json').read_text(encoding='utf-8'))
         self.assertEqual(
             self.report,
             {key: value for key, value in retained.items()
@@ -50,12 +50,12 @@ class VariantCursorStaticTests(unittest.TestCase):
             generated = generate(ARTIFACT, output)
             self.assertEqual(generated, retained)
             self.assertEqual(
-                (output / 'frames.txt').read_text(),
-                (PACKET_DIR / 'frames.txt').read_text())
+                (output / 'frames.txt').read_text(encoding='utf-8'),
+                (PACKET_DIR / 'frames.txt').read_text(encoding='utf-8'))
             for name, entry in retained['source_exports'].items():
-                text = (output / entry['full_body']['file']).read_text()
+                text = (output / entry['full_body']['file']).read_text(encoding='utf-8')
                 retained_text = (
-                    PACKET_DIR / entry['full_body']['file']).read_text()
+                    PACKET_DIR / entry['full_body']['file']).read_text(encoding='utf-8')
                 self.assertEqual(text, retained_text)
 
     def test_census_facts(self):
