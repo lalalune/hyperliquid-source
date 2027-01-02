@@ -13,7 +13,7 @@ PACKET = ROOT / 'research' / 'work-items' / 'RE-010-node115-action-dispatch-unwi
 
 class ActionDispatchUnwindLedgerTest(unittest.TestCase):
     def test_manifest(self):
-        for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines():
+        for line in (PACKET / 'MANIFEST.sha256').read_text(encoding='utf-8').splitlines():
             digest, name = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
 
@@ -23,7 +23,7 @@ class ActionDispatchUnwindLedgerTest(unittest.TestCase):
         self.assertIn('ledger.py: OK', out.stdout)
 
     def test_summary(self):
-        s = json.loads((PACKET / 'summary.json').read_text())
+        s = json.loads((PACKET / 'summary.json').read_text(encoding='utf-8'))
         self.assertEqual((s['windows'], s['bytes']), (792, 745081))
         self.assertEqual(s['by_status'], {'equal': [744, 708504], 'open': [2, 1805], 'padding': [46, 34772]})
         self.assertEqual(s['open_by_reason'], {'no-record': [2, 1805]})
