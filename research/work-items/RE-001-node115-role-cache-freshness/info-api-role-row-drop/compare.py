@@ -44,7 +44,7 @@ def verify(actual,expected):
 
 def compare(root):
     found = []
-    for path in Path(root).glob('target/x86_64-unknown-linux-gnu/release/deps/*bin*lib_hb16*.rcgu.o.rcgu.o'):
+    for path in sorted(Path(root).glob('target/x86_64-unknown-linux-gnu/release/deps/*bin*lib_hb16*.rcgu.o.rcgu.o')):
         sections = {s:(int(o,16),int(n,16)) for s,n,o in re.findall(
             r'^\s*\d+\s+(\S+)\s+(\w+)\s+\w+\s+\w+\s+(\w+)',run('objdump','-h',path),re.M)}
         for label in sections:
