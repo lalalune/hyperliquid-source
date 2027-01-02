@@ -65,7 +65,7 @@ def extract(folder, stream=False):
     names = ({"Stream": "Option$LT$driver..liner..Liner$", "Buffer": "Option$LT$std..io..buffered..bufwriter..BufWriter$"}
              if stream else {role: ".."+role+"$" for role in ("State", "Rows", "Pending", "Wv")})
     result = {}
-    for path in folder.glob(f"{crate}.{crate}.*.o"):
+    for path in sorted(folder.glob(f"{crate}.{crate}.*.o")):
         obj = ELFFile(io.BytesIO(path.read_bytes()))
         for sym in obj.get_section_by_name(".symtab").iter_symbols():
             if "drop_in_place" not in sym.name or not sym["st_size"]:
