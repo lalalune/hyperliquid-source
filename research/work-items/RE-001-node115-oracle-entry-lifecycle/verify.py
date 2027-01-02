@@ -57,6 +57,7 @@ def check_facts(image, relocations, packet, decoder):
             symbol_address = sections[".dynsym"]["address"] + (observed[0] >> 32) * 24
             name_offset = struct.unpack("<I", image.get(symbol_address, 4))[0]
             expected = fact["name"].encode("ascii") + b"\0"
+            require(name_offset + len(expected) <= sections[".dynstr"]["size"], fact["label"])
             require(image.get(sections[".dynstr"]["address"] + name_offset, len(expected)) == expected, fact["label"])
             continue
         if kind == "literal":
