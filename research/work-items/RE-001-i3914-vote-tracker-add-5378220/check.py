@@ -87,7 +87,8 @@ def vote(defined):
     names = [n for n in defined if n == 'a5378220' or re.search(r'7Tracker.*3addB', n)]
     found = [(n, defined[n][0].body(defined[n][1])[0]) for n in names]
     found = [(n, b) for n, b in found if len(b) > 6000]
-    assert len(found) == 1, [(n, len(b)) for n, b in found]
+    if not (len(found) == 1):
+        raise AssertionError([(n, len(b)) for n, b in found])
     return found[0]
 
 
@@ -155,7 +156,8 @@ def observations(target):
     saved = next(' '.join(ins[a]) for a in order if ins[a][0] == 'mov' and ins[a][1].endswith('], rdi'))
     out = {'result_pointer_saved': saved}
     for name, va in (('result', 0x537a97b), ('digest_move', 0x5378b90)):
-        assert ins[va][0] == 'call', hex(va)
+        if not (ins[va][0] == 'call'):
+            raise AssertionError(hex(va))
         source = names.get(va)
         if source is None:      # call through a register: the last import loaded into it
             source = names[max(a for a in names if a < va and ins[a][1].startswith(ins[va][1] + ','))]
@@ -165,7 +167,8 @@ def observations(target):
 
 def main():
     target = hsa.Target()
-    assert target.ends[START] == END, 'extent is not a complete FDE'
+    if not (target.ends[START] == END):
+        raise AssertionError('extent is not a complete FDE')
     want = target.at(START, END - START)
     mode, directory = (sys.argv[1], Path(sys.argv[2])) if len(sys.argv) == 3 else (None, None)
     if mode == '--variants':
@@ -174,7 +177,8 @@ def main():
             shutil.copytree(HERE / 'harness', src)
             for file, a, b in edits:
                 text = (src / file).read_text()
-                assert text.count(a) == 1, (name, a, text.count(a))
+                if not (text.count(a) == 1):
+                    raise AssertionError((name, a, text.count(a)))
                 (src / file).write_text(text.replace(a, b))
             if name == 'edition 2024':
                 for file in src.rglob('*.rs'):
@@ -196,7 +200,8 @@ def main():
     if mode:
         defined = compile_harness(HERE / 'harness', directory)
         good = controls(target, defined)
-        assert len(good) == 4, ('sibling instances', good)
+        if not (len(good) == 4):
+            raise AssertionError(('sibling instances', good))
         print('controls from the same source, equal outside relocation fields:', *good)
         name, code = vote(defined)
         if mode == '--build':
@@ -210,13 +215,18 @@ def main():
                    'records': [record], 'observations': observations(target)}
             (HERE / 'records.json').write_text(json.dumps(doc, indent=1) + '\n')
         else:
-            assert (HERE / 'body.bin').read_bytes() == code, 'rebuild differs'
+            if not ((HERE / 'body.bin').read_bytes() == code):
+                raise AssertionError('rebuild differs')
     doc = json.loads((HERE / 'records.json').read_text())
     record, code = doc['records'][0], (HERE / 'body.bin').read_bytes()
-    assert record['target_body_sha256'] == hsa.sha(want) and record['source_body_sha256'] == hsa.sha(code)
-    assert record['comparison'] == comparison(want, code), 'comparison differs'
-    assert record['shape'] == {'target': shape(want), 'source': shape(code)}, 'shape differs'
-    assert doc['observations'] == observations(target), 'observations differ'
+    if not (record['target_body_sha256'] == hsa.sha(want) and record['source_body_sha256'] == hsa.sha(code)):
+        raise AssertionError()
+    if not (record['comparison'] == comparison(want, code)):
+        raise AssertionError('comparison differs')
+    if not (record['shape'] == {'target': shape(want), 'source': shape(code)}):
+        raise AssertionError('shape differs')
+    if not (doc['observations'] == observations(target)):
+        raise AssertionError('observations differ')
     for k, v in {**record['comparison'], **record['shape'], **doc['observations']}.items():
         print(k, v)
     print('extent-mismatch: %d against %d B, no byte credited' % (len(code), len(want)))
