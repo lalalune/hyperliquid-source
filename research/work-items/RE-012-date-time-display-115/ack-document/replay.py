@@ -22,7 +22,7 @@ def build(root, harness, binary=False):
     command.remove("--edition=2024")
     command.extend(["--cfg",'fast_arithmetic="64"'])
     for lib in ["itoa","memchr","zmij","serde_core"]:
-        file,=libs.glob(f"lib{lib}-*.rlib")
+        file,=sorted(libs.glob(f"lib{lib}-*.rlib"))
         command.extend(["--extern",f"{lib}={file}"])
     for feature in ["std","raw_value","unbounded_depth"]:
         command.extend(["--cfg",f'feature="{feature}"'])
@@ -44,7 +44,7 @@ def build(root, harness, binary=False):
             break
         check_output(cmd)
         deps.extend(["--extern",f"{name}={root}/lib{name}.rlib"])
-    serde, = libs.glob("libserde-*.rlib")
+    serde, = sorted(libs.glob("libserde-*.rlib"))
     deps.extend(["--extern",f"serde={serde}"])
     if binary:
         deps.extend(["--extern",f"rmp_serde={root}/release/librmp_serde.rlib"])
