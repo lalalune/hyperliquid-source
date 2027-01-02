@@ -134,8 +134,12 @@ def inspect(folder, name, frames, read, dynamic):
 def build_delta(records, bodies_sha, census_sha):
     blob, doc = (str(HERE / f) for f in ('bodies.bin', 'census.json'))
     windows = []
+    seen_starts = set()
     for i, r in enumerate(records):
         a, end = r['start'], r['end']
+        if a in seen_starts:
+            raise ValueError(f'duplicate record start {a:#x}')
+        seen_starts.add(a)
         row = dict(id=WINDOW_PREFIX + format(a, 'x'), target='node115', component='foundation',
                    dependency='vendored-crates', label='serde SeqDeserializer::next_element_seed, nested string key pair '+r['name'],
                    start=a, end=end, target_body_sha256=r['target_body_sha256'],
