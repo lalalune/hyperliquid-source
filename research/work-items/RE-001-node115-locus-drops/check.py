@@ -6,15 +6,19 @@ import sys
 sys.path.insert(0,'research/work-items/RE-001-node115-bound-fields')
 from rebuild import Target,refs,compare,sha,uw,a
 
-assert __debug__ and sys.argv[2:] in ([],['--write'])
+if not (__debug__ and sys.argv[2:] in ([],['--write'])):
+    raise AssertionError()
 here = Path(__file__).resolve().parent
 t = Target()
-assert sha(t.data)==a.SHA
+if not (sha(t.data)==a.SHA):
+    raise AssertionError()
 image = uw.Image(t.data)
 print('Linux x86-64 #115',a.SHA)
 F,P,R,O = 0x64df4a0,0x64df4c0,0x63f0a50,0x64df520
-assert [t.relative[x] for x in (F,P,O)]==[0x635de30,0x1680cab,0x1681da0]
-assert a.imports(t)[R]=='_Unwind_Resume'
+if not ([t.relative[x] for x in (F,P,O)]==[0x635de30,0x1680cab,0x1681da0]):
+    raise AssertionError()
+if not (a.imports(t)[R]=='_Unwind_Resume'):
+    raise AssertionError()
 L,H = 0x647a820,0x647a910
 ROW = 0x3d93110
 A,B,C,D,E,G,J = 0x392fc20,0x458fb60,0x39094e0,0x3937ca0,0x4590b50,0x3905690,0x3935f50
@@ -30,16 +34,19 @@ import csv
 table = here.parent/'RE-009-node115-locus-context-root-captures'/'captures.tsv'
 with table.open() as stream:
     fields = list(csv.DictReader(stream,delimiter='\t'))[:16]
-assert [r['path'] for r in fields]==[f'0.{i}' for i in range(16)]
+if not ([r['path'] for r in fields]==[f'0.{i}' for i in range(16)]):
+    raise AssertionError()
 drops = [0,0x3d105e0,0x3d12d90,0x3d0cbb0,0x3cedae0,0,0,0x3cfabf0,
          0x3d0a590,0x3d13400,0,0x3cf0740,0x3d16220,0,0,0x3d0cb10]
 sizes = [128,24,1520,400,72,1,1,32,336,24,256,72,32,1,8,64]
 for field,size,drop in zip(fields,sizes,drops,strict=True):
     d = int(field['descriptor'],16)
     words = [t.relative.get(d+8*i,x) for i,x in enumerate(struct.unpack('<5Q',t.read(d,40)))]
-    assert words==[drop,size,1 if size==1 else 8,int(field['visit'],16),int(field['create'],16)]
+    if not (words==[drop,size,1 if size==1 else 8,int(field['visit'],16),int(field['create'],16)]):
+        raise AssertionError()
     field.update(size=size,drop=hex(drop))
-assert not set(roots).intersection(t.relative.values())
+if not (not set(roots).intersection(t.relative.values())):
+    raise AssertionError()
 
 
 def load(units):
@@ -48,7 +55,8 @@ def load(units):
         e = uw.Object(f.read_bytes())
         for syms,sec,pos,n in e.functions():
             for name in syms:
-                assert name not in result
+                if not (name not in result):
+                    raise AssertionError()
                 result[name]=e,sec,pos,e.body(sec,pos,n)[0]
     return result
 
@@ -66,8 +74,10 @@ def location(e,s,d):
     suffix = b'/hashbrown-0.15.2/src/raw/mod.rs'
     actual = t.read(t.relative[d],m)
     compiled = e.section(buf)[off+add:off+add+n]
-    assert kind==1 and actual.endswith(suffix) and compiled.endswith(suffix)
-    assert (line,col)==(x,y)==((2489,9) if d==L else (169,43))
+    if not (kind==1 and actual.endswith(suffix) and compiled.endswith(suffix)):
+        raise AssertionError()
+    if not ((line,col)==(x,y)==((2489,9) if d==L else (169,43))):
+        raise AssertionError()
     return dict(path_suffix=suffix.decode(),line=line,column=col,target_length=m)
 
 
@@ -75,7 +85,8 @@ objects = load(16)
 units = {row[0] for row in objects.values()}
 root, = [s for s in objects if 'field..State' in s]
 bad = load(4)[root][-1]
-assert len(bad)==755
+if not (len(bad)==755):
+    raise AssertionError()
 doc = dict(target_sha256=a.SHA,control=[len(bad),sha(bad)],records=[],prior=[],gaps=[],fields=fields)
 symbols = {v:root for v in roots}
 
@@ -84,48 +95,65 @@ def check(v,expected):
     name = symbols[v]
     e,sec,pos,code = objects[name]
     native = t.body(v)
-    assert len(code)==len(native)
+    if not (len(code)==len(native)):
+        raise AssertionError()
     rel = {k-pos:r for k,r in sorted(e.relocations(sec).items()) if pos<=k<pos+len(code)}
     observed = refs(t,v,native)
-    assert list(rel)==list(observed)
+    if not (list(rel)==list(observed)):
+        raise AssertionError()
     masks,links = [],[]
     for (k,(kind,s,add)),dst in zip(rel.items(),expected,strict=True):
         ins,d = observed[k]
         sym = e.symbol(s)
-        assert dst==d and add==-4 and code[k:k+4]==bytes(4)
+        if not (dst==d and add==-4 and code[k:k+4]==bytes(4)):
+            raise AssertionError()
         record = dict(site=hex(ins.address),instruction=ins.bytes.hex(),destination=hex(d))
         if d in (L,H):
-            assert kind==2 and ins.mnemonic=='lea'
+            if not (kind==2 and ins.mnemonic=='lea'):
+                raise AssertionError()
             record.update(location(e,s,d))
         else:
-            assert kind==(9 if d in (F,P,O) else 4)
-            assert names[d] in sym and symbols.setdefault(d,sym)==sym
+            if not (kind==(9 if d in (F,P,O) else 4)):
+                raise AssertionError()
+            if not (names[d] in sym and symbols.setdefault(d,sym)==sym):
+                raise AssertionError()
             record['symbol']=sym
         masks.append(dict(offset=k,width=4,kind=kind,addend=add))
         links.append(record)
     result = compare(code,native,masks)
-    assert result['relocation_qualified']
-    assert not compare(bytes([code[0]^1])+code[1:],native,masks)['relocation_qualified']
+    if not (result['relocation_qualified']):
+        raise AssertionError()
+    if not (not compare(bytes([code[0]^1])+code[1:],native,masks)['relocation_qualified']):
+        raise AssertionError()
     for k in rel:
         changed = bytearray(native)
         changed[k]^=1
-        assert compare(code,changed,masks)['relocation_qualified']
-        assert refs(t,v,changed)[k][1]!=observed[k][1]
+        if not (compare(code,changed,masks)['relocation_qualified']):
+            raise AssertionError()
+        if not (refs(t,v,changed)[k][1]!=observed[k][1]):
+            raise AssertionError()
     frame,target = e.frame(sec,pos),image.frame(v)
-    assert set(uw.differences(frame,target)) <= {'cfa','personality'}
-    assert (frame['personality'],target['personality']) in [(None,None),('rust_eh_personality','0x5cad7b0')]
+    if not (set(uw.differences(frame,target)) <= {'cfa','personality'}):
+        raise AssertionError()
+    if not ((frame['personality'],target['personality']) in [(None,None),('rust_eh_personality','0x5cad7b0')]):
+        raise AssertionError()
     end = uw.program_end(frame['cfa'])
-    assert end==uw.program_end(target['cfa']) and frame['cfa'][:end]==target['cfa'][:end]
-    assert not any(frame['cfa'][end:]) and not any(target['cfa'][end:])
-    assert 'range' in uw.differences(dict(frame,range=len(code)-1),target)
+    if not (end==uw.program_end(target['cfa']) and frame['cfa'][:end]==target['cfa'][:end]):
+        raise AssertionError()
+    if not (not any(frame['cfa'][end:]) and not any(target['cfa'][end:])):
+        raise AssertionError()
+    if not ('range' in uw.differences(dict(frame,range=len(code)-1),target)):
+        raise AssertionError()
     r = dict(start=v,end=v+len(code),fde=hex(t.fdes[v]['fde']),target_body_sha256=sha(native),
              source_body_sha256=sha(code),symbol=name,comparison=result,relocations=masks,
              bindings=links,frame=target,source_frame=frame)
     if v in roots:
         peers = [x for x,row in t.fdes.items() if row['end']==x+len(code)]
         matches = sorted(x for x in peers if compare(code,t.body(x),masks)['relocation_qualified'])
-        assert matches==roots
-        assert [x for x in matches if [d for _,d in refs(t,x,t.body(x)).values()]==expected]==[v]
+        if not (matches==roots):
+            raise AssertionError()
+        if not ([x for x in matches if [d for _,d in refs(t,x,t.body(x)).values()]==expected]==[v]):
+            raise AssertionError()
         print('peers',len(peers),'fixed',list(map(hex,matches)),'bound',hex(v))
         r.update(source_offset=0,peers=len(peers),fixed_matches=matches)
         doc['records'].append(r)
@@ -140,7 +168,8 @@ offsets = objects['offsets'][-1]
 doc['offset_code'] = offsets.hex()
 stores = [(i.operands[0].mem.disp,i.operands[1].imm) for i in t.disassemble(0,offsets)
           if i.mnemonic=='mov' and 'ptr [rdi' in i.op_str]
-assert stores==[(8*j,int(f['compact_offset'],16)) for j,f in enumerate(fields)]
+if not (stores==[(8*j,int(f['compact_offset'],16)) for j,f in enumerate(fields)]):
+    raise AssertionError()
 print('compiled offsets', [hex(v) for _,v in stores])
 unresolved = [ROW,C,E,G]
 for v,scl,ftr,blp,ust,uar,uac,vlt,msc in rows:
@@ -197,15 +226,18 @@ for candidate in re.finditer(b'[\xe8\xe9]',buf):
     pair = refs(t,src,t.body(src)).get(site+1-src)
     if pair is None or pair[0].address!=site or pair[0].mnemonic not in ('call','jmp'):
         continue
-    assert pair[1]==dst
+    if not (pair[1]==dst):
+        raise AssertionError()
     prefix = t.body(src)[max(0,site-src-12):site-src+5]
     incoming[dst].append([hex(src),hex(t.fdes[src]['end']),hex(site),prefix.hex()])
 for dst, counts in zip(roots,[(5,12),(3,3),(5,10)],strict=True):
     hits = incoming[dst]
-    assert (len({r[0] for r in hits}),len(hits))==counts
+    if not ((len({r[0] for r in hits}),len(hits))==counts):
+        raise AssertionError()
     print(hex(dst),'callers and sites',*counts)
 doc['incoming'] = {hex(k):v for k,v in incoming.items()}
 for file,data in [('bodies.bin',objects[root][-1]),('census.json',json.dumps(doc,indent=2,default=bytes.hex).encode()+b'\n')]:
     if sys.argv[2:]:
         (here/file).write_bytes(data)
-    assert (here/file).read_bytes()==data
+    if not ((here/file).read_bytes()==data):
+        raise AssertionError()
