@@ -20,6 +20,13 @@ import sys
 import tempfile
 from pathlib import Path
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 ROOT = Path(__file__).resolve().parents[3]
 PACKET = Path(__file__).resolve().parent
 REL = 'research/work-items/RE-001-i3925-sub-account-lookup-relocations'
@@ -138,7 +145,7 @@ def bind(img: Image, vault_ws: list, held: list):
                 and w.get('comparison_mode', 'offset-aligned') == 'offset-aligned']
     src_layout = {w['id']: has_layout(capstone_text(src_body(w), 0)) for w in vault_ws}
     ev['source_layout'] = src_layout
-    assert all(v['key_lo'] and v['key_hi'] for v in src_layout.values()), src_layout
+    assert _strict_all(v['key_lo'] and v['key_hi'] for v in src_layout.values()), src_layout
     assert src_layout[WINDOW_IDS[0]]['stride48'], src_layout
     gi = []
     for w in raw_held:
