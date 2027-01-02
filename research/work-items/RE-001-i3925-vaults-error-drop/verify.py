@@ -16,6 +16,13 @@ import tempfile
 import capstone
 from elftools.elf.elffile import ELFFile
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 if not __debug__:
     raise SystemExit("Assertions required")
 HERE = Path(__file__).resolve().parent
@@ -107,7 +114,7 @@ def verify_operands(row, rows, start, target, frames):
             offsets = row["tables"][str(p)]["table"]
             cells = struct.unpack(f"<{count}i", frames.read(table, 4*count))
             assert offsets == [table + c - start for c in cells]
-            assert all(0 <= label < len(target) for label in offsets)
+            assert _strict_all(0 <= label < len(target) for label in offsets)
         else:
             assert r["addend"] == -4
             if p in (309, 390, 453, 498, 768):
@@ -136,7 +143,7 @@ def report(rows, control):
         assert u.compare(native, frames.read, *(bytes.fromhex(row[k]) for k in ("cie", "cfi", "lsda"))) == 0
         target = frames.read(a, size)
         rels = row["relocations"]
-        assert all(body[r["offset"]:r["offset"]+4] == bytes(4) for r in rels)
+        assert _strict_all(body[r["offset"]:r["offset"]+4] == bytes(4) for r in rels)
         comparison = compare(body, target, rels)
         assert comparison["relocation_qualified"]
         dests = verify_operands(row, rows, a, target, frames)
