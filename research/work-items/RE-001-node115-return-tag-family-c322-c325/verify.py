@@ -7,6 +7,7 @@ SHA="a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 DATA=json.loads((Path(__file__).parent/"records.json").read_text())
 def read(va,n):
     # Target virtual addresses map 0x1000 above file offsets in this artifact.
+    assert int(va,16) >= 0x1000, 'address below artifact base'
     return TARGET.read_bytes()[int(va,16)-0x1000:int(va,16)-0x1000+n].hex()
 actual=hashlib.sha256(TARGET.read_bytes()).hexdigest()
 assert actual==SHA
