@@ -116,10 +116,12 @@ def main():
         row = moved[start]
         new = row["new_component"]
         w = windows[start]
-        assert w["component"] == new and w.get("dependency", "") == row["new_dependency"], hex(start)
+        if not (w["component"] == new and w.get("dependency", "") == row["new_dependency"]):
+            raise AssertionError(hex(start))
         ok = True
         found = sites(start)
-        assert found, hex(start)
+        if not (found):
+            raise AssertionError(hex(start))
         for c, f in found:
             if comp(f[0]) == new:
                 print("%#x: call at %#x in %#x..%#x registered %s" % (start, c, f[0], f[1], new))
@@ -143,7 +145,8 @@ def main():
                 if names:
                     print("%#x: lea at %#x of %#x, identifier pairs from there: %s" % (start, start + i, va, names))
         print("%#x %s->%s: callers support the move: %s" % (start, row["old_component"], new, ok))
-        assert ok
+        if not (ok):
+            raise AssertionError()
 
     tracker_found = False
     cf = fde(TRACKER_CALLER)
@@ -154,20 +157,25 @@ def main():
             va = cf[0] + i + 7 + struct.unpack_from("<i", cbody, i + 3)[0]
             if read(va, len(TRACKER_TEXT)) == TRACKER_TEXT:
                 texts.append(cf[0] + i)
-    assert texts and comp(cf[0]) in (None, "l1-shared") and not (comp(cf[0]) or "").startswith("bridge")
+    if not (texts and comp(cf[0]) in (None, "l1-shared") and not (comp(cf[0]) or "").startswith("bridge")):
+        raise AssertionError()
     print("%#x..%#x (registered %s) loads %r at %s" % (cf[0], cf[1], comp(cf[0]), TRACKER_TEXT.decode(), ", ".join(map(hex, texts))))
-    assert comp(TRACKER_ADD) == "l1-shared", comp(TRACKER_ADD)
+    if not (comp(TRACKER_ADD) == "l1-shared"):
+        raise AssertionError(comp(TRACKER_ADD))
     for start in TRACKER_MOVES:
         row = moved[start]
         w = windows[start]
-        assert w["component"] == row["new_component"] == "l1-shared" and w.get("dependency", "") == row["new_dependency"], hex(start)
+        if not (w["component"] == row["new_component"] == "l1-shared" and w.get("dependency", "") == row["new_dependency"]):
+            raise AssertionError(hex(start))
         found = sites(start)
-        assert found and all(f == cf for _, f in found), hex(start)
+        if not (found and all(f == cf for _, f in found)):
+            raise AssertionError(hex(start))
         calls = sorted(set(d for d, src in callers.items() if d == TRACKER_ADD for c in src if w["start"] <= c < w["end"]))
         tracker_found = tracker_found or bool(calls)
         print("%#x %s->%s: callers %s, all in %#x; calls l1-shared add %#x: %s" % (
             start, row["old_component"], row["new_component"], ", ".join(hex(c) for c, _ in found), cf[0], TRACKER_ADD, bool(calls)))
-    assert tracker_found
+    if not (tracker_found):
+        raise AssertionError()
 
     with (HERE / "type-owners.tsv").open() as fh:
         types = dict((r["type"], r) for r in csv.DictReader(fh, delimiter="\t"))
@@ -177,7 +185,8 @@ def main():
         row = moved[start]
         new = row["new_component"]
         w = windows[start]
-        assert w["component"] == new and w.get("dependency", "") == row["new_dependency"], hex(start)
+        if not (w["component"] == new and w.get("dependency", "") == row["new_dependency"]):
+            raise AssertionError(hex(start))
         target, length = None, None
         for i in md.disasm(read(start, w["end"] - start), start):
             if i.mnemonic == "lea" and "rip" in i.op_str:
@@ -189,7 +198,8 @@ def main():
         ok = text is not None and text.split()[-1] == typ and owner == "component:" + new
         print("%#x %s->%s: expecting text %r; type-owners %s %s (%s): %s" % (
             start, row["old_component"], new, text, typ, owner, types[typ]["basis"], ok))
-        assert ok
+        if not (ok):
+            raise AssertionError()
 
     source = (ROOT / SERDE_HARNESS).read_text()
     bridge2 = source[source.index("pub struct Bridge2 {"):]
@@ -197,9 +207,12 @@ def main():
     for start, (typ, keys) in sorted(SERDE_MOVES.items()):
         row = moved[start]
         w = windows[start]
-        assert w["component"] == row["new_component"] == "bridge" and w.get("dependency", "") == row["new_dependency"] == "", hex(start)
-        assert ("Serialize for trading_state_encoders::bridge::%s>::serialize" % typ) in w["label"], hex(start)
-        assert re.search(r"pub struct %s \{" % typ, source) and re.search(r"\b%s\b" % typ, bridge2), typ
+        if not (w["component"] == row["new_component"] == "bridge" and w.get("dependency", "") == row["new_dependency"] == ""):
+            raise AssertionError(hex(start))
+        if not (("Serialize for trading_state_encoders::bridge::%s>::serialize" % typ) in w["label"]):
+            raise AssertionError(hex(start))
+        if not (re.search(r"pub struct %s \{" % typ, source) and re.search(r"\b%s\b" % typ, bridge2)):
+            raise AssertionError(typ)
         found, last = [], None
         for i in md.disasm(read(start, w["end"] - start), start):
             if i.mnemonic == "lea" and "rip" in i.op_str:
@@ -213,10 +226,12 @@ def main():
                 last = None
         ok = keys is None or found == keys
         tok = types.get(typ, dict()).get("owner")
-        assert typ == "DepositStats" or tok == "component:bridge", (typ, tok)
+        if not (typ == "DepositStats" or tok == "component:bridge"):
+            raise AssertionError((typ, tok))
         print("%#x %s/%s to bridge: Serialize for %s, a Bridge2 field type in %s; type-owners %s; keys loaded %s (expected %s): %s" % (
             start, row["old_component"], row["old_dependency"], typ, SERDE_HARNESS.split("/")[2], tok, found, keys, ok))
-        assert ok
+        if not (ok):
+            raise AssertionError()
 
     source = (ROOT / DECODER_HARNESS).read_text()
     variants = re.search(r"pub enum BridgeEvent \{([^}]*)\}", source).group(1).split(",")
@@ -225,11 +240,14 @@ def main():
         row = moved[start]
         w = windows[start]
         dep = "vendored-crates" if typ == "EthEventId" else ""
-        assert w["component"] == row["new_component"] == "bridge" and w.get("dependency", "") == row["new_dependency"] == dep, hex(start)
-        assert row["old_component"] == "foundation" and row["old_dependency"] == "vendored-crates", hex(start)
+        if not (w["component"] == row["new_component"] == "bridge" and w.get("dependency", "") == row["new_dependency"] == dep):
+            raise AssertionError(hex(start))
+        if not (row["old_component"] == "foundation" and row["old_dependency"] == "vendored-crates"):
+            raise AssertionError(hex(start))
         insns = list(md.disasm(read(start, w["end"] - start), start))
         if typ == "EthEventId":
-            assert ">::any_inner::<<" in w["label"] and "bridge::EthEventId as serde_core::de::Deserialize>::deserialize" in w["label"], hex(start)
+            if not (">::any_inner::<<" in w["label"] and "bridge::EthEventId as serde_core::de::Deserialize>::deserialize" in w["label"]):
+                raise AssertionError(hex(start))
             texts = [i.address + i.size + i.disp for i in insns if i.mnemonic == "lea" and "rip" in i.op_str]
             # The field keys t, e, i, h are single bytes stored just before the expecting text; the body loads each key.
             text = [t for t in sorted(set(texts)) if read(t, 37) == b"teihstruct EthEventId with 5 elements"
@@ -241,12 +259,14 @@ def main():
             print("%#x foundation/vendored-crates to bridge: EthEventId any_inner; loads keys t e i h at %s (the expecting text follows); calls bridge %s; type-owners %s: %s" % (
                 start, ", ".join(map(hex, text)), ", ".join(map(hex, own)), tok, ok))
         else:
-            assert "bridge::BridgeEvent as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_enum" in w["label"], hex(start)
+            if not ("bridge::BridgeEvent as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_enum" in w["label"]):
+                raise AssertionError(hex(start))
             checks = sum(1 for i in insns if i.mnemonic == "cmp" and i.op_str == "sil, 0xdf")
             ok = checks == len(variants) == 6
             print("%#x foundation/vendored-crates to bridge: BridgeEvent visit_enum; %d unit-variant marker checks, %d variants in %s: %s" % (
                 start, checks, len(variants), DECODER_HARNESS.split("/")[2], ok))
-        assert ok
+        if not (ok):
+            raise AssertionError()
 
 
 if __name__ == "__main__":
