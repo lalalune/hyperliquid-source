@@ -34,7 +34,7 @@ TARGETS = {
 
 
 def _bin_path():
-    for path in (BIN_WORK, BIN_LFS):
+    for path in dict.fromkeys((BIN_WORK, BIN_LFS)):
         data = open(path, "rb").read()
         if hashlib.sha256(data).hexdigest() == ARTIFACT_SHA256:
             return path
