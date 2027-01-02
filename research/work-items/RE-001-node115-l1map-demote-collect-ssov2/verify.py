@@ -111,6 +111,8 @@ def compare(img, start, body, rel):
     t = bytes(img.blob[img.offset(start):img.offset(start) + len(body)])
     mask = set()
     for r in rel:
+        if not 0 <= r['offset'] <= len(body) - 4:
+            raise ValueError(f"relocation offset {r['offset']} outside {len(body)}-byte body")
         mask.update(range(r['offset'], r['offset'] + 4))
     diff = [i for i in range(len(body)) if i not in mask and body[i] != t[i]]
     raw = sum(1 for i in range(len(body)) if body[i] == t[i])
