@@ -9,6 +9,13 @@ import struct
 from capstone import Cs, CS_ARCH_X86, CS_MODE_64
 from elftools.elf.elffile import ELFFile
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 P = Path(__file__).resolve().parent.relative_to(Path.cwd())
 BASE = P.parent
 ORDER = BASE/'RE-001-node115-residual-untriggered'
@@ -264,7 +271,7 @@ def measure(folder, case, data, frames, offset, outer):
             for r in mask:
                 dest = r['expected']
                 assert r['type'] == (9 if dest in SLOTS else 4 if dest in frames else 2)
-            assert all(r['addend'] == -4 for r in mask)
+            assert _strict_all(r['addend'] == -4 for r in mask)
             assert good(addr, src, dst, mask)
             control.update(relocations=mask, comparison=bp.compare(src, dst, mask))
         else:
