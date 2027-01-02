@@ -134,6 +134,8 @@ for marker, store in [(0x5822957, 0x5822970), (0x5822998, 0x58229b1), (0x58229cf
 
 
 def scalar(value):
+    if isinstance(value, bool) or not 0 <= value <= 0xffffffffffffffff:
+        raise ValueError("scalar value out of u64 range: %r" % (value,))
     if value < small:
         return bytes([value])
     marker, width = formats[int(value >= medium) + int(value >= large)]
