@@ -41,7 +41,7 @@ def build():
         (p / "probe.rs").write_bytes((HERE / "probe.rs").read_bytes())
         subprocess.run(["rustc", "+1.95.0", *FLAGS, "--out-dir", str(p),
                         str(p / "probe.rs")], check=True)
-        path, = p.glob("probe.probe.*rcgu.o")
+        path, = sorted(p.glob("probe.probe.*rcgu.o"))
         obj = unwind.Object(path.read_bytes())
         units = {}
         for names, section, offset, size in obj.functions():
