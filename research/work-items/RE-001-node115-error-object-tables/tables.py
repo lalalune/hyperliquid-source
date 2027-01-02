@@ -7,6 +7,13 @@ import struct
 import subprocess
 import sys
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 sys.path.insert(0,'research/work-items/RE-001-node115-eight-way-closure')
 from scan import Image, TARGET, SHA, load_fdes
 
@@ -49,7 +56,7 @@ def census():
         drop,size,align=struct.unpack('<QQQ',read(b,24))
         if drop or (b in rel and rel[b] not in ends) or not align or align&(align-1) or size%align:
             continue
-        if not all(rel.get(b+i) in ends for i in ROLES if i):
+        if not _strict_all(rel.get(b+i) in ends for i in ROLES if i):
             continue
         u=rel.get(b+40)
         if not secondary(b,u):
