@@ -51,29 +51,38 @@ def simulate(image, patches=None):
             before = h.fresh(case)
             events.clear()
             cap = m.run(CAP, {v.RDI: v.SELF, v.RSI: v.CTX, v.RDX: v.SEARCH})
-            assert before == bytes(m.memory.heap[:v.USED])
-            assert sum(e[0] == "overflow" for e in h.log) == len(events)
-            assert sum(e[0] == "convert" for e in h.log) == present
+            if not (before == bytes(m.memory.heap[:v.USED])):
+                raise AssertionError()
+            if not (sum(e[0] == "overflow" for e in h.log) == len(events)):
+                raise AssertionError()
+            if not (sum(e[0] == "convert" for e in h.log) == present):
+                raise AssertionError()
             cap_trace = "".join(events) or "-"
             events.clear()
             result, log = h.run(case)[1]
-            assert sum(e[0] == "overflow" for e in log) == len(events)
+            if not (sum(e[0] == "overflow" for e in log) == len(events)):
+                raise AssertionError()
             gate = result[1] if result[0] == "err" else "ok"
-            assert result[0] in ("err", "ok")
+            if not (result[0] in ("err", "ok")):
+                raise AssertionError()
             both.append((cap, cap_trace, gate, "".join(events) or "-"))
-        assert both[0] == both[1]
+        if not (both[0] == both[1]):
+            raise AssertionError()
         rows.append((tag, base, child, own, present, bits, *both[0]))
     print("cap instructions visited", sum(CAP <= pc < 0x44ac60e for pc in m.seen))
     return rows
 
 
 def main():
-    assert v.SHA256 == TARGET
+    if not (v.SHA256 == TARGET):
+        raise AssertionError()
     image = v.load_image()
     print(TARGET)
-    assert image.relative()[v.SLOT_OVERFLOW] == 0x4524E40
+    if not (image.relative()[v.SLOT_OVERFLOW] == 0x4524E40):
+        raise AssertionError()
     for begin, end in [(CAP, 0x44ac60e), (v.GATE, 0x44abfaf)]:
-        assert image.exact_fde(begin) == (begin, end)
+        if not (image.exact_fde(begin) == (begin, end)):
+            raise AssertionError()
         offset = image.offset(begin)
         print("FDE", hex(begin), hex(end), hashlib.sha256(image.blob[offset:offset+end-begin]).hexdigest())
     rows = simulate(image)
@@ -82,15 +91,18 @@ def main():
     output = Path(sys.argv[1])
     if sys.argv[2:] == ["--write"]:
         output.write_text(table)
-    assert output.read_text() == table
+    if not (output.read_text() == table):
+        raise AssertionError()
     print(len(rows), "rows", hashlib.sha256(table.encode()).hexdigest())
     for col in (7, 9):
         print("diagnostic traces", col, sorted(set(r[col] for r in rows)), "nonempty", sum(r[col] != "-" for r in rows))
     for va, old, new in [(0x44ac1e0, 0x70, 0x71), (0x44ac450, 0x80, 0x81), (0x44ac4d6, 0x80, 0x81)]:
-        assert image.blob[image.offset(va)] == old
+        if not (image.blob[image.offset(va)] == old):
+            raise AssertionError()
         switched = simulate(image, {va: new})
         changed = sum(a != b for a, b in zip(rows, switched, strict=True))
-        assert changed
+        if not (changed):
+            raise AssertionError()
         print("JO to JNO", hex(va), changed, "rows changed")
 
 
