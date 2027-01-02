@@ -67,7 +67,7 @@ def build(cache, out, negative=False):
     args = ['rustc', '+1.95.0', '--edition=2024', '--crate-name', 'caps',
             '-L', 'dependency='+str(deps)]
     for lib in ['support', 'tikv_jemallocator']:
-        path, = deps.glob('lib'+lib+'-*.rlib')
+        path, = sorted(deps.glob('lib'+lib+'-*.rlib'))
         args += ['--extern', lib+'='+str(path)]
     if not negative:
         subprocess.run(args+['--test', 'caps.rs', '-o', out/'tests'], cwd=HERE, check=True)
@@ -77,7 +77,7 @@ def build(cache, out, negative=False):
     subprocess.run(args+flags+(['--cfg', 'direct_iter'] if negative else [])+['caps.rs'],
                    cwd=HERE, check=True)
     hits = []
-    for path in out.glob('caps.caps*.rcgu.o'):
+    for path in sorted(out.glob('caps.caps*.rcgu.o')):
         obj = ELFFile(io.BytesIO(path.read_bytes()))
         for func in obj.get_section_by_name('.symtab').iter_symbols():
             if func.name.startswith('_ZN4caps5apply17h') and func['st_info']['type'] == 'STT_FUNC':
@@ -157,7 +157,7 @@ def helpers(out, hit, node, frames):
     """Follow same-build tail jumps, never infer helper identity from a caller."""
     obj, _, sec = hit
     symbols = {}
-    for f in out.glob('caps.caps*.rcgu.o'):
+    for f in sorted(out.glob('caps.caps*.rcgu.o')):
         unit = ELFFile(io.BytesIO(f.read_bytes()))
         for s in unit.get_section_by_name('.symtab').iter_symbols():
             if s['st_info']['type'] == 'STT_FUNC' and s['st_size']:
