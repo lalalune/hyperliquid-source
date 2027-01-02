@@ -24,13 +24,17 @@ def load():
         for addr in [0x634b7bb, 0x634b7c9, 0x63bf6c0]:
             show(source[addr])
         lea = code[0x6370d33]
-        assert lea.address + lea.size + lea.disp == 0x64ffc98
-        assert code[0x6370d3d].op_str == "rdi, qword ptr [rdx]"
-        assert imported(elf, dest(code[0x6370f22])) == "__stack_chk_fail"
+        if not (lea.address + lea.size + lea.disp == 0x64ffc98):
+            raise AssertionError()
+        if not (code[0x6370d3d].op_str == "rdi, qword ptr [rdx]"):
+            raise AssertionError()
+        if not (imported(elf, dest(code[0x6370f22])) == "__stack_chk_fail"):
+            raise AssertionError()
         entries = elf.get_section_by_name(".rela.dyn").data()
         slots = [(a, t, v) for a, t, v in struct.iter_unpack("<QQq", entries)
                  if 0x64de650 <= a < 0x64de678]
-        assert slots == [(0x64de658, 8, 0x43242d), (0x64de670, 8, 0x6370d10)]
+        if not (slots == [(0x64de658, 8, 0x43242d), (0x64de670, 8, 0x6370d10)]):
+            raise AssertionError()
         print("record", read(elf, ".data.rel.ro", 0x64de650, 40).hex())
         for row in slots:
             print("rela", struct.pack("<QQq", *row).hex())
@@ -54,7 +58,8 @@ def project(c, value, flags, size, newlen):
                 if size >= imm(0x6370d8f):
                     # Head and tail qwords coincide. After alignment
                     # eax = (8 - distance to next aligned word) & -8 = 0.
-                    assert size == 8
+                    if not (size == 8):
+                        raise AssertionError()
                     dst[:] = data
                 elif size & imm(0x6370ed8):
                     dst[:4] = data[:4]
