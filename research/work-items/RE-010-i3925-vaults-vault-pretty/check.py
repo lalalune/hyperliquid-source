@@ -19,7 +19,7 @@ BIN = 'hl_i3925_b8_json_pretty'
 def build(out,n):
     release = out/'x86_64-unknown-linux-gnu/release'
     funcs = {}
-    for p in (release/'deps').glob(BIN+'-*.rcgu.o'):
+    for p in sorted((release/'deps').glob(BIN+'-*.rcgu.o')):
         obj = p.read_bytes()
         if obj.startswith(b'\x7fELF') and not p.name.endswith('.rcgu.o.rcgu.o'):
             for name,b,rs in v.object_relocated_functions(obj):
