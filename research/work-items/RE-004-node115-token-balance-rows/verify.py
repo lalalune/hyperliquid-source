@@ -150,7 +150,10 @@ def tests(src):
 
 
 def fields(rel):
-    return [dict(offset=o, kind=k, addend=a) for o, k, a, *_ in rel]
+    rows = [dict(offset=o, kind=k, addend=a) for o, k, a, *_ in rel]
+    if any(r['offset'] < 0 for r in rows):
+        raise ValueError('negative relocation offset')
+    return rows
 
 
 def main():
