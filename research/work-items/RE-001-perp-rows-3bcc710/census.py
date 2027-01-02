@@ -31,12 +31,14 @@ def find(directory):
     files, candidates = [], []
     for path in sorted(directory.glob("driver.state*.rcgu.o")):
         obj = ELFFile(io.BytesIO(path.read_bytes()))
-        assert obj["e_type"] == "ET_REL" and obj["e_machine"] == "EM_X86_64"
+        if not (obj["e_type"] == "ET_REL" and obj["e_machine"] == "EM_X86_64"):
+            raise AssertionError()
         files.append(obj)
         for sym in obj.get_section_by_name(".symtab").iter_symbols():
             if (sym["st_size"] and sym.name.startswith("_RINvXC")
                     and "5L1Map" in sym.name and "9from_iter" in sym.name):
-                assert "5Rangej" in sym.name and "4Item" in sym.name and "12FromIterator" in sym.name
+                if not ("5Rangej" in sym.name and "4Item" in sym.name and "12FromIterator" in sym.name):
+                    raise AssertionError()
                 candidates.append((obj, sym))
     root, = candidates
     return files, root
@@ -48,14 +50,18 @@ def inspect(folder, frames, read):
     row = par.compare(obj, sym, ROOT, ROLES, frames, read)
     code = sec.data()
     target = bytes.fromhex(row["raw_target"])
-    assert len(code) == 295
+    if not (len(code) == 295):
+        raise AssertionError()
     calls = [pc+n-4-ROOT for pc, n, op, _ in parallel.md.disasm_lite(target, ROOT) if op == "call"]
-    assert calls == [r["offset"] for r in row["relocations"]]
+    if not (calls == [r["offset"] for r in row["relocations"]]):
+        raise AssertionError()
     for off in calls:
-        assert target[off-2:off] == b"\xff\x15" if off in (238, 264, 291) else target[off-1] == 232
+        if not (target[off-2:off] == b"\xff\x15" if off in (238, 264, 291) else target[off-1] == 232):
+            raise AssertionError()
     redirected = bytearray(target)
     struct.pack_into("<i", redirected, 238, SLOTS[SORT]-ROOT-242)
-    assert not prior.equal(ROOT, redirected, code, row["relocations"], row["destinations"])
+    if not (not prior.equal(ROOT, redirected, code, row["relocations"], row["destinations"])):
+        raise AssertionError()
     helpers = []
     rels = obj.get_section_by_name(".rela"+sec.name).iter_relocations()
     for rel, name, dest in zip(rels, row["symbols"], row["destinations"], strict=True):
@@ -68,7 +74,8 @@ def inspect(folder, frames, read):
     for units in (8, 4):
         _, control = find(folder/f"perp-{units}")
         alt = par.function(*control).data()
-        assert len(alt) != len(code)
+        if not (len(alt) != len(code)):
+            raise AssertionError()
         controls.append(dict(units=units, symbol=control[1].name, body=alt.hex()))
         print("control", units, len(alt), prior.sha(alt))
     row.update(source_offset=0, outside=len(code)-4*len(calls), helpers=helpers, controls=controls, caller=PARENT,
@@ -95,9 +102,11 @@ def main():
     sys.path.insert(0, "tools")
     from fde_extents import eh_frame_records
     a, b = map(Path, sys.argv[1:3])
-    assert a.resolve() != b.resolve() and sys.argv[3:] in ([], ["--write"])
+    if not (a.resolve() != b.resolve() and sys.argv[3:] in ([], ["--write"])):
+        raise AssertionError()
     image = Path("artifacts/node/115/hl-node").read_bytes()
-    assert prior.sha(image) == base.SHA
+    if not (prior.sha(image) == base.SHA):
+        raise AssertionError()
     elf = ELFFile(io.BytesIO(image))
     frames = {r["start"]: r for r in eh_frame_records(image)[1]}
 
@@ -105,24 +114,32 @@ def main():
         off, = elf.address_offsets(addr, size)
         return image[off:off+size]
 
-    assert PARENT <= SITE <= frames[PARENT]["end"] - 5
-    assert list(parallel.md.disasm_lite(read(PARENT, SITE+5-PARENT), PARENT))[-1] == (SITE, 5, "call", hex(ROOT))
+    if not (PARENT <= SITE <= frames[PARENT]["end"] - 5):
+        raise AssertionError()
+    if not (list(parallel.md.disasm_lite(read(PARENT, SITE+5-PARENT), PARENT))[-1] == (SITE, 5, "call", hex(ROOT))):
+        raise AssertionError()
     rels = {r["r_offset"]: r for s in (".rela.dyn", ".rela.plt")
             for r in elf.get_section_by_name(s).iter_relocations()}
     for slot, dest in SLOTS.items():
         rel = rels[slot]
-        assert (rel["r_info_type"], rel["r_info_sym"], rel["r_addend"]) == (8, 0, dest)
-    assert read(par.RESUME, 6) == b"\xff\x25"+struct.pack("<i", 0x64ee178-par.RESUME-6)
+        if not ((rel["r_info_type"], rel["r_info_sym"], rel["r_addend"]) == (8, 0, dest)):
+            raise AssertionError()
+    if not (read(par.RESUME, 6) == b"\xff\x25"+struct.pack("<i", 0x64ee178-par.RESUME-6)):
+        raise AssertionError()
     resume = rels[0x64ee178]
-    assert resume["r_info_type"] == 7 and not resume["r_addend"]
-    assert elf.get_section_by_name(".dynsym").get_symbol(resume["r_info_sym"]).name == "_Unwind_Resume"
+    if not (resume["r_info_type"] == 7 and not resume["r_addend"]):
+        raise AssertionError()
+    if not (elf.get_section_by_name(".dynsym").get_symbol(resume["r_info_sym"]).name == "_Unwind_Resume"):
+        raise AssertionError()
     code, row = inspect(a, frames, read)
-    assert inspect(b, frames, read) == (code, row)
+    if not (inspect(b, frames, read) == (code, row)):
+        raise AssertionError()
     doc = dict(target_sha256=base.SHA, records=[row], got=SLOTS)
     for filename, data in [("bodies.bin", code), ("census.json", (json.dumps(doc, indent=2)+"\n").encode())]:
         if sys.argv[3:]:
             (HERE/filename).write_bytes(data)
-        assert (HERE/filename).read_bytes() == data
+        if not ((HERE/filename).read_bytes() == data):
+            raise AssertionError()
         print(filename, prior.sha(data))
     print(base.SHA, sys.version.split()[0], parallel.capstone.__version__, parallel.elftools.__version__)
 
