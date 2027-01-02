@@ -43,16 +43,20 @@ def trace(now, tick, shape, occupied=True, patch=None):
 
     def record(row):
         if row.va == REMOVE:
-            assert m.regs[x.RSI] == link
+            if not (m.regs[x.RSI] == link):
+                raise AssertionError()
             visits.append(divmod(m.regs[x.RDI] - WHEEL, 0x410))
         return step(row)
 
     m.step = record
     m.real |= {REMOVE}
     m.run(0x5a462f0, {x.RDI: v.FUT + 0x88})
-    assert drops == [(1, 1)] and before - read(v.HANDLE, 8) == 2
-    assert read(entry + 40, 8) == MAX and read(driver + 80, 1) == 0
-    assert len(visits) == 1 and visits[0][1] == 0
+    if not (drops == [(1, 1)] and before - read(v.HANDLE, 8) == 2):
+        raise AssertionError()
+    if not (read(entry + 40, 8) == MAX and read(driver + 80, 1) == 0):
+        raise AssertionError()
+    if not (len(visits) == 1 and visits[0][1] == 0):
+        raise AssertionError()
     names = {0: "-", LEFT: "L", RIGHT: "R", link: "X"}
     links = "".join(names[read(addr, 8)] for addr in
                     (slot, slot+8, LEFT+8, RIGHT, link, link+8))
@@ -66,7 +70,9 @@ if __name__ == "__main__":
     for site, old, new, shape in [(0x5ce2a32, 0x31, 0x09, 0), (0x5ce29e2, 8, 0, 3),
                                   (0x5ceb055, 43, 42, 0)]:
         from replay import image
-        assert image.blob[image.offset(site)] == old
+        if not (image.blob[image.offset(site)] == old):
+            raise AssertionError()
         actual = trace(0, 128, shape, True, {site: new})
         print(hex(site), actual)
-        assert actual != trace(0, 128, shape)
+        if not (actual != trace(0, 128, shape)):
+            raise AssertionError()
