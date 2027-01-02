@@ -107,6 +107,8 @@ def body_of(source, length):
     data = (ROOT / source['path']).read_bytes()
     data = bytes.fromhex(data.decode()) if source['encoding'] == 'hex' else data
     at = source.get('offset', 0)
+    if not isinstance(at, int) or isinstance(at, bool) or at < 0 or not isinstance(length, int) or isinstance(length, bool) or length < 0:
+        raise ValueError('body offset/length must be non-negative integers')
     return data[at:at + length]
 
 
