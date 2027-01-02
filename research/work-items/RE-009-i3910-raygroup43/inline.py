@@ -27,7 +27,7 @@ def read(path):
 if __name__=="__main__":
     root=Path(sys.argv[1])
     out={}
-    for path in sorted(p for p in root.iterdir() if p.is_dir()):
+    for path in sorted(p for p in sorted(root.iterdir()) if p.is_dir()):
         syms=read(path)
         print(path.name,"(bytes,RELA)",[(len(x["body"])//2,len(x["fields"])) for x in syms.values()])
         out[path.name]=syms
