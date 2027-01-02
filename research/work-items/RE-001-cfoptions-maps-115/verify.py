@@ -110,9 +110,11 @@ def text_file_offset():
     out = subprocess.run(["readelf", "-S", str(BIN)],
                          capture_output=True, text=True,
                          check=True).stdout
-    m = re.search(r"\.text\s+PROGBITS\s+([0-9a-f]+)\s+([0-9a-f]+)",
-                  out)
-    return int(m.group(1), 16) - int(m.group(2), 16)
+    hits = re.findall(r"\.text\s+PROGBITS\s+([0-9a-f]+)\s+([0-9a-f]+)",
+                      out)
+    if len(hits) != 1:
+        raise ValueError("expected exactly one .text section, got %d" % len(hits))
+    return int(hits[0][0], 16) - int(hits[0][1], 16)
 
 
 def main():
