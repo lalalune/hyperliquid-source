@@ -234,7 +234,7 @@ def verify(files, index):
 
 
 def main():
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument("--write", action="store_true", help="refresh this packet, data shard and its two evidence pins")
     args = parser.parse_args()
     target = uc.load_target()
