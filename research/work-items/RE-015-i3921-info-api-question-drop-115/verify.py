@@ -9,6 +9,14 @@ import struct
 import subprocess
 import tempfile
 
+def _strict_object_pairs_268_0134(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
 HERE = Path(__file__).resolve().parent
 spec = importlib.util.spec_from_file_location("service_drop", HERE.parent / "RE-015-i3921-info-api-service-drop-115/verify.py")
 service = importlib.util.module_from_spec(spec)
@@ -181,7 +189,7 @@ def main():
             records.write_text(json.dumps(rebuilt[0], indent=2) + "\n")
             binary.write_bytes(rebuilt[1])
             callee.write_bytes(rebuilt[2])
-    doc, body, helper = json.loads(records.read_text()), binary.read_bytes(), callee.read_bytes()
+    doc, body, helper = json.loads(records.read_text(), object_pairs_hook=_strict_object_pairs_268_0134), binary.read_bytes(), callee.read_bytes()
     check(doc, body, helper, node, panic)
     if args.rebuild:
         require(rebuilt == (doc, body, helper), "rebuild differs")
