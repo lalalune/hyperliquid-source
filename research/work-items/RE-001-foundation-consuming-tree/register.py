@@ -4,6 +4,13 @@ import sys
 
 from census import CLEAN, CASES, PACKET, ROOT, WINDOW_PREFIX
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 sys.path.insert(0, str(ROOT / "tools"))
 from register_census_delta import register
 
@@ -19,7 +26,7 @@ for dep in ("rust-alloc", "rust-core"):
     shard = ROOT / path
     doc = json.loads(shard.read_bytes())
     additions = [r for r in rows if (r["start"] != CLEAN) == (dep == "rust-alloc")]
-    assert all(r["component"] == "foundation" and r["dependency"] == dep for r in additions)
+    assert _strict_all(r["component"] == "foundation" and r["dependency"] == dep for r in additions)
     doc["windows"].extend(additions)
     shard.write_text(json.dumps(doc, separators=(",", ":")) + "\n")
 registry["windows"] = [r for r in registry["windows"] if not r["id"].startswith(WINDOW_PREFIX)]
