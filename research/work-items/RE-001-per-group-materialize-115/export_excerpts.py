@@ -45,7 +45,8 @@ def main():
         if match and (int(match.group(1), 16),
                       int(match.group(2), 16)) in wanted:
             kept.append(block.strip())
-    assert len(kept) == 2, "expected 2 FDE blocks, got %d" % len(kept)
+    if not (len(kept) == 2):
+        raise AssertionError("expected 2 FDE blocks, got %d" % len(kept))
     (PACKET / "frames.txt").write_text("\n\n".join(kept) + "\n")
     print("regenerated %d excerpts and %d FDE blocks"
           % (len(WINDOWS), len(kept)))
