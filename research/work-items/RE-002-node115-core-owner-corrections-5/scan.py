@@ -1,6 +1,6 @@
 import json,glob,re,sys
 rows=[]
-for f in glob.glob('research/byte-windows/*.json'):
+for f in sorted(glob.glob('research/byte-windows/*.json')):
     try: d=json.load(open(f))
     except Exception: continue
     for w in d.get('windows',[]):
