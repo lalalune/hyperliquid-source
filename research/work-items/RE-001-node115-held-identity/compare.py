@@ -97,7 +97,7 @@ def build(out):
     provenance = {}
     libdir = Path(subprocess.check_output(["rustc", "+1.95.0", "--print", "target-libdir"], text=True).strip())
     for name in ("core", "std"):
-        archive, = libdir.glob(f"lib{name}-*.rlib")
+        archive, = sorted(libdir.glob(f"lib{name}-*.rlib"))
         member, = (s for s in subprocess.check_output(["ar", "t", archive], text=True).splitlines()
                    if s.endswith(".rcgu.o"))
         raw = subprocess.check_output(["ar", "p", archive, member])
@@ -109,7 +109,7 @@ def build(out):
                     "src/node115-base/Cargo.toml", "--target-dir", build_dir, "--lib", "--", "-C",
                     "codegen-units=1", "-C", "overflow-checks=on", "-C", "relocation-model=pie",
                     "--emit=obj"], cwd=ROOT, check=True)
-    built, = (build_dir / "release/deps").glob("node115_base-*.o")
+    built, = sorted((build_dir / "release/deps").glob("node115_base-*.o"))
     objects["integrated"] = Object(built.read_bytes())
     return objects, provenance
 
