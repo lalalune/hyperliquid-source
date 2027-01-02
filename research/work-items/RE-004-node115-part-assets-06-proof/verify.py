@@ -33,6 +33,7 @@ def decode(im, lo, hi, change=None):
     data = bytearray(im.view.read(lo, hi - lo))
     if change:
         addr, before, after = change
+        assert after != before, "no-op mutation"
         assert data[addr-lo] == before
         data[addr-lo] = after
     code = {i.address: i for i in CS.disasm(bytes(data), lo)}
