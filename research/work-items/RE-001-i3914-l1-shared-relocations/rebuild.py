@@ -205,7 +205,8 @@ def find_rodata_exact(ro_bytes: bytes, ro_va0: int, needle: bytes) -> list[int]:
 
 
 def find_rodata_cst16(ro_bytes: bytes, ro_va0: int, chunk16: bytes, forbidden_prefix: bytes | None = None) -> list[int]:
-    assert len(chunk16) == 16
+    if not (len(chunk16) == 16):
+        raise AssertionError()
     hits: list[int] = []
     pos = 0
     while True:
