@@ -65,7 +65,8 @@ def ours():
         return data[s['sh_offset'] + va - s['sh_addr']:s['sh_offset'] + va - s['sh_addr'] + n]
     dyn = {}
     for r in elf.get_section_by_name('.rela.dyn').iter_relocations():
-        assert r['r_offset'] not in dyn
+        if not (r['r_offset'] not in dyn):
+            raise AssertionError()
         dyn[r['r_offset']] = (r['r_info_type'], r['r_addend'])
     funcs = {f['st_value']: f for f in elf.get_section_by_name('.symtab').iter_symbols() if f['st_info']['type'] == 'STT_FUNC'}
     out = []
@@ -76,7 +77,8 @@ def ours():
             continue
         va = place - 24
         slots = {p - va: dyn[p] for p in range(va, va + 32) if p in dyn}
-        assert slots == {24: (R_RELATIVE, fn)}, hex(va)
+        if not (slots == {24: (R_RELATIVE, fn)}):
+            raise AssertionError(hex(va))
         body = read(fn, funcs[fn]['st_size'])
         mask, texts = shape(body, fn, read)
         out.append(dict(vtable=read(va, 32), vtable_va=va, fmt=name, trait=trait[1], body=body, mask=mask, texts=texts))
