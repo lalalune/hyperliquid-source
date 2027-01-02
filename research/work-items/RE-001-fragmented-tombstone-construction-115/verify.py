@@ -29,6 +29,15 @@ import sys
 import hashlib
 import random
 
+def _strict_object_pairs_273_0240(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 sys.path.insert(0, HERE)
@@ -97,7 +106,7 @@ def check(name, ok, detail=""):
 
 def load_records():
     with open(os.path.join(HERE, "records.json")) as fh:
-        return json.load(fh)
+        return json.load(fh, object_pairs_hook=_strict_object_pairs_273_0240)
 
 
 def objdump_range(start, end):
