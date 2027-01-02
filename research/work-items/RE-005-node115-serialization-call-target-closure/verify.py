@@ -88,6 +88,8 @@ def compare(edge_list, rows, starts):
 
 
 def compare_got(gots, got_rows):
+    if len(set(gots)) != len(gots):
+        return ["duplicate got uses in objdump scan"]
     listed = set((int(r['caller_va'], 16), int(r['slot_va'], 16)) for r in got_rows)
     return [] if set(gots) == listed else ['got uses differ: %d only listed, %d only objdump'
                                            % (len(listed - set(gots)), len(set(gots) - listed))]
