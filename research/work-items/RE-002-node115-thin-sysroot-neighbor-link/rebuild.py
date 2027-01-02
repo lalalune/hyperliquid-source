@@ -51,7 +51,7 @@ def source(deps, std, thin, prior, shared):
             continue
         suffix = r["cgu"].split(".", 1)[1]
         if suffix not in table:
-            path, = list(deps.glob("*hl_w12_coll*." + suffix))
+            path, = list(sorted(deps.glob("*hl_w12_coll*." + suffix)))
             blob = path.read_bytes()
             o = U["Object"](blob)
             table[suffix] = o, {T["canonical"](n): i for n, i in o.functions.items()}
