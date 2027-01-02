@@ -30,7 +30,7 @@ ALLOCATOR = ITEMS / "RE-011-i3918-evm-logdata-drops-raw-equal-115"
 def extern(deps, *names):
     args = ["-L", "dependency=" + str(deps)]
     for name in names:
-        path, = deps.glob("lib" + name + "-*.rlib")
+        path, = sorted(deps.glob("lib" + name + "-*.rlib"))
         args += ["--extern", name + "=" + str(path)]
     return args
 
