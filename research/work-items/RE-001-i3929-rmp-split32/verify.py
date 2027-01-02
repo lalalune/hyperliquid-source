@@ -139,7 +139,7 @@ with tempfile.TemporaryDirectory(dir="work") as folder:
                     CARGO_PROFILE_RELEASE_CODEGEN_UNITS="12", CARGO_INCREMENTAL="0",
                     CARGO_TARGET_DIR=str((p/"target").resolve())))
     models = []
-    for obj in (p/"target"/triple/"release/deps").glob("p20_rmp_joined-*.rcgu.o"):
+    for obj in sorted((p/"target"/triple/"release/deps").glob("p20_rmp_joined-*.rcgu.o")):
         if obj.read_bytes()[:4] != b"\x7fELF":
             continue
         for k, (body, fields) in extract(obj, "11collect_seq").items():
