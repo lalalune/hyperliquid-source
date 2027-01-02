@@ -40,6 +40,7 @@ class Overlay:
 
 def check_facts(image, relocations, packet, decoder):
     for fact in packet["facts"]:
+        require(re.fullmatch(r'[0-9a-fA-F]+', fact["address"]), fact["label"])
         address = int(fact["address"], 16)
         kind = fact["kind"]
         if kind == "bytes":
