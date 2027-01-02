@@ -31,7 +31,10 @@ def insns(start):
 
 
 def rip(x):
-    sign, value = re.search(r'rip ([+-]) (0x[0-9a-f]+)', x.op_str).groups()
+    match = re.search(r'rip ([+-]) (0x[0-9a-f]+)', x.op_str)
+    if match is None:
+        raise ValueError('rip operand')
+    sign, value = match.groups()
     return x.address + x.size + (1 if sign == '+' else -1) * int(value, 16)
 
 
