@@ -7,6 +7,13 @@ import sys
 from pathlib import Path
 from types import SimpleNamespace
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 here = Path(__file__).resolve().parent
 sys.argv.append(str(here))
 a = SimpleNamespace(**runpy.run_path(str(here.parent/'direct-amount/replay.py')))
@@ -146,7 +153,7 @@ for off,site,dest in guards:
     if dest==optional:
         seq = list(ops(checks[site],site))
         assert seq[0].op_str=='byte ptr [r8], 1'
-        assert all('r8' not in i.op_str for i in seq[1:])
+        assert _strict_all('r8' not in i.op_str for i in seq[1:])
 assert ix[0x233b3db].op_str=='r15, r8' and ix[0x233b3fe].op_str=='byte ptr [r15], 1'
 assert ix[0x233b402].mnemonic=='jne' and ix[0x233b402].op_str=='0x233b420'
 print('valid tag vectors 256, independent guard inversions rejected 2048')
