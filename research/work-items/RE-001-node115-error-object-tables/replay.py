@@ -32,7 +32,7 @@ def dependencies():
     deps=out/'release/deps'
     flags=['-L','dependency='+str(deps)]
     for name in ['tikv_jemallocator','serde_json']:
-        lib,=deps.glob('lib'+name+'-*.rlib')
+        lib,=sorted(deps.glob('lib'+name+'-*.rlib'))
         flags.extend(['--extern',name+'='+str(lib)])
     return flags
 
@@ -42,7 +42,7 @@ def build(flags,units):
         subprocess.run(['rustc','+1.95.0','--edition=2021','-Copt-level=3','-Coverflow-checks=yes',
                         '-Clto=thin','-Csave-temps',f'-Ccodegen-units={units}', *flags, HERE/'probe.rs'], cwd=tmp, check=True)
         objs = [p.read_bytes() for p in sorted(Path(tmp).glob('probe.probe*.rcgu.o'))]
-        core, = Path(tmp).glob('probe.core*.rcgu.o')
+        core, = sorted(Path(tmp).glob('probe.core*.rcgu.o'))
         return [*objs,core.read_bytes()]
 
 
