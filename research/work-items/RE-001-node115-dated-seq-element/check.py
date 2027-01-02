@@ -74,7 +74,7 @@ def run(out):
         bound = {}
         directory = "dated-element"
         defs = {}
-        for path in (out / directory).glob("seq.seq.*.rcgu.o"):
+        for path in sorted((out / directory).glob("seq.seq.*.rcgu.o")):
             obj = ELFFile(io.BytesIO(path.read_bytes()))
             for sym in obj.get_section_by_name(".symtab").iter_symbols():
                 if sym["st_size"] and sym.name:
