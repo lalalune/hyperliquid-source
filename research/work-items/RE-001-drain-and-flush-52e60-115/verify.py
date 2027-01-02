@@ -28,6 +28,15 @@ import sys
 import tempfile
 from pathlib import Path
 
+def _strict_object_pairs_272_0240(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
 ROOT = Path.cwd()
 PACKET = ROOT / "research/work-items/RE-001-drain-and-flush-52e60-115"
 BIN = ROOT / "work/hl-node-115.bin"
@@ -55,7 +64,7 @@ def main():
     # 1. digest + provenance binding
     if hashlib.sha256(data).hexdigest() != DIGEST:
         fail("binary digest mismatch")
-    prov = json.loads((ROOT / "provenance/artifacts.json").read_text())
+    prov = json.loads((ROOT / "provenance/artifacts.json").read_text(), object_pairs_hook=_strict_object_pairs_272_0240)
     digests = [f["sha256"] for f in prov["files"]]
     if DIGEST not in digests:
         fail("digest not present in provenance/artifacts.json")
@@ -161,7 +170,7 @@ def main():
             fail(f"relocation mismatch for {target:#x}: {hits}")
         print(f"relocations for {target:#x}: {len(hits)}, as recorded")
     # 7. records.json is semantic-only
-    records = json.loads((PACKET / "records.json").read_text())
+    records = json.loads((PACKET / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_272_0240)
     blob = json.dumps(records)
     for banned in ("mnemonic", "instruction", "opcode"):
         if banned in blob:
