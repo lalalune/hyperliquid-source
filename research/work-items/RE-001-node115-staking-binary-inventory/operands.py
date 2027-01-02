@@ -54,7 +54,8 @@ def judge(windows):
 def tables(windows=None):
     mine = owned()
     windows = windows or registry_rows(mine)
-    assert {w['start'] for w in windows} == set(mine) and len(windows) == len(mine), 'one window for each owned function'
+    if not ({w['start'] for w in windows} == set(mine) and len(windows) == len(mine)):
+        raise AssertionError('one window for each owned function')
     by, found = collections.defaultdict(collections.Counter), judge(windows)
     for r in found:
         by[r['window']][CLASSES[r['cls']]] += 1
