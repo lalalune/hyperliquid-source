@@ -40,9 +40,9 @@ def compile_copy(folder, feature):
                     '--manifest-path', str(HERE / 'harness/Cargo.toml')], env=env, check=True, stderr=subprocess.DEVNULL)
     out, deps = folder / feature, folder / 'target/release/deps'
     out.mkdir()
-    for path in deps.glob('abstraction_kind_pretty-*.rcgu.o'):
+    for path in sorted(deps.glob('abstraction_kind_pretty-*.rcgu.o')):
         shutil.move(path, out / path.name)
-    for path in deps.glob('*.rcgu.*'):
+    for path in sorted(deps.glob('*.rcgu.*')):
         path.unlink()
     return M.Build(out)
 
