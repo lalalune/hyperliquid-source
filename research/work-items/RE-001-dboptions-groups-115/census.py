@@ -57,7 +57,8 @@ def main() -> None:
 
     data = BIN.read_bytes()
     sites = scan_callers(data, TARGET)
-    assert len(sites) == 37, f"expected 37 RegisterOptions sites, got {len(sites)}"
+    if not (len(sites) == 37):
+        raise AssertionError(f"expected 37 RegisterOptions sites, got {len(sites)}")
 
     _, frames = eh_frame_records(data)
     fdes = sorted((f["start"], f["end"]) for f in frames)
@@ -66,7 +67,8 @@ def main() -> None:
     def enclosing(addr: int) -> tuple[int, int]:
         i = bisect.bisect_right(starts, addr) - 1
         s, e = fdes[i]
-        assert s <= addr < e, f"no FDE encloses {addr:#x}"
+        if not (s <= addr < e):
+            raise AssertionError(f"no FDE encloses {addr:#x}")
         return s, e
 
     rows = ["site\ttarget\tenclosing_fde\tnote"]
