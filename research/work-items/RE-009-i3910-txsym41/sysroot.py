@@ -13,7 +13,7 @@ def run(*args):
 
 def extract(package, keys):
     libdir = Path(run('rustc','+1.95.0','--print','target-libdir').decode().strip())
-    archive, = libdir.glob('lib'+package+'-*.rlib')
+    archive, = sorted(libdir.glob('lib'+package+'-*.rlib'))
     member, = [s for s in run('ar','t',archive).decode().splitlines() if s.endswith('cgu.0.rcgu.o')]
     obj = u.Object(run('ar','p',archive,member))
     result = {}
