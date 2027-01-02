@@ -26,26 +26,32 @@ class Gate(Search):
                 out=a
                 tag,p,q,s,t,*_,n=[m.read(b+i,8) for i in range(0,72,8)]
                 if tag==2:
-                    assert (q-p)%32==(t-s)%32==0
+                    if not ((q-p)%32==(t-s)%32==0):
+                        raise AssertionError()
                     trace=f'R{p}/{(q-p)//32}/{s}/{(t-s)//32}'
                 else:
-                    assert tag in (0,1)
+                    if not (tag in (0,1)):
+                        raise AssertionError()
                     trace=f'T{q}/{s}/{n}'
             elif pc==0x36873a0:
-                assert (a,c)==(history,out)
+                if not ((a,c)==(history,out)):
+                    raise AssertionError()
                 trace+=f' Q{b}'
                 r[x.RAX]=case[72]
             elif pc==0x36873ac:
-                assert a==out
+                if not (a==out):
+                    raise AssertionError()
                 trace+=' D'
                 r[x.RAX]=123
             elif pc==0x36874a2:
-                assert m.read(a,8)==m.read(a+16,8)==0
+                if not (m.read(a,8)==m.read(a+16,8)==0):
+                    raise AssertionError()
                 trace+=' C'
             elif pc==0x36874b4:
                 return trace+' trap'
             elif not pc:
-                assert r[x.RSP]==x.STACK_TOP
+                if not (r[x.RSP]==x.STACK_TOP):
+                    raise AssertionError()
                 return trace+' '+str(r[x.RAX]&255)
             else:
                 pc=self.advance(pc)
@@ -62,10 +68,12 @@ machine=Gate(image)
 actual=probe(b''.join(cases),here)
 for i,(data,result) in enumerate(zip(cases,actual,strict=True)):
     expected=machine.run(data)
-    assert expected==result,(i,result,expected)
+    if not (expected==result):
+        raise AssertionError((i,result,expected))
     print(i,result)
 print('matched',len(actual))
 for addr,new,i in [(0x3687399,0x50,0),(0x368733b,4,104),(0x3687489,0x74,3)]:
     changed=Gate(image,{addr:new}).run(cases[i])
-    assert changed!=actual[i]
+    if not (changed!=actual[i]):
+        raise AssertionError()
     print('detected',hex(addr),new,i,changed)
