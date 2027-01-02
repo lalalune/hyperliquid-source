@@ -16,7 +16,7 @@ TRIPLE = 'x86_64-unknown-linux-gnu'
 
 def main():
     out = Path(sys.argv[1]).resolve()
-    if out.exists() and any(out.iterdir()):
+    if out.exists() and any(sorted(out.iterdir())):
         raise SystemExit(f'{out} must be new or empty')
     shutil.copytree(HERE / 'harness', out / 'harness', ignore=shutil.ignore_patterns('target'))
     manifest = out / 'harness/Cargo.toml'
