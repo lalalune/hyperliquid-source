@@ -41,7 +41,7 @@ def compare(args):
         layouts.add(tuple((f["offset"], f["kind"], f["addend"], f["width"]) for f in w["relocations"]))
         p.rows[v] = dict(row, alternate_id=row["id"])
     layout, = layouts
-    paths = sorted(f for f in args.deps.glob(N["BIN"]+"-*.rcgu.o")
+    paths = sorted(f for f in sorted(args.deps.glob(N["BIN"]+"-*.rcgu.o"))
                    if f.name.split(".")[1].startswith(("hashbrown-", "http-", "core-", "alloc-")))
     p.symbols, _ = T["objects"](paths)
     matches = []
