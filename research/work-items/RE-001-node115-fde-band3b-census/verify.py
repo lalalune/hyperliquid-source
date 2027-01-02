@@ -63,6 +63,8 @@ def fde_rows():
 
 
 def instruction_count(start, end):
+    if end <= start:
+        raise AssertionError(f'empty FDE range: {start:x}..{end:x}')
     text = run(["objdump", "-d", f"--start-address=0x{start:x}", f"--stop-address=0x{end:x}", str(TARGET.relative_to(ROOT))], cwd=ROOT)
     total = 0
     for line in text.splitlines():
