@@ -13,7 +13,7 @@ def compile_probe(source,out):
     out.mkdir()
     subprocess.run(['rustc',*FLAGS,'--out-dir',str(out),str(source)],check=True,capture_output=True)
     found=[]
-    for path in out.glob('*.o'):
+    for path in sorted(out.glob('*.o')):
         e=ELFFile(io.BytesIO(path.read_bytes()))
         for s in e.get_section_by_name('.symtab').iter_symbols():
             if 'VecDeque' not in s.name or 'partition_point' not in s.name or not s['st_size']:continue
