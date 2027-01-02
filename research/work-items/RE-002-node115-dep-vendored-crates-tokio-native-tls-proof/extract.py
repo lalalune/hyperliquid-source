@@ -8,7 +8,7 @@ here = Path(__file__).resolve().parent
 records = json.loads((here.parent / 'RE-002-i3929-harness-same-extent-census/census.json').read_text())['records']
 symbol, = {r['source_symbol'] for r in records if r['start'] == 0x15da450}
 found = 0
-for path in Path(sys.argv[1]).glob('hl_hf*.o'):
+for path in sorted(Path(sys.argv[1]).glob('hl_hf*.o')):
     raw = path.read_bytes()
     if raw.startswith(b'\x7fELF') and ('.text.' + symbol).encode() in raw:
         with path.open('rb') as f:
