@@ -49,6 +49,8 @@ with target.open("rb") as stream:
         instructions.update(rows)
 
 def expect(va, mnemonic, operands):
+    if isinstance(va, bool):
+        raise ValueError("expect va must not be bool")
     i = instructions[va]
     assert (i.mnemonic, i.op_str) == (mnemonic, operands), (hex(va), i.mnemonic, i.op_str)
     print(f"{va:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}")
