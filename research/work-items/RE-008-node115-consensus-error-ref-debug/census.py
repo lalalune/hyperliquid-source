@@ -60,7 +60,7 @@ def simple_frame(obj, name):
 
 def extract(folder, sites):
     (obj, name, sec), = function(folder)
-    core = load(next(folder.glob("probe.core-*.o")))
+    core = load(next(sorted(folder.glob("probe.core-*.o"))))
     external = {s.name: s for s in core.get_section_by_name(".symtab").iter_symbols()
                 if s.name.startswith("anon.") and isinstance(s["st_shndx"], int)}
     body = sec.data()
