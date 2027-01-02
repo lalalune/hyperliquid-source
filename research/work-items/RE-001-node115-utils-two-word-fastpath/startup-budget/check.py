@@ -71,7 +71,7 @@ marker = image[placements[-1]:placements[-1]+5]
 assert budget==10000 and marker==b"[...]"
 print(json.dumps(dict(target=sha(image),start=hex(wrapper),size=len(raw),label="LimitedDisplay<Arguments>",
     source=windows[wrapper]["source"],placed_hex=placed.hex(),raw_equal=len(placed),masks=[],
-    before_equal=sum(a==b for a,b in zip(placed,raw)),slots=list(map(hex,placements)),rejected=5)))
+    before_equal=sum(a==b for a,b in zip(placed,raw)),slots=list(map(hex,placements)),rejected=5), sort_keys=True))
 
 # Track each argument address independently through the straight-line setup.
 for start,end,outer,inner,label,warn in [
