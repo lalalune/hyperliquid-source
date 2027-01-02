@@ -73,7 +73,7 @@ def helper(t, addr, unit):
 
 
 def inspect(t, folder):
-    rows = vt.objects(folder.glob("*.o"), lambda n: "function" if n.startswith("_") else None)
+    rows = vt.objects(sorted(folder.glob("*.o")), lambda n: "function" if n.startswith("_") else None)
     (m, code), = [(x, b) for x, b in rows if "21storage_root_unhashed17h" in x["symbol"]]
     assert "alloy_trie4root8ethereum" in m["symbol"] and m["object"].startswith("run.liballoy_genesis.")
     assert len(code) == len(t.body(ROOT)) == 1848
