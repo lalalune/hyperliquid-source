@@ -14,13 +14,13 @@ class OuterWriters(unittest.TestCase):
     def setUpClass(cls):
         cls.node = outer.model.load_image(outer.TARGET, outer.SHA)
         cls.specs = json.loads((HERE / 'compiler.json').read_bytes())
-        cls.sources = {k: bytes.fromhex((HERE / (k+'.hex')).read_text()) for k in outer.ROUTES}
+        cls.sources = {k: bytes.fromhex((HERE / (k+'.hex')).read_text(encoding='utf-8')) for k in outer.ROUTES}
         cls.report, cls.encoded = outer.analyze(cls.node, cls.specs, cls.sources)
 
     def test_complete_extents_and_relocations(self):
-        self.assertEqual(self.encoded, bytes.fromhex((HERE / 'placed.hex').read_text()))
+        self.assertEqual(self.encoded, bytes.fromhex((HERE / 'placed.hex').read_text(encoding='utf-8')))
         self.assertEqual(len(self.encoded), 1482)
-        self.assertEqual(outer.render(self.report), (HERE / 'comparison.json').read_text())
+        self.assertEqual(outer.render(self.report), (HERE / 'comparison.json').read_text(encoding='utf-8'))
         self.assertEqual(len({v['symbol'] for v in self.specs.values()}), 2)
         for kind, size, raw, count in [('collection', 754, 672, 24), ('sequence', 728, 653, 23)]:
             row = self.report['records'][kind]
