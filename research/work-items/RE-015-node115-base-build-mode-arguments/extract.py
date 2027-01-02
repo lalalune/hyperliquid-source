@@ -8,6 +8,16 @@ The counts compare instruction text with rip displacements and branch/call targe
 """
 import difflib, hashlib, json, os, re, subprocess, sys, tempfile
 
+def _strict_object_pairs_267_0104(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
 NODE = os.path.join(ROOT, 'artifacts', 'node', '115', 'hl-node')
@@ -72,7 +82,7 @@ def analyze(ours):
 def main():
     if sys.argv[1:] == ['--check']:
         ours = open(os.path.join(HERE, 'ours.bin'), 'rb').read()
-        want = json.load(open(os.path.join(HERE, 'records.json')))
+        want = json.load(open(os.path.join(HERE, 'records.json')), object_pairs_hook=_strict_object_pairs_267_0104)
         got = analyze(ours)
         print('records reproduce' if got == want else 'MISMATCH')
         return 0 if got == want else 1
