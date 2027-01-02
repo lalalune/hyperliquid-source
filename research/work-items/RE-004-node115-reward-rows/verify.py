@@ -86,6 +86,7 @@ def extract(obj, read, frame):
 
 
 def validate(source, target, fields):
+    require(len(source) == len(target) and all(off + 4 <= len(target) for off, _, _ in BINDINGS), 'truncated body')
     result = compare(source, target, fields)
     require(result['relocation_qualified'], 'instruction mismatch')
     for off, _, va in BINDINGS:
