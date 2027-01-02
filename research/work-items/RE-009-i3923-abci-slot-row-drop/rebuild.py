@@ -30,7 +30,7 @@ def configure(p, commands):
 def compare(p, node, target, source, commands):
     batch.dest = dest
     batch.compare(p, node, target, source, commands)
-    for obj in p.glob("linked.rows18*.rcgu.o"):
+    for obj in sorted(p.glob("linked.rows18*.rcgu.o")):
         shutil.copy(obj, dest / obj.name)
 
 
