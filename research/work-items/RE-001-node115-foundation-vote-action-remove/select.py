@@ -31,7 +31,8 @@ def build(manifest, out):
         if path.read_bytes()[:4] == bytes([0x7f]) + b'ELF':
             obj = census.Obj(path)
             found += [(obj, fn) for fn in obj.funcs if fn[0].endswith(SYMBOL)]
-    assert len(found) == 1, len(found)
+    if not (len(found) == 1):
+        raise AssertionError(len(found))
     return found[0]
 
 
@@ -43,20 +44,25 @@ def main():
     for path in sorted(HERE.glob('src/**/*.rs')) + [HERE / 'Cargo.toml', HERE / 'Cargo.lock']:
         print(path, hashlib.sha256(path.read_bytes()).hexdigest())
     (obj, fn), (_, fn2) = build(HERE / 'Cargo.toml', out / 'first'), build(HERE / 'Cargo.toml', out / 'second')
-    assert fn[1] == fn2[1], 'two builds differ'
+    if not (fn[1] == fn2[1]):
+        raise AssertionError('two builds differ')
     body, end = fn[1], t.fde[START]
     target = t.read(START, end - START)
-    assert len(body) == end - START, (len(body), end - START)
+    if not (len(body) == end - START):
+        raise AssertionError((len(body), end - START))
     counts, bad, _ = census.operand_check(t, obj, fn, START)
-    assert not bad, bad
+    if not (not bad):
+        raise AssertionError(bad)
     rows = census.rows_for(fn)
     result = census.byte_progress.compare(body, target, rows)
-    assert result['relocation_qualified']
+    if not (result['relocation_qualified']):
+        raise AssertionError()
     masked = {r['offset'] + i for r in rows for i in range(4)}
     for i in range(len(body)):
         if i not in masked:
             flipped = body[:i] + bytes([body[i] ^ 1]) + body[i + 1:]
-            assert not census.byte_progress.compare(flipped, target, rows)['relocation_qualified']
+            if not (not census.byte_progress.compare(flipped, target, rows)['relocation_qualified']):
+                raise AssertionError()
     print(hex(START), hex(end), 'length', len(body), 'fields', len(rows), 'raw equal', result['raw_equal_bytes'],
           'outside fields', len(body) - len(masked), '/', len(body) - len(masked), 'operands', dict(sorted(counts.items())))
     for r in rows:
@@ -64,7 +70,8 @@ def main():
         print('   +0x%x type %d -> 0x%x %s' % (r['offset'], r['type'], START + r['offset'] + 4 + field, r['symbol'][:110]))
     _, ctl = build(CONTROL / 'Cargo.toml', out / 'control')
     print('control RE-001-node115-alt-vote-maps (demote below 32 rows):', len(ctl[1]), 'bytes against', len(body))
-    assert len(ctl[1]) != len(body)
+    if not (len(ctl[1]) != len(body)):
+        raise AssertionError()
     window = {'start': START, 'end': end, 'component': 'foundation', 'dependency': None,
               'symbol': 'foundation base/src/l1_map L1Map<ValidatorL1VoteAction, 128-byte value>::remove, no demotion for 304-byte rows [value is a layout stand-in]',
               'offset': 0, 'body_sha256': hashlib.sha256(body).hexdigest(),
@@ -76,7 +83,8 @@ def main():
     for name, data in (('census.json', text.encode()), ('bodies.bin', bytes(body))):
         if write:
             (HERE / name).write_bytes(data)
-        assert (HERE / name).read_bytes() == data, name + ' differs from the committed file'
+        if not ((HERE / name).read_bytes() == data):
+            raise AssertionError(name + ' differs from the committed file')
         print(name, hashlib.sha256(data).hexdigest())
 
 
