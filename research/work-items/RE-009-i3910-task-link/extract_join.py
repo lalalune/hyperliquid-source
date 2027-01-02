@@ -17,7 +17,7 @@ def label(s):
 
 
 def collect(directory):
-    obj = selected(directory.glob("probe.probe.*rcgu.o"), "10JoinHandle", 354)
+    obj = selected(sorted(directory.glob("probe.probe.*rcgu.o")), "10JoinHandle", 354)
     require("5Block" in obj["symbol"] and "4poll" in obj["symbol"], "wrong probe")
     require(bytes.fromhex(obj["body"]) == (PROBE/"bodies.bin").read_bytes()[:354], "prior Rust body")
     fields = obj["fields"]
