@@ -45,6 +45,7 @@ def incoming(im, decoder, records):
         raw = read(im,a,end-a)
         ops = list(decoder.disasm_lite(raw,a))
         idx, = [j for j,instr in enumerate(ops) if instr == (pc,5,'call',hex(dest))]
+        require(idx+1 < len(ops), 'result consumer extent')
         _,sz,op,arg = ops[idx+1]
         require(op+' '+arg == CONSUMERS[pc],'result consumer')
         flag,loc = ('edx','rcx') if sizes[dest]==2365 else ('ecx','r8')
