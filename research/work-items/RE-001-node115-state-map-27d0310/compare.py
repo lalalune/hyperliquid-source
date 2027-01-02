@@ -43,14 +43,18 @@ def operands(t, fn, start, body):
     for r, address in zip(c.rows_for(fn), want, strict=True):
         off = r['offset']
         actual = start + off + 4 + struct.unpack_from('<i', body, off)[0]
-        assert actual == address and r['addend'] == -4
+        if not (actual == address and r['addend'] == -4):
+            raise AssertionError()
         if actual in SLOTS:
-            assert r['type'] == 9 and t.rel[actual] == SLOTS[actual] and t.rel[actual] in t.fde
+            if not (r['type'] == 9 and t.rel[actual] == SLOTS[actual] and t.rel[actual] in t.fde):
+                raise AssertionError()
             r['pointee'] = hex(t.rel[actual])
         elif actual in (0x5f7454, 0x642e2b8):
-            assert r['type'] == 2
+            if not (r['type'] == 2):
+                raise AssertionError()
         else:
-            assert r['type'] == 4 and (actual in t.fde or actual == resume)
+            if not (r['type'] == 4 and (actual in t.fde or actual == resume)):
+                raise AssertionError()
         del r['symbol']
         result.append(dict(r, destination=hex(actual)))
     return result
@@ -60,14 +64,19 @@ def run(args):
     t = c.Target()
     frames = {f['start']: f for f in fde_extents.eh_frame_records(t.raw)[1]}
     edge(t, 0x1dbc510, 0x1dbc5a7, 0x1ecec00)
-    assert t.read(0x5d4e9b, 48).startswith(b'atndovnmsdstruct DeployerState with 5 elements')
+    if not (t.read(0x5d4e9b, 48).startswith(b'atndovnmsdstruct DeployerState with 5 elements')):
+        raise AssertionError()
     edge(t, 0x1b73e30, 0x1b74346, 0x19968d0)
     edge(t, 0x1c1e610, 0x1c1f32c, 0x1976130)
     edge(t, 0x1b68ce0, 0x1b6938c, 0x1ba3070)
-    assert t.read(0x5cb851, 48).startswith(b'atndovnmsdstruct DeployerState with 5 elements')
-    assert t.read(0x5c876e, 11) == b'user_states'
-    assert t.read(0x642e2c0, 16) == struct.pack('<QII', 64, 1096, 17)
-    assert t.read(t.rel[0x642e2b8], 64).endswith(b'serde_core/src/de/value.rs')
+    if not (t.read(0x5cb851, 48).startswith(b'atndovnmsdstruct DeployerState with 5 elements')):
+        raise AssertionError()
+    if not (t.read(0x5c876e, 11) == b'user_states'):
+        raise AssertionError()
+    if not (t.read(0x642e2c0, 16) == struct.pack('<QII', 64, 1096, 17)):
+        raise AssertionError()
+    if not (t.read(t.rel[0x642e2b8], 64).endswith(b'serde_core/src/de/value.rs')):
+        raise AssertionError()
     t.bylen.clear()
     for a in CASES:
         t.bylen[t.fde[a]-a].append(a)
@@ -78,21 +87,28 @@ def run(args):
         edge(t, caller, site, a)
         [(obj, fn)] = found[a]
         name = c.demangle([fn[0]])[0]
-        assert 'MapVisitor<state_rows::User, state_rows::' + layout + '>' in name
+        if not ('MapVisitor<state_rows::User, state_rows::' + layout + '>' in name):
+            raise AssertionError()
         method = 'visit_map' if access == 'object' else 'visit_seq'
-        assert f'::{method}::' in name and ACCESS[access] in name
+        if not (f'::{method}::' in name and ACCESS[access] in name):
+            raise AssertionError()
         b = fn[1]
-        assert frames[a]['end'] == t.fde[a] == a + len(b)
+        if not (frames[a]['end'] == t.fde[a] == a + len(b)):
+            raise AssertionError()
         target = t.read(a, len(b))
         counts, bad, literals = c.operand_check(t, obj, fn, a)
-        assert not bad and b'duplicate key' in literals
+        if not (not bad and b'duplicate key' in literals):
+            raise AssertionError()
         rel = operands(t, fn, a, target)
         comp = c.byte_progress.compare(b, target, rel)
-        assert comp['relocation_qualified']
-        assert not c.byte_progress.compare(b, bytes([target[0]^1])+target[1:], rel)['relocation_qualified']
+        if not (comp['relocation_qualified']):
+            raise AssertionError()
+        if not (not c.byte_progress.compare(b, bytes([target[0]^1])+target[1:], rel)['relocation_qualified']):
+            raise AssertionError()
         changed = bytearray(target)
         changed[rel[0]['offset']] ^= 1
-        assert c.byte_progress.compare(b, changed, rel)['relocation_qualified']
+        if not (c.byte_progress.compare(b, changed, rel)['relocation_qualified']):
+            raise AssertionError()
         try:
             operands(t, fn, a, changed)
         except AssertionError:
@@ -119,7 +135,8 @@ def run(args):
         if args.write:
             (HERE / name).write_bytes(data)
         else:
-            assert (HERE / name).read_bytes() == data, name
+            if not ((HERE / name).read_bytes() == data):
+                raise AssertionError(name)
 
 
 if __name__ == '__main__':
