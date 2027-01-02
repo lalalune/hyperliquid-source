@@ -117,7 +117,7 @@ def rebuild(d):
                     "--target-dir", str(d)], check=True)
     objs = sorted(d.glob("release/build/tikv-jemalloc-sys-*/out/build/src/" + UNIT))
     assert len(objs) == 1, objs
-    hdr = next(d.glob("release/build/tikv-jemalloc-sys-*/out/build/include/jemalloc/jemalloc.h")).read_text()
+    hdr = next(sorted(d.glob("release/build/tikv-jemalloc-sys-*/out/build/include/jemalloc/jemalloc.h"))).read_text()
     print(re.search("define JEMALLOC_VERSION .*", hdr).group(0))
     got = table(objs[0])
     print("sections.tsv reproduced:", got == (HERE / "sections.tsv").read_text())
