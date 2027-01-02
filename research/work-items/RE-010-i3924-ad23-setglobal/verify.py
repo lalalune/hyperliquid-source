@@ -281,7 +281,7 @@ def rebuild():
     deps = SCRATCH / "target-vault"
     subprocess.run(["cargo", "+1.95.0", "build", "--locked", "--offline", "--release", "-j1",
                     "--target-dir", str(deps), "--bin", "scope", "--quiet"], cwd=HARNESS, check=True)
-    lib, = (deps / "release/deps").glob("libtikv_jemallocator-*.rlib")
+    lib, = sorted((deps / "release/deps").glob("libtikv_jemallocator-*.rlib"))
     with tempfile.TemporaryDirectory(dir=SCRATCH) as first:
         inputs = build(Path(first), lib, True)
     with tempfile.TemporaryDirectory(dir=SCRATCH) as second:
