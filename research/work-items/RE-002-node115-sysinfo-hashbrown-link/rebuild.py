@@ -25,7 +25,7 @@ def load(args):
     e = prior.load(args)
     prior.helpers(e)
     prior.data(e)
-    path, = (args.target_dir/"x86_64-unknown-linux-gnu/release/deps").glob("systemmethods-*.hashbrown-*.rcgu.o.rcgu.o")
+    path, = sorted((args.target_dir/"x86_64-unknown-linux-gnu/release/deps").glob("systemmethods-*.hashbrown-*.rcgu.o.rcgu.o"))
     obj = e.objects["sys-hashbrown"] = db.Object(path.read_bytes())
     for s, _, i, v in obj.syms:
         if s and i:
