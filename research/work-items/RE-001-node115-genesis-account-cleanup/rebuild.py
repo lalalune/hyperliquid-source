@@ -37,7 +37,7 @@ def compile_objects(out, source=HERE / "act.rs", deps_needed=("bytes", "tikv_jem
     cmd = ["rustc", "+1.95.0", "-O", "-Coverflow-checks=yes", "-Ccodegen-units=16",
            "--edition=2021", "--crate-type=rlib", "--out-dir", out, "-L", f"dependency={deps}"]
     for dep in deps_needed:
-        lib, = deps.glob(f"lib{dep}-*.rlib")
+        lib, = sorted(deps.glob(f"lib{dep}-*.rlib"))
         cmd += ["--extern", f"{dep}={lib}"]
     subprocess.run(cmd + [source], check=True)
     lib = out / f"lib{source.stem}.rlib"
