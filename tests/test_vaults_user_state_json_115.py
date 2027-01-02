@@ -19,8 +19,8 @@ class UserStateJson(unittest.TestCase):
         self.assertIn("verified 1 windows 702 bytes", self.run_script(PACKET / "packet.py", "--verify"))
 
     def test_registered_windows_are_the_packet_windows(self):
-        shard = json.loads((ROOT / "research/byte-windows/vaults-p01.json").read_text())
-        doc = json.loads((PACKET / "census.json").read_text())
+        shard = json.loads((ROOT / "research/byte-windows/vaults-p01.json").read_text(encoding='utf-8'))
+        doc = json.loads((PACKET / "census.json").read_text(encoding='utf-8'))
         mine = [w for w in shard["windows"] if w["evidence"].startswith(PACKET.relative_to(ROOT).as_posix() + "/")]
         self.assertEqual([(w["start"], w["end"], w["component"]) for w in mine],
                          [(w["start"], w["end"], w["component"]) for w in doc["windows"]])
