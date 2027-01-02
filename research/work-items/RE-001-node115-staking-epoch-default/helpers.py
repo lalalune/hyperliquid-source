@@ -50,7 +50,8 @@ def build(t, label):
                        fields=[[r['offset'],r['type'],r['addend']] for r in masks],
                        raw=result['raw_equal_bytes'],unmasked=result['non_relocation_bytes'],
                        differences=result['non_relocation_difference_offsets'])
-        assert len(children)==37 and sum(len(r['offsets']) for r in children.values())==106
+        if not (len(children)==37 and sum(len(r['offsets']) for r in children.values())==106):
+            raise AssertionError()
         print(hex(a),Counter(r['status'] for r in children.values()),flush=True)
         results[hex(a)] = children
     return results
@@ -59,9 +60,11 @@ def build(t, label):
 if __name__ == '__main__':
     target = base.Target()
     results = build(target,'a')
-    assert results == build(target,'b')
+    if not (results == build(target,'b')):
+        raise AssertionError()
     blob = json.dumps(dict(target_sha256=base.SHA,children=results),indent=1,sort_keys=True)+'\n'
     path = HERE/'helpers.json'
     if '--write' in sys.argv:
         path.write_text(blob)
-    assert path.read_text()==blob
+    if not (path.read_text()==blob):
+        raise AssertionError()
