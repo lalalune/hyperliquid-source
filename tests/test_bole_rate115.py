@@ -228,7 +228,7 @@ class RateCurveTest(unittest.TestCase):
             files = tool.render(tool.analyse(self.image))
             for name, text in files.items():
                 self.assertEqual((WORK / name).read_text(encoding="ascii"), text, name)
-            self.assertEqual(sorted(p.name for p in WORK.iterdir() if p.is_file()), sorted(list(files) + ["MANIFEST.sha256", "README.md"]))
+            self.assertEqual(sorted(p.name for p in sorted(WORK.iterdir()) if p.is_file()), sorted(list(files) + ["MANIFEST.sha256", "README.md"]))
 
 
 class PropertyTest(unittest.TestCase):
