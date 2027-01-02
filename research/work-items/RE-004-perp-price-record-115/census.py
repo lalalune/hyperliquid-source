@@ -11,8 +11,10 @@ VA, SIZE = 0x3C42660, 542
 
 def build_delta(records, bodies_sha, census_sha):
     r, = records
-    assert r["start"] == VA and r["end"] == VA + SIZE and r["comparison"]["relocation_qualified"]
-    assert r["source_body_sha256"] == bodies_sha
+    if not (r["start"] == VA and r["end"] == VA + SIZE and r["comparison"]["relocation_qualified"]):
+        raise AssertionError()
+    if not (r["source_body_sha256"] == bodies_sha):
+        raise AssertionError()
     code, evidence = [str(HERE.relative_to(ROOT) / f) for f in ("bodies.bin", "census.json")]
     w = dict(id=WINDOW_PREFIX + format(VA, "x"), label="Perp asset and nonzero scaled price (0x3c42660)",
              component="assets", target="node115", start=VA, end=VA + SIZE,
