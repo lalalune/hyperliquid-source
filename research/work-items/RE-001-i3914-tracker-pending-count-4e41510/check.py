@@ -17,6 +17,13 @@ from pathlib import Path
 
 from elftools.elf.elffile import ELFFile
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent
 ROOT = next(p for p in HERE.parents if (p / 'tools/byte_progress.py').is_file())
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -187,7 +194,7 @@ def check_tables(target, w):
         at = int(target.reached(start, field), 16)
         cells = struct.unpack(f"<{len(t['arms'])}i", target.at(at, 4 * len(t['arms'])))
         assert [at + c - start for c in cells] == t['arms'], ('jump table', hex(at))
-        assert all(0 <= a < end - start for a in t['arms'])
+        assert _strict_all(0 <= a < end - start for a in t['arms'])
     return sum(len(t['arms']) for t in w['jump_tables'])
 
 
