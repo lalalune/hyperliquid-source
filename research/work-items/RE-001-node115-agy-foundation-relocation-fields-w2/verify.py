@@ -152,6 +152,7 @@ def load_relocations(entry: dict) -> list:
 
 def validate_gottpoff_ie_le(sb: bytes, tb: bytes, off: int, start: int) -> list:
     check(off >= 3 and off + 4 <= len(sb), f"{start:#x}+{off}: gottpoff-ie-le out of bounds")
+    check(off <= len(tb), f"{start:#x}+{off}: gottpoff-ie-le target out of bounds")
     s3 = sb[off - 3:off]
     t3 = tb[off - 3:off]
     check(s3[0] in (0x48, 0x4c) and (s3[2] & 0xc7) == 0x05,
