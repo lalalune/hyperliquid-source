@@ -134,7 +134,7 @@ def main():
         run(['rustc','probe.rs','--crate-name','retirement_probe','--crate-type=rlib',*options,'-o','probe.rlib'],dest)
         run(['ar','x','probe.rlib'],dest)
         matches=[]
-        for obj in dest.glob('*.o'):
+        for obj in sorted(dest.glob('*.o')):
             try:matches.append(object_body(obj))
             except AssertionError:pass
         assert len(matches)==1
