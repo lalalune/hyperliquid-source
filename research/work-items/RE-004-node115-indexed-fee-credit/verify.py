@@ -71,6 +71,7 @@ def extract(obj, method, size):
 def validate(source, target, start, fields):
     result = compare(source, target, fields)
     require(result["relocation_qualified"], "non-relocation difference")
+    require(len({f["offset"] for f in fields}) == len(fields), "duplicate relocation field offset")
     for field in fields:
         off = field["offset"]
         linked = start + off + 4 + struct.unpack_from("<i", target, off)[0]
