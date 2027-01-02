@@ -78,7 +78,7 @@ def build():
         path = WORK / packet
         inputs.add(str((path/'README.md').relative_to(ROOT)))
         assert (path/'README.md').is_file()
-        code = sorted(str(p.relative_to(ROOT)) for p in path.glob('compare*.py'))
+        code = sorted(str(p.relative_to(ROOT)) for p in sorted(path.glob('compare*.py')))
         assert code, packet
         inputs.update(code)
         for slot in slots:
