@@ -20,7 +20,8 @@ class Collect(Search):
             if pc==0x451d68a:
                 out=r[x.RDI]
             if pc==0x3dd9ffb:
-                assert r[x.RDI]<=16384
+                if not (r[x.RDI]<=16384):
+                    raise AssertionError()
                 r[x.RAX]=base+32768
                 pc+=6
             elif pc==0x451d68f:
@@ -66,13 +67,16 @@ bad=[case(0,1,2),case(0,1),case(1,1)]
 bad[1][512+0x16a]=12
 bad[2][512+0x170:512+0x178]=bytes(8)
 actual=probe(b''.join(cases+bad),here)
-assert actual[-3:]==['invalid']*3
+if not (actual[-3:]==['invalid']*3):
+    raise AssertionError()
 for i,(d,k) in enumerate(zip(cases,actual[:-3],strict=True)):
     expected=machine.collect(d)
-    assert k==expected,(i,k[:70],expected[:70])
+    if not (k==expected):
+        raise AssertionError((i,k[:70],expected[:70]))
     print(i,len(k)//64,sha256(bytes.fromhex(k)).hexdigest())
 print('matched',len(cases),'invalid storage rejected',len(bad))
 for addr,new,i in [(0x3dda0e5,64,95),(0x37c95c2,0x70,11)]:
     changed=Collect(image,{addr:new}).collect(cases[i])
-    assert changed!=actual[i]
+    if not (changed!=actual[i]):
+        raise AssertionError()
     print('detected',hex(addr),i,sha256(bytes.fromhex(changed)).hexdigest())
