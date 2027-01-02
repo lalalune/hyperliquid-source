@@ -211,6 +211,8 @@ def chacha(key, tail, drounds):
     """Independent ChaCha reference: four blocks, 64-bit little-endian counter in tail[0..2]."""
     def rotl(v, n):
         return ((v << n) | (v >> (32 - n))) & M32
+    if drounds <= 0 or drounds % 2:
+        raise ValueError("ChaCha rounds must be a positive even number")
     counter = tail[0] | tail[1] << 32
     out = []
     for j in range(4):
