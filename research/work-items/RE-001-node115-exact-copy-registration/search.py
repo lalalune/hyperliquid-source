@@ -28,6 +28,13 @@ from equiv import DEPTH, HERE, ROOT, SHA, Compare, Image
 from owners import NAMED as OWN_NAMED, REVIEWED, Owners, recorded_moves  # noqa: E402
 from byte_progress import compare, load_registry
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 REL = HERE.relative_to(ROOT).as_posix()
 REG = ROOT / 'research/byte-windows.json'
 # Copies whose own differing referent names them: a string that only one Rust function prints.
@@ -235,7 +242,7 @@ def fill(group, rows, im, kept):
         if r['start'] in FROZEN:
             body, filled = so.body({'id': hex(r['start']), 'source': compiled, 'start': r['start'], 'end': r['end']}), []
         target = im.read(r['start'], n)
-        assert all(body[o:o + 4] == target[o:o + 4] for o in filled), hex(r['start'])
+        assert _strict_all(body[o:o + 4] == target[o:o + 4] for o in filled), hex(r['start'])
         source = compiled
         if filled:
             offset = blob.find(body)
@@ -491,7 +498,7 @@ def register(group):
     path, rel = write(group, out, kept)
     reg = json.loads(REG.read_text())
     gone = {r['replaces_mismatch'] for r in live(rows) if 'replaces_mismatch' in r}
-    assert all(w['id'] not in gone for s in reg['shards'] if s != SHARDS[group]
+    assert _strict_all(w['id'] not in gone for s in reg['shards'] if s != SHARDS[group]
                for w in json.loads((ROOT / s).read_text())['windows']), 'a replaced window lives in a shard'
     reg['windows'] = [w for w in reg['windows'] if w['id'] not in gone]
     if SHARDS[group] not in reg['shards']:
@@ -622,13 +629,13 @@ def check(group):
         past = r.get('replaced', False) or s in kept
         rule = None if past else r['owner_rule']
         if rule == 'vtable':
-            assert all(r['start'] in (im.rel.get(v), *(im.rel.get(v + 24 + 8 * i) for i in range(64)))
+            assert _strict_all(r['start'] in (im.rel.get(v), *(im.rel.get(v + 24 + 8 * i) for i in range(64)))
                        for v, _, _ in r['owner_evidence']), at
         if rule == 'reviewed':
             component, keys, chain = REVIEWED[s]
             assert (r['component'], r['owner_evidence']) == (component, {'keys': keys, 'chain': list(chain)}), at
             loads = {im.read(x, 1) for _, _, x, _ in im.refs(s)[1]}
-            assert all(k.encode() in loads for k in keys), at
+            assert _strict_all(k.encode() in loads for k in keys), at
             for callee, caller in zip((s, *chain), chain):
                 assert any(callee in (x, im.rel.get(x)) for _, _, x, _ in im.refs(caller)[1]), at
         if rule == 'own-name':
@@ -665,7 +672,7 @@ def check(group):
             # A window refreshed in place before its record was filled leaves the record with the compiled body.
             plain = s in FROZEN or past and not filled
             assert ((compiled, []) if plain else placed(im, r, compiled)) == (body, filled), at
-            assert all(body[i] == compiled[i] for i in range(n) if not any(o <= i < o + 4 for o in filled)), at
+            assert _strict_all(body[i] == compiled[i] for i in range(n) if not any(o <= i < o + 4 for o in filled)), at
         if filled:
             # Control: the source window's operand moved by any other distance misses the copy's field.
             o = filled[0]
