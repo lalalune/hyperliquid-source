@@ -481,8 +481,8 @@ class StaticEvidenceTests(unittest.TestCase):
             self.assertEqual(result1['record_indexing_paths'], 4)
             self.assertEqual(result1['record_arithmetic_paths'], 2)
             self.assertEqual(result1['shift_slot_references'], 18)
-            paths = sorted(p.name for p in first.iterdir())
-            self.assertEqual(paths, sorted(p.name for p in second.iterdir()))
+            paths = sorted(p.name for p in sorted(first.iterdir()))
+            self.assertEqual(paths, sorted(p.name for p in sorted(second.iterdir())))
             for name in paths:
                 with self.subTest(name=name):
                     self.assertEqual((first / name).read_bytes(), (second / name).read_bytes())
