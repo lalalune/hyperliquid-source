@@ -93,7 +93,7 @@ class LogStatsParser(TimeSeriesData):
         # this method parses the Rocksdb LOG file and generates timeseries for
         # each of the statistic in the list reqd_stats
         self.keys_ts = {NO_ENTITY: {}}
-        for file_name in glob.glob(self.logs_file_prefix + "*"):
+        for file_name in sorted(glob.glob(self.logs_file_prefix + "*")):
             # TODO(poojam23): find a way to distinguish between 'old' log files
             # from current and previous experiments, present in the same
             # directory
