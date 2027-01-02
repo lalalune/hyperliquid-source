@@ -15,7 +15,7 @@ import byte_progress  # noqa: E402
 
 class TestAgyFoundationLinePush50e4180(unittest.TestCase):
     def test_manifest_hygiene_and_self_test(self) -> None:
-        manifest_lines = (PKT / "MANIFEST.sha256").read_text().splitlines()
+        manifest_lines = (PKT / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines()
         listed = {}
         for line in manifest_lines:
             h, fn = line.split("  ", 1)
@@ -27,11 +27,11 @@ class TestAgyFoundationLinePush50e4180(unittest.TestCase):
             if p.is_file() and p.name != "MANIFEST.sha256" and "__pycache__" not in p.parts
         }
         self.assertEqual(set(listed), present)
-        lock = (PKT / "harness/Cargo.lock").read_text()
+        lock = (PKT / "harness/Cargo.lock").read_text(encoding='utf-8')
         self.assertNotIn("registry+", lock)
         self.assertNotIn("source = ", lock)
         for rs in (PKT / "harness").rglob("*.rs"):
-            txt = rs.read_text()
+            txt = rs.read_text(encoding='utf-8')
             for bad in ("asm!", "global_asm!", "include_bytes!", "unsafe "):
                 self.assertNotIn(bad, txt, str(rs))
         r = subprocess.run(
@@ -42,7 +42,7 @@ class TestAgyFoundationLinePush50e4180(unittest.TestCase):
         self.assertIn("SELF-TEST PASS: 1 window (1351/1351 B raw-equal, 27 relocations audited, cfi=True, lsda=True, 7/7 static controls rejected)", r.stdout)
 
     def test_registry_raw_equal_prior_candidate_and_zero_overlaps(self) -> None:
-        raw_reg = (ROOT / "research/byte-windows.json").read_text()
+        raw_reg = (ROOT / "research/byte-windows.json").read_text(encoding='utf-8')
         self.assertEqual(len(raw_reg.splitlines()), 1)
         idx = json.loads(raw_reg)
         ev = idx["evidence_sha256"]
