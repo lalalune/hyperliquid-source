@@ -8,7 +8,7 @@ with tempfile.TemporaryDirectory(dir="work") as tmp:
     root = Path(tmp).resolve()
     src = root / "src"
     src.mkdir()
-    for dep in Path("src").resolve().iterdir():
+    for dep in sorted(Path("src").resolve().iterdir()):
         if dep.name != "node115-db":
             (src / dep.name).symlink_to(dep)
     (root / "research").symlink_to(Path("research").resolve())
