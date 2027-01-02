@@ -5,13 +5,22 @@ from pathlib import Path
 import capstone
 from elftools.elf.elffile import ELFFile
 from elftools.dwarf.callframe import FDE
+
+def _strict_object_pairs_270_0238(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
 HERE=Path(__file__).resolve().parent
 ROOT=HERE.parents[2]
 def check(rows,facts):
     for a,v in facts.items():
         if rows.get(a)!=v: raise ValueError('instruction '+a)
 def verify(target):
-    p=json.loads((HERE/'records.json').read_text()); data=target.read_bytes()
+    p=json.loads((HERE/'records.json').read_text(), object_pairs_hook=_strict_object_pairs_270_0238); data=target.read_bytes()
     if hashlib.sha256(data).hexdigest()!=p['target_sha256'] or p['target_sha256']!='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301': raise ValueError('digest')
     if capstone.__version__!='5.0.7': raise ValueError('capstone version')
     with target.open('rb') as f:
