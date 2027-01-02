@@ -427,7 +427,7 @@ def _refuse_output_alias(binary, output, names):
     output = Path(output)
     candidates = [output / name for name in names]
     try:
-        candidates += [entry for entry in output.iterdir()
+        candidates += [entry for entry in sorted(output.iterdir())
                        if entry.name != binary.name]
     except OSError:
         pass
