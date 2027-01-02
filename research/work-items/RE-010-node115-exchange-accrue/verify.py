@@ -27,7 +27,7 @@ def build(name, *cfg):
     subprocess.run(["cargo", "+1.95.0", "rustc", "--lib", "--quiet", "--release", "--offline",
                     "--locked", "--manifest-path", HERE / "probe/Cargo.toml", "--target-dir", out,
                     "--", "--emit=obj", *cfg], check=True, cwd=ROOT, stderr=subprocess.DEVNULL)
-    objects = [p.read_bytes() for p in (out / "release/deps").glob("accrue-*.o")]
+    objects = [p.read_bytes() for p in sorted((out / "release/deps").glob("accrue-*.o"))]
     return base.function(objects, base.BODIES["accrue"][2])
 
 
