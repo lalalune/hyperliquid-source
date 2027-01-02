@@ -155,7 +155,7 @@ def proposal(report):
 
 
 def main():
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(allow_abbrev=False)
     group = ap.add_mutually_exclusive_group()
     group.add_argument("--export", type=Path)
     group.add_argument("--propose", type=Path)
