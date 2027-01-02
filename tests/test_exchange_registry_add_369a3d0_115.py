@@ -17,11 +17,11 @@ class Packet(unittest.TestCase):
     def test_bodies_against_node(self):
         run = subprocess.run([sys.executable, '-B', str(PACKET / 'verify.py')], capture_output=True, text=True)
         self.assertEqual(run.returncode, 0, run.stderr)
-        self.assertIn(run.stdout, (PACKET / 'offline.log').read_text())
+        self.assertIn(run.stdout, (PACKET / 'offline.log').read_text(encoding='utf-8'))
 
     def test_corruption_is_rejected(self):
         bodies = (PACKET / 'bodies.bin').read_bytes()
-        for r in json.loads((PACKET / 'census.json').read_text())['records']:
+        for r in json.loads((PACKET / 'census.json').read_text(encoding='utf-8'))['records']:
             code = bodies[r['source_offset']:][:r['end'] - r['start']]
             self.assertTrue(compare(code, code, r['relocations'])['relocation_qualified'])
             fields = {m['offset'] + i for m in r['relocations'] for i in range(m['width'])}
