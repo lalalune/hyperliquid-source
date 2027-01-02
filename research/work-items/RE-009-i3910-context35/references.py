@@ -21,7 +21,7 @@ def run(deps, out):
             if keep:
                 patterns.append("alt_evm_decode_bin-*.core-*.core.*-cgu.0.rcgu.o.rcgu.o")
             for pat in patterns:
-                file, = deps.glob(pat)
+                file, = sorted(deps.glob(pat))
                 (Path(stage)/file.name).symlink_to(file.resolve())
             rows = refs.windows(stage, target, ROOTS, None)
         refs.require([int(r["start"], 16) for r in rows] == ROOTS, "one complete match per address")
