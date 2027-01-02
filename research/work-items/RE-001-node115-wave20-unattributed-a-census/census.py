@@ -301,7 +301,7 @@ def object_functions(obj):
         if not 0 < si < e_shnum or st_value != 0 or st_size != shs[si][5]:
             continue
         o = strtab[4] + st_name
-        names[si].append(obj[o:obj.index(b'\x00', o)].decode('utf-8', 'replace'))
+        names[si].append(obj[o:obj.index(b'\x00', o)].decode('utf-8'))
     for si, nm in names.items():
         sh = shs[si]
         if sh[1] != 1 or not (sh[2] & 4):
