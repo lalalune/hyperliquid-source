@@ -155,7 +155,10 @@ def fast_path():
 fast_path()
 
 def at(a):
-    return {i.address: i for i in decode(body(a), a)}
+    ins = decode(body(a), a)
+    if len({i.address for i in ins}) != len(ins):
+        raise ValueError("at duplicate instruction address")
+    return {i.address: i for i in ins}
 
 
 def incoming():
