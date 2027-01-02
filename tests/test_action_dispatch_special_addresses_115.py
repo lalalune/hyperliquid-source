@@ -14,10 +14,10 @@ SPEC.loader.exec_module(h)
 class SpecialAddresses(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        packet = json.loads((HERE / "records.json").read_text())
+        packet = json.loads((HERE / "records.json").read_text(encoding='utf-8'))
         cls.rows = {r["start"]: r for r in packet["records"]}
         cls.symbols = {a: r["source_symbol"] for a, r in cls.rows.items()}
-        cls.raw = bytes.fromhex((HERE / "rebuilt.hex").read_text())
+        cls.raw = bytes.fromhex((HERE / "rebuilt.hex").read_text(encoding='utf-8'))
         cls.node = h.d.read_target(h.d.NODE.read_bytes())
 
     def sample(self, start):
@@ -48,7 +48,7 @@ class SpecialAddresses(unittest.TestCase):
         table = row["target_entries"]
         original, target, fields = self.sample(h.KEYS)
         ops = h.d.decode(target, h.KEYS)
-        independent = json.loads(h.ITER.read_text())
+        independent = json.loads(h.ITER.read_text(encoding='utf-8'))
 
         def check(order, refs):
             return h.key_cases(self.node, order, ops, refs, independent)
