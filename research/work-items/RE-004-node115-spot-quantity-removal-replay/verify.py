@@ -188,6 +188,7 @@ def digest(outer_kind, accounts):
 
 def bounds(height):
     """Entries in a non-root subtree of this height."""
+    require(height >= 0, "tree height")
     if height == 0:
         return B_MIN, B_MAX
     lo, hi = bounds(height - 1)
