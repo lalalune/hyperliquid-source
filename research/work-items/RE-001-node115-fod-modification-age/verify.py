@@ -13,9 +13,11 @@ from foundation_lsda_call_site import TARGET, TARGET_SHA256, parse_sections, wal
 
 
 def main():
-    assert __debug__, "run without -O"
+    if not (__debug__):
+        raise AssertionError("run without -O")
     image = (ROOT / TARGET).read_bytes()
-    assert sha256(image).hexdigest() == TARGET_SHA256
+    if not (sha256(image).hexdigest() == TARGET_SHA256):
+        raise AssertionError()
     sections = {s["name"]: s for s in parse_sections(image)}
 
     def va(address, n):
@@ -35,7 +37,8 @@ def main():
         0x5C842E0: 0x5C843A9,
     }
     ext = {r["entry"]: r["end"] for r in decoded}
-    assert all(ext[a] == z for a, z in extents.items())
+    if not (all(ext[a] == z for a, z in extents.items())):
+        raise AssertionError()
     slots = {a: (info, t) for a, info, t in iter_unpack("<QQq", section(".rela.dyn"))}
 
     def target(addr, length, width=4):
@@ -43,59 +46,88 @@ def main():
 
     def ok(address, expected):
         expected = bytes.fromhex(expected)
-        assert va(address, len(expected)) == expected, hex(address)
+        if not (va(address, len(expected)) == expected):
+            raise AssertionError(hex(address))
 
-    assert slots[target(0x1566DE0, 6)] == (8, 0x1567C10)
-    assert target(0x1566DEE, 6) == 0x1566F29
-    assert target(0x1566E03, 6) == 0x1566FC0
+    if not (slots[target(0x1566DE0, 6)] == (8, 0x1567C10)):
+        raise AssertionError()
+    if not (target(0x1566DEE, 6) == 0x1566F29):
+        raise AssertionError()
+    if not (target(0x1566E03, 6) == 0x1566FC0):
+        raise AssertionError()
 
     ok(0x1567C21, "833e01")
-    assert target(0x1567C24, 6) == 0x1567EAE
-    assert slots[target(0x1567C4B, 6)] == (8, 0x1501F40)
-    assert va(target(0x1501F6B, 7), 4) == b"find"
-    assert target(0x1501FA6, 5) == 0x15B0450
-    assert slots[target(0x1501FF6, 6)] == (8, 0x1536720)
-    assert slots[target(0x1567C93, 7)] == (8, 0x1505B70)
-    assert target(0x1567E73, 6) == 0x1567F28
-    assert slots[target(0x1567EBC, 6)] == slots[target(0x1567EDA, 6)] == (8, 0x1505B70)
-    assert target(0x15680A0, 6) == 0x1567F40
-    assert target(0x15680AA, 6) == 0x1567F44
+    if not (target(0x1567C24, 6) == 0x1567EAE):
+        raise AssertionError()
+    if not (slots[target(0x1567C4B, 6)] == (8, 0x1501F40)):
+        raise AssertionError()
+    if not (va(target(0x1501F6B, 7), 4) == b"find"):
+        raise AssertionError()
+    if not (target(0x1501FA6, 5) == 0x15B0450):
+        raise AssertionError()
+    if not (slots[target(0x1501FF6, 6)] == (8, 0x1536720)):
+        raise AssertionError()
+    if not (slots[target(0x1567C93, 7)] == (8, 0x1505B70)):
+        raise AssertionError()
+    if not (target(0x1567E73, 6) == 0x1567F28):
+        raise AssertionError()
+    if not (slots[target(0x1567EBC, 6)] == slots[target(0x1567EDA, 6)] == (8, 0x1505B70)):
+        raise AssertionError()
+    if not (target(0x15680A0, 6) == 0x1567F40):
+        raise AssertionError()
+    if not (target(0x15680AA, 6) == 0x1567F44):
+        raise AssertionError()
 
-    assert slots[target(0x1505B8D, 6)] == (8, 0x5C9C810)
+    if not (slots[target(0x1505B8D, 6)] == (8, 0x5C9C810)):
+        raise AssertionError()
     info, addend = slots[target(0x5C9C99E, 6)]
-    assert info & 0xffffffff == 6 and addend == 0
+    if not (info & 0xffffffff == 6 and addend == 0):
+        raise AssertionError()
     off = int.from_bytes(section(".dynsym")[(info >> 32)*24:(info >> 32)*24 + 4], "little")
-    assert section(".dynstr")[off:off + 7] == b"stat64\0"
+    if not (section(".dynstr")[off:off + 7] == b"stat64\0"):
+        raise AssertionError()
     ok(0x1505BBB, "31ff")
-    assert target(0x1505BBD, 5) == 0x5C842E0
+    if not (target(0x1505BBD, 5) == 0x5C842E0):
+        raise AssertionError()
     clock_info, clock_addend = slots[target(0x5C842ED, 6)]
-    assert clock_info & 0xffffffff == 6 and clock_addend == 0
+    if not (clock_info & 0xffffffff == 6 and clock_addend == 0):
+        raise AssertionError()
     off = int.from_bytes(section(".dynsym")[(clock_info >> 32)*24:(clock_info >> 32)*24 + 4], "little")
-    assert section(".dynstr")[off:off + 14] == b"clock_gettime\0"
-    assert target(0x1505BE7, 5) == 0x5C84210
-    assert target(0x1505BFA, 6) == 0x1505C8C
-    assert va(target(0x1505CBA, 7), 56).startswith(
-        b"7fod_age could not convert file mtime to SystemDuration ")
+    if not (section(".dynstr")[off:off + 14] == b"clock_gettime\0"):
+        raise AssertionError()
+    if not (target(0x1505BE7, 5) == 0x5C84210):
+        raise AssertionError()
+    if not (target(0x1505BFA, 6) == 0x1505C8C):
+        raise AssertionError()
+    if not (va(target(0x1505CBA, 7), 56).startswith(
+        b"7fod_age could not convert file mtime to SystemDuration ")):
+        raise AssertionError()
     ok(0x1505C1F, "4869c0d34d621048c1e826")
     factor = int.from_bytes(va(0x1505C22, 4), "little")
     shift = va(0x1505C29, 1)[0]
-    assert unpack("<d", va(target(0x1505C32, 8), 8)) == (1_000_000.0,)
+    if not (unpack("<d", va(target(0x1505C32, 8), 8)) == (1_000_000.0,)):
+        raise AssertionError()
     for micros in range(1_000_000):
         lower = 1000 * micros
         # Both endpoints of every bucket suffice because multiplication and shift
         # are nondecreasing over normalized nonnegative nanoseconds.
-        assert (lower * factor) >> shift == ((lower + 999) * factor) >> shift == micros
-    assert (1000 * (factor - 1)) >> shift != 1
+        if not ((lower * factor) >> shift == ((lower + 999) * factor) >> shift == micros):
+            raise AssertionError()
+    if not ((1000 * (factor - 1)) >> shift != 1):
+        raise AssertionError()
 
     rows = 0
     for line in (PACKET / "native.txt").read_text().splitlines():
         match = re.match(r"^\s*([0-9a-f]+):\s+((?:[0-9a-f]{2}\s+)+)", line)
         if match:
             addr, raw = int(match[1], 16), bytes.fromhex(match[2])
-            assert any(a <= addr < addr + len(raw) <= z for a, z in extents.items())
-            assert va(addr, len(raw)) == raw, hex(addr)
+            if not (any(a <= addr < addr + len(raw) <= z for a, z in extents.items())):
+                raise AssertionError()
+            if not (va(addr, len(raw)) == raw):
+                raise AssertionError(hex(addr))
             rows += 1
-    assert rows > 400
+    if not (rows > 400):
+        raise AssertionError()
     print(f"PASS {TARGET_SHA256}: {len(extents)} containing FDEs and {rows} instruction rows")
     print("PASS mtime/clock, recursive listing, own fallback, minimum, and strict caller threshold")
     print("PASS 2,000,000 bucket endpoints; lowered reciprocal control rejected")
