@@ -253,7 +253,7 @@ class EvidenceTests(unittest.TestCase):
         self.assertEqual(measure, dict(cases=s['cases'], negative_controls=s['negative_controls'],
                                        negative_detected=s['negative_detected']))
         manifest = (folder / 'MANIFEST.sha256').read_text().splitlines()
-        names = sorted(p.name for p in folder.iterdir() if p.name != 'MANIFEST.sha256')
+        names = sorted(p.name for p in sorted(folder.iterdir()) if p.name != 'MANIFEST.sha256')
         self.assertEqual([m.split('  ')[1] for m in manifest], names)
         for line in manifest:
             digest, name = line.split('  ')
