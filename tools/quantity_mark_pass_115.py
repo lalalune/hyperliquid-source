@@ -740,7 +740,7 @@ def main(argv=None):
     measure = dict(cases=len(cases), sampled_rows=len(lines) - 1, negative_controls=total, negative_detected=detected, equivalent=len(equivalent) - 1,
                    real_kernel_cases=sum(1 for c in cases if c.real_kernel), outcomes=len(kinds),
                    dead_branch_reaches=reach["zero"] + reach["denormal"])
-    (out / "measure.json").write_text(json.dumps(measure, indent=1, sort_keys=True) + "\n")
+    (out / "measure.json").write_text(json.dumps(measure, indent=1, sort_keys=True) + "\n", encoding='utf-8')
     print(json.dumps(measure, sort_keys=True))
     return 0
 
