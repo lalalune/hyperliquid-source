@@ -55,6 +55,7 @@ def frame(info):
 
 def body(node, a, size=None):
     length = node.fdes[a]["end"] - a
+    require(length >= 0, f"FDE end before start at {a:#x}")
     require(size is None or length == size, f"FDE extent at {a:#x}")
     result = node.body(a, length)
     require(len(result) == length, "target body truncated")
