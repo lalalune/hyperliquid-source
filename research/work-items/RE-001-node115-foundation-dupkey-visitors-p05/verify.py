@@ -83,6 +83,9 @@ LAYOUT = {0x2b5d5d0: "[u8; 20], 200-byte plain value", 0x2b5f7b0: "[u8; 20], 200
 
 
 def shard(c):
+    starts = [w["start"] for w in c["windows"]]
+    if len(set(starts)) != len(starts):
+        raise ValueError("duplicate window start")
     out, first = [], {}
     for i, w in enumerate(c["windows"]):
         twin = first.setdefault(w["body_sha256"], w["start"])
