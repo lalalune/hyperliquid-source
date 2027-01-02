@@ -20,8 +20,8 @@ class AgentNameTrim(unittest.TestCase):
                       self.run_script(PACKET / "packet.py", "--verify"))
 
     def test_registered_window_is_the_packet_window(self):
-        shard = json.loads((ROOT / "research/byte-windows/action-dispatch-agent-name-trim.json").read_text())
-        doc = json.loads((PACKET / "census.json").read_text())
+        shard = json.loads((ROOT / "research/byte-windows/action-dispatch-agent-name-trim.json").read_text(encoding='utf-8'))
+        doc = json.loads((PACKET / "census.json").read_text(encoding='utf-8'))
         prefix = PACKET.relative_to(ROOT).as_posix() + "/"
         def matches_packet(w):
             cur = w
