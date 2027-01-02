@@ -56,10 +56,13 @@ def compile_keys(out):
             if sym["st_info"]["type"] != "STT_FUNC" or "6decode17h" not in sym.name:
                 continue
             sec = elf.get_section(sym["st_shndx"])
-            assert sym["st_value"] == 0 and sym["st_size"] == sec["sh_size"]
-            assert not elf.get_section_by_name(".rela" + sec.name)
+            if not (sym["st_value"] == 0 and sym["st_size"] == sec["sh_size"]):
+                raise AssertionError()
+            if not (not elf.get_section_by_name(".rela" + sec.name)):
+                raise AssertionError()
             module, = [m for _, m, *_ in CASES if m+"6decode" in sym.name]
-            assert module not in results
+            if not (module not in results):
+                raise AssertionError()
             results[module] = sec.data()
     return results
 
@@ -71,7 +74,8 @@ def lookup(node, site, length):
 
 def compare():
     node = Path("artifacts/node/115/hl-node").read_bytes()
-    assert sha(node) == SHA
+    if not (sha(node) == SHA):
+        raise AssertionError()
     fdes = {f["start"]: f for f in fde_extents(node)[1] if f["section"] == ".text"}
     with (HERE.parent / "RE-001-node115-fde-residual-ledger-s3/residual.tsv").open() as f:
         ledger = {int(a, 16): int(b, 16) for a, b, *_, owner in csv.reader(f, delimiter="\t") if not owner}
@@ -82,8 +86,10 @@ def compare():
     for site, path, line, col in [(0x4fbb6ff, b"node/src/connections.rs", 169, 45),
                                    (0x5a71e3d, b"node/src/consensus/heartbeat_tracker.rs", 208, 39)]:
         slot = lookup(node, site, 7)
-        assert struct.unpack_from("<QII", node, slot-8192+8) == (len(path), line, col)
-        assert node[dyn[slot]:dyn[slot]+len(path)] == path
+        if not (struct.unpack_from("<QII", node, slot-8192+8) == (len(path), line, col)):
+            raise AssertionError()
+        if not (node[dyn[slot]:dyn[slot]+len(path)] == path):
+            raise AssertionError()
         locations[hex(site)] = [hex(slot), path.decode(), line, col]
     for _ in range(2):
         with tempfile.TemporaryDirectory(dir="work") as tmp:
@@ -91,27 +97,35 @@ def compare():
         if _ == 0:
             first = compiled
         else:
-            assert compiled == first
+            if not (compiled == first):
+                raise AssertionError()
     blob, records = bytearray(), []
     for a, mod, owner, calls, keys in CASES:
         end = fdes[a]["end"]
         src = compiled[mod]
-        assert ledger[a] == end == a+len(src) and fdes[a]["lsda"] is None
+        if not (ledger[a] == end == a+len(src) and fdes[a]["lsda"] is None):
+            raise AssertionError()
         target = node[a-4096:end-4096]
-        assert src == target and src[-1] == 0xc3
+        if not (src == target and src[-1] == 0xc3):
+            raise AssertionError()
         bad = bytearray(src)
         bad[0] ^= 1
-        assert bad != target and src[:-1] != target
+        if not (bad != target and src[:-1] != target):
+            raise AssertionError()
         for site, dest in calls:
-            assert node[site-4096] == 0xe8 and lookup(node, site, 5) == dest and dest in fdes
+            if not (node[site-4096] == 0xe8 and lookup(node, site, 5) == dest and dest in fdes):
+                raise AssertionError()
         for (_, caller), (site, _) in zip(calls, calls[1:-1]):
-            assert caller <= site < fdes[caller]["end"]
+            if not (caller <= site < fdes[caller]["end"]):
+                raise AssertionError()
         caller = calls[-3][1]
-        assert caller <= calls[-1][0] < fdes[caller]["end"]
+        if not (caller <= calls[-1][0] < fdes[caller]["end"]):
+            raise AssertionError()
         literals = {}
         for site, key in keys:
             q = lookup(node, site, 7)
-            assert caller <= site < fdes[caller]["end"] and node[q:q+len(key)] == key
+            if not (caller <= site < fdes[caller]["end"] and node[q:q+len(key)] == key):
+                raise AssertionError()
             literals[hex(site)] = [hex(q), key.decode()]
         records.append(dict(start=a, end=end, fde=hex(fdes[a]["fde"]), module=mod, component=owner,
                             calls=[[hex(p), hex(q)] for p, q in calls], literals=literals,
@@ -122,11 +136,13 @@ def compare():
 
 
 if __name__ == "__main__":
-    assert __debug__
+    if not (__debug__):
+        raise AssertionError()
     blob, doc = compare()
     for name, raw in [("bodies.bin", blob), ("census.json", (json.dumps(doc, indent=2)+"\n").encode())]:
         if sys.argv[1:] == ["--write"]:
             (HERE / name).write_bytes(raw)
         else:
-            assert (HERE / name).read_bytes() == raw
+            if not ((HERE / name).read_bytes() == raw):
+                raise AssertionError()
     print(len(doc["records"]), "raw-equal FDEs", len(blob), "bytes", sha(blob))
