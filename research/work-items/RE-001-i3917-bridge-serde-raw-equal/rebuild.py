@@ -303,7 +303,8 @@ def build_or_check(check_only: bool = False):
         if r['kind'] == 9:
             disp = struct.unpack_from('<i', gw_tb, r['offset'])[0]
             got_slots_ordered.append(gw['start'] + r['offset'] - r['addend'] + disp)
-    assert len(got_slots_ordered) == 3 and got_slots_ordered[1] == got_slots_ordered[2]
+    if not (len(got_slots_ordered) == 3 and got_slots_ordered[1] == got_slots_ordered[2]):
+        raise AssertionError()
     got_from_utf8_lossy = got_slots_ordered[0]
     got_rust_dealloc = got_slots_ordered[1]
 
@@ -320,7 +321,8 @@ def build_or_check(check_only: bool = False):
                 dest = tw['start'] + r['offset'] - r['addend'] + disp
                 if ttext['address'] <= dest < ttext['address'] + ttext['size']:
                     plt32_dests.append(dest)
-        assert len(plt32_dests) == 1, f'Expected 1 .text PLT32 in witness {wid}, got {plt32_dests}'
+        if not (len(plt32_dests) == 1):
+            raise AssertionError(f'Expected 1 .text PLT32 in witness {wid}, got {plt32_dests}')
         text_helpers[key] = plt32_dests[0]
 
     # Pre-resolve unique BridgeEvent .rodata.cst16 chunks
@@ -344,7 +346,8 @@ def build_or_check(check_only: bool = False):
             selected.append(base)
 
     selected.sort(key=lambda b: (b['start'], b['id']))
-    assert len(selected) == 50, f'Expected 50 bridge serde windows, got {len(selected)}'
+    if not (len(selected) == 50):
+        raise AssertionError(f'Expected 50 bridge serde windows, got {len(selected)}')
 
     placed_buf = bytearray()
     records = []
@@ -359,12 +362,14 @@ def build_or_check(check_only: bool = False):
         sz = e - s
         cgu = cgu_of(s)
         tbody = data[ttext['offset'] + s - ttext['address']:ttext['offset'] + e - ttext['address']]
-        assert sha256_bytes(tbody) == base['target_body_sha256']
+        if not (sha256_bytes(tbody) == base['target_body_sha256']):
+            raise AssertionError()
 
         src_all = (ROOT / base['source']['path']).read_bytes()
         src_off = base['source'].get('offset', 0)
         unlinked = src_all[src_off:src_off + sz]
-        assert sha256_bytes(unlinked) == base['source']['body_sha256']
+        if not (sha256_bytes(unlinked) == base['source']['body_sha256']):
+            raise AssertionError()
 
         rels = resolve_rels(base, ev_cache)
         valid_offs = {ins.address for ins in md.disasm(unlinked, 0)}
@@ -441,24 +446,28 @@ def build_or_check(check_only: bool = False):
         reverted = bytearray(placed)
         for off, orig4 in orig_slots:
             reverted[off:off + 4] = orig4
-        assert bytes(reverted) == unlinked
+        if not (bytes(reverted) == unlinked):
+            raise AssertionError()
 
         # Negative controls: +8 shift on every placed field, +4 on every JT, 1-bit flip on body
         for f in fields:
             off = f['offset']
             bad = bytearray(placed)
             struct.pack_into('<i', bad, off, (f['destination'] + 8) + f['addend'] - (s + off))
-            assert bytes(bad) != tbody
+            if not (bytes(bad) != tbody):
+                raise AssertionError()
             total_shift_controls += 1
             if f['basis'].startswith('blind_rodata_jt:'):
                 bad4 = bytearray(placed)
                 struct.pack_into('<i', bad4, off, (f['destination'] + 4) + f['addend'] - (s + off))
-                assert bytes(bad4) != tbody
+                if not (bytes(bad4) != tbody):
+                    raise AssertionError()
                 total_jt_shift_controls += 1
 
         flipped = bytearray(placed)
         flipped[0] ^= 0x01
-        assert bytes(flipped) != tbody
+        if not (bytes(flipped) != tbody):
+            raise AssertionError()
 
         poff = len(placed_buf)
         placed_buf.extend(placed)
@@ -543,10 +552,13 @@ def build_or_check(check_only: bool = False):
     }
 
     if check_only:
-        assert (PACKET_DIR / 'placed.bin').read_bytes() == bytes(placed_buf), 'placed.bin drift'
+        if not ((PACKET_DIR / 'placed.bin').read_bytes() == bytes(placed_buf)):
+            raise AssertionError('placed.bin drift')
         cur_doc = json.loads((PACKET_DIR / 'comparison.json').read_text())
-        assert cur_doc['summary'] == summary, 'comparison.json summary drift'
-        assert len(cur_doc['records']) == len(records)
+        if not (cur_doc['summary'] == summary):
+            raise AssertionError('comparison.json summary drift')
+        if not (len(cur_doc['records']) == len(records)):
+            raise AssertionError()
         print(json.dumps({'status': 'CHECK_PASS', 'summary': summary}, indent=2))
         return
 
