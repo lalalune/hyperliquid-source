@@ -215,6 +215,8 @@ SLOT_REFS = {
 
 
 def check_static(image):
+    if len({va for va, _, _ in BYTES}) != len(BYTES):
+        raise ValueError("duplicate BYTES fact address")
     for start, end in FDES.items():
         require(image.exact_fde(start) and image.fde(start) == (start, end), "FDE %#x" % start)
     relative = image.relative()
