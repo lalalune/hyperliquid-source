@@ -53,7 +53,7 @@ def units(first, second, limit, numbers):
     result = {}
     for i in numbers:
         pattern = f"l{limit}/alt_state_decode_bin-*.alt_state_decode-*.alt_state_decode.*-cgu.{i:02}.rcgu.o.rcgu.o"
-        (p,), (q,) = [list(Path(base).glob(pattern)) for base in (first, second)]
+        (p,), (q,) = [list(sorted(Path(base).glob(pattern))) for base in (first, second)]
         assert not p.samefile(q) and p.read_bytes() == q.read_bytes()
         print("identical objects", limit, i, v.sha(p.read_bytes()))
         result[i] = v.state.Obj(p)
