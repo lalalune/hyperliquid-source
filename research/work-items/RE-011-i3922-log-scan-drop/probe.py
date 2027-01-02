@@ -54,7 +54,7 @@ def dependencies(work):
     deps = work / "release/deps"
     args = [*RUST, "-L", f"dependency={deps}", "--extern", f"permit={deps.parent}/libpermit.rlib"]
     for name in ("tokio", "tikv_jemallocator", "anyhow", "bytes"):
-        lib, = deps.glob(f"lib{name}-*.rlib")
+        lib, = sorted(deps.glob(f"lib{name}-*.rlib"))
         args.extend(["--extern", f"{name}={lib}"])
     return args
 
