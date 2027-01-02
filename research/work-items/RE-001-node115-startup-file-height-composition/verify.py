@@ -98,6 +98,8 @@ def _exact_hex_table(table, label):
         _exact_int(va, label + " address")
         if type(expect) is not str or not expect or len(expect) % 2:
             raise ValueError("%s values must be exact hex text" % label)
+        if not re.fullmatch(r'[0-9a-fA-F]+', expect):
+            raise ValueError("%s values must be exact hex text" % label)
         bytes.fromhex(expect)
     return table
 
