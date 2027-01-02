@@ -104,7 +104,7 @@ def lib_src(name, hasher, exer, filler, types, comment):
     return s
 
 def main():
-    for d in os.listdir(HERE):
+    for d in sorted(os.listdir(HERE)):
         if (d.startswith('lib_mix') or d.startswith('bin_mix')) and d.split('_', 1)[1] not in PROGRAMS:
             shutil.rmtree(os.path.join(HERE, d))
     members = []
