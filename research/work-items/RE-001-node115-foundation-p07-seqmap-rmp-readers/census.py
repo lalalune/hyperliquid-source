@@ -192,7 +192,7 @@ def expecting(t, vtable):
     code = t.read(fn, t.fde[fn] - fn)
     for m in re.finditer(rb'[\x48\x4c]\x8d[\x05\x0d\x15\x1d\x35\x3d](....)', code, re.S):
         at = fn + m.end() + struct.unpack('<i', m[1])[0]
-        if ro[0] <= at < ro[0] + ro[2] - 64:
+        if ro[0] <= at <= ro[0] + ro[2] - 64:
             out.append(t.read(at, 64))
     return out
 
