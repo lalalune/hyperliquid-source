@@ -88,13 +88,15 @@ def frames(path, bounds):
                     fields[0] = hex(int(fields[0], 16)-span[0])
                 rows.append(" ".join(fields))
             matches.append((span, rows))
-        assert proc.wait() == 0
+        if not (proc.wait() == 0):
+            raise AssertionError()
     return matches
 
 
 def run(out):
     image = prior.NODE.read_bytes()
-    assert sha(image) == prior.SHA == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+    if not (sha(image) == prior.SHA == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"):
+        raise AssertionError()
     print("Linux AMD64 node #115", prior.SHA)
     elf = ELFFile(io.BytesIO(image))
     fdes = {f["start"]: f for f in fde_extents(image)[1]}
@@ -112,8 +114,9 @@ def run(out):
     plt = elf.get_section_by_name(".rela.plt")
     names = elf.get_section(plt["sh_link"])
     slot = prior.target(prior.insns(read(UNWIND, 6), UNWIND)[0])
-    assert [names.get_symbol(r["r_info_sym"]).name for r in plt.iter_relocations()
-            if r["r_offset"] == slot] == ["_Unwind_Resume"]
+    if not ([names.get_symbol(r["r_info_sym"]).name for r in plt.iter_relocations()
+            if r["r_offset"] == slot] == ["_Unwind_Resume"]):
+        raise AssertionError()
     blob, rows, helpers = b"", [], {}
     frames_by_span = dict(frames(prior.NODE, {(a, fdes[a]["end"]) for a in (TWAP, ORDER, OWNED, JSON, AMOUNT, IDENTIFIER)}))
     for a, tag, dests, edges, flag_pos in [(TWAP, "TwapOrder", TWAP_REFS, TWAP_EDGES, 32),
@@ -129,7 +132,8 @@ def run(out):
         item.update(tag=tag, codec=codec, source_offset=len(blob))
         blob += raw
         rows.append(item)
-    assert helpers[hex(QTY)][0] != helpers[hex(CLOID)][0]
+    if not (helpers[hex(QTY)][0] != helpers[hex(CLOID)][0]):
+        raise AssertionError()
     for a, (name, local, linked) in helpers.items():
         print(a, CALL[int(a, 16)], local, "local vs", linked, "linked")
     return blob, dict(target_sha256=prior.SHA, records=rows, helpers=helpers)
@@ -138,14 +142,18 @@ def run(out):
 def compare_one(a, tag, dests, edges, flag_pos, fdes, ledger, read, out, helpers, frames_by_span, links):
     fde = fdes[a]
     n = fde["end"] - a
-    assert n == {TWAP: 478, ORDER: 1010, OWNED: 1687, JSON: 1904, AMOUNT: 276, IDENTIFIER: 230}[a]
-    assert fde["end"] == a+n and fde["section"] == ".text" and bool(fde["lsda"]) == (a == AMOUNT) and ledger[a] == a+n
+    if not (n == {TWAP: 478, ORDER: 1010, OWNED: 1687, JSON: 1904, AMOUNT: 276, IDENTIFIER: 230}[a]):
+        raise AssertionError()
+    if not (fde["end"] == a+n and fde["section"] == ".text" and bool(fde["lsda"]) == (a == AMOUNT) and ledger[a] == a+n):
+        raise AssertionError()
     native = read(a, n)
     for parent, site, op, target in edges:
         ins, = [i for i in prior.insns(read(parent, fdes[parent]["end"]-parent), parent) if i.address == site]
-        assert ins.mnemonic == op and prior.target(ins) == target
+        if not (ins.mnemonic == op and prior.target(ins) == target):
+            raise AssertionError()
         if op == "lea":
-            assert read(target, len(LITERAL[target])) == LITERAL[target]
+            if not (read(target, len(LITERAL[target])) == LITERAL[target]):
+                raise AssertionError()
     variants, defs = {}, {}
     profile = "borrowed" if flag_pos else "standard"
     for path in (out / profile).glob("replies.*.rcgu.o"):
@@ -157,33 +165,41 @@ def compare_one(a, tag, dests, edges, flag_pos, fdes, ledger, read, out, helpers
             if a in (AMOUNT, IDENTIFIER):
                 if sym.name != helpers[hex(a)][0]:
                     continue
-                assert "rmp_serde" in sym.name and "SerializeStructVariant$GT$15serialize_field" in sym.name
+                if not ("rmp_serde" in sym.name and "SerializeStructVariant$GT$15serialize_field" in sym.name):
+                    raise AssertionError()
             elif "replies.."+tag+"$GT$9serialize17" not in sym.name or sym["st_size"] != n:
                 continue
             sec = obj.get_section(sym["st_shndx"])
             raw = sec.data()
-            assert len(raw) == n and sym["st_value"] == 0
+            if not (len(raw) == n and sym["st_value"] == 0):
+                raise AssertionError()
             key = raw[flag_pos] if flag_pos else 11
-            assert key not in variants
+            if not (key not in variants):
+                raise AssertionError()
             if flag_pos:
-                assert raw[flag_pos-2] == 0x80 and raw[flag_pos+1] == 0
+                if not (raw[flag_pos-2] == 0x80 and raw[flag_pos+1] == 0):
+                    raise AssertionError()
             variants[key] = (path, obj, sym, raw, obj.get_section_by_name(".rela"+sec.name))
-    assert set(variants) == ({11, 27} if flag_pos else {11})
+    if not (set(variants) == ({11, 27} if flag_pos else {11})):
+        raise AssertionError()
     path, obj, sym, raw, rel = variants[11]
     exception = obj.get_section_by_name(".gcc_except_table."+sym.name)
     table_bytes = linked_table = b""
     if a == AMOUNT:
         table_bytes = exception.data()
-        assert len(table_bytes) == 28
+        if not (len(table_bytes) == 28):
+            raise AssertionError()
         linked_table = read(fde["lsda"], 28)
         print(hex(a), "LSDA", hex(fde["lsda"]), table_bytes.hex())
     else:
-        assert exception is None
+        if not (exception is None):
+            raise AssertionError()
     fields = []
     for r, dest in zip(rel.iter_relocations(), dests, strict=True):
         ref = obj.get_section(rel["sh_link"]).get_symbol(r["r_info_sym"])
         k, off = r["r_info_type"], r["r_offset"]
-        assert r["r_addend"] == -4 and raw[off:off+4] == bytes(4)
+        if not (r["r_addend"] == -4 and raw[off:off+4] == bytes(4)):
+            raise AssertionError()
         field = dict(offset=off, width=4, kind=k, addend=-4, destination=dest, symbol=ref.name)
         if dest in CALL:
             name = ref.name
@@ -193,32 +209,43 @@ def compare_one(a, tag, dests, edges, flag_pos, fdes, ledger, read, out, helpers
                          if provider is obj and func["st_shndx"] == ref["st_shndx"]
                          and func["st_info"]["type"] == "STT_FUNC" and func["st_value"] == 0]
                 field["function"] = name
-            assert k == 4 and CALL[dest] in name
+            if not (k == 4 and CALL[dest] in name):
+                raise AssertionError()
             pair = [name, defs[name][1]["st_size"], fdes[dest]["end"]-dest]
-            assert helpers.setdefault(hex(dest), pair) == pair
+            if not (helpers.setdefault(hex(dest), pair) == pair):
+                raise AssertionError()
         elif dest in (JUMP, 0x91d228, 0x91d23c):
             table = obj.get_section(ref["st_shndx"])
-            assert k == 2 and ref["st_value"] == 0 and table.data() == bytes(20)
+            if not (k == 2 and ref["st_value"] == 0 and table.data() == bytes(20)):
+                raise AssertionError()
             rr = obj.get_section_by_name(".rela"+table.name)
             offsets = []
             for i, rj in enumerate(rr.iter_relocations()):
                 rsym = obj.get_section(rr["sh_link"]).get_symbol(rj["r_info_sym"])
-                assert rsym["st_shndx"] == sym["st_shndx"] and rj["r_info_type"] == 2
-                assert rj["r_offset"] == 4*i
+                if not (rsym["st_shndx"] == sym["st_shndx"] and rj["r_info_type"] == 2):
+                    raise AssertionError()
+                if not (rj["r_offset"] == 4*i):
+                    raise AssertionError()
                 offsets.append(rsym["st_value"] + rj["r_addend"] - 4*i)
-            assert offsets == [dest+w-a for w in struct.unpack("<5i", read(dest, 20))]
-            assert set(offsets) <= {i.address-a for i in prior.insns(native, a)}
-            assert len(set(offsets)) == 5
+            if not (offsets == [dest+w-a for w in struct.unpack("<5i", read(dest, 20))]):
+                raise AssertionError()
+            if not (set(offsets) <= {i.address-a for i in prior.insns(native, a)}):
+                raise AssertionError()
+            if not (len(set(offsets)) == 5):
+                raise AssertionError()
             print("order jump table offsets", offsets)
             field.update(section=table.name, case_offsets=offsets)
         elif dest == UNWIND:
-            assert k == 4 and ref.name == "_Unwind_Resume"
+            if not (k == 4 and ref.name == "_Unwind_Resume"):
+                raise AssertionError()
         elif dest in SLOTS:
             role, expected = SLOTS[dest]
-            assert k == 9 and role in ref.name and links[dest] == expected
+            if not (k == 9 and role in ref.name and links[dest] == expected):
+                raise AssertionError()
             field["resolved"] = links[dest]
         else:
-            assert k == 2
+            if not (k == 2):
+                raise AssertionError()
             provider, data_sym = (obj, ref) if ref["st_shndx"] != "SHN_UNDEF" else defs[ref.name]
             data = provider.get_section(data_sym["st_shndx"])
             field["section"] = data.name
@@ -227,34 +254,42 @@ def compare_one(a, tag, dests, edges, flag_pos, fdes, ledger, read, out, helpers
                 local = data.data()[pos:pos+24]
                 _, length, line, column = struct.unpack("<QQII", local)
                 _, size, tl, tc = struct.unpack("<QQII", read(dest, 24))
-                assert (line, column) == (tl, tc) == (747 if dest == LOC1 else 768, 42)
+                if not ((line, column) == (tl, tc) == (747 if dest == LOC1 else 768, 42)):
+                    raise AssertionError()
                 rr = provider.get_section_by_name(".rela"+data.name)
                 ptr, = [q for q in rr.iter_relocations() if q["r_offset"] == pos]
-                assert ptr["r_info_type"] == 1
+                if not (ptr["r_info_type"] == 1):
+                    raise AssertionError()
                 symbol = provider.get_section(rr["sh_link"]).get_symbol(ptr["r_info_sym"])
                 start = symbol["st_value"] + ptr["r_addend"]
                 filename = provider.get_section(symbol["st_shndx"]).data()[start:start+length]
-                assert filename.endswith(b"serde_json-1.0.154/src/ser.rs")
-                assert read(links[dest], size).endswith(b"serde_json/src/ser.rs")
+                if not (filename.endswith(b"serde_json-1.0.154/src/ser.rs")):
+                    raise AssertionError()
+                if not (read(links[dest], size).endswith(b"serde_json/src/ser.rs")):
+                    raise AssertionError()
                 field.update(line=line, column=column, source="serde_json/src/ser.rs")
             else:
                 literal = LITERAL[dest]
-                assert data.data()[pos:pos+len(literal)] == literal == read(dest, len(literal))
+                if not (data.data()[pos:pos+len(literal)] == literal == read(dest, len(literal))):
+                    raise AssertionError()
                 field["literal"] = literal.decode()
         fields.append(field)
     metrics = check(a, raw, fields, table_bytes, native, linked_table)
     print(hex(a), n, metrics["raw_equal_bytes"], "raw", metrics["equal_non_relocation_bytes"], "fixed")
     cfi = frames_by_span[a, a+n]
     local_frames = frames(path, {(0, n)})
-    assert len(cfi) > 1 and local_frames and all(rows == cfi for _, rows in local_frames)
+    if not (len(cfi) > 1 and local_frames and all(rows == cfi for _, rows in local_frames)):
+        raise AssertionError()
     print(len(cfi)-1, "equal CFI rows")
     diff = []
     if flag_pos:
         owned, other = variants[27][3:]
-        assert [r["r_offset"] for r in other.iter_relocations()] == [f["offset"] for f in fields]
+        if not ([r["r_offset"] for r in other.iter_relocations()] == [f["offset"] for f in fields]):
+            raise AssertionError()
         diff = [i for i in range(n) if raw[i] != owned[i]]
         print("owned flag differences", diff)
-        assert len(diff) == 4 and all((raw[i], owned[i]) == (11, 27) for i in diff)
+        if not (len(diff) == 4 and all((raw[i], owned[i]) == (11, 27) for i in diff)):
+            raise AssertionError()
     negatives = n+1+bool(flag_pos)
     for i in range(negatives):
         bad = bytearray(native)
@@ -268,7 +303,8 @@ def compare_one(a, tag, dests, edges, flag_pos, fdes, ledger, read, out, helpers
         try:
             check(a, probe, fields, table_bytes, bad, linked_table)
         except AssertionError as e:
-            assert str(e) in ("instruction", "destination", "extent")
+            if not (str(e) in ("instruction", "destination", "extent")):
+                raise AssertionError()
         else:
             raise AssertionError("accepted negative")
     for i in range(len(linked_table)):
@@ -277,7 +313,8 @@ def compare_one(a, tag, dests, edges, flag_pos, fdes, ledger, read, out, helpers
         try:
             check(a, raw, fields, table_bytes, native, altered)
         except AssertionError as e:
-            assert str(e) == "exception table"
+            if not (str(e) == "exception table"):
+                raise AssertionError()
         else:
             raise AssertionError("accepted LSDA mutation")
     print(negatives+len(linked_table), "negatives rejected")
@@ -289,14 +326,16 @@ def compare_one(a, tag, dests, edges, flag_pos, fdes, ledger, read, out, helpers
 
 def main():
     mode, out = sys.argv[1:]
-    assert mode in ("--record", "--register", "--check")
+    if not (mode in ("--record", "--register", "--check")):
+        raise AssertionError()
     raw, doc = run(Path(out))
     record = (json.dumps(doc, indent=2)+"\n").encode()
     if mode == "--record":
         BIN.write_bytes(raw)
         DOC.write_bytes(record)
         return
-    assert BIN.read_bytes() == raw and DOC.read_bytes() == record
+    if not (BIN.read_bytes() == raw and DOC.read_bytes() == record):
+        raise AssertionError()
     pins = {str(DOC): sha(record), str(BIN): sha(raw)}
     reg = load()
     windows = []
@@ -315,13 +354,15 @@ def main():
                      label=f"rmp-serde SerializeStructVariant::serialize_field for {row['tag']} ({a:#x})",
                      source_kind="Rust rmp-serde 1.3.0 generic from locked offline dependencies")
         hits = [v for v in reg["windows"] if v["target"] == "node115" and v["start"] < end and a < v["end"]]
-        assert hits == [w] or (mode == "--register" and not hits)
+        if not (hits == [w] or (mode == "--register" and not hits)):
+            raise AssertionError()
         windows.append(w)
     if mode == "--register":
         upsert_windows(windows[4:], shard="research/byte-windows/dep-vendored-crates-06.json", evidence=pins)
         upsert_windows(windows[:4], shard="research/byte-windows/fp-exchange.json", evidence=pins)
     else:
-        assert pins.items() <= reg["evidence_sha256"].items()
+        if not (pins.items() <= reg["evidence_sha256"].items()):
+            raise AssertionError()
 
 
 if __name__ == "__main__":
