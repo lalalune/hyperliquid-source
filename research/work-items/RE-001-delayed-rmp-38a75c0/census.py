@@ -30,26 +30,33 @@ GOT = {**base.GOT, 0x64df480: 0x6355830, 0x64df498: 0x141e264}
 
 def element(read, dyn, frames):
     name = b"struct DelayedAction with 6 elements"
-    assert dyn[0x6462a50] == (8, 0x7943fb)
-    assert read(0x6462a58, 8) == struct.pack("<Q", len(name)) and read(0x7943fb, len(name)) == name
-    assert frames[0x31ed0f0]["end"] == 0x31ef750
+    if not (dyn[0x6462a50] == (8, 0x7943fb)):
+        raise AssertionError()
+    if not (read(0x6462a58, 8) == struct.pack("<Q", len(name)) and read(0x7943fb, len(name)) == name):
+        raise AssertionError()
+    if not (frames[0x31ed0f0]["end"] == 0x31ef750):
+        raise AssertionError()
     sites = []
     for i in md.disasm(read(0x31ed0f0, 0x2660), 0x31ed0f0):
         if i.mnemonic == "lea" and i.operands[1].mem.base == capstone.x86.X86_REG_RIP:
             if i.address+i.size+i.disp == 0x6462a50:
                 sites.append(i.address)
-    assert 0x31ee4b3 in sites and 0x31eee5e in sites
+    if not (0x31ee4b3 in sites and 0x31eee5e in sites):
+        raise AssertionError()
     return dict(description=name.decode(), pointer=0x6462a50, string=0x7943fb, sites=sites)
 
 
 def twins(frames, read, code, mask, fields, dests):
     rows = []
     for start, reader in [(0x2684690, 0x18edd30), (0x58c9740, 0x4acfff0)]:
-        assert frames[start]["end"] == start+669
+        if not (frames[start]["end"] == start+669):
+            raise AssertionError()
         twin = read(start, 669)
-        assert all(x == y for k, (x, y) in enumerate(zip(code, twin)) if k not in mask)
+        if not (all(x == y for k, (x, y) in enumerate(zip(code, twin)) if k not in mask)):
+            raise AssertionError()
         alt = [pair.nested.rel(twin, f["offset"], start)+4 for f in fields]
-        assert alt[2] == reader and pair.place(start, code, fields, dests) != twin
+        if not (alt[2] == reader and pair.place(start, code, fields, dests) != twin):
+            raise AssertionError()
         rows.append(dict(frame=frames[start], destinations=alt, sha256=sha(twin)))
     return rows
 
@@ -59,7 +66,8 @@ def objects(folder):
     units = {}
     for path in sorted(folder.glob("rows.*.rcgu.o")):
         obj = ELFFile(io.BytesIO(path.read_bytes()))
-        assert obj["e_machine"] == "EM_X86_64" and obj["e_type"] == "ET_REL"
+        if not (obj["e_machine"] == "EM_X86_64" and obj["e_type"] == "ET_REL"):
+            raise AssertionError()
         for sym in obj.get_section_by_name(".symtab").iter_symbols():
             if not sym["st_size"] or not sym.name:
                 continue
@@ -72,8 +80,10 @@ def objects(folder):
 def visitor(units):
     (obj, sym, sec), = [v for k, defs in units.items() for v in defs if all(s in k for s in
                          ("VecVisitor", "DelayedAction", "visit_seq", "9SeqAccess"))]
-    assert sec.name == ".text." + sym.name and sec["sh_flags"] & 4
-    assert sym["st_value"] == 0 and sym["st_size"] == sec.data_size == END - START
+    if not (sec.name == ".text." + sym.name and sec["sh_flags"] & 4):
+        raise AssertionError()
+    if not (sym["st_value"] == 0 and sym["st_size"] == sec.data_size == END - START):
+        raise AssertionError()
     return obj, sym, sec
 
 
@@ -83,58 +93,79 @@ def inspect(folder, frames, read, dyn):
     code = sec.data()
     target = read(START, END-START)
     ops = list(md.disasm(target, START))
-    assert sum(i.size for i in ops) == len(target)
+    if not (sum(i.size for i in ops) == len(target)):
+        raise AssertionError()
     ends = {i.address+i.size-START-4: i for i in ops}
     fields, names, dests, helpers = [], [], [], {}
     for (r, ref), (kind, role, dest) in zip(pair.refs(obj, sec), ROLES, strict=True):
         off = r["r_offset"]
-        assert (r["r_info_type"], r["r_addend"]) == (kind, -4) and role in ref.name
+        if not ((r["r_info_type"], r["r_addend"]) == (kind, -4) and role in ref.name):
+            raise AssertionError()
         ins = ends[off]
         if kind == 4:
-            assert ins.mnemonic == "call" and ins.imm_size == 4
+            if not (ins.mnemonic == "call" and ins.imm_size == 4):
+                raise AssertionError()
             if role != "_Unwind_Resume":
                 (unit, other, body), = units[ref.name]
-                assert not other["st_value"] and other["st_size"] == body.data_size
+                if not (not other["st_value"] and other["st_size"] == body.data_size):
+                    raise AssertionError()
                 t = read(dest, frames[dest]["end"]-dest)
                 helpers[dest] = dict(lengths=[body.data_size, len(t)], hashes=[sha(body.data()), sha(t)])
                 if dest == 0x38fd410:
                     helpers[dest].update(base.compare_helper(unit, body, dest, t))
         else:
-            assert ins.disp_size == 4 and ins.operands[-1].mem.base == capstone.x86.X86_REG_RIP
-            assert ins.mnemonic == ("lea" if kind == 2 else "mov" if role == "memcpy" else "call")
+            if not (ins.disp_size == 4 and ins.operands[-1].mem.base == capstone.x86.X86_REG_RIP):
+                raise AssertionError()
+            if not (ins.mnemonic == ("lea" if kind == 2 else "mov" if role == "memcpy" else "call")):
+                raise AssertionError()
         fields.append(dict(offset=off, width=4, kind=kind, addend=-4))
         names.append(ref.name)
         dests.append(dest)
-    assert names[4] == names[9] and names[4] != names[7]
-    assert all("DelayedAction" in names[k] for k in [2, 3, 13])
-    assert all("ActionLayout" in names[k] for k in [4, 7, 9])
-    assert "3Vec" in names[13] and "ReadRefReader" in names[2]
-    assert [i.address for i in ops if i.mnemonic == "call" and i.op_str == "r12"] == [
-        0x38a7659, 0x38a76b8, 0x38a76e9]
+    if not (names[4] == names[9] and names[4] != names[7]):
+        raise AssertionError()
+    if not (all("DelayedAction" in names[k] for k in [2, 3, 13])):
+        raise AssertionError()
+    if not (all("ActionLayout" in names[k] for k in [4, 7, 9])):
+        raise AssertionError()
+    if not ("3Vec" in names[13] and "ReadRefReader" in names[2]):
+        raise AssertionError()
+    if not ([i.address for i in ops if i.mnemonic == "call" and i.op_str == "r12"] == [
+        0x38a7659, 0x38a76b8, 0x38a76e9]):
+        raise AssertionError()
     operands = {i.address: i.op_str for i in ops}
-    assert operands[0x38a75d9] == "ebp, 0xc7c" and (1 << 20)//328 == 0xc7c
-    assert operands[0x38a7651] == "rsi, [rsp + 0x188]" and operands[0x38a769c] == "r13, 2"
-    assert operands[0x38a7771] == "rdi, 0x10" and operands[0x38a77dd] == "rdi, [rsp + 0x198]"
+    if not (operands[0x38a75d9] == "ebp, 0xc7c" and (1 << 20)//328 == 0xc7c):
+        raise AssertionError()
+    if not (operands[0x38a7651] == "rsi, [rsp + 0x188]" and operands[0x38a769c] == "r13, 2"):
+        raise AssertionError()
+    if not (operands[0x38a7771] == "rdi, 0x10" and operands[0x38a77dd] == "rdi, [rsp + 0x198]"):
+        raise AssertionError()
     placed = pair.place(START, code, fields, dests)
-    assert placed == target
+    if not (placed == target):
+        raise AssertionError()
     swapped = dests.copy()
     swapped[4], swapped[7] = swapped[7], swapped[4]
-    assert pair.place(START, code, fields, swapped) != target
+    if not (pair.place(START, code, fields, swapped) != target):
+        raise AssertionError()
     for bad in (read(START-1, 669), read(START+1, 669), target[:-1], target+b"\0"):
-        assert placed != bad
+        if not (placed != bad):
+            raise AssertionError()
     for k in range(len(target)):
         bad = bytearray(target)
         bad[k] ^= 1
-        assert bad != placed
+        if not (bad != placed):
+            raise AssertionError()
     mask = {n for f in fields for n in range(f["offset"], f["offset"]+4)}
-    assert len(mask) == 64
+    if not (len(mask) == 64):
+        raise AssertionError()
     cobj, _, csec = visitor(objects(folder/"control"))
     ctrl = csec.data()
     control_symbols = [ref.name for _, ref in pair.refs(cobj, csec)]
-    assert all("DelayedAction" in control_symbols[k] for k in [4, 7, 9])
+    if not (all("DelayedAction" in control_symbols[k] for k in [4, 7, 9])):
+        raise AssertionError()
     excluded = {j for r, _ in pair.refs(cobj, csec) for j in range(r["r_offset"], r["r_offset"]+4)}
     diff = [i for i in range(669) if i not in excluded and ctrl[i] != target[i]]
-    assert excluded == mask and diff == [433, 434, 436, 437, 438, 439, 545]
+    if not (excluded == mask and diff == [433, 434, 436, 437, 438, 439, 545]):
+        raise AssertionError()
     print("Rows-only control", sha(ctrl), "non-field differences", diff)
     print("visitor", hex(START), "raw", sum(x == y for x, y in zip(target, code)), "/669",
           "outside", 669-len(mask), "fields", len(fields))
@@ -168,38 +199,48 @@ def main():
     sys.path.insert(0, "tools")
     from fde_extents import eh_frame_records
     left, right = map(Path, sys.argv[1:3])
-    assert not left.samefile(right) and sys.argv[3:] in ([], ["--write"])
+    if not (not left.samefile(right) and sys.argv[3:] in ([], ["--write"])):
+        raise AssertionError()
     image = Path("artifacts/node/115/hl-node").read_bytes()
-    assert sha(image) == pair.SHA
+    if not (sha(image) == pair.SHA):
+        raise AssertionError()
     print(pair.SHA, sys.version.split()[0], capstone.__version__, elftools.__version__)
     elf = ELFFile(io.BytesIO(image))
     frames = {r["start"]: r for r in eh_frame_records(image)[1]}
     text = elf.get_section_by_name(".text")
-    assert text["sh_addr"] <= START < END <= text["sh_addr"] + text.data_size
-    assert frames[START]["end"] == END and frames[PARENT]["end"] == 0x320cdce
+    if not (text["sh_addr"] <= START < END <= text["sh_addr"] + text.data_size):
+        raise AssertionError()
+    if not (frames[START]["end"] == END and frames[PARENT]["end"] == 0x320cdce):
+        raise AssertionError()
 
     def read(addr, size):
         off, = elf.address_offsets(addr, size)
         return image[off:off+size]
 
     call, = [i for i in md.disasm(read(PARENT, frames[PARENT]["end"]-PARENT), PARENT) if i.address == SITE]
-    assert call.mnemonic == "call" and call.op_str == hex(START)
+    if not (call.mnemonic == "call" and call.op_str == hex(START)):
+        raise AssertionError()
     print(hex(SITE), call.bytes.hex(), "calls", hex(START))
     dyn = {d: (i, v) for d, i, v in struct.iter_unpack("<QQq", elf.get_section_by_name(".rela.dyn").data())}
     for slot, dest in GOT.items():
-        assert dyn[slot] == (8, dest)
+        if not (dyn[slot] == (8, dest)):
+            raise AssertionError()
     info, addend = dyn[0x64df508]
-    assert info & 0xffffffff == 6 and addend == 0
-    assert elf.get_section_by_name(".dynsym").get_symbol(info >> 32).name == "memcpy"
+    if not (info & 0xffffffff == 6 and addend == 0):
+        raise AssertionError()
+    if not (elf.get_section_by_name(".dynsym").get_symbol(info >> 32).name == "memcpy"):
+        raise AssertionError()
     code, row = inspect(left, frames, read, dyn)
-    assert (code, row) == inspect(right, frames, read, dyn)
+    if not ((code, row) == inspect(right, frames, read, dyn)):
+        raise AssertionError()
     print("two builds agree, shifts, length changes, 669 bit flips and both twins rejected")
     row.update(source_offset=0, caller=frames[PARENT], site=SITE, call=call.bytes.hex(), got=GOT)
     doc = dict(target_sha256=pair.SHA, records=[row])
     for filename, data in [("bodies.bin", code), ("census.json", (json.dumps(doc, indent=2)+"\n").encode())]:
         if sys.argv[3:]:
             (HERE/filename).write_bytes(data)
-        assert (HERE/filename).read_bytes() == data
+        if not ((HERE/filename).read_bytes() == data):
+            raise AssertionError()
         print(filename, sha(data))
 
 
