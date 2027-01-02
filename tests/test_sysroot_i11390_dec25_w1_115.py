@@ -15,12 +15,12 @@ EXTENTS = [(0x59D0C90, 0x59D0D82, "rust-alloc"), (0x2B7EE50, 0x2B7F05E, "rust-co
 
 class SysrootWave1Tests(unittest.TestCase):
     def test_manifest_and_windows(self):
-        for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
+        for line in (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines():
             digest, rel = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PACKET / rel).read_bytes()).hexdigest(), digest, rel)
-        rec = json.loads((PACKET / "records.json").read_text())
+        rec = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))
         self.assertEqual(rec["total"], dict(windows=4, bytes=1381, relocations=46))
-        windows = json.loads(SHARD.read_text())["windows"]
+        windows = json.loads(SHARD.read_text(encoding='utf-8'))["windows"]
         self.assertEqual([(w["start"], w["end"], w["dependency"]) for w in windows], EXTENTS)
         for window, record in zip(windows, rec["records"]):
             self.assertIn(window["source"]["body_sha256"], (record["source_body_sha256"], record["target_body_sha256"]))
