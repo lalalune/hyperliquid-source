@@ -8,6 +8,16 @@ Writes conflicts.tsv and summary.tsv next to this script and prints the summary.
 """
 import collections, glob, hashlib, json, os, re, sys
 
+def _strict_object_pairs_264_2334(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 VERSIONS = 'research/work-items/RE-002-node115-data-objects/versions.tsv'
 LABEL_RE = re.compile(r'(?<![A-Za-z0-9_-])([a-z][a-z0-9_-]*[a-z0-9]) \(?v?(\d+\.\d+\.\d+)\)?')
@@ -36,7 +46,7 @@ def windows():
     files = sorted(glob.glob('research/byte-windows/*.json')) + ['research/byte-windows.json']
     seen = set()
     for path in files:
-        data = json.load(open(path))
+        data = json.load(open(path), object_pairs_hook=_strict_object_pairs_264_2334)
         for w in data.get('windows', []) if isinstance(data, dict) else data:
             if w.get('target', 'node115') != 'node115' or w.get('dependency') != 'vendored-crates':
                 continue
