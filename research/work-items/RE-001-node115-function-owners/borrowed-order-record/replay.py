@@ -175,7 +175,7 @@ def compare(objects, verbose):
 
 def objects(path):
     return [a.ELFFile(a.io.BytesIO(p.read_bytes())) for p in
-            Path(path).glob('target/x86_64-unknown-linux-gnu/release/deps/alt*.alt*rcgu.o')]
+            sorted(Path(path).glob('target/x86_64-unknown-linux-gnu/release/deps/alt*.alt*rcgu.o'))]
 
 
 result = compare(a.objects,True)
