@@ -228,7 +228,7 @@ def width_control(node, build):
     require(wide != source and wide == source.replace(b"u32, Value", b"u64, Value"),
             "only widen output keys")
     choices = []
-    for path in (build / "wide").glob("handler.peer*.o"):
+    for path in sorted((build / "wide").glob("handler.peer*.o")):
         obj = ELFFile(io.BytesIO(path.read_bytes()))
         for sec in obj.iter_sections():
             if sec.name.startswith(".text.") and "10dying_next17" in sec.name:
