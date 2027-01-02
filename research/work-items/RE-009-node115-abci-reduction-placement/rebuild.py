@@ -34,7 +34,7 @@ def compile_units(out):
                     "--manifest-path", str(HERE/"probe/Cargo.toml"), "--target-dir", out, "-j4"],
                    env=dict(os.environ, RUSTFLAGS="-C save-temps"), check=True)
     result = {}
-    for obj in (out/"release/deps").glob("node115_abci_reduction_probe-*.rcgu.o"):
+    for obj in sorted((out/"release/deps").glob("node115_abci_reduction_probe-*.rcgu.o")):
         for name, body, fields in functions(obj.read_bytes(), TOKENS):
             unit = body, [(r, symbol(dest)) for r, dest, _ in fields]
             require(result.setdefault(symbol(name), unit) == unit, "ambiguous drop glue")
