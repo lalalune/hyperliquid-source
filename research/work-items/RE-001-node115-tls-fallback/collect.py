@@ -360,6 +360,7 @@ def validate(image,body_hashes=True):
 def join_lock(rows):
     result=[];joins=[];i=0
     allowed={0x5ca0e87:'480fb13d18df8500',0x5ca54f3:'48ff48f0'}
+    if any(not b for _,b in rows): raise ValueError('empty native row')
     while i<len(rows):
         pc,b=rows[i];i+=1
         if pc in allowed and b==b'\xf0':
