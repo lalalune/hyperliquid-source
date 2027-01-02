@@ -24,6 +24,8 @@ def objdump_bytes():
         match = pattern.match(line)
         if match:
             rows[int(match.group(1), 16)] = bytes.fromhex(match.group(2))
+    addrs = sorted(rows)
+    assert all(a + len(rows[a]) <= b for a, b in zip(addrs, addrs[1:])), 'overlapping objdump rows'
     return rows
 
 
