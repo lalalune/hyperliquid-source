@@ -21,7 +21,7 @@ edges = [
 
 def build(tmp):
     _, info = w["compile_object"](tmp, Path(sys.argv[1]))
-    [obj] = tmp.glob("glue.core-*.rcgu.o")
+    [obj] = sorted(tmp.glob("glue.core-*.rcgu.o"))
     lld = Path(run("rustc", "--print", "sysroot").strip())/"lib/rustlib/x86_64-unknown-linux-gnu/bin/rust-lld"
     dump = run("objdump", "-dr", obj).split("Disassembly of section ")
     result = dict(core=shared["sha"](obj.read_bytes()), allocator=info["allocator"],
