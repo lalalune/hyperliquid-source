@@ -94,6 +94,7 @@ assert core[0x44ae909].op_str == "0x44a9430" and 0x44ae8b2 in core
 
 
 def compare(machine):
+    assert len(machine) == 104, 'machine extent'
     for site in (0x44ae833, 0x44ae877):
         native = read(text, site, 41)
         diff = [(k, a, b) for k, (a, b) in enumerate(zip(native, machine[:41])) if a != b]
