@@ -136,7 +136,7 @@ def run_build_sh(ledger, prior, owners, max_scripts=0, timeout=3600):
     try:
         for idx, (cnt, pkt, script, rel) in enumerate(scripts, 1):
             began = time.time()
-            before = set(work.iterdir())
+            before = set(sorted(work.iterdir()))
             note = ''
             for args in INVOCATIONS.get(pkt, ([f'work/uws-{idx}-{os.getpid()}'], [f'uws{idx}x{os.getpid()}'])):
                 try:
@@ -146,9 +146,9 @@ def run_build_sh(ledger, prior, owners, max_scripts=0, timeout=3600):
                     note = '' if run.returncode == 0 else f'exit {run.returncode}: ' + (errs[-1] if errs else '')[:120]
                 except subprocess.TimeoutExpired:
                     note = 'timeout'
-                if pkt not in INVOCATIONS and set(work.iterdir()) - before:
+                if pkt not in INVOCATIONS and set(sorted(work.iterdir())) - before:
                     break
-            new = sorted(set(work.iterdir()) - before)
+            new = sorted(set(sorted(work.iterdir())) - before)
             blobs = []
             for folder in new:
                 if folder.is_dir():
