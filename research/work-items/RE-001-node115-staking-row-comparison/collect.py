@@ -36,6 +36,7 @@ def read(data, address, size):
                and s['address'] <= address <= address + size <= s['address'] + s['size']]
     require(len(matches) == 1, 'ambiguous or absent file mapping')
     offset = matches[0]['offset'] + address - matches[0]['address']
+    require(0 <= offset and offset + size <= len(data), 'read past end of image')
     return offset, bytes(data[offset:offset + size])
 
 
