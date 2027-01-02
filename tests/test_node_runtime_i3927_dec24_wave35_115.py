@@ -30,7 +30,7 @@ class NodeRuntimeDec24Wave35(unittest.TestCase):
             verify.analyse(bad, self.target)
 
     def test_lockfile_has_no_registry_entry(self):
-        self.assertNotIn('registry+', (PACKET / 'harness/Cargo.lock').read_text())
+        self.assertNotIn('registry+', (PACKET / 'harness/Cargo.lock').read_text(encoding='utf-8'))
 
 
 if __name__ == '__main__':
