@@ -10,6 +10,13 @@ import sys
 import capstone
 from elftools.elf.elffile import ELFFile
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent
 BASE = Path('research/work-items')
 PACKET = 'research/work-items/RE-001-node115-l1-bole-value'
@@ -115,7 +122,7 @@ def family(im,rel):
                 assert fields[1122]==tab
                 offsets4 = [tab+d-a for d in struct.unpack('<4i',read(im,tab,16))]
                 assert offsets4==[0x46f,0xbdc,0x580,0x5c6]
-                assert all(a+d in {x.address for x in ins} for d in offsets4)
+                assert _strict_all(a+d in {x.address for x in ins} for d in offsets4)
                 row.update(table=tab,table_bytes=read(im,tab,16).hex(),targets=offsets4)
             if a in VALUE+PAIR+SINGLE:
                 counts = Counter(fields.values())
