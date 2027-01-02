@@ -33,7 +33,7 @@ EDGES = ([COPY, RESERVE, (2, '.Lanon', 0x7a0323), ESCAPE, COPY] + [RESERVE]*10 +
 
 def measure(folder, data, frames):
     tables = {}
-    for f in (folder/'target/release/deps').glob('named-*.serde_json*.rcgu.o'):
+    for f in sorted((folder/'target/release/deps').glob('named-*.serde_json*.rcgu.o')):
         e = ELFFile(io.BytesIO(f.read_bytes()))
         for s in e.get_section_by_name('.symtab').iter_symbols():
             for tag, size in [('ESCAPE', 256), ('HEX_DIGITS', 16)]:
