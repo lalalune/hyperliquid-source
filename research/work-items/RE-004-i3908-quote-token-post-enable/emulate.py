@@ -133,7 +133,8 @@ def setup(patches=None):
             closure.add(target)
             todo.append(target)
     for slot, target in POST_SLOTS.items():
-        assert rel[slot] == target, hex(slot)
+        if not (rel[slot] == target):
+            raise AssertionError(hex(slot))
         m.memory.statics[slot] = target
     m.memory.statics[ONCE_STATE] = 0
     m.real = frozenset(closure)
@@ -220,7 +221,8 @@ def put_reserves(mem, entries, layout):
     else:
         leaves = [keys[i:i + 10] for i in range(0, len(keys), 11)]
         seps = [keys[i + 10] for i in range(0, len(keys) - 11, 11)]
-        assert sum(map(len, leaves)) + len(seps) == len(keys) and len(leaves) == len(seps) + 1
+        if not (sum(map(len, leaves)) + len(seps) == len(keys) and len(leaves) == len(seps) + 1):
+            raise AssertionError()
         node(LEAF, seps)
         for j, items in enumerate(leaves):
             at = LEAF + 0x400 * (j + 1)
