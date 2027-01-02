@@ -15,13 +15,13 @@ SPEC.loader.exec_module(VERIFY)
 class AgyRuntimeBatch1Tests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.functions = json.loads((PACKET / "functions.json").read_text())
-        cls.stored = json.loads((PACKET / "records.json").read_text())["records"]
+        cls.functions = json.loads((PACKET / "functions.json").read_text(encoding='utf-8'))
+        cls.stored = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))["records"]
         cls.blob = (PACKET / "bodies.bin").read_bytes()
         _, cls.fresh, cls.target = VERIFY.derive(cls.functions, cls.blob, None)
 
     def test_manifest(self):
-        for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
+        for line in (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines():
             expected, name = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), expected, name)
 
@@ -46,7 +46,7 @@ class AgyRuntimeBatch1Tests(unittest.TestCase):
             VERIFY.derive(self.functions, bytes(bad), None)
 
     def test_registered_shard_and_pins(self):
-        bw = json.loads((ROOT / "research/byte-windows.json").read_text())
+        bw = json.loads((ROOT / "research/byte-windows.json").read_text(encoding='utf-8'))
         shard_rel = "research/byte-windows/agy-runtime-batch1.json"
         self.assertIn(shard_rel, bw["shards"])
         for rel in (
@@ -54,7 +54,7 @@ class AgyRuntimeBatch1Tests(unittest.TestCase):
             "research/work-items/RE-012-node115-agy-runtime-batch1/records.json",
         ):
             self.assertEqual(bw["evidence_sha256"][rel], hashlib.sha256((ROOT / rel).read_bytes()).hexdigest())
-        wins = {w["start"]: w for w in json.loads((ROOT / shard_rel).read_text())["windows"]}
+        wins = {w["start"]: w for w in json.loads((ROOT / shard_rel).read_text(encoding='utf-8'))["windows"]}
         self.assertEqual(len(wins), 3)
         for r in self.stored:
             w = wins[r["start"]]
