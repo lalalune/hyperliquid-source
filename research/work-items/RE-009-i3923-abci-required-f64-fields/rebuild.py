@@ -20,5 +20,5 @@ for mode in ('fixed','dynamic','four'):
  subprocess.run(['cargo','+1.95.0','build','--offline','--locked','--release','-j4','--manifest-path',root/'probe/Cargo.toml','--target-dir',root/'target'],env=dict(os.environ,RUSTFLAGS='-Csave-temps'),check=True)
  (root/mode).mkdir(exist_ok=True)
  shutil.copyfile(app,root/mode/'main.rs')
- for obj in (root/'target/release/deps').glob('app-*.rcgu.o'):
+ for obj in sorted((root/'target/release/deps').glob('app-*.rcgu.o')):
   shutil.copyfile(obj,root/mode/obj.name)
