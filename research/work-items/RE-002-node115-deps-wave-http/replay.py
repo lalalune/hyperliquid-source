@@ -18,7 +18,7 @@ CENSUS = ITEMS / "RE-002-i3929-http-h2-hyper-tls-census"
 def extract(folder):
     from elftools.elf.elffile import ELFFile
     result = {}
-    for path in folder.glob("probe.probe.*.rcgu.o"):
+    for path in sorted(folder.glob("probe.probe.*.rcgu.o")):
         with path.open("rb") as stream:
             obj = ELFFile(stream)
             for s in obj.iter_sections():
