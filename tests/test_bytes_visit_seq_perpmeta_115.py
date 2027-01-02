@@ -35,9 +35,9 @@ class BytesVisitSeqPerpMetaTests(unittest.TestCase):
         self.assertEqual((PACKET / "bodies.bin").read_bytes(), replay.base.image_of(self.proof["models"]))
 
     def test_registry(self):
-        owners = json.loads((PACKET / "owners.json").read_text())
+        owners = json.loads((PACKET / "owners.json").read_text(encoding='utf-8'))
         rel = PACKET.relative_to(ROOT).as_posix()
-        live_wins = json.loads((ROOT / register.SHARD).read_text())["windows"]
+        live_wins = json.loads((ROOT / register.SHARD).read_text(encoding='utf-8'))["windows"]
         exp_wins = list(register.rows(self.proof, owners, rel))
         self.assertEqual(len(live_wins), len(exp_wins))
         for lw, ew in zip(live_wins, exp_wins):
