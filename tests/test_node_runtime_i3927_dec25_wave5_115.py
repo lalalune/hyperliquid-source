@@ -37,7 +37,7 @@ class NodeRuntimeDec25Wave5(unittest.TestCase):
         self.assertFalse(verify.same_location(self.target, {**rel, verify.COPIES[1]: rel[verify.COPIES[1]] + 1}))
 
     def test_lockfile_has_no_registry_entry(self):
-        self.assertNotIn('registry+', (PACKET / 'harness/Cargo.lock').read_text())
+        self.assertNotIn('registry+', (PACKET / 'harness/Cargo.lock').read_text(encoding='utf-8'))
 
 
 if __name__ == '__main__':
