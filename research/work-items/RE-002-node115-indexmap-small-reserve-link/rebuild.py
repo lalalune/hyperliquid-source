@@ -51,10 +51,10 @@ def sources(p, args, measured):
         require(w["id"] == row["id"] and key == w["source_body_sha256"] == digest(archive[offset:offset+w["bytes"]])
                 and w["target_body_sha256"] == row["target_body_sha256"], "original sources")
         layouts[key] = [(r["offset"], r["type"], r["addend"], r["width"]) for r in w["relocations"]]
-    prefixes = {f.name.split(".")[0] for f in args.deps.glob("hl_w20_vd_bin-*.hl_w20_vd_lib-*.rcgu.o")
+    prefixes = {f.name.split(".")[0] for f in sorted(args.deps.glob("hl_w20_vd_bin-*.hl_w20_vd_lib-*.rcgu.o"))
                 if V["CORE"] in f.read_bytes()}
     prefix, = prefixes
-    files = sorted(f for f in args.deps.glob(prefix + ".*.rcgu.o") if
+    files = sorted(f for f in sorted(args.deps.glob(prefix + ".*.rcgu.o")) if
                    f.name.split(".")[1].startswith(("hl_w20_vd_lib", "hl_w20_vd_bin", "core-", "alloc-")))
     p.symbols, _ = T["objects"](files)
     candidates = {}
