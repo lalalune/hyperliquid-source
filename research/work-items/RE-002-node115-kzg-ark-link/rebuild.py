@@ -29,7 +29,7 @@ def source_objects(sv2,non_lto):
             for sym in obj.get_section_by_name(".symtab").iter_symbols():
                 if sym.name and isinstance(sym["st_shndx"],int):
                     defs[sym.name] = (obj,sym)
-    archive, = non_lto.glob("librevm_precompile-*.rlib")
+    archive, = sorted(non_lto.glob("librevm_precompile-*.rlib"))
     plain,sources = {},{}
     for member,obj in K["archive_objects"](archive):
         obj.filename = member
