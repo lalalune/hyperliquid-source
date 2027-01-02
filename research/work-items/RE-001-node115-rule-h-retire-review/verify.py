@@ -18,6 +18,13 @@ import struct
 import sys
 from pathlib import Path
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 COPY = ROOT / 'research/work-items/RE-001-node115-exact-copy-registration'
@@ -98,14 +105,14 @@ def main():
     conf = [r for r in others if not r['equiv_copy']]
     false = [r for r in others if r['equiv_copy']]
     check(len(rows) == 39 and all(r['check_py_different'] for r in rows), '39 pairs, check.py called all 39 different')
-    check(all(r['masked_layout_equal'] for r in rows), 'all 39 twins equal their reference outside operand fields')
+    check(_strict_all(r['masked_layout_equal'] for r in rows), 'all 39 twins equal their reference outside operand fields')
     check(next(r for r in rows if r['id'] == known)['equiv_copy'], '0x5afb3b0 (corrected in #11355) is an equiv copy')
     check(len(others) == 38, '38 other verdicts reviewed')
     check(len(conf) == 36 and sum(r['bytes'] for r in conf) == 28_099,
           f'36 confirmed different, 28,099 B (got {len(conf)}, {sum(r["bytes"] for r in conf)} B)')
     check(sorted(hex(r['twin']) for r in false) == ['0x41fbd60', '0x4d61a50'] and sum(r['bytes'] for r in false) == 784,
           'false negatives: 0x41fbd60 and 0x4d61a50, 784 B')
-    check(all(r['registered_now'] for r in rows), 'every twin is covered by a registry window today')
+    check(_strict_all(r['registered_now'] for r in rows), 'every twin is covered by a registry window today')
     for r in false:
         w = r['registered_now']
         if w['id'].startswith('node115-alt-decode7-'):  # a later packet only filled this row's relocation fields
@@ -114,7 +121,7 @@ def main():
         check(w['end'] - r['twin'] == r['bytes'] and w['source'] == 'research/work-items/RE-008-alt-global-votes/bodies.bin',
               f"{r['twin']:#x} is registered as {w['id']} (RE-008-alt-global-votes) over its full extent")
     agree = [r for r in rows if r.get('copy_record', {}).get('same_reference')]
-    check(all(r['copy_record']['agrees'] for r in agree),
+    check(_strict_all(r['copy_record']['agrees'] for r in agree),
           f"{len(agree)} copy records with the same reference list the same differing field offsets")
     for r in rows:
         if r['id'] == known:
