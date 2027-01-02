@@ -28,9 +28,9 @@ class LinkStakingActionDecode115Tests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp)
             generate(TARGET, out)
-            before = {p.name: p.read_bytes() for p in out.iterdir()}
+            before = {p.name: p.read_bytes() for p in sorted(out.iterdir())}
             generate(TARGET, out)
-            after = {p.name: p.read_bytes() for p in out.iterdir()}
+            after = {p.name: p.read_bytes() for p in sorted(out.iterdir())}
             self.assertEqual(before, after)
 
     def test_wrong_digest_is_rejected(self):
