@@ -54,7 +54,7 @@ SLOTS = {'memcpy': 0x64df508, 'panicking5panic': 0x64df730,
 def load(folder):
     release = folder / R.TRIPLE / 'release'
     exe = release/'alt-action-harness'
-    files = list((release/'deps').glob('alt_action_harness-*.o'))
+    files = list(sorted((release/'deps').glob('alt_action_harness-*.o')))
     require(len({p.name.split('.')[0] for p in files}) == 1, 'need a clean build')
     funcs = {}
     for p in sorted(files):
