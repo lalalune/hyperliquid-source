@@ -30,5 +30,6 @@ expected = "\n".join(lines)+"\n"
 if __name__ == "__main__":
     if sys.argv[1:]==["--emit"]: print(expected,end="")
     else:
-        assert expected==(here/"reference.tsv").read_text()
+        if not (expected==(here/"reference.tsv").read_text()):
+            raise AssertionError()
         print(f"ten compact native slot bindings and {len(lines)} independent BLAKE3 leaf values matched")
