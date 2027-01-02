@@ -65,7 +65,7 @@ def strings(m, o, e, s, folder):
     base = 0x64ab940
     slots = {8*i: m.relative[0x6408150+8*i] for i in range(5)}
     c.check_table(m, base, literal(e, s), slots)
-    core, = folder.glob('hl.core-*.o')
+    core, = sorted(folder.glob('hl.core-*.o'))
     elf = c.ELFFile(c.BytesIO(core.read_bytes()))
     links = o.links(e, s['st_shndx'])
     require(set(links) == set(slots), 'five messages')
