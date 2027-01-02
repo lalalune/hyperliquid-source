@@ -59,7 +59,8 @@ def inputs():
         b"\xc2", b"\xe0\xa0", b"\xf0\x90\x80", b"\x80",
     ):
         payloads.append(b"a" * (32 - len(suffix)) + suffix)
-    assert len(payloads) == 786
+    if not (len(payloads) == 786):
+        raise AssertionError()
     for marker, format_ in HEADERS.items():
         for payload in payloads:
             # The final reserved marker must remain unconsumed on success.
@@ -84,7 +85,8 @@ def main():
         lines.append(wire.hex() + " " + result)
         for name in controls:
             controls[name] += expected(wire, name) != result
-    assert len(lines) - 1 == 4716 and all(controls.values())
+    if not (len(lines) - 1 == 4716 and all(controls.values())):
+        raise AssertionError()
     contents = "\n".join(lines) + "\n"
     summary = {
         "method": "struct + Python strict UTF-8 codec + arbitrary precision integer; synthetic reference only",
@@ -101,8 +103,10 @@ def main():
         fixture.write_text(contents)
         report.write_text(summary_text)
     else:
-        assert fixture.read_text() == contents
-        assert report.read_text() == summary_text
+        if not (fixture.read_text() == contents):
+            raise AssertionError()
+        if not (report.read_text() == summary_text):
+            raise AssertionError()
     print(summary_text, end="")
 
 
