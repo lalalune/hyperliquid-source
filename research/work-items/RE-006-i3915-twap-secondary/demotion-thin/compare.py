@@ -32,7 +32,7 @@ def build(test):
         subprocess.run(FLAGS, cwd=d, check=True)
         metadata = check.objects(d)
         out = {}
-        for path in d.glob("secondary.secondary.*.rcgu.o"):
+        for path in sorted(d.glob("secondary.secondary.*.rcgu.o")):
             elf = r.ELFFile(io.BytesIO(path.read_bytes()))
             syms = elf.get_section_by_name(".symtab")
             for s in syms.iter_symbols():
