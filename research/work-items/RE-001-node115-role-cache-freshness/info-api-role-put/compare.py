@@ -38,7 +38,7 @@ locations = {(91,9):0x6431990,(90,9):0x6431978,(2073,29):0x64319a8,(404,54):0x64
 
 def compare(root):
     found = []
-    for path in Path(root).glob("target/x86_64-unknown-linux-gnu/release/deps/*bin*lib_hb16*.rcgu.o.rcgu.o"):
+    for path in sorted(Path(root).glob("target/x86_64-unknown-linux-gnu/release/deps/*bin*lib_hb16*.rcgu.o.rcgu.o")):
         table = command("objdump","-h",path)
         sections = {name:(int(off,16),int(size,16)) for name,size,off in re.findall(
             r"^\s*\d+\s+(\S+)\s+(\w+)\s+\w+\s+\w+\s+(\w+)",table,re.M)}
