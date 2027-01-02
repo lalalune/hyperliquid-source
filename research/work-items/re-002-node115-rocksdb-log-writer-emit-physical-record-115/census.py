@@ -133,6 +133,7 @@ def main():
     ap.add_argument("--out", default=str(Path(__file__).resolve().parent))
     args = ap.parse_args()
     outdir = Path(args.out)
+    outdir.mkdir(parents=True, exist_ok=True)
     data = open(_bin_path(), "rb").read()
     if hashlib.sha256(data).hexdigest() != ARTIFACT_SHA256:
         print("artifact digest mismatch", file=sys.stderr)
