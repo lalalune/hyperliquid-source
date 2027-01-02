@@ -31,6 +31,7 @@ def compare_frames(a, b, size):
     require(a['lsda'] is None and b['lsda'] is None and
             a['personality'] is None and b['personality'] is None, 'zR only')
     x, y = bytes.fromhex(a['raw_hex']), bytes.fromhex(b['raw_hex'])
+    require(len(x) == len(y) == size, 'raw FDE length')
     require(u.masked(x, MASKS) == u.masked(y, MASKS), 'normalized FDE bytes')
     return dict(raw=u.diff(x, y), normalized=u.diff(u.masked(x, MASKS), u.masked(y, MASKS)))
 
