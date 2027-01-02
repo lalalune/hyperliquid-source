@@ -29,7 +29,8 @@ class Node:
     def __init__(self):
         self.image = load_target()
         self.data = self.image.data
-        assert sha(self.data) == TARGET
+        if not (sha(self.data) == TARGET):
+            raise AssertionError()
         phoff, = struct.unpack_from('<Q', self.data, 32)
         count, = struct.unpack_from('<H', self.data, 56)
         heads = [struct.unpack_from('<IIQQQQQQ', self.data, phoff + 56 * i) for i in range(count)]
@@ -69,7 +70,8 @@ class Build:
 
     def find(self, fragments):
         hits = [n for n in self.functions if all(f in n for f in fragments)]
-        assert len(hits) == 1, (fragments, hits)
+        if not (len(hits) == 1):
+            raise AssertionError((fragments, hits))
         return hits[0]
 
 
@@ -89,17 +91,21 @@ def check_data(node, obj, section, offset, va, seen):
     body = obj.section(section)
     if obj.sh[section][2] & 0x20:  # merged strings: one text up to its terminator
         body, offset = body[offset:body.index(0, offset) + 1], 0
-    assert offset == 0 and body, 'whole constant section'
+    if not (offset == 0 and body):
+        raise AssertionError('whole constant section')
     rels = obj.relocations(section)
     raw = bytearray(node.read(va, len(body)))
     for at, (kind, sym, add) in rels.items():
-        assert kind == ABS
+        if not (kind == ABS):
+            raise AssertionError()
         raw[at:at + 8] = body[at:at + 8]
         _, _, inner, value, _ = obj.syms[sym]
-        assert obj.section_name(inner).startswith('.rodata'), obj.section_name(inner)
+        if not (obj.section_name(inner).startswith('.rodata')):
+            raise AssertionError(obj.section_name(inner))
         check_data(node, obj, inner, value + add, node.relative[va + at], seen)
     seen[key] = len(body)
-    assert raw == body, f'constant {va:#x}'
+    if not (raw == body):
+        raise AssertionError(f'constant {va:#x}')
     return len(body)
 
 
@@ -108,35 +114,43 @@ def compare(node, build, name, va, helpers, log=print):
     code, rels = build.code(name)
     raw = node.read(va, node.size(va))
     bad, outside = masked(code, rels, raw)
-    assert bad == [], (hex(va), len(code), len(raw), bad and bad[:8])
+    if not (bad == []):
+        raise AssertionError((hex(va), len(code), len(raw), bad and bad[:8]))
     obj, section, offset, _ = build.functions[name]
     have, want = obj.frame(section, offset), node.image.frame(va)
-    assert differences(have, want) == [], (hex(va), differences(have, want))
+    if not (differences(have, want) == []):
+        raise AssertionError((hex(va), differences(have, want)))
     fields, refs, bound, seen = [], [], {}, {}
     for at, kind, sym, add in rels:
-        assert kind in (*GOT, CALL, PCREL) and add == -4
+        if not (kind in (*GOT, CALL, PCREL) and add == -4):
+            raise AssertionError()
         dest = va + at + 4 + struct.unpack_from('<i', raw, at)[0]
         label = obj.symbol(sym)
-        assert bound.setdefault(label, dest) == dest, (label, dest)
+        if not (bound.setdefault(label, dest) == dest):
+            raise AssertionError((label, dest))
         fields.append(dict(offset=at, width=4, kind=kind, addend=add))
         row = dict(destination=dest, symbol=label)
         if dest in RUNTIME:
-            assert RUNTIME[dest] in label, (hex(dest), label)
+            if not (RUNTIME[dest] in label):
+                raise AssertionError((hex(dest), label))
             row['resolved'] = node.relative.get(dest) or node.image.slots.get(dest) or RUNTIME[dest]
         elif label in build.functions:
             if kind in GOT:
                 dest = node.relative[dest]
-            assert all(f in label for f in helpers[dest]), (hex(dest), label)
+            if not (all(f in label for f in helpers[dest])):
+                raise AssertionError((hex(dest), label))
             inner, inner_rels = build.code(label)
             wrong, _ = masked(inner, inner_rels, node.read(dest, node.size(dest)))
             row.update(resolved=dest, helper_size=node.size(dest), compiled_size=len(inner), helper_equal=wrong == [])
             log('  helper', hex(dest), node.size(dest), 'compiled', len(inner), 'equal', wrong == [], label[:110])
         else:
-            assert kind == PCREL, (hex(at), label, hex(dest))
+            if not (kind == PCREL):
+                raise AssertionError((hex(at), label, hex(dest)))
             _, _, data, value, _ = obj.syms[sym]
             row['data_bytes'] = check_data(node, obj, data, value, dest, seen)
         refs.append(row)
-    assert len(set(bound.values())) == len(bound), 'two symbols, one destination'
+    if not (len(set(bound.values())) == len(bound)):
+        raise AssertionError('two symbols, one destination')
     equal = sum(a == b for a, b in zip(code, raw))
     log(hex(va), len(raw), 'raw', equal, 'outside fields', outside, '/', outside, 'fields', len(rels), 'unwind equal')
     return code, dict(start=va, end=va + len(raw), symbol=name, source_body_sha256=sha(code), target_body_sha256=sha(raw),
@@ -155,11 +169,14 @@ def negative_controls(node, code, rels, va, log=print):
         if i not in skip:
             changed = bytearray(raw)
             changed[i] ^= 1
-            assert masked(code, rels, bytes(changed))[0] == [i]
+            if not (masked(code, rels, bytes(changed))[0] == [i]):
+                raise AssertionError()
             rejected += 1
     for delta in (-1, 1):
-        assert masked(code, rels, node.read(va + delta, len(code)))[0]
-    assert masked(code, rels, raw[:-1])[0] is None
+        if not (masked(code, rels, node.read(va + delta, len(code)))[0]):
+            raise AssertionError()
+    if not (masked(code, rels, raw[:-1])[0] is None):
+        raise AssertionError()
     log('controls', hex(va), rejected, 'changed bytes, 2 shifts and 1 truncation rejected')
 
 
