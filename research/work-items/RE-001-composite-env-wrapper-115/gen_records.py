@@ -160,14 +160,17 @@ def main():
             (0x44A397, "Environment")]:
         off = va_to_file_off(data, addr)
         raw = data[off:off + len(text) + 1]
-        assert raw == text.encode() + b"\x00", "%#x literal mismatch" % addr
+        if not (raw == text.encode() + b"\x00"):
+            raise AssertionError("%#x literal mismatch" % addr)
         literals.append({"addr": addr, "offset": off, "text": text})
     off = va_to_file_off(data, 0x459B20)
-    assert data[off:off + 8] == struct.pack("<Q", 0x100000001)
+    if not (data[off:off + 8] == struct.pack("<Q", 0x100000001)):
+        raise AssertionError()
     literals.append({"addr": 0x459B20, "offset": off,
                      "text": "<packed counts 0x100000001>"})
     off = va_to_file_off(data, 0x459E78)
-    assert data[off:off + 4] == struct.pack("<f", 1.0)
+    if not (data[off:off + 4] == struct.pack("<f", 1.0)):
+        raise AssertionError()
     literals.append({"addr": 0x459E78, "offset": off,
                      "text": "<float 1.0>"})
 
@@ -187,7 +190,8 @@ def main():
             ("grow-6099790.objdump.txt", "0x6099790..0x6099cad",
              "cd90e710a6e4f14497fcd949703eec743fd7b54c5386b5d17038a187a7538280")]:
         local = sha256_file(PACKET / name)
-        assert local == pinned, "%s differs from #3948" % name
+        if not (local == pinned):
+            raise AssertionError("%s differs from #3948" % name)
         reshipped.append({"file": name, "fde": fde,
                           "sha256": local,
                           "source": "RE-001-systemclock-installers-115"})
