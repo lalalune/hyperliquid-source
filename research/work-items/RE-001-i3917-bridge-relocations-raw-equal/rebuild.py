@@ -103,7 +103,8 @@ def find_unique_visitor_label(ro_bytes: bytes, ro_va: int, needle: bytes) -> int
 
 
 def find_unique_cst16(ro_bytes: bytes, ro_va: int, chunk16: bytes) -> int:
-    assert len(chunk16) == 16
+    if not (len(chunk16) == 16):
+        raise AssertionError()
     hits = []
     pos = 0
     while True:
@@ -218,7 +219,8 @@ def build_or_check(check_only: bool = False):
             break
         lf_hits.append(ro_va + idx)
         pos = idx + 1
-    assert len(lf_hits) == 1
+    if not (len(lf_hits) == 1):
+        raise AssertionError()
     locker_va = lf_hits[0]
     finalizer_va = locker_va + 6
 
@@ -232,7 +234,8 @@ def build_or_check(check_only: bool = False):
             break
         rvsu_hits.append(ro_va + idx)
         pos = idx + 1
-    assert len(rvsu_hits) == 1
+    if not (len(rvsu_hits) == 1):
+        raise AssertionError()
     req_valset_va = rvsu_hits[0]
 
     # 2) Contiguous 5-variant block in the same CGU as the function's jump table
@@ -245,7 +248,8 @@ def build_or_check(check_only: bool = False):
             break
         block5_hits.append(ro_va + idx)
         pos = idx + 1
-    assert len(block5_hits) == 3
+    if not (len(block5_hits) == 3):
+        raise AssertionError()
 
     # Load registry (from previous.json when checking if already upgraded, else research/byte-windows.json)
     bw = load_registry(ROOT)
@@ -273,7 +277,8 @@ def build_or_check(check_only: bool = False):
             selected.append(('display_fmt', base))
 
     selected.sort(key=lambda pair: (pair[1]['start'], pair[1]['id']))
-    assert len(selected) == 69, f'Expected 69 bridge windows, got {len(selected)}'
+    if not (len(selected) == 69):
+        raise AssertionError(f'Expected 69 bridge windows, got {len(selected)}')
 
     placed_buf = bytearray()
     records = []
@@ -288,12 +293,14 @@ def build_or_check(check_only: bool = False):
         sz = e - s
         toff = ttext['offset'] + s - ttext['address']
         tbody = target_bytes[toff:toff + sz]
-        assert sha256_bytes(tbody) == base['target_body_sha256']
+        if not (sha256_bytes(tbody) == base['target_body_sha256']):
+            raise AssertionError()
 
         src_bytes_all = (ROOT / base['source']['path']).read_bytes()
         src_off = base['source'].get('offset', 0)
         unlinked = src_bytes_all[src_off:src_off + sz]
-        assert sha256_bytes(unlinked) == base['source']['body_sha256']
+        if not (sha256_bytes(unlinked) == base['source']['body_sha256']):
+            raise AssertionError()
 
         rels = resolve_relocs_for_window(base, ev_cache)
         valid_offs = {ins.address for ins in md.disasm(unlinked, 0)}
@@ -301,7 +308,8 @@ def build_or_check(check_only: bool = False):
         fields = []
         if category == 'visitor_expecting':
             lbl = extract_label_from_window(base)
-            assert len(rels) == 1 and rels[0]['offset'] == 14 and rels[0]['kind'] == 2
+            if not (len(rels) == 1 and rels[0]['offset'] == 14 and rels[0]['kind'] == 2):
+                raise AssertionError()
             dest = visitor_va[lbl]
             fields.append({
                 'offset': rels[0]['offset'],
@@ -315,7 +323,8 @@ def build_or_check(check_only: bool = False):
             if sz == 2307:
                 # Bridge2::FieldVisitor::visit_bytes: 32-cell primary table + 15-cell secondary at +0x80
                 jt = find_unique_jt(ro_bytes, ro_va, s, valid_offs, 32)
-                assert len(rels) == 2 and rels[0]['offset'] == 19 and rels[1]['offset'] == 1120
+                if not (len(rels) == 2 and rels[0]['offset'] == 19 and rels[1]['offset'] == 1120):
+                    raise AssertionError()
                 for r in rels:
                     fields.append({
                         'offset': r['offset'], 'width': 4, 'kind': r['kind'], 'addend': r['addend'],
@@ -324,7 +333,8 @@ def build_or_check(check_only: bool = False):
             elif sz == 251:
                 # EthEventId::FieldVisitor::visit_str: 12-cell primary + 19-cell secondary at +48
                 jt = find_unique_jt(ro_bytes, ro_va, s, valid_offs, 12, sub_spec=(48, 19))
-                assert len(rels) == 2 and rels[0]['offset'] == 19 and rels[1]['offset'] == 50
+                if not (len(rels) == 2 and rels[0]['offset'] == 19 and rels[1]['offset'] == 50):
+                    raise AssertionError()
                 for r in rels:
                     fields.append({
                         'offset': r['offset'], 'width': 4, 'kind': r['kind'], 'addend': r['addend'],
@@ -333,7 +343,8 @@ def build_or_check(check_only: bool = False):
             elif sz == 670:
                 # Bridge2::FieldVisitor::visit_str: 32-cell jump table + 16 .rodata.cst16 chunks
                 jt = find_unique_jt(ro_bytes, ro_va, s, valid_offs, 32)
-                assert len(rels) == 17 and rels[0]['offset'] == 19
+                if not (len(rels) == 17 and rels[0]['offset'] == 19):
+                    raise AssertionError()
                 fields.append({
                     'offset': rels[0]['offset'], 'width': 4, 'kind': rels[0]['kind'], 'addend': rels[0]['addend'],
                     'destination': jt, 'basis': 'blind_rodata_jt:32_cells',
@@ -409,7 +420,8 @@ def build_or_check(check_only: bool = False):
         reverted = bytearray(placed)
         for off, orig4 in orig_slots:
             reverted[off:off + 4] = orig4
-        assert bytes(reverted) == unlinked, f'Reversibility failed for {wid}'
+        if not (bytes(reverted) == unlinked):
+            raise AssertionError(f'Reversibility failed for {wid}')
 
         # Negative control 1: +8 shift on EVERY placed field must fail raw_equal!
         for f in fields:
@@ -417,19 +429,22 @@ def build_or_check(check_only: bool = False):
             bad = bytearray(placed)
             bad_disp = (f['destination'] + 8) + f['addend'] - (s + off)
             struct.pack_into('<i', bad, off, bad_disp)
-            assert bytes(bad) != tbody, f'+8 shift unexpectedly matched for {wid} off={off}'
+            if not (bytes(bad) != tbody):
+                raise AssertionError(f'+8 shift unexpectedly matched for {wid} off={off}')
             total_shift_controls += 1
             if f['basis'].startswith('blind_rodata_jt:'):
                 bad4 = bytearray(placed)
                 bad4_disp = (f['destination'] + 4) + f['addend'] - (s + off)
                 struct.pack_into('<i', bad4, off, bad4_disp)
-                assert bytes(bad4) != tbody, f'+4 JT shift unexpectedly matched for {wid}'
+                if not (bytes(bad4) != tbody):
+                    raise AssertionError(f'+4 JT shift unexpectedly matched for {wid}')
                 total_jt_shift_controls += 1
 
         # Negative control 2: 1-bit flip on placed body must fail raw_equal!
         flipped = bytearray(placed)
         flipped[0] ^= 0x01
-        assert bytes(flipped) != tbody
+        if not (bytes(flipped) != tbody):
+            raise AssertionError()
 
         poff = len(placed_buf)
         placed_buf.extend(placed)
@@ -517,10 +532,13 @@ def build_or_check(check_only: bool = False):
     }
 
     if check_only:
-        assert (PACKET_DIR / 'placed.bin').read_bytes() == bytes(placed_buf), 'placed.bin drift'
+        if not ((PACKET_DIR / 'placed.bin').read_bytes() == bytes(placed_buf)):
+            raise AssertionError('placed.bin drift')
         cur_doc = json.loads((PACKET_DIR / 'comparison.json').read_text())
-        assert cur_doc['summary'] == summary, 'comparison.json summary drift'
-        assert len(cur_doc['records']) == len(records)
+        if not (cur_doc['summary'] == summary):
+            raise AssertionError('comparison.json summary drift')
+        if not (len(cur_doc['records']) == len(records)):
+            raise AssertionError()
         print(json.dumps({'status': 'CHECK_PASS', 'summary': summary}, indent=2))
         return
 
