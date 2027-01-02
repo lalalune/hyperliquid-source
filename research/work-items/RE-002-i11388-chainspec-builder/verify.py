@@ -218,6 +218,8 @@ def object_frame(obj, idx):
 
 def masked_cie(cie):
     off = UNWIND["PERSONALITY_OFF"]
+    if len(cie) < off + 4:
+        raise ValueError("truncated CIE")
     return cie[:off] + bytes(4) + cie[off + 4:]
 
 
