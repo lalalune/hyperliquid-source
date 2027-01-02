@@ -300,8 +300,8 @@ class FlowTest(unittest.TestCase):
             self.assertEqual(summary["mismatches"], 0)
             self.assertEqual(summary["controls"], summary["controls_detected"])
             self.assertGreaterEqual(summary["cases"], 30000)
-            names = sorted(p.name for p in pathlib.Path(tmp).iterdir())
-            self.assertEqual(names, sorted(p.name for p in FOLDER.iterdir()
+            names = sorted(p.name for p in sorted(pathlib.Path(tmp).iterdir()))
+            self.assertEqual(names, sorted(p.name for p in sorted(FOLDER.iterdir())
                                            if p.name not in ("README.md", "MANIFEST.sha256")))
             for name in names:
                 self.assertEqual((pathlib.Path(tmp) / name).read_bytes(), (FOLDER / name).read_bytes(), name)
