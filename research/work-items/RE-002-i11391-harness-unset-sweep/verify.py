@@ -22,7 +22,7 @@ def need(ok, text):
 
 def closed(sets, node, classes):
     """A set of #115 functions found by masked body holds all functions with that body, or none."""
-    return all(0x0 < a and a in node and classes[node[a]] <= s for s in sets for a in s)
+    return all(0x0 < a and a in node and node[a] in classes and classes[node[a]] <= s for s in sets for a in s)
 
 
 def main(argv):
