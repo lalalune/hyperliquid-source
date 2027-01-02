@@ -94,7 +94,7 @@ def nested(parts, read, idx):
 
 def extract(folder):
     funcs = {}
-    for p in folder.glob("node.node.*.o"):
+    for p in sorted(folder.glob("node.node.*.o")):
         obj = ELFFile(io.BytesIO(p.read_bytes()))
         for s in obj.get_section_by_name(".symtab").iter_symbols():
             if s["st_info"]["type"] == "STT_FUNC" and s["st_size"]:
