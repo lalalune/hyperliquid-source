@@ -918,23 +918,23 @@ def generate(out):
                 instr.append(f"{NAMEOF[fn]}\t{va:#x}\t{f['bytes'].hex()}\t{run}")
                 hit[0] += run
                 hit[1] += 1
-    (out / "outcome-classes.tsv").write_text("\n".join(class_lines) + "\n")
-    (out / "flow.tsv").write_text("\n".join(flow) + "\n")
-    (out / "instructions.tsv").write_text("\n".join(instr) + "\n")
+    (out / "outcome-classes.tsv").write_text("\n".join(class_lines) + "\n", encoding='utf-8')
+    (out / "flow.tsv").write_text("\n".join(flow) + "\n", encoding='utf-8')
+    (out / "instructions.tsv").write_text("\n".join(instr) + "\n", encoding='utf-8')
     (out / "calls.tsv").write_text(
         "fn\tsite\tkind\tslot\ttarget\trole\tslot_users\n"
         + "".join("\t".join(str(r[k]) for k in ("fn", "site", "kind", "slot", "target", "role", "slot_users")) + "\n"
-                  for r in call_rows))
-    (out / "constants.json").write_text(json.dumps(ev, indent=2, sort_keys=True) + "\n")
+                  for r in call_rows), encoding='utf-8')
+    (out / "constants.json").write_text(json.dumps(ev, indent=2, sort_keys=True) + "\n", encoding='utf-8')
     ctl = controls(image)
     (out / "negative-controls.tsv").write_text(
-        "kind\tcontrol\tdetected\n" + "".join("\t".join(str(x) for x in r) + "\n" for r in ctl))
+        "kind\tcontrol\tdetected\n" + "".join("\t".join(str(x) for x in r) + "\n" for r in ctl), encoding='utf-8')
     summary = {"binary_sha256": SHA256, "cases": total, "mismatches": bad_total, "instructions_executed": hit[0],
                "instructions_total": hit[1],
                "negative_controls": {"total": len(ctl), "detected": sum(r[2] for r in ctl)}}
-    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
+    (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding='utf-8')
     (out / "measure.json").write_text(json.dumps(
-        {"cases": total, "negative_controls": len(ctl), "negative_detected": sum(r[2] for r in ctl)}, sort_keys=True) + "\n")
+        {"cases": total, "negative_controls": len(ctl), "negative_detected": sum(r[2] for r in ctl)}, sort_keys=True) + "\n", encoding='utf-8')
     return summary
 
 
