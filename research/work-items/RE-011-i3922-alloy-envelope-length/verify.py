@@ -242,7 +242,7 @@ def scan(funcs, target):
     import glob
     raw, fdes = target
     registered = set()
-    for path in glob.glob(str(ROOT / "research/byte-windows/*.json")):
+    for path in sorted(glob.glob(str(ROOT / "research/byte-windows/*.json"))):
         registered.update(w["start"] for w in json.loads(Path(path).read_text())["windows"])
     registered.update(w["start"] for w in json.loads((ROOT / "research/byte-windows.json").read_text()).get("windows", []))
     by_length = collections.defaultdict(list)
