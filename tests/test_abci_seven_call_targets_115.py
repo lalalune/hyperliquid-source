@@ -16,7 +16,7 @@ class SevenCallTargets(unittest.TestCase):
         cls.records, cls.callers = owners.extract()
 
     def test_snapshot(self):
-        self.assertEqual(owners.report(self.records, self.callers), (PACKET / "targets.tsv").read_text())
+        self.assertEqual(owners.report(self.records, self.callers), (PACKET / "targets.tsv").read_text(encoding='utf-8'))
         self.assertEqual(sum(r[0] for r in self.records.values()), 18340)
         edges = [edge for group in self.callers.values() for edge in group]
         self.assertEqual(len(edges), 22)
