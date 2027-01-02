@@ -160,7 +160,7 @@ def compare(wave3,wave5):
     selected = tuple(hits[mapping[i]] for i in range(4))
     permutations_tested = {p:0 for p in permutations(hits)}
     libdir = subprocess.check_output(["rustc","+1.95.0","--print","target-libdir"],text=True).strip()
-    core, = Path(libdir).glob("libcore-*.rlib")
+    core, = sorted(Path(libdir).glob("libcore-*.rlib"))
     require(digest(core.read_bytes())==K["P"]["CORE"],"core archive")
     for _,obj in K["archive_objects"](core):
         for sym in obj.get_section_by_name(".symtab").iter_symbols():
