@@ -10,6 +10,16 @@ import tempfile
 from capstone import Cs, CS_ARCH_X86, CS_MODE_64
 from elftools.elf.elffile import ELFFile
 
+def _strict_object_pairs_265_0004(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
+
 if not __debug__:
     raise RuntimeError("assertions required")
 root = Path(__file__).parent
@@ -26,7 +36,7 @@ bounds = {0x5a7f6f0: 0x5a8024b, 0x58193b0: 0x581958e, 0x5ce91b0: 0x5ce94b1,
           0x5ce5310: 0x5ce56ec, 0x5bb59d0: 0x5bb606d, 0x5bb5650: 0x5bb59c5}
 fde = {int(r["start_va"], 16): r for r in csv.DictReader(
     open("work/index/node-115-fde.tsv"), delimiter="\t")}
-windows = {w["start"]: w for w in json.load(open("research/catalogue/byte-coverage.json"))["windows"]
+windows = {w["start"]: w for w in json.load(open("research/catalogue/byte-coverage.json"), object_pairs_hook=_strict_object_pairs_265_0004)["windows"]
            if w["start"] in bounds}
 md = Cs(CS_ARCH_X86, CS_MODE_64)
 md.detail = True
