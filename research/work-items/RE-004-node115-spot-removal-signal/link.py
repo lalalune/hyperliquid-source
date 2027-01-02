@@ -28,7 +28,7 @@ first, both = doc["records"]
 edge = report["signal"]["calls"][0]
 check(edge["symbol"] == ".text." + both["symbol"] and edge["target"] == both["start"], "removal")
 check(both["edges"][0]["symbol"] == first["symbol"], "first")
-objects = [ELFFile(BytesIO(p.read_bytes())) for p in directory.glob("view_probe*twap_views*rcgu.o.rcgu.o")]
+objects = [ELFFile(BytesIO(p.read_bytes())) for p in sorted(directory.glob("view_probe*twap_views*rcgu.o.rcgu.o"))]
 obj, = [o for o in objects if o.get_section_by_name(".text." + report["signal_symbol"])]
 for row in [first, both, *report["views"]]:
     sym, = obj.get_section_by_name(".symtab").get_symbol_by_name(row["symbol"])
