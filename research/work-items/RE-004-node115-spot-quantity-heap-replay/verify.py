@@ -130,6 +130,7 @@ def push(rows, entry, mut=frozenset()):
 def spec(case, mut=frozenset()):
     rows = [row(c) for c in case["heap"]]
     n, cap = len(rows), case["cap"]
+    require(cap >= n, "capacity below row count")
     grown = n == cap
     new_cap = max(2 * cap, 4) if grown else cap
     return push(rows, row(case["entry"]), mut), new_cap, grown
