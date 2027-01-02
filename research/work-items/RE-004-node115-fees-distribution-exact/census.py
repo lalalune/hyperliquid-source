@@ -12,7 +12,7 @@ VA = 0x3c1ae50
 
 
 def objects(run):
-    return Objects((WORK / run / 'release/deps').glob('node-*.rcgu.o'))
+    return Objects(sorted((WORK / run / 'release/deps').glob('node-*.rcgu.o')))
 
 
 def distribute(objs):
