@@ -127,7 +127,7 @@ def collect(binary, compiled, blob):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--elf", type=Path, help="Re-extract and verify the full previously compiled native ELF")
     parser.add_argument("--write", action="store_true", help="Refresh derived records only")
     args = parser.parse_args()
