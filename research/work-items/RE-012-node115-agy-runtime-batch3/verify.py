@@ -207,7 +207,7 @@ def compare(node, case, f):
 
 def rebuild():
     t = Path(os.environ.get('AGY_RUNTIME_B3_TARGET', ROOT / 'work/agy-runtime-batch3-target'))
-    for x in glob.glob(str(t / 'release/deps/hl-*')):
+    for x in sorted(glob.glob(str(t / 'release/deps/hl-*'))):
         if os.path.isfile(x):
             os.remove(x)
     env = dict(os.environ)
