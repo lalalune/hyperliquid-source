@@ -8,6 +8,13 @@ from compare_values import (HERE, SHA, TARGET, sha, Image, read, load_fdes, LINK
                             VECTOR, SLOTS, FIRST, SECOND, OTHER, THIRD, TAIL, REST, LAST,
                             POP, READ, CLOSE, STOP, ITER, VEC1, VEC2, json)
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 review = HERE.parent/"RE-001-node115-consensus-read-drop/review.tsv"
 assert __debug__ and sha(review.read_bytes()) == "746a977d33a77427606be7f7ad321098847c24ab3ea1e42991d7df7828152b97"
 prior = json.loads((HERE/"records.json").read_bytes())
@@ -48,7 +55,7 @@ for label, group in (("new probes",new),("held",held),("other controls",set(LINK
           *[sum(prior["windows"][hex(a)][k] for a in group) for k in ("raw","fixed")])
 for component in sorted({r["component"] for r in rows.values()}):
     group = [a for a,r in rows.items() if r["component"]==component and a not in held]
-    assert all(ends[a]==int(rows[a]["end"],16) for a in group)
+    assert _strict_all(ends[a]==int(rows[a]["end"],16) for a in group)
     print(component,len(group),sum(ends[a]-a for a in group),
           sorted(Counter(rows[a]["status"] for a in group).items()))
 text = "\n".join(report)+"\n"
