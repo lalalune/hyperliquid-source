@@ -42,6 +42,7 @@ def encode(value):
 
 
 def slots(body, s, rel):
+    check(all("offset" in r for r in rel), "relocation row missing offset")
     return [s + r["offset"] + 4 + struct.unpack_from("<i", body, r["offset"])[0] for r in rel]
 
 
