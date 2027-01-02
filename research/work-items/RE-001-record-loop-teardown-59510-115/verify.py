@@ -90,7 +90,7 @@ def main():
                 if prev_va is not None and va != prev_va + prev_len:
                     fail(f"{name}: line at 0x{va:x} does not follow previous")
                 raw = bytes.fromhex(m.group(2).replace(" ", ""))
-                if not (start <= va < end):
+                if not (start <= va and va + len(raw) <= end):
                     fail(f"{name}: line address 0x{va:x} outside range")
                 if data[va - 0x1000: va - 0x1000 + len(raw)] != raw:
                     fail(f"{name}: bytes mismatch at 0x{va:x}")
