@@ -78,6 +78,7 @@ archive_data = bytearray()
 def matches(w, dst):
     """Does the window of another packet agree with these target bytes outside its relocations?"""
     begin, rel = w["source"].get("offset", 0), []
+    check(w["source"].get("length", 0) >= 0, "negative source length")
     if w.get("relocations"):
         rel = json.loads(Path(w["relocations"]["path"]).read_bytes())
         for step in w["relocations"]["pointer"]:
