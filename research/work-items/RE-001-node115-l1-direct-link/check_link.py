@@ -21,7 +21,7 @@ BINDINGS = [
 
 def function(run):
     found = []
-    for path in (ROOT/'work/l1-direct-link'/run).glob('probe.*.rcgu.o'):
+    for path in sorted((ROOT/'work/l1-direct-link'/run).glob('probe.*.rcgu.o')):
         raw = path.read_bytes()
         if raw.startswith(b'\x7fELF') and b'5probe6linked17h' in raw:
             obj = ELFFile(BytesIO(raw))
