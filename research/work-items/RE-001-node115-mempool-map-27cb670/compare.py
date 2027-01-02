@@ -38,9 +38,12 @@ def imports(t):
     elf = c.ELFFile(io.BytesIO(t.raw))
     table = elf.get_section_by_name('.rela.plt')
     [rel] = [r for r in table.iter_relocations() if r['r_offset'] == 0x64ee178]
-    assert rel['r_info_type'] == 7 and rel['r_addend'] == 0
-    assert elf.get_section(table['sh_link']).get_symbol(rel['r_info_sym']).name == '_Unwind_Resume'
-    assert t.read(RESUME, 6) == b'\xff\x25' + struct.pack('<i', 0x64ee178 - RESUME - 6)
+    if not (rel['r_info_type'] == 7 and rel['r_addend'] == 0):
+        raise AssertionError()
+    if not (elf.get_section(table['sh_link']).get_symbol(rel['r_info_sym']).name == '_Unwind_Resume'):
+        raise AssertionError()
+    if not (t.read(RESUME, 6) == b'\xff\x25' + struct.pack('<i', 0x64ee178 - RESUME - 6)):
+        raise AssertionError()
 
 
 def operands(t, obj, fn, a, target):
@@ -49,19 +52,25 @@ def operands(t, obj, fn, a, target):
     result = []
     for r, sym, dst in zip(c.rows_for(fn), c.demangle(names), want, strict=True):
         off = r['offset']
-        assert a + off + 4 + struct.unpack_from('<i', target, off)[0] == dst
-        assert r['addend'] == -4
+        if not (a + off + 4 + struct.unpack_from('<i', target, off)[0] == dst):
+            raise AssertionError()
+        if not (r['addend'] == -4):
+            raise AssertionError()
         if dst in SLOTS:
-            assert r['type'] == 9 and t.rel[dst] == SLOTS[dst] and t.rel[dst] in t.fde
+            if not (r['type'] == 9 and t.rel[dst] == SLOTS[dst] and t.rel[dst] in t.fde):
+                raise AssertionError()
             r['pointee'] = hex(t.rel[dst])
         elif dst in (0x5f7454, 0x642e2b8):
-            assert r['type'] == 2
+            if not (r['type'] == 2):
+                raise AssertionError()
             sym = {0x5f7454: 'duplicate key',
                    0x642e2b8: 'serde_core count overflow Location'}[dst]
         elif dst == RESUME:
-            assert r['type'] == 4 and sym == '_Unwind_Resume'
+            if not (r['type'] == 4 and sym == '_Unwind_Resume'):
+                raise AssertionError()
         else:
-            assert r['type'] == 4 and dst in t.fde
+            if not (r['type'] == 4 and dst in t.fde):
+                raise AssertionError()
         result.append(dict(r, symbol=sym, destination=hex(dst)))
     return result
 
@@ -73,9 +82,11 @@ def helper_checks(t, found, symbols):
         for obj, fn in found.get(a, []):
             if c.demangle([fn[0]])[0] != symbols[a]:
                 continue
-            assert not c.operand_check(t, obj, fn, a)[1]
+            if not (not c.operand_check(t, obj, fn, a)[1]):
+                raise AssertionError()
             result = c.byte_progress.compare(fn[1], t.read(a, len(fn[1])), c.rows_for(fn))
-            assert result['relocation_qualified']
+            if not (result['relocation_qualified']):
+                raise AssertionError()
             matches.add((sha(fn[1]), len(fn[1]), result['raw_equal_bytes']))
         [(digest, size, raw)] = matches
         print('helper', hex(a), size, 'raw', raw, 'sha256', digest)
@@ -90,20 +101,29 @@ def run(args):
         edge(t, 0x1bd6460, site, 0x1b33860)
     for site in (0x1e84c64, 0x1e84d4f):
         edge(t, 0x1e848c0, site, 0x2d83c40)
-    assert 0x1e853d0 + struct.unpack('<i', t.read(0x1e853cc, 4))[0] == 0x6424c50
-    assert c.expecting(t, 0x6424c50)[0].startswith(b'struct Mempool')
+    if not (0x1e853d0 + struct.unpack('<i', t.read(0x1e853cc, 4))[0] == 0x6424c50):
+        raise AssertionError()
+    if not (c.expecting(t, 0x6424c50)[0].startswith(b'struct Mempool')):
+        raise AssertionError()
     for addr in (0x5c92c5, 0x5d292f):
-        assert t.read(addr, 64).startswith(b'address_to_txslenstruct Mempool with 2 elements')
+        if not (t.read(addr, 64).startswith(b'address_to_txslenstruct Mempool with 2 elements')):
+            raise AssertionError()
     for start in (DROP, 0x277a460):
         edge(t, start, start + 0x30, 0x23001a0)
-        assert t.read(start + 0x16, 4) == bytes.fromhex('488d7b10')
-        assert t.read(start + 0x43, 7) == bytes.fromhex('4869f0') + struct.pack('<I', 352)
+        if not (t.read(start + 0x16, 4) == bytes.fromhex('488d7b10')):
+            raise AssertionError()
+        if not (t.read(start + 0x43, 7) == bytes.fromhex('4869f0') + struct.pack('<I', 352)):
+            raise AssertionError()
     edge(t, 0x277b0b0, 0x277b0dd, DROP)
     edge(t, BUILD, 0x2daa70d, DROP)
-    assert t.read(0x642e2b8 + 8, 16) == struct.pack('<QII', 64, 1096, 17)
-    assert t.read(t.rel[0x642e2b8], 64).endswith(b'serde_core/src/de/value.rs')
-    assert t.read(0x27cb68a, 7) == bytes.fromhex('4181fd') + struct.pack('<I', (1 << 20) // 48)
-    assert t.read(0x27d8176, 6) == bytes.fromhex('483d') + struct.pack('<I', (1 << 20) // 48)
+    if not (t.read(0x642e2b8 + 8, 16) == struct.pack('<QII', 64, 1096, 17)):
+        raise AssertionError()
+    if not (t.read(t.rel[0x642e2b8], 64).endswith(b'serde_core/src/de/value.rs')):
+        raise AssertionError()
+    if not (t.read(0x27cb68a, 7) == bytes.fromhex('4181fd') + struct.pack('<I', (1 << 20) // 48)):
+        raise AssertionError()
+    if not (t.read(0x27d8176, 6) == bytes.fromhex('483d') + struct.pack('<I', (1 << 20) // 48)):
+        raise AssertionError()
     symbols = {}
     t.bylen.clear()
     for a in (*CASES, *HELPERS):
@@ -114,26 +134,36 @@ def run(args):
         edge(t, caller, site, a)
         [(obj, fn)] = found[a]
         name = c.demangle([fn[0]])[0]
-        assert name.startswith(f'<small_map::de::MapVisitor<{LAYOUT}>') and access in name
+        if not (name.startswith(f'<small_map::de::MapVisitor<{LAYOUT}>') and access in name):
+            raise AssertionError()
         method = 'visit_map' if access == MAP else 'visit_seq'
-        assert f'::{method}::' in name
+        if not (f'::{method}::' in name):
+            raise AssertionError()
         b = fn[1]
-        assert a >= 0x27c7750 and a < 0x28182e0
-        assert size == len(b) and frames[a]['end'] == t.fde[a] == a + size
+        if not (a >= 0x27c7750 and a < 0x28182e0):
+            raise AssertionError()
+        if not (size == len(b) and frames[a]['end'] == t.fde[a] == a + size):
+            raise AssertionError()
         target = t.read(a, size)
         counts, bad, literals = c.operand_check(t, obj, fn, a)
-        assert not bad and b'duplicate key' in literals
+        if not (not bad and b'duplicate key' in literals):
+            raise AssertionError()
         rel = operands(t, obj, fn, a, target)
         for r in rel:
             dst = int(r['destination'], 16)
-            assert symbols.setdefault(dst, r['symbol']) == r['symbol']
-        assert not any(b[off:off+4] != bytes(4) for off, *_ in fn[2])
+            if not (symbols.setdefault(dst, r['symbol']) == r['symbol']):
+                raise AssertionError()
+        if not (not any(b[off:off+4] != bytes(4) for off, *_ in fn[2])):
+            raise AssertionError()
         comp = c.byte_progress.compare(b, target, rel)
-        assert comp['relocation_qualified']
-        assert not c.byte_progress.compare(b, bytes([target[0]^1])+target[1:], rel)['relocation_qualified']
+        if not (comp['relocation_qualified']):
+            raise AssertionError()
+        if not (not c.byte_progress.compare(b, bytes([target[0]^1])+target[1:], rel)['relocation_qualified']):
+            raise AssertionError()
         changed = bytearray(target)
         changed[next(r['offset'] for r in rel if r['destination'] == hex(GROW))] ^= 1
-        assert c.byte_progress.compare(b, changed, rel)['relocation_qualified']
+        if not (c.byte_progress.compare(b, changed, rel)['relocation_qualified']):
+            raise AssertionError()
         try:
             operands(t, obj, fn, a, changed)
         except AssertionError:
@@ -152,7 +182,8 @@ def run(args):
               'LSDA', len(eh['lsda_hex'])//2)
         pool.extend(b)
     helper_checks(t, found, symbols)
-    assert symbols[DROP] == symbols[0x277a460]
+    if not (symbols[DROP] == symbols[0x277a460]):
+        raise AssertionError()
     builders = set()
     for path in c.objects(args.deps, 'map_rows'):
         obj = c.Obj(path)
@@ -161,7 +192,8 @@ def run(args):
                 if c.demangle([fn[0]])[0] == symbols[BUILD]:
                     builders.add((len(fn[1]), sha(fn[1])))
     [(length, digest)] = builders
-    assert length == 874 and t.fde[BUILD] - BUILD == 543
+    if not (length == 874 and t.fde[BUILD] - BUILD == 543):
+        raise AssertionError()
     print('unmatched builder', hex(BUILD), 'source', length, 'target', 543, digest)
     doc = dict(target_sha256=c.SHA, crate='map_rows', windows_total=len(rows),
                bytes_total=len(pool), raw_equal_bytes=sum(w['raw_equal_bytes'] for w in rows),
@@ -172,7 +204,8 @@ def run(args):
         if args.write:
             (HERE / filename).write_bytes(data)
         else:
-            assert (HERE / filename).read_bytes() == data, filename
+            if not ((HERE / filename).read_bytes() == data):
+                raise AssertionError(filename)
 
 
 if __name__ == '__main__':
