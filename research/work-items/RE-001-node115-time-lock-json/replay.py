@@ -9,6 +9,13 @@ from pathlib import Path
 
 from elftools.elf.elffile import ELFFile
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent.relative_to(Path.cwd())
 sys.path.insert(0, "research/work-items/RE-001-node115-runtime-config-rmp")
 from replay import frames, sha, prior, fde_extents, check, load, upsert_windows
@@ -117,9 +124,9 @@ def run(out):
                 else:
                     rr = owner.get_section_by_name(".rela"+data.name)
                     slots = [q["r_offset"] for q in rr.iter_relocations()]
-                    assert all(q["r_info_type"] in (2, 4, 9) for q in rr.iter_relocations())
+                    assert _strict_all(q["r_info_type"] in (2, 4, 9) for q in rr.iter_relocations())
                     mask = {o+i for o in slots for i in range(4)}
-                    assert all(i in mask or x == y for i, (x, y) in enumerate(zip(code, target, strict=True)))
+                    assert _strict_all(i in mask or x == y for i, (x, y) in enumerate(zip(code, target, strict=True)))
                     h.update(offsets=slots, fixed=len(code)-len(mask))
                 helpers[a] = h
                 print(hex(a), CALL[a], len(code), len(target), h.get("fixed", "extent mismatch"))
