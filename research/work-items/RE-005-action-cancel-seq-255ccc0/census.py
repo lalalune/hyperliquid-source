@@ -92,7 +92,7 @@ def candidate(folder):
     s = symbol(im, "11collect_seq")
     name = ".text." + s.name
     objects = [arms.ELFFile(arms.BytesIO(p.read_bytes()))
-               for p in folder.glob("tagged_arm_rmp.tagged_arm_rmp.*.rcgu.o")]
+               for p in sorted(folder.glob("tagged_arm_rmp.tagged_arm_rmp.*.rcgu.o"))]
     obj, = [o for o in objects if o.get_section_by_name(name)]
     sec = obj.get_section_by_name(name)
     sym, = [x for x in obj.get_section_by_name(".symtab").iter_symbols() if x.name == s.name]
