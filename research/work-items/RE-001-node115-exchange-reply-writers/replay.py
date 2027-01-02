@@ -71,7 +71,8 @@ def functions(out):
 
 def run(out):
     image = prior.NODE.read_bytes()
-    assert sha(image) == prior.SHA == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+    if not (sha(image) == prior.SHA == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"):
+        raise AssertionError()
     print("Linux AMD64 node #115", prior.SHA)
     elf = ELFFile(io.BytesIO(image))
     fdes = {f["start"]: f for f in fde_extents(image)[1]}
@@ -89,7 +90,8 @@ def run(out):
 
     def edge(owner, site, mnemonic, dest):
         i = op(owner, site)
-        assert i.mnemonic == mnemonic and prior.target(i) == dest
+        if not (i.mnemonic == mnemonic and prior.target(i) == dest):
+            raise AssertionError()
         return [site, i.bytes.hex(), dest]
 
     with (HERE.parent / "RE-001-node115-fde-residual-ledger-s3/residual.tsv").open() as f:
@@ -100,7 +102,8 @@ def run(out):
     rows, blob, rejected = [], b"", 0
     for a, typ, codec, call, wrapper, jump, tag_sites, destinations in CASES:
         fde = fdes[a]
-        assert fde["section"] == ".text" and not fde["lsda"] and ledger[a] == fde["end"]
+        if not (fde["section"] == ".text" and not fde["lsda"] and ledger[a] == fde["end"]):
+            raise AssertionError()
         n = fde["end"]-a
         native = read(a, n)
         parent = DISPATCH[codec]
@@ -109,44 +112,53 @@ def run(out):
         tag = (tag[0].lower()+tag[1:]).encode()
         tag_ops = [op(parent, site) for site in tag_sites]
         if codec == V:
-            assert all(i.mnemonic.startswith("mov") for i in tag_ops)
-            assert b"".join(bytes(i.bytes[-i.imm_size:]) for i in tag_ops) == tag
+            if not (all(i.mnemonic.startswith("mov") for i in tag_ops)):
+                raise AssertionError()
+            if not (b"".join(bytes(i.bytes[-i.imm_size:]) for i in tag_ops) == tag):
+                raise AssertionError()
         else:
             addr = prior.target(tag_ops[0])
             if codec == J:
                 addr = links[addr+16]
-            assert read(addr, len(tag)) == tag
+            if not (read(addr, len(tag)) == tag):
+                raise AssertionError()
         limit = 50 if codec == B else 100
         defs = builds[limit]
         needle = "replies.."+typ+"$GT$9serialize"
         (name, (obj, sym)), = [(k, v) for k, v in defs.items() if needle in k and v[1]["st_size"] == n]
         sec = obj.get_section(sym["st_shndx"])
         raw = sec.data()
-        assert sym["st_value"] == 0 and len(raw) == n
-        assert obj.get_section_by_name(".gcc_except_table."+name) is None
+        if not (sym["st_value"] == 0 and len(raw) == n):
+            raise AssertionError()
+        if not (obj.get_section_by_name(".gcc_except_table."+name) is None):
+            raise AssertionError()
         rel = obj.get_section_by_name(".rela"+sec.name)
         syms = obj.get_section(rel["sh_link"])
         fields = []
         for r, dest in zip(rel.iter_relocations(), destinations, strict=True):
             ref = syms.get_symbol(r["r_info_sym"])
             k, off = r["r_info_type"], r["r_offset"]
-            assert r["r_addend"] == -4 and raw[off:off+4] == bytes(4)
+            if not (r["r_addend"] == -4 and raw[off:off+4] == bytes(4)):
+                raise AssertionError()
             field = dict(offset=off, width=4, kind=k, addend=-4, destination=dest, symbol=ref.name)
             if dest in LITERALS:
                 literal = LITERALS[dest]
                 data = obj.get_section(ref["st_shndx"])
                 pos = ref["st_value"]
-                assert k == 2 and data.data()[pos:pos+len(literal)] == literal == read(dest, len(literal))
+                if not (k == 2 and data.data()[pos:pos+len(literal)] == literal == read(dest, len(literal))):
+                    raise AssertionError()
                 field.update(section=data.name, literal=literal.decode())
             else:
-                assert k == 4 and ROLES[dest] in ref.name and dest in fdes
+                if not (k == 4 and ROLES[dest] in ref.name and dest in fdes):
+                    raise AssertionError()
                 field.update(role=ROLES[dest], target_length=fdes[dest]["end"]-dest)
                 if dest in ELEMENTS:
                     site, element, loc, text = ELEMENTS[dest]
                     edges.append(edge(dest, site, "jmp" if codec == J else "call", element))
                     if loc:
                         ptr = prior.target(op(element, loc))
-                        assert read(ptr, len(text)) == text
+                        if not (read(ptr, len(text)) == text):
+                            raise AssertionError()
                         edges.append(edge(element, loc, "lea", ptr))
             fields.append(field)
         metrics = check(a, raw, fields, b"", native, b"")
@@ -160,7 +172,8 @@ def run(out):
             try:
                 check(a, raw, fields, b"", bad, b"")
             except AssertionError as e:
-                assert str(e) in ("instruction", "destination", "extent")
+                if not (str(e) in ("instruction", "destination", "extent")):
+                    raise AssertionError()
                 rejected += 1
             else:
                 raise AssertionError("accepted corruption")
@@ -175,25 +188,29 @@ def run(out):
             a, b = left["start"], left["source_offset"]
             size = left["end"]-a
             c = right["source_offset"]
-            assert left["symbol"] != right["symbol"] and blob[b:b+size] == blob[c:c+size]
+            if not (left["symbol"] != right["symbol"] and blob[b:b+size] == blob[c:c+size]):
+                raise AssertionError()
             try:
                 check(a, blob[b:b+size], right["relocations"], b"", read(a, size), b"")
             except AssertionError as e:
-                assert str(e) == "destination"
+                if not (str(e) == "destination"):
+                    raise AssertionError()
             else:
                 raise AssertionError("accepted exchanged calls")
     print(len(rows), "FDEs", len(blob), "bytes", rejected, "mutations and six exchanged bindings rejected")
     return blob, dict(target_sha256=prior.SHA, records=rows)
 def main():
     mode, out = sys.argv[1:]
-    assert mode in ("--record", "--register", "--check")
+    if not (mode in ("--record", "--register", "--check")):
+        raise AssertionError()
     raw, doc = run(Path(out))
     record = (json.dumps(doc, indent=2)+"\n").encode()
     if mode == "--record":
         BIN.write_bytes(raw)
         DOC.write_bytes(record)
         return
-    assert BIN.read_bytes() == raw and DOC.read_bytes() == record
+    if not (BIN.read_bytes() == raw and DOC.read_bytes() == record):
+        raise AssertionError()
     pins = {str(DOC): sha(record), str(BIN): sha(raw)}
     reg = load()
     windows = []
@@ -208,12 +225,14 @@ def main():
                  boundary_basis="Complete #115 FDE, dispatcher tag and wrapper tail jump, equal-size compiler symbol",
                  relocations=dict(path=str(DOC), pointer=["records", i, "relocations"]))
         hits = [v for v in reg["windows"] if v["target"] == "node115" and v["start"] < end and a < v["end"]]
-        assert hits == [w] or (mode == "--register" and not hits)
+        if not (hits == [w] or (mode == "--register" and not hits)):
+            raise AssertionError()
         windows.append(w)
     if mode == "--register":
         upsert_windows(windows, shard="research/byte-windows/fp-exchange.json", evidence=pins)
     else:
-        assert pins.items() <= reg["evidence_sha256"].items()
+        if not (pins.items() <= reg["evidence_sha256"].items()):
+            raise AssertionError()
 
 
 if __name__ == "__main__":
