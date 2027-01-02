@@ -37,7 +37,7 @@ class CurlOutputOnceTests(unittest.TestCase):
 
     def test_registry(self):
         rel = PACKET.relative_to(ROOT).as_posix()
-        rows = json.loads((ROOT / register.SHARD).read_text())["windows"]
+        rows = json.loads((ROOT / register.SHARD).read_text(encoding='utf-8'))["windows"]
         self.assertEqual(packet_rows(ROOT, rows, PACKET.name), [register.window(rel)])
 
     def test_reject_changed_bytes(self):
