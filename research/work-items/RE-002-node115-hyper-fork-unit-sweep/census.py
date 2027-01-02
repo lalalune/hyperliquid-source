@@ -239,7 +239,7 @@ def scan(node, builds):
         if b - a >= CONF['min_bytes'] and not hit(a, b):
             size[b - a].append(a)
     best = {}
-    for label in sorted(p.name for p in builds.iterdir() if p.is_dir()):
+    for label in sorted(p.name for p in sorted(builds.iterdir()) if p.is_dir()):
         b = Build(builds / label)
         for name in sorted(b.fn):
             if name.startswith(tuple(CONF['skip'])):
