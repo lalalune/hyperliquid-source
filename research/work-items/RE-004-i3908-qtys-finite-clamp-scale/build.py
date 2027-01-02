@@ -235,7 +235,7 @@ def main(argv):
     if "--negative" in argv:
         for neg in CFG["negative"]:
             with tempfile.TemporaryDirectory() as tmp:
-                for f in (HERE / "harness").iterdir():
+                for f in sorted((HERE / "harness").iterdir()):
                     (Path(tmp) / f.name).write_text(f.read_text().replace(neg["replace"], neg["with"]))
                 try:
                     build(T, Path(tmp))
