@@ -239,7 +239,8 @@ def run_bucket_window_new(img: X.Image) -> list[tuple]:
         m.memory.put_bytes(now_va, pack_ndt(*ts))
         m.run(VA_BUCKET_WINDOW_NEW, {X.RDI: out_va, X.RSI: secs, X.RDX: now_va})
         head, ptr, cap, length, bm, lb, pending = struct.unpack("<7Q", m.memory.bytes_at(out_va, 56))
-        assert cap == 0 and length == 0 and pending == 0
+        if not (cap == 0 and length == 0 and pending == 0):
+            raise AssertionError()
         inp = f"{secs}:{":".join(str(x) for x in ts)}"
         rows.append(("bucket_window_new", inp, "ok", f"{bm}:{lb}:{pending}", ""))
     return rows
@@ -516,7 +517,8 @@ def run_wallet_result_check(img: X.Image) -> list[tuple]:
                 rows.append(("wallet_result_check", inp, "reject", str(seen["reject"]), f"present={present}"))
             else:
                 got_hex = m.memory.bytes_at(out_va + 8, 32).hex()
-                assert got_hex == payload_bytes.hex()
+                if not (got_hex == payload_bytes.hex()):
+                    raise AssertionError()
                 rows.append(("wallet_result_check", inp, "ok", f"present={present}", got_hex[:16]))
         except X.Panicked as exc:
             rows.append(("wallet_result_check", inp, "panic", str(exc), ""))
@@ -526,7 +528,8 @@ def run_wallet_result_check(img: X.Image) -> list[tuple]:
 def generate() -> str:
     img = X.Image(X.BINARY.read_bytes())
     import hashlib
-    assert hashlib.sha256(img.blob).hexdigest() == X.SHA256
+    if not (hashlib.sha256(img.blob).hexdigest() == X.SHA256):
+        raise AssertionError()
     rows = []
     rows.extend(run_short_string(img))
     rows.extend(run_time_unix_millis(img))
