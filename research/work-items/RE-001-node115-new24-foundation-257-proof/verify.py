@@ -42,7 +42,7 @@ def decode(body, va):
 
 
 def rip(i):
-    assert i.operands[-1].mem.base == cs.x86.X86_REG_RIP
+    assert i.operands and i.operands[-1].mem.base == cs.x86.X86_REG_RIP
     return i.address + i.size + i.disp
 
 
