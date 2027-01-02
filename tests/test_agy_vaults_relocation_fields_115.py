@@ -20,7 +20,7 @@ from replaced_rows import ReplacedRows  # noqa: E402
 
 class VaultsRelocationFieldsTest(unittest.TestCase):
     def test_manifest_sha256(self) -> None:
-        lines = [l.strip() for l in (PKT / "MANIFEST.sha256").read_text().splitlines() if l.strip()]
+        lines = [l.strip() for l in (PKT / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines() if l.strip()]
         self.assertGreaterEqual(len(lines), 6)
         for line in lines:
             expected, fname = line.split("  ", 1)
@@ -39,14 +39,14 @@ class VaultsRelocationFieldsTest(unittest.TestCase):
         self.assertIn("SELF-TEST PASS: 83 windows (137728/137728 B raw-equal, 2425 relocations audited, 8/8 controls rejected)", r.stdout)
 
     def test_promoted_windows_registered_raw_equal_with_prior_candidate(self) -> None:
-        doc = json.loads((PKT / "records.json").read_text())
+        doc = json.loads((PKT / "records.json").read_text(encoding='utf-8'))
         recs = doc["records"]
         self.assertEqual(len(recs), 83)
         by_shard = {}
         for r in recs:
             by_shard.setdefault(r["shard"], {})[r["id"]] = r
 
-        chain = ReplacedRows(ROOT, json.loads((ROOT / "research/byte-windows.json").read_text()))
+        chain = ReplacedRows(ROOT, json.loads((ROOT / "research/byte-windows.json").read_text(encoding='utf-8')))
         # Restore just the moves out of vaults. Rolling back the entire
         # ledger also undoes five assignments made before this packet.
         ids = {r["id"] for r in recs}
@@ -58,7 +58,7 @@ class VaultsRelocationFieldsTest(unittest.TestCase):
                     moves[row["window_id"]] = [row]
         self.assertEqual(len(moves), 13)  # 3 action/bridge, 3 exchange, 7 library
         for shard_rel, wanted in by_shard.items():
-            data = json.loads((ROOT / shard_rel).read_text())
+            data = json.loads((ROOT / shard_rel).read_text(encoding='utf-8'))
             ws = data["windows"] if isinstance(data, dict) else data
             found = {w["id"]: w for w in _restore(ws, moves) if w.get("id") in wanted}
             self.assertEqual(set(found), set(wanted), shard_rel)
@@ -77,9 +77,9 @@ class VaultsRelocationFieldsTest(unittest.TestCase):
 
     def test_byte_progress_load_coverage_subset(self) -> None:
         import tempfile
-        doc = json.loads((PKT / "records.json").read_text())
+        doc = json.loads((PKT / "records.json").read_text(encoding='utf-8'))
         wanted = {r["id"]: r for r in doc["records"]}
-        idx = json.loads((ROOT / "research/byte-windows.json").read_text())
+        idx = json.loads((ROOT / "research/byte-windows.json").read_text(encoding='utf-8'))
         ev = idx.get("evidence_sha256", {})
         placed_rel = "research/work-items/RE-001-node115-agy-vaults-relocation-fields/placed.bin"
         recs_rel = "research/work-items/RE-001-node115-agy-vaults-relocation-fields/records.json"
@@ -91,7 +91,7 @@ class VaultsRelocationFieldsTest(unittest.TestCase):
                 subset_wins.append(w)
         for s in idx.get("shards", []):
             sp = s["path"] if isinstance(s, dict) else s
-            sd = json.loads((ROOT / sp).read_text())
+            sd = json.loads((ROOT / sp).read_text(encoding='utf-8'))
             for w in sd.get("windows", []):
                 if w.get("id") in wanted:
                     subset_wins.append(w)
@@ -104,11 +104,11 @@ class VaultsRelocationFieldsTest(unittest.TestCase):
             "evidence_sha256": {placed_rel: ev[placed_rel], recs_rel: ev[recs_rel], **{p: ev[p] for p in later}},
             "windows": subset_wins,
         }
-        components = json.loads((ROOT / "research/components.json").read_text())["components"]
+        components = json.loads((ROOT / "research/components.json").read_text(encoding='utf-8'))["components"]
         (ROOT / "work").mkdir(exist_ok=True)
         with tempfile.TemporaryDirectory(dir=ROOT / "work") as td:
             rp = Path(td) / "subset.json"
-            rp.write_text(json.dumps(staged))
+            rp.write_text(json.dumps(staged), encoding='utf-8')
             cov = byte_progress.load_coverage(ROOT, rp.relative_to(ROOT), components)
         hits = cov["windows"]
         self.assertEqual(len(hits), 83)
