@@ -38,7 +38,7 @@ class PacketCellLayoutsX4X5StaticTest(unittest.TestCase):
     def test_regeneration_matches_packet(self):
         packet = PACKET / 'records.json'
         self.assertTrue(packet.is_file())
-        self.assertEqual(packet.read_text(), canonical(self.payload))
+        self.assertEqual(packet.read_text(encoding='utf-8'), canonical(self.payload))
 
     def test_manifest_matches_packet_files(self):
         lines = []
@@ -46,7 +46,7 @@ class PacketCellLayoutsX4X5StaticTest(unittest.TestCase):
             if path.is_file() and path.name != 'MANIFEST.sha256':
                 digest = hashlib.sha256(path.read_bytes()).hexdigest()
                 lines.append(f'{digest}  {path.name}\n')
-        self.assertEqual((PACKET / 'MANIFEST.sha256').read_text(),
+        self.assertEqual((PACKET / 'MANIFEST.sha256').read_text(encoding='utf-8'),
                          ''.join(lines))
 
     def test_owners_are_pinned(self):
