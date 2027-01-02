@@ -178,6 +178,8 @@ def region_checks(node, rows: list, descents: list) -> None:
 
 
 def scan(node, limit: int = 600) -> dict:
+    if isinstance(limit, bool) or limit < 0:
+        raise ValueError("scan limit must be non-negative")
     groups = collections.defaultdict(list)
     for s, f in node.frames.items():
         if f['end'] - s <= limit and not f.get('lsda'):
