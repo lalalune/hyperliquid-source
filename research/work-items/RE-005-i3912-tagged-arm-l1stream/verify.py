@@ -63,6 +63,8 @@ def check_caller_literals(node: bytes, sec: dict, spec: dict) -> list[dict]:
     rshift = sec[".rodata"]["offset"] - sec[".rodata"]["address"]
     out = []
     for lea_va, n, want in spec["caller_literals"]:
+        if n != len(want) or n <= 0:
+            raise ValueError('caller literal length %r does not match expected %r' % (n, want))
         ins = node[lea_va + tshift : lea_va + tshift + 7]
         assert ins[:3] == bytes([0x48, 0x8D, 0x05]), f"{hex(lea_va)} is not lea rax,[rip+disp32]"
         dest = lea_va + 7 + struct.unpack_from("<i", ins, 3)[0]
