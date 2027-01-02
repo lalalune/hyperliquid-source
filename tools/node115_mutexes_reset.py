@@ -128,9 +128,9 @@ def collect_claimed(root):
                 walk(v, out, skip)
 
     files = set()
-    for f in glob.glob(os.path.join(
+    for f in sorted(glob.glob(os.path.join(
             root, "research", "work-items", "**", "records.json"),
-            recursive=True):
+            recursive=True)):
         if os.path.realpath(f).startswith(os.path.realpath(PACKET)):
             continue
         files.add(os.path.realpath(f))
