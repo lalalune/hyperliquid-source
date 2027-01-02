@@ -14,7 +14,7 @@ frames.update({r['start']:r for r in eh_frame_records(img.data)[1]
 
 def build():
     path=Path('work/paired/url/release/deps').resolve()
-    lib,=path.glob('liburl-*.rlib')
+    lib,=sorted(path.glob('liburl-*.rlib'))
     with tempfile.TemporaryDirectory(dir='work') as tmp:
         subprocess.run(['rustc','+1.95.0','--edition=2021','-Copt-level=3','-Coverflow-checks=yes',
            '-Clto=thin','-Csave-temps','-Ccodegen-units=16','--extern','url='+str(lib),
