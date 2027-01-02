@@ -31,6 +31,7 @@ class Overlay:
 
     def get(self, address, size):
         result = bytearray(self.image.get(address, size))
+        require(len(result) == size, 'short overlay read')
         for i, value in enumerate(self.replacement):
             relative = self.address + i - address
             if 0 <= relative < size:
