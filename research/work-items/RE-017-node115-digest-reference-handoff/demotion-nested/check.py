@@ -20,7 +20,7 @@ def build(source, opt):
         subprocess.run(['rustc','--crate-type=staticlib','--emit=obj',f'-Copt-level={opt}',
                         '-Clto=thin','-Coverflow-checks=yes','-Csave-temps','layout.rs'],
                        cwd=root, check=True)
-        obj, = root.glob('*layout*-cgu.*.rcgu.o')
+        obj, = sorted(root.glob('*layout*-cgu.*.rcgu.o'))
         symbols = run('nm','-S',obj).splitlines()
         relocs = run('readelf','-Wr',obj)
         def section(name):
