@@ -25,15 +25,15 @@ def allocator(out):
                     '--manifest-path', risk/'Cargo.toml', '-p', 'tikv-jemallocator',
                     '--lib', '-j2', '--target-dir', out], check=True)
     for name in ['tikv-jemallocator', 'tikv-jemalloc-sys']:
-        fp, = (out/'release/.fingerprint').glob(name+'-*/lib-'+name.replace('-', '_')+'.json')
+        fp, = sorted((out/'release/.fingerprint').glob(name+'-*/lib-'+name.replace('-', '_')+'.json'))
         print(name, json.loads(fp.read_text())['features'])
     return out/'release/deps'
 
 
 def link(tmp, dest, jem):
     deps = tmp/'workspace/target/release/deps'
-    lib, = deps.glob('libtokio-*.rlib')
-    alloc, = jem.glob('libtikv_jemallocator-*.rlib')
+    lib, = sorted(deps.glob('libtokio-*.rlib'))
+    alloc, = sorted(jem.glob('libtikv_jemallocator-*.rlib'))
     subprocess.run(['rustc', '--edition=2021', '-O', '-Coverflow-checks=yes', '-Clto=thin',
                     '-Csave-temps', '-Ccodegen-units=16', '-L', f'dependency={deps}',
                     '-L', f'dependency={jem}', '--extern', f'tokio={lib}', '--extern',
