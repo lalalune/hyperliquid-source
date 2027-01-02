@@ -5,7 +5,7 @@ from pathlib import Path
 
 folder = Path(__file__).resolve().parent
 expected = {'README.md', 'records.json', 'verify.py', 'MANIFEST.sha256'}
-if {p.name for p in folder.iterdir()} != expected:
+if {p.name for p in sorted(folder.iterdir())} != expected:
     raise SystemExit('packet whitelist mismatch')
 lines = (folder/'MANIFEST.sha256').read_text().splitlines()
 expected_files = ('README.md', 'records.json', 'verify.py')
