@@ -75,7 +75,7 @@ def build():
             (h / 'mylib/src/lib.rs').write_text(library(label))
             env = dict(os.environ, JEMALLOC_OVERRIDE=override, CARGO_TARGET_DIR=str(h / 'target'))
             subprocess.run(CMD, cwd=h, check=True, env=env)
-            objs = (h / 'target/release/deps').glob('mybin-*.mybin.*.rcgu.o')
+            objs = sorted((h / 'target/release/deps').glob('mybin-*.mybin.*.rcgu.o'))
             obj, = (o for o in objs if old.symbols(o, '8call_mut17h'))
             assert len(old.symbols(obj, '12position_row17h')) == 1
             raw = obj.read_bytes()
