@@ -15,7 +15,7 @@ PRIMARY = {0x25120E0, 0x25125D0, 0x25B9E40, 0x2762A10, 0x27634A0, 0x2762E40, 0x2
 class OrderTypeTrigger115(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.doc = json.loads((PACKET / "comparison.json").read_text())
+        cls.doc = json.loads((PACKET / "comparison.json").read_text(encoding='utf-8'))
         cls.source = (PACKET / "bodies.bin").read_bytes()
         cls.live = {r["start"]: r for r in cls.doc["records"] if not r["control"]}
 
