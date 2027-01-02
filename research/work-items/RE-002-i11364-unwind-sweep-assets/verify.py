@@ -61,7 +61,7 @@ def upstream_owners(owners):
     Exact-copy windows name their source window in the label; they take that window's packet.
     """
     out = dict(owners)
-    copy = re.compile(r'(?:copy of|body as) node115-[A-Za-z0-9_-]+? [(]0x([0-9a-f]+)[)]')
+    copy = re.compile(r'(?:copy of|body as) node115-[A-Za-z0-9_-]+? [(]0x([0-9a-fA-F]+)[)]')
     for w in byte_progress.load_registry(ROOT)['windows']:
         if w.get('component') != 'assets' or 'exact-copy-registration' not in w.get('source', {}).get('path', ''):
             continue
