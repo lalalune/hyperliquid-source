@@ -37,7 +37,9 @@ def controls(T, N, blob, addresses, good):
     def lost(nodes, b):
         return base - len(rows(T, nodes, b, addresses))
 
-    f = next(i for i, d in enumerate(N) if d["code"] and d["offset"] == good[0]["source_offset"])
+    f = next((i for i, d in enumerate(N) if d["code"] and d["offset"] == good[0]["source_offset"]), None)
+    if f is None:
+        raise ValueError("no code node at the first record source_offset")
     b = bytearray(blob)
     b[N[f]["offset"]] ^= 1
     res.append(("one code byte changed", lost(N, bytes(b))))
