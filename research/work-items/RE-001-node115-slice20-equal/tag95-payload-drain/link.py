@@ -110,7 +110,7 @@ for (sec,label,raw),va,end,dep in [(tree,drain,0x51dcf7a,'rust-alloc'),(glue,dro
         va=hex(va),placement=hex(base),target_size=len(target),size=len(raw),section=sec,offset=0,compiler_hex=raw.hex(),sources=sources,
         source_sha256=sha(raw),target_body_sha256=sha(target),placed_sha256=sha(linked),
         raw_equal=raw==target,raw_differences=diff(raw),placed_differences=diff(linked),
-        relocations=places,masks=[])))
+        relocations=places,masks=[]), sort_keys=True))
     if len(raw)==len(target): print(hex(va),'raw',len(raw)-len(diff(raw)),'placed',len(raw)-len(diff(linked)),len(raw))
     for off,_,_,addr in places:
         changed = linked.copy()
@@ -137,7 +137,7 @@ for (sec,label,raw),va,end,dep in [(tree,drain,0x51dcf7a,'rust-alloc'),(glue,dro
                 assert actual[0]==expected[0]==0x51dcf63 and actual[1]==expected[1] and actual[5:]==expected[5:],(actual,expected)
                 failures.append((case[:2],expected,actual))
             outputs.append(actual)
-        print("state differences",len(failures),json.dumps(failures))
+        print("state differences",len(failures),json.dumps(failures, sort_keys=True))
         assert bool(failures)==(len(raw)==922)
         assert len(failures)==(11 if len(raw)==922 else 0)
         for label,body,visited in [('target',original,target_seen),('compiler',code,source_seen)]:
@@ -159,7 +159,7 @@ for (sec,label,raw),va,end,dep in [(tree,drain,0x51dcf7a,'rust-alloc'),(glue,dro
                 divergent.append(idx)
         assert len(divergent)==11
         print('detected node-store displacement change',divergent)
-        print('results',len(outputs),sha(json.dumps(outputs).encode()),'errors',
+        print('results',len(outputs),sha(json.dumps(outputs, sort_keys=True).encode()),'errors',
               sum(bool(o[0]) for o in outputs),'releases',sum(len(o)-13 for o in outputs)//3,
               'visited',len(source_seen),len(code),len(target_seen),len(original))
         for ins in code.values():
