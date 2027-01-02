@@ -43,7 +43,10 @@ def keyed(items, column):
 
 
 def extents(packet):
-    return {int(r["start_va"], 16): int(r["end_va"], 16) for r in rows(packet)}
+    data = rows(packet)
+    result = {int(r["start_va"], 16): int(r["end_va"], 16) for r in data}
+    require(len(result) == len(data), "duplicate extent start")
+    return result
 
 
 def verify_locations(image, old, patch=None):
