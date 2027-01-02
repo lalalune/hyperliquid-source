@@ -46,7 +46,7 @@ def generate(base, directory, image):
         return prior["read_va"](image, v, size)
 
     def unit(root, pattern):
-        path, = root.glob(pattern)
+        path, = sorted(root.glob(pattern))
         return prior["NAME"]["Object"](path.read_bytes())
 
     pattern = "json_slice_probe-*.json_slice_probe.*-cgu."
