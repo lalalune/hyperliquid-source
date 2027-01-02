@@ -14,7 +14,7 @@ class ActionWireDirectDecoders115Test(unittest.TestCase):
         mf = PKT / "MANIFEST.sha256"
         self.assertTrue(mf.is_file())
         checked = 0
-        for line in mf.read_text().splitlines():
+        for line in mf.read_text(encoding='utf-8').splitlines():
             if not line.strip():
                 continue
             digest, rel = line.split(None, 1)
@@ -23,7 +23,7 @@ class ActionWireDirectDecoders115Test(unittest.TestCase):
             self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), digest, rel)
             checked += 1
         self.assertGreaterEqual(checked, 9)
-        lock = (PKT / "harness/Cargo.lock").read_text()
+        lock = (PKT / "harness/Cargo.lock").read_text(encoding='utf-8')
         self.assertNotIn("registry+https://", lock)
 
     def test_replay_rule_h_and_registration(self) -> None:
@@ -37,7 +37,7 @@ class ActionWireDirectDecoders115Test(unittest.TestCase):
         self.assertIn("PASS: 82 Rule-H-strict #115 FDEs (54,702 B", proc.stdout)
         # 0x485a190 has moved to the assets shard (RE-004-i3912-perp-asset-rows-drop).
         rows = [w for name in ("fp-action-wire", "fp-assets")
-                for w in json.loads((ROOT / f"research/byte-windows/{name}.json").read_text())["windows"]]
+                for w in json.loads((ROOT / f"research/byte-windows/{name}.json").read_text(encoding='utf-8'))["windows"]]
         def _is_ours(w: dict) -> bool:
             cur = w
             while isinstance(cur, dict):
