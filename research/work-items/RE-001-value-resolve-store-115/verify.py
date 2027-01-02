@@ -67,6 +67,8 @@ def check_fde(data, window):
     _, records = eh_frame_records(data, secs)
     fde, = (r for r in records if r["start"] == 0x5F09E90)
     offset = fde["fde"] - frame["address"]
+    if offset < 0 or fde["cie"] < frame["address"]:
+        raise ValueError("FDE or CIE located before .eh_frame")
     length, = struct.unpack_from("<I", data, frame["offset"] + offset)
     if (window["fde_offset"] != hex(offset) or window["fde_length"] != hex(length)
             or int(window["cie_offset"], 0) != fde["cie"] - frame["address"]):
