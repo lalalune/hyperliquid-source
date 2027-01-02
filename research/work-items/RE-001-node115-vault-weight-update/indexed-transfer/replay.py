@@ -10,9 +10,12 @@ child = runpy.run_path(str(here.parent/'child-parameters/replay.py'))
 base = child['base']
 rows = base['window'](0x44ae810,0x44af2e1,0x44aed88,0x44aee51)
 base['window'](0x44ae810,0x44af2e1,0x44af13c,0x44af19c)
-assert base['rel'][0x64e7170][:2]==(8,0x447db40)
-assert rows[0x44aeddd]==('call','0x4472ea0')
-assert rows[0x44aee44]==('mov','rcx, r12')
+if not (base['rel'][0x64e7170][:2]==(8,0x447db40)):
+    raise AssertionError()
+if not (rows[0x44aeddd]==('call','0x4472ea0')):
+    raise AssertionError()
+if not (rows[0x44aee44]==('mov','rcx, r12')):
+    raise AssertionError()
 groups = child['groups']
 stops = ('bounds3','division','unwrap')
 for k,g in groups.items():
@@ -50,7 +53,8 @@ def attach(vm,layout,c,calls):
         def apply(cpu):
             events.append(label+str(m.i64(cpu.load(pos,8)))+':')
             original(cpu)
-            assert calls[-1][2:] == (user if label=='D' else keys[0],delta)
+            if not (calls[-1][2:] == (user if label=='D' else keys[0],delta)):
+                raise AssertionError()
             cpu.store(pos,8,replacement&mask)
         vm.stubs[slot]=apply
     movement(lay.targets['debit'],'D',debit)
@@ -58,7 +62,8 @@ def attach(vm,layout,c,calls):
     def overflow(cpu):
         site = cpu.regs[6]
         if not any(e.startswith('D') for e in events):
-            assert site==lay.ovf['vault-sum']
+            if not (site==lay.ovf['vault-sum']):
+                raise AssertionError()
             events.append('C')
         else:
             events.append({lay.ovf[k]:v for k,v in [('balance-sub','B'),('balance-add','A'),
@@ -67,7 +72,8 @@ def attach(vm,layout,c,calls):
     original = vm.stubs[m.CALLEES['settle']]
     def settle(cpu):
         original(cpu)
-        assert calls[-1][1:4]==('vault',user,delta)
+        if not (calls[-1][1:4]==('vault',user,delta)):
+            raise AssertionError()
         initial = m.i64(calls[-1][4])
         if add(initial,delta)[1]:
             events.append('W')
@@ -110,7 +116,8 @@ for i in range(1024):
     with patch.object(m,'value_of',value),patch.object(m,'install_stubs',attach):
         try:
             got,_,_ = m.run_case(machine,lay,c)
-            assert got['regs_ok'] and not got['panic'] and got['calls'][-1][0]=='settle'
+            if not (got['regs_ok'] and not got['panic'] and got['calls'][-1][0]=='settle'):
+                raise AssertionError()
             out = str(m.u(got['regions']['out'],8,8))
             stage = 'return'
         except Stopped as e:
@@ -120,7 +127,8 @@ for i in range(1024):
     for key in (leader,user):
         data = b''.join(machine.load(where[key]+off,8).to_bytes(8,'little') for off in range(0,48,8))
         if stage!='return':
-            assert data==entries[key]
+            if not (data==entries[key]):
+                raise AssertionError()
         result.append(data.hex())
     expected.append(' '.join(result))
     group = stage, out if stage!='return' else 'ok'
@@ -128,7 +136,8 @@ for i in range(1024):
         print(i,group,expected[-1])
     counts[group]+=1
 print(sorted(counts.items()))
-assert len(counts)==7
+if not (len(counts)==7):
+    raise AssertionError()
 build = child['build']
 for level in (0,3):
     build(here/'probe.rs',inputs,expected,level)
