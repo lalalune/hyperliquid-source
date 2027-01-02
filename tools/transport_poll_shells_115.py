@@ -1368,7 +1368,7 @@ def emit(out, result):
                        negative_detected=sum(1 for c in controls if c[2])),
                   f, indent=1, sort_keys=True)
         f.write('\n')
-    names = sorted(p.name for p in out.iterdir()
+    names = sorted(p.name for p in sorted(out.iterdir())
                    if p.is_file() and p.name not in ('MANIFEST.sha256', 'README.md'))
     return names
 
