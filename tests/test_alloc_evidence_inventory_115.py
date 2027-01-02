@@ -21,7 +21,7 @@ class AllocEvidenceInventory(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.data = (ROOT / "artifacts/node/115/hl-node").read_bytes()
-        cls.snapshot = json.loads((PACKET / "snapshot.json").read_text())
+        cls.snapshot = json.loads((PACKET / "snapshot.json").read_text(encoding='utf-8'))
 
     def test_location_census_is_a_property_of_the_target(self):
         locs = inventory.locations(self.data, inventory.sections(self.data))
@@ -62,7 +62,7 @@ class AllocEvidenceInventory(unittest.TestCase):
                 self.assertGreater(int(r["direct_callers"]), 0)
 
     def test_log_holds_the_snapshot(self):
-        log = (PACKET / "offline.log").read_text()
+        log = (PACKET / "offline.log").read_text(encoding='utf-8')
         start = log.index("{")
         end = log.index("\n}\n", start) + 2
         self.assertEqual(json.loads(log[start:end]), self.snapshot)
