@@ -60,6 +60,8 @@ def load_text():
     m = re.search(r"\.text\s+PROGBITS\s+([0-9a-f]+)\s+([0-9a-f]+)\s+([0-9a-f]+)",
                   out)
     va, off, size = (int(m.group(i), 16) for i in (1, 2, 3))
+    if size == 0:
+        raise RuntimeError("zero-size .text section in readelf output")
     data = open(BIN, "rb").read()
     return va, off, data[off:off + size]
 
