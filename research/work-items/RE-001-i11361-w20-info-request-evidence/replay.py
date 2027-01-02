@@ -109,13 +109,15 @@ def serializer(node, index):
             raise AssertionError(('unexpected serializer pre-call jump',index))
     else:
         raise AssertionError(('no wrapper',index))
-    assert wrapper in node.fdes
+    if not (wrapper in node.fdes):
+        raise AssertionError()
     calls=[]
     for i in md.disasm(node.read(wrapper,node.size(wrapper)),wrapper):
         if i.mnemonic=='call' and i.operands[0].type == X86_OP_IMM:
             target=i.operands[0].imm
             if 0x2ea0000 <= target < 0x2f30000 and target not in (0x2ef3770,0x2ee9e50,0x2f043f0,0x2f00c30):
-                assert target in node.fdes
+                if not (target in node.fdes):
+                    raise AssertionError()
                 calls.append({'call':insn_record(i),'target':hex(target),'fde_end':hex(node.fdes[target]),'sha256':hashlib.sha256(node.read(target,node.size(target))).hexdigest()})
     return {'index':index,'table_slot':hex(table+4*index),'table_bytes':node.read(table+4*index,4).hex(),'entry':hex(entry),'payload_loads_and_wrapper_call':prefix,'wrapper':hex(wrapper),'wrapper_end':hex(node.fdes[wrapper]),'wrapper_sha256':hashlib.sha256(node.read(wrapper,node.size(wrapper))).hexdigest(),'inner_direct_calls':calls,'literal_arguments':[x for target in sorted(set(int(c['target'],16) for c in calls)-{0x2f02850}) for x in field_literals(node,target)],'wire_layout':'partial: serializer entry and payload loads proven; full JSON field/value layout not proven by this packet'}
 
@@ -134,35 +136,41 @@ def derive(reference):
     node=q.Node()
     inputs=dmod.extract(ROOT/'artifacts/node/115/hl-node')
     dispatch=dmod.analyse(inputs)
-    assert dispatch==json.loads((ROOT/INPUTS[2]).read_text())
+    if not (dispatch==json.loads((ROOT/INPUTS[2]).read_text())):
+        raise AssertionError()
     query=q.derive(node,lambda _:None)
     prior=json.loads((ROOT/INPUTS[3]).read_text())
     def without_owner(x):
         if isinstance(x,dict):return {k:without_owner(v) for k,v in x.items() if k!='owner'}
         if isinstance(x,list):return [without_owner(v) for v in x]
         return x
-    assert without_owner(query)==without_owner(prior)
+    if not (without_owner(query)==without_owner(prior)):
+        raise AssertionError()
     names=q.request_names()
     # Authenticate the 55 names against relocated pointer/length pairs in the ELF.
     for n,name in enumerate(names):
         slot=0x643a9e0+16*n
         ptr=node.slots.get(slot,struct.unpack('<Q',node.read(slot,8))[0])
         length=struct.unpack('<Q',node.read(slot+8,8))[0]
-        assert node.read(ptr,length).decode()==name
+        if not (node.read(ptr,length).decode()==name):
+            raise AssertionError()
     bindings=[]
     for path in INPUTS:
         data=subprocess.check_output(['git','show',f'{reference}:{path}'],cwd=ROOT)
         if path!='src/hl-node/src/http_server.rs':
-            assert data==(ROOT/path).read_bytes(),f'local dependency differs from reference: {path}'
+            if not (data==(ROOT/path).read_bytes()):
+                raise AssertionError(f'local dependency differs from reference: {path}')
         bindings.append({'path':path,'sha256':hashlib.sha256(data).hexdigest()})
     http=subprocess.check_output(['git','show',f'{reference}:src/hl-node/src/http_server.rs'],cwd=ROOT).decode()
     body=http.split('fn handle_info_request(',1)[1].split('\nfn handle_evm_rpc',1)[0]
     pairs=re.findall(r'Self::(\w+) => "(\w+)",',(ROOT/INPUTS[4]).read_text().split('as_wire_name')[1].split('discriminant')[0])
     rust=dict((wire,variant) for variant,wire in pairs)
     mentioned=set(re.findall(r'InfoRequest::(\w+)',body))
-    assert 'eng.delegator_summary(user).write_json' in body
+    if not ('eng.delegator_summary(user).write_json' in body):
+        raise AssertionError()
     placeholders=set()
-    assert not any('InfoRequest::'+name in body for name in ('WebData2','Delegations','FileSnapshot'))
+    if not (not any('InfoRequest::'+name in body for name in ('WebData2','Delegations','FileSnapshot'))):
+        raise AssertionError()
     rows=[]
     md=capstone.Cs(capstone.CS_ARCH_X86,capstone.CS_MODE_64)
     for arm,chain in zip(dispatch['arms'],query['arms']):
@@ -171,11 +179,13 @@ def derive(reference):
         paths=tag_paths(node,start)
         ordinary=[p for p in paths if 2<=p['tag']<=56]
         if name=='userFees':
-            assert not ordinary
+            if not (not ordinary):
+                raise AssertionError()
             index=21
             special='niche: poll output first word forwarded; serializer maps input tags below 2 to index 21; payload-domain validity remains unproven'
         else:
-            assert len(ordinary)==1,(name,ordinary)
+            if not (len(ordinary)==1):
+                raise AssertionError((name,ordinary))
             index=ordinary[0]['tag']-2
             special=None
         layout=serializer(node,index)
@@ -208,9 +218,12 @@ def derive(reference):
         else:status='200 local-state branch; not synchronized-state equivalence'
         condition={'clearinghouseState':'requires nonempty perps markets; otherwise 500; helper may refuse','openOrders':'helper may refuse','frontendOpenOrders':'helper may refuse','spotClearinghouseState':'helper may refuse','fileSnapshot':'localhost access gate applies'}.get(name,'normal request/access gates apply')
         rows.append({'arm':n,'request':name,'handler':{'dispatcher_entry':arm['entry'],'resume_entry':hex(start),'outer_poll':chain.get('outer_poll'),'embedded_poll':dispatch['drop_states'][arm['states'][0]]['resume_call'] if arm['states'] and not arm['vtables'] else None,'timed_closures':closures},'response_tag_paths':paths,'special_case':special,'reply_layout':layout,'state_reads':{'status':state,'readers':readers,'pointer_load_windows':state_windows},'integration':{'status':status,'condition':condition,'source_lines':lines}})
-    assert len(rows)==55 and len(set(r['request'] for r in rows))==55
-    assert sum(r['integration']['status']=='500 unsupported' for r in rows)==44
-    assert sum(r['integration']['status']=='200 placeholder' for r in rows)==0
+    if not (len(rows)==55 and len(set(r['request'] for r in rows))==55):
+        raise AssertionError()
+    if not (sum(r['integration']['status']=='500 unsupported' for r in rows)==44):
+        raise AssertionError()
+    if not (sum(r['integration']['status']=='200 placeholder' for r in rows)==0):
+        raise AssertionError()
     # Raw compact cross-cutting proof: serializer niche and common output store,
     # userFees forwarding, and synchronous outcomeMeta/maxMarketOrderNtls arms.
     ranges=[(0x2f00c3c,0x2f00c62),(0x2975bf2,0x2975c13),(0x29742ca,0x29742ef),(0x2975242,0x2975271),(0x2975da0,0x2975dcd),(0x2976327,0x29763fa),(0x2b7c783,0x2b7c7c4)]
@@ -243,7 +256,8 @@ def main():
         (HERE/'table.md').write_text(table)
     else:
         require_equal(json.loads(path.read_text()),doc)
-        assert (HERE/'table.md').read_text()==table,'table differs'
+        if not ((HERE/'table.md').read_text()==table):
+            raise AssertionError('table differs')
     # Controls exercise the full deterministic comparator, not target behavior.
     controls=[]
     mutations=[('swapped request',lambda d:d['rows'][0].__setitem__('request','webData2')),('wrong response index',lambda d:d['rows'][36]['reply_layout'].__setitem__('index',36)),('invented state reader',lambda d:d['rows'][13]['state_reads']['readers'].append({'va':'0x1'})),('stale integration',lambda d:d['rows'][27]['integration'].__setitem__('status','200 placeholder')),('removed request',lambda d:d['rows'].pop())]
@@ -263,7 +277,8 @@ def main():
         return bytes(data)
     node.read=altered
     mutated=tag_paths(node,0x2973fb9)
-    assert mutated!=doc['rows'][1]['response_tag_paths'],'accepted binary tag corruption'
+    if not (mutated!=doc['rows'][1]['response_tag_paths']):
+        raise AssertionError('accepted binary tag corruption')
     controls.append('changed binary response-tag immediate')
     print(json.dumps({'counts':doc['counts'],'controls_rejected':controls,'result':'PASS'},indent=2))
 
