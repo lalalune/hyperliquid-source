@@ -88,7 +88,10 @@ def parse_elf_sections(data: bytes) -> dict[str, tuple[int, int, int]]:
             "<IIQQQQ", data, b
         )
         end = data.index(b"\x00", shstr_off + sh_name)
-        secs[data[shstr_off + sh_name : end].decode()] = (sh_addr, sh_offset, sh_size)
+        name = data[shstr_off + sh_name : end].decode()
+        if name in secs:
+            raise ValueError(f"duplicate section {name!r}")
+        secs[name] = (sh_addr, sh_offset, sh_size)
     return secs
 
 
