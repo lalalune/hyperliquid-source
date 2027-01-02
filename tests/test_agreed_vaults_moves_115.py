@@ -35,7 +35,7 @@ class AgreedVaultsMoves115(unittest.TestCase):
         last = {r['window_id']: r for r in table('moved-windows.tsv')}
         seen = {}
         for shard in SHARDS:
-            for w in json.loads((ROOT / f'research/byte-windows/{shard}.json').read_text())['windows']:
+            for w in json.loads((ROOT / f'research/byte-windows/{shard}.json').read_text(encoding='utf-8'))['windows']:
                 if w['id'] in self.rows:
                     seen[w['id']] = w
         for ident, w in seen.items():  # a later packet may take a function over under its own id, or move it with its own row
