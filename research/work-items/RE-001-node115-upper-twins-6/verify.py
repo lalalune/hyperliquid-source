@@ -18,21 +18,29 @@ import struct  # noqa: E402
 
 doc = json.loads((HERE / "comparison.json").read_text())
 blob = (HERE / "bodies.bin").read_bytes()
-assert doc["target_sha256"] == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+if not (doc["target_sha256"] == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"):
+    raise AssertionError()
 by_len = dict()
 for r in doc["records"]:
     S = blob[r["source_offset"]:r["source_offset"] + r["source_length"]]
     T = text(r["start"], r["end"])
-    assert sha(S) == r["source_body_sha256"] and sha(T) == r["target_body_sha256"]
-    assert sib_source(r["sibling_source"], r["source_length"]) == S
+    if not (sha(S) == r["source_body_sha256"] and sha(T) == r["target_body_sha256"]):
+        raise AssertionError()
+    if not (sib_source(r["sibling_source"], r["source_length"]) == S):
+        raise AssertionError()
     c = compare(S, T, r["relocations"])
-    assert c["relocation_qualified"] and c["bytes"] == r["bytes"]
-    assert r["start"] >= 0x1419300 + 0x4fd7700 // 2, "outside upper half"
+    if not (c["relocation_qualified"] and c["bytes"] == r["bytes"]):
+        raise AssertionError()
+    if not (r["start"] >= 0x1419300 + 0x4fd7700 // 2):
+        raise AssertionError("outside upper half")
     for site, fde, kind in r["code_edges"]:
-        assert edge_ok(site, kind, r["start"])
+        if not (edge_ok(site, kind, r["start"])):
+            raise AssertionError()
     for slot in r["data_slots"]:
-        assert struct.unpack_from("<Q", BIN, slot - DATA_DELTA)[0] in (0, r["start"])
-    assert r["code_edges"] or r["data_slots"]
+        if not (struct.unpack_from("<Q", BIN, slot - DATA_DELTA)[0] in (0, r["start"])):
+            raise AssertionError()
+    if not (r["code_edges"] or r["data_slots"]):
+        raise AssertionError()
     by_len.setdefault(r["source_length"], []).append((r, S, T))
 fails = tried = 0
 for group in by_len.values():
@@ -44,7 +52,8 @@ for group in by_len.values():
         other = next((x for x in group if x[1] != S), None)
         if other:
             tried += 1; fails += not compare(other[1], T, r["relocations"])["relocation_qualified"]
-assert fails == tried, (fails, tried)
+if not (fails == tried):
+    raise AssertionError((fails, tried))
 same = sum(a == b for r in doc["records"] for _, a, b in r["site_values"])
 sites = sum(len(r["site_values"]) for r in doc["records"])
 print("records", len(doc["records"]), "bytes", sum(r["bytes"] for r in doc["records"]),
