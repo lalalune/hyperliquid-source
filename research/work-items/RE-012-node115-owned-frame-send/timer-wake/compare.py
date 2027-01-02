@@ -58,7 +58,7 @@ def sha(b):
 if len(sys.argv)>1:
     outputs=[]
     for directory in sys.argv[1:]:
-        obj,=Path(directory).glob('release/deps/node115_owned_frame_send-*.o')
+        obj,=sorted(Path(directory).glob('release/deps/node115_owned_frame_send-*.o'))
         section,=[s.split()[1] for s in subprocess.check_output(['objdump','-h',obj],text=True).splitlines()
                   if '.text.' in s and 'process_timers' in s]
         raw=subprocess.check_output(['objcopy','-O','binary','--only-section='+section,obj,'/dev/stdout'])
