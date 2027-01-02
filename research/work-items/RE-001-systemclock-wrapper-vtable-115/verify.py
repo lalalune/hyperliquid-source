@@ -203,6 +203,7 @@ def parse_instructions(text):
         # Wrapped long instruction: address + bytes, no mnemonic tab.
         m2 = CONT_RE.match(line)
         if m2 and last is not None:
+            assert int(m2.group(1), 16) == last + len(out[last]) // 2, m2.group(1)
             out[last] += m2.group(2).replace(" ", "")
     return out
 
