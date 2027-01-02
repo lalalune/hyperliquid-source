@@ -15,7 +15,7 @@ START, END = 0x5821720, 0x5821933
 
 class U64Key32DecodeFromSlice115(unittest.TestCase):
     def test_records_shape(self):
-        rec = json.loads((PACKET / 'records.json').read_text())['records'][0]
+        rec = json.loads((PACKET / 'records.json').read_text(encoding='utf-8'))['records'][0]
         self.assertEqual((rec['start'], rec['end']), (START, END))
         self.assertEqual((rec['equal_non_relocation_bytes'], rec['non_relocation_bytes']), (519, 519))
         self.assertEqual([f['target_field_destination'] for f in rec['relocations']], ['0x5821250', '0x64b0f20', '0x64df848'])
