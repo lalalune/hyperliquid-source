@@ -23,7 +23,7 @@ class SubBuilderChecks(unittest.TestCase):
         finally:
             sys.path[:] = path
         cls.node = cls.v["u"].load_target()
-        cls.doc = json.loads((PACKET / "records.json").read_text())
+        cls.doc = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))
         cls.code = (PACKET / "bodies.bin").read_bytes()
 
     def replay(self, doc, code=None):
@@ -108,7 +108,7 @@ class SubBuilderChecks(unittest.TestCase):
             module = runpy.run_path(str(PACKET / "preparation.py"))
         finally:
             sys.path[:] = path
-        return module, (PACKET / "prep.bin").read_bytes(), json.loads((PACKET / "preparation.json").read_text())
+        return module, (PACKET / "prep.bin").read_bytes(), json.loads((PACKET / "preparation.json").read_text(encoding='utf-8'))
 
     def test_preparation_extents_and_uncredited_callees(self):
         p, data, doc = self.preparation()
