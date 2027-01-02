@@ -43,6 +43,8 @@ with target.open("rb") as f:
 
 
 def check(pc, expected):
+    if isinstance(pc, bool):
+        raise ValueError("check pc must be int, not bool")
     i = code[pc]
     actual = i.mnemonic + " " + i.op_str
     print(hex(pc), i.bytes.hex(), actual)
