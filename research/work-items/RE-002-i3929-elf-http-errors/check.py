@@ -43,7 +43,7 @@ symbols = {}
 definitions = {}
 fix = defaultdict(list)
 root = Path(sys.argv[1])
-fork_obj, = root.glob("forks.fork_probe.*.o")
+fork_obj, = sorted(root.glob("forks.fork_probe.*.o"))
 for unit, path in enumerate(sorted(root.glob("probe.http-*.o")) + [fork_obj]):
     data = path.read_bytes()
     print("object", unit, sha256(data).hexdigest())
