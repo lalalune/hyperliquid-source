@@ -27,7 +27,8 @@ class Target:
     def __init__(self):
         path = ROOT / 'artifacts/node/115/hl-node'
         self.raw = path.read_bytes()
-        assert hashlib.sha256(self.raw).hexdigest() == SHA, 'wrong target'
+        if not (hashlib.sha256(self.raw).hexdigest() == SHA):
+            raise AssertionError('wrong target')
         with path.open('rb') as f:
             elf = ELFFile(f)
             self.sec = {s.name: (s['sh_addr'], s['sh_offset'], s['sh_size'], s['sh_type']) for s in elf.iter_sections()}
@@ -333,7 +334,8 @@ def write(objdir):
             pool += body
         target = t.read(a, len(body))
         result = byte_progress.compare(body, target, rows_for(fn))
-        assert result['relocation_qualified']
+        if not (result['relocation_qualified']):
+            raise AssertionError()
         windows.append({'start': a, 'end': t.fde[a], 'component': comp, 'dependency': dep,
                         'symbol': names[fn[0]][:400], 'offset': where[body],
                         'body_sha256': hashlib.sha256(body).hexdigest(),
@@ -408,24 +410,31 @@ def verify(objdir=None):
     last = 0
     for w in doc['windows']:
         a, e = w['start'], w['end']
-        assert t.fde.get(a) == e and a >= last, hex(a)
+        if not (t.fde.get(a) == e and a >= last):
+            raise AssertionError(hex(a))
         last = e
         body, target = pool[w['offset']:w['offset'] + e - a], t.read(a, e - a)
-        assert hashlib.sha256(body).hexdigest() == w['body_sha256'], hex(a)
-        assert hashlib.sha256(target).hexdigest() == w['target_body_sha256'], hex(a)
+        if not (hashlib.sha256(body).hexdigest() == w['body_sha256']):
+            raise AssertionError(hex(a))
+        if not (hashlib.sha256(target).hexdigest() == w['target_body_sha256']):
+            raise AssertionError(hex(a))
         r = byte_progress.compare(body, target, w['relocations'])
-        assert r['relocation_qualified'] and r['raw_equal_bytes'] == w['raw_equal_bytes'], hex(a)
+        if not (r['relocation_qualified'] and r['raw_equal_bytes'] == w['raw_equal_bytes']):
+            raise AssertionError(hex(a))
         masked = {x['offset'] + i for x in w['relocations'] for i in range(4)}
         i = next(i for i in range(len(body)) if i not in masked)
         flipped = body[:i] + bytes([body[i] ^ 1]) + body[i + 1:]
-        assert not byte_progress.compare(flipped, target, w['relocations'])['relocation_qualified'], hex(a)
-    assert len(doc['windows']) == doc['windows_total']
+        if not (not byte_progress.compare(flipped, target, w['relocations'])['relocation_qualified']):
+            raise AssertionError(hex(a))
+    if not (len(doc['windows']) == doc['windows_total']):
+        raise AssertionError()
     if objdir:
         fresh = candidates(t, objdir, doc['crate'], [w['start'] for w in doc['windows']])
         for w in doc['windows']:
             ok = any(hashlib.sha256(f[1]).hexdigest() == w['body_sha256'] and not operand_check(t, o, f, w['start'])[1]
                      for o, f in fresh.get(w['start'], ()))
-            assert ok, 'rebuild does not reproduce ' + hex(w['start'])
+            if not (ok):
+                raise AssertionError('rebuild does not reproduce ' + hex(w['start']))
     return doc
 
 
