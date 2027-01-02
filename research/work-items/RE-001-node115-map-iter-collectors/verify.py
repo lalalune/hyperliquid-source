@@ -36,8 +36,12 @@ def sha(b):
 
 
 def uleb(b, i):
+    if i < 0:
+        raise ValueError('uleb offset')
     v = s = 0
     while True:
+        if i >= len(b):
+            raise ValueError('uleb truncated')
         v |= (b[i] & 127) << s
         s += 7
         i += 1
