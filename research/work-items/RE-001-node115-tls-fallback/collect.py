@@ -299,7 +299,7 @@ def lsda_rows(data,start,end):
         for _ in range(4):
             v,pos=uleb(data,pos,table_end);fields.append(v)
         lo,length,lp,action=fields
-        if not length or lo<previous or start+lo+length>end or lp and not start<=start+lp<end:
+        if not length or lo<previous or start+lo+length>end or lp and not start<=start+lp<end or lp and lo<=lp<lo+length:
             raise ValueError('LSDA interval')
         previous=lo+length
         rows.append([start+lo,start+lo+length,start+lp if lp else None,action])
