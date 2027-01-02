@@ -50,6 +50,7 @@ def decode(node, index):
 
 
 def excerpt(code, start, end):
+    assert start < end, 'empty excerpt range'
     pc = start
     rows = []
     while pc < end:
