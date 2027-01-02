@@ -13,6 +13,13 @@ from pathlib import Path
 
 from elftools.elf.elffile import ELFFile
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent
 ITEMS = Path('research/work-items')
 sys.path[:0] = ['tools', str(ITEMS/'RE-001-node115-fde-component-ownership')]
@@ -137,7 +144,7 @@ def serializer(img, ends, key, addr, wave):
             target = dest(body, addr, o)
             if target != 0x466d50:
                 anchors.append(target)
-    assert all(i in mask or x == y for i, (x, y) in enumerate(zip(body, src, strict=True)))
+    assert _strict_all(i in mask or x == y for i, (x, y) in enumerate(zip(body, src, strict=True)))
     src_text = (HERE/'metrics_extra.rs').read_text().split('pub struct '+key+' {')[1].split('}')[0]
     names = re.findall(r'^    (\w+):', src_text, re.M)
     if key == 'Stats':
@@ -293,7 +300,7 @@ def main():
         metrics.write_text(original)
         ctrl, _ = build(root, 'negative', 4)
         doc['four_cgu'] = {k:ctrl[k][1].data().hex() for k in ROWS}
-        assert all(len(x) == 756 for x in doc['four_cgu'].values())
+        assert _strict_all(len(x) == 756 for x in doc['four_cgu'].values())
     # The temporary directory changes the LLVM module discriminator.
     # Resolve the exact local symbol before omitting this display suffix.
     grow = doc['helpers']['0x14cab60']
