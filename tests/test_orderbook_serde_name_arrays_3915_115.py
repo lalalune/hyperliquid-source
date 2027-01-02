@@ -14,36 +14,36 @@ import byte_progress  # noqa: E402
 
 class OrderbookSerdeNameArrays115(unittest.TestCase):
     def test_manifest(self):
-        for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
+        for line in (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines():
             digest, name = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
 
     def test_records_against_target(self):
         names.verify()
-        doc = json.loads((PACKET / "records.json").read_text())
+        doc = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))
         self.assertEqual(len(doc["records"]), 21)
         self.assertEqual(doc["probe_records"], 11)
         self.assertEqual(sum(r["count"] for r in doc["records"]), 139)
         self.assertTrue(all(r["count"] == len(r["names"]) <= r["run"] for r in doc["records"]))
 
     def test_probe_source_has_each_array(self):
-        src = (PACKET / "probe-src/src/lib.rs").read_text()
-        for r in json.loads((PACKET / "records.json").read_text())["records"]:
+        src = (PACKET / "probe-src/src/lib.rs").read_text(encoding='utf-8')
+        for r in json.loads((PACKET / "records.json").read_text(encoding='utf-8'))["records"]:
             self.assertIn("&[" + ", ".join(json.dumps(x) for x in r["names"]) + "] }", src)
 
     def test_owner_rule_snapshot(self):
         windows = {}
         for path in sorted((ROOT / "research/byte-windows").glob("*.json")):
-            for w in json.loads(path.read_text()).get("windows", []):
+            for w in json.loads(path.read_text(encoding='utf-8')).get("windows", []):
                 if w.get("target") == "node115":
                     windows.setdefault(w["id"], (w["component"], w.get("dependency")))
-        for r in json.loads((PACKET / "target.json").read_text())["records"]:
+        for r in json.loads((PACKET / "target.json").read_text(encoding='utf-8'))["records"]:
             self.assertEqual(len(r["functions"]), len(r["function_windows"]))
             for w in r["function_windows"]:
                 self.assertEqual(windows.get(w), ("orderbook", None), (r["address"], w))
 
     def test_data_windows(self):
-        components = json.loads((ROOT / "research/components.json").read_text())["components"]
+        components = json.loads((ROOT / "research/components.json").read_text(encoding='utf-8'))["components"]
         coverage = byte_progress.load_coverage(ROOT, "research/byte-windows.json", components)
         mine = [r for r in coverage["data_windows"] if r["id"].startswith("node115-ob-serde-names-")]
         self.assertEqual(len(mine), 21)
