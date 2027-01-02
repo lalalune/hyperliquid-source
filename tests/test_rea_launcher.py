@@ -22,7 +22,7 @@ class TargetSelectionTests(unittest.TestCase):
         )
 
     def test_cli_preserves_default_and_explicit_artifact_identities(self):
-        manifest = json.loads((rea.ROOT / 'provenance/artifacts.json').read_text())
+        manifest = json.loads((rea.ROOT / 'provenance/artifacts.json').read_text(encoding='utf-8'))
         for args, relative in [
             ((), 'artifacts/node/115/hl-node'),
             (('115',), 'artifacts/node/115/hl-node'),
@@ -132,10 +132,10 @@ class RuntimeSelectionTests(unittest.TestCase):
         self.assertEqual(row['provider_id'], 'ghidra')
 
     def test_project_dependency_and_runtime_pins_agree(self):
-        package = json.loads((rea.ROOT / 'package.json').read_text())
-        lock = json.loads((rea.ROOT / 'package-lock.json').read_text())
+        package = json.loads((rea.ROOT / 'package.json').read_text(encoding='utf-8'))
+        lock = json.loads((rea.ROOT / 'package-lock.json').read_text(encoding='utf-8'))
         self.assertEqual(package['devDependencies']['rea-agents'], rea.CONFIG['version'])
         self.assertEqual(lock['packages']['node_modules/rea-agents']['version'], rea.CONFIG['version'])
-        preferred = (rea.ROOT / '.nvmrc').read_text().strip()
+        preferred = (rea.ROOT / '.nvmrc').read_text(encoding='utf-8').strip()
         self.assertEqual(preferred, rea.CONFIG['preferred_node'])
         self.assertTrue(rea.supported_node(preferred))
