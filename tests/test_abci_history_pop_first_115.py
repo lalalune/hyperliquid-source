@@ -21,7 +21,7 @@ class AbciHistoryPopFirst115(unittest.TestCase):
                          "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301")
         text = [s for s in elf_index.sections(node) if s["name"] == ".text"][0]
         blob = (PACKET / "bodies.bin").read_bytes()
-        records = json.loads((PACKET / "compiled.json").read_text())["records"]
+        records = json.loads((PACKET / "compiled.json").read_text(encoding='utf-8'))["records"]
         windows = byte_progress.load_registry(REPO)["windows"]
         self.assertEqual({r["start"] for r in records}, set(EXPECTED))
         for rec in records:
