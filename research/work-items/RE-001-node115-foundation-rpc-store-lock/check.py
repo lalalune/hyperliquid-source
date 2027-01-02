@@ -21,7 +21,7 @@ def digest(data):
 
 def cfi(directory, symbol):
     matches = []
-    for path in (directory / "scope").glob("driver.driver.*-cgu.*.rcgu.o"):
+    for path in sorted((directory / "scope").glob("driver.driver.*-cgu.*.rcgu.o")):
         obj = lock.Object(path)
         section = obj.names.index(".eh_frame")
         fields = obj.relocations(section)
