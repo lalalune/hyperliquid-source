@@ -152,7 +152,7 @@ for s, c in sorted(sites.items()):
 
 
 def set_interest(name):
-    archive, = ROOT.glob('h2/release/deps/libtracing_core-*.rlib')
+    archive, = sorted(ROOT.glob('h2/release/deps/libtracing_core-*.rlib'))
     bodies = []
     for member in subprocess.check_output(['ar', 't', archive], text=True).splitlines():
         if member.endswith('.o'):
