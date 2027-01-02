@@ -23,6 +23,8 @@ ALLOWED = struct.pack("<QII", 0, 0, 1)
 
 
 def sha(data):
+    if not isinstance(data, (bytes, bytearray, memoryview)):
+        raise ValueError("sha requires bytes, not %s" % type(data).__name__)
     return hashlib.sha256(data).hexdigest()
 
 
