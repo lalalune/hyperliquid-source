@@ -10,6 +10,13 @@ from capstone.x86 import X86_OP_IMM
 import compare_removal as r
 from compare_removal import v, REMOVE, TREE, CONVERT, DROP
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent
 ORDER = (REMOVE, TREE, CONVERT, DROP, v.TREE, r.SECOND, r.TAIL, v.SECOND, v.TAIL,
          r.TAKE, r.LEAF, r.ALT, r.ALT_SECOND, r.ALT_TAIL, r.SEARCH, r.SHIFT,
@@ -50,7 +57,7 @@ def replay(root):
     r.tokens.update({v.VECTOR: "u64$C$map..Value", v.THIRD: "map..Counted", v.LAST: "map..Tail",
                      v.ADD: v.TOKENS[v.ADD], v.ERROR: v.TOKENS[v.ERROR]})
     r.slots.update({d: v.SLOTS[d] for d in (v.ADD, v.ERROR)})
-    assert all(img.relative[d] == p and p in ends for d, p in r.slots.items())
+    assert _strict_all(img.relative[d] == p and p in ends for d, p in r.slots.items())
     r.locations[v.BLOCK] = (361, 36)
     r.tokens.update({v.SECOND: "map..Counted", v.TAIL: "map..Tail"})
     r.literals.update({0x913496: 40, 0x9134e5: 51, 0x913518: 39, 0x91353f: 50, 0x913571: 40})
@@ -125,7 +132,7 @@ def replay(root):
                 edges.append([offset, dest, addr])
         direct = [(off, dest) for (off, kind, _, _), dest in zip(row["fields"], row["links"])
                   if kind == 4]
-        assert all(d in ORDER or d == r.U for _, d in direct)
+        assert _strict_all(d in ORDER or d == r.U for _, d in direct)
         assert external_direct(bytes.fromhex(row["target"]), a) == direct
         linked_calls = external_direct(body, pc)
         assert [off for off, _ in linked_calls] == [off for off, _ in direct]
