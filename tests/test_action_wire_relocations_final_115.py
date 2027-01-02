@@ -21,13 +21,13 @@ PACKETS = sorted((ROOT / "research/work-items").glob("RE-010-i3912-action-wire-*
 class ActionWireRelocations(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.previous = {p.name: json.loads((p / "previous.json").read_text())["windows"] for p in PACKETS}
-        cls.result = {p.name: json.loads((p / "comparison.json").read_text()) for p in PACKETS}
+        cls.previous = {p.name: json.loads((p / "previous.json").read_text(encoding='utf-8'))["windows"] for p in PACKETS}
+        cls.result = {p.name: json.loads((p / "comparison.json").read_text(encoding='utf-8')) for p in PACKETS}
 
     def test_manifests(self):
         self.assertTrue(PACKETS)
         for packet in PACKETS:
-            for line in (packet / "MANIFEST.sha256").read_text().splitlines():
+            for line in (packet / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines():
                 digest, name = line.split("  ")
                 self.assertEqual(hashlib.sha256((packet / name).read_bytes()).hexdigest(), digest, packet.name + "/" + name)
 
@@ -58,7 +58,7 @@ class ActionWireRelocations(unittest.TestCase):
                 self.assertFalse(starts & seen)
                 seen |= starts
             self.assertTrue(all(r["raw_equal"] and r["fields"] and not r["open"] for r in result["records"]))
-            left_out = {int(start, 16) for _, start, _ in json.loads((ROOT / "research/work-items" / name / "packet.json").read_text())["excluded"]}
+            left_out = {int(start, 16) for _, start, _ in json.loads((ROOT / "research/work-items" / name / "packet.json").read_text(encoding='utf-8'))["excluded"]}
             self.assertFalse(starts & left_out)
 
     def test_registry_rows_reach_these_bodies(self):
