@@ -22,6 +22,13 @@ import struct
 import sys
 from pathlib import Path
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 ROOT = Path(__file__).resolve().parents[3]
 PACKET = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -918,7 +925,7 @@ def check(facts):
     refs = facts['references']
     lazy_fdes = sorted({r['fde'] for r in refs['lazy_init']})
     assert len(refs['lazy_init']) == 9 and len(lazy_fdes) == 9, refs['lazy_init']
-    assert all(row['previous'] == 'xor esi, esi' for row in facts['lazy_init_calls'])
+    assert _strict_all(row['previous'] == 'xor esi, esi' for row in facts['lazy_init_calls'])
     assert set(facts['tls_slot_fdes']) == set(lazy_fdes), (facts['tls_slot_fdes'], lazy_fdes)
     rows = facts['tls_slot_instructions']
     assert len(rows) == 24 and {r[1] for r in rows} == {h(TP_BOX & ((1 << 64) - 1)), h(TP_STATE & ((1 << 64) - 1))}
