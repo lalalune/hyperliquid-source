@@ -24,27 +24,37 @@ def collect(test):
 
 def repeat():
     built = collect(True)
-    assert built == collect(False)
+    if not (built == collect(False)):
+        raise AssertionError()
     print("RE-001 #3906 node #115", w["m"]["digest"], "two builds agree, two Rust tests passed")
-    assert "join_context" in built[4][0] and "join_context" in built[7][0]
-    assert "execute" in built[5][0] and "JobResult" in built[6][0]
+    if not ("join_context" in built[4][0] and "join_context" in built[7][0]):
+        raise AssertionError()
+    if not ("execute" in built[5][0] and "JobResult" in built[6][0]):
+        raise AssertionError()
     for i, offsets in [(4, (421, 246, 868)), (7, (424, 249, 853))]:
-        assert [edge(built[i], off) for off in offsets] == [built[j][0] for j in (0, 8, 9)]
-    assert built[4][0] != built[7][0]
-    assert read(0x79c467, 54, ".rodata") == b"assertion failed: injected && !worker_thread.is_null()"
+        if not ([edge(built[i], off) for off in offsets] == [built[j][0] for j in (0, 8, 9)]):
+            raise AssertionError()
+    if not (built[4][0] != built[7][0]):
+        raise AssertionError()
+    if not (read(0x79c467, 54, ".rodata") == b"assertion failed: injected && !worker_thread.is_null()"):
+        raise AssertionError()
     for parent, a, j, target in [(1,0x3b92090,80,0x3b88f90),(2,0x3b90b30,150,0x3719c50),
                                  (2,0x3b90b30,500,0x3d08c30)]:
-        assert edge(built[parent], j) == built[{80:4,150:5,500:6}[j]][0]
-        assert a+j+4+int.from_bytes(read(a+j,4),"little",signed=True) == target
+        if not (edge(built[parent], j) == built[{80:4,150:5,500:6}[j]][0]):
+            raise AssertionError()
+        if not (a+j+4+int.from_bytes(read(a+j,4),"little",signed=True) == target):
+            raise AssertionError()
     # The cold injection callback is a separate specialization.
-    assert len(built[10][1]) == 729
+    if not (len(built[10][1]) == 729):
+        raise AssertionError()
     import json
     import subprocess
     import sys
     frames = subprocess.check_output(["readelf", "-wf", w["m"]["node"]], text=True)
     frame, = [s for s in frames.splitlines() if " FDE " in s and "pc=000000000371e650..000000000371e7f5" in s]
     name, body, rels = built[10]
-    assert read(0x3f13fd0+129, 4) == (0x371e650-0x3f13fd0-133).to_bytes(4, "little", signed=True)
+    if not (read(0x3f13fd0+129, 4) == (0x371e650-0x3f13fd0-133).to_bytes(4, "little", signed=True)):
+        raise AssertionError()
     record = dict(target_sha256=w["m"]["digest"], frame=frame, symbol=name, source=body.hex(),
                   target=read(0x371e650,421).hex(), source_relocations=rels)
     output = json.dumps(record, indent=2) + "\n"
@@ -52,7 +62,8 @@ def repeat():
     if sys.argv[1:] == ["--emit"]:
         path.write_text(output)
     else:
-        assert path.read_text() == output
+        if not (path.read_text() == output):
+            raise AssertionError()
     print("Cold callback excluded: 729 source bytes vs 421 target bytes")
     return built
 
