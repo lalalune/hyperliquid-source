@@ -67,7 +67,7 @@ def export_rows(image, name, start, end):
     for provider in ('gnu', 'llvm'):
         cursor, rows = start, []
         for line in (PACKET / f'{name}.{provider}.txt').read_text().splitlines():
-            match = re.match(r'^\s*([0-9a-f]+):\s+((?:[0-9a-f]{2}[ \t]+)+)(.*)$', line)
+            match = re.match(r'^\s*([0-9a-fA-F]+):\s+((?:[0-9a-fA-F]{2}[ \t]+)+)(.*)$', line, re.IGNORECASE)
             if not match:
                 continue
             va, raw, asm = int(match[1], 16), bytes.fromhex(match[2]), match[3].strip()
