@@ -70,7 +70,7 @@ def loaded(root, old, img, frames, row):
     opt = old["windows"][hex(OPT)]
     parts = {}
     for unit in (0, 2, 3):
-        path, = (root / "loaded").glob(f"tasks.tasks.*-cgu.{unit}.rcgu.o")
+        path, = sorted((root / "loaded").glob(f"tasks.tasks.*-cgu.{unit}.rcgu.o"))
         obj = c.load(path)
         parts[unit] = {}
         for a in ([ROWS] if unit == 2 else [WORK, OPT]):
