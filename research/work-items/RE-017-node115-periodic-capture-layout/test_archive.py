@@ -11,6 +11,14 @@ import unittest
 
 from inspect_archive import inspect, layout
 
+def _strict_object_pairs_268_0134(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
 DAY = "20261025"
 H = 1196590000
 
@@ -67,7 +75,7 @@ class PeriodicCaptureTests(unittest.TestCase):
             str(self.root), DAY, str(H), "--sha256", self.digest,
         ]
         result = subprocess.run(command, check=True, capture_output=True, text=True)
-        self.assertEqual(json.loads(result.stdout)["snapshot_sha256"], self.digest)
+        self.assertEqual(json.loads(result.stdout, object_pairs_hook=_strict_object_pairs_268_0134)["snapshot_sha256"], self.digest)
 
     def test_periodic_identity_and_coordinate_controls(self):
         with self.assertRaisesRegex(ValueError, "SHA-256"):
