@@ -62,6 +62,7 @@ def authenticate(data):
 
 
 def rip(elf, va, opcode):
+    require(bool(opcode), "empty opcode")
     require(elf.at(va, len(opcode)) == opcode, "opcode " + hex(va))
     n = len(opcode) + 4
     return va + n + struct.unpack("<i", elf.at(va + len(opcode), 4))[0]
