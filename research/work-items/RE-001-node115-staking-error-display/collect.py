@@ -92,7 +92,7 @@ def decode_template(raw):
 def instructions(objdump):
     rows = []
     for line in objdump.splitlines():
-        match = re.match(r'\s*([0-9a-f]+):\t[0-9a-f ]+\t(.+)$', line)
+        match = re.match(r'\s*([0-9a-fA-F]+):\t[0-9a-fA-F ]+\t(.+)$', line)
         if match:
             rows.append((int(match.group(1), 16), re.sub(r'\s+', ' ', match.group(2).strip())))
     require(rows and rows[0][0] == ENTRY, 'objdump missed the display entry')
