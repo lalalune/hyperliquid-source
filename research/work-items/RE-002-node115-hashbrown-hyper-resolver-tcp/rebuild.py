@@ -202,7 +202,7 @@ def schedule(units, code, profile):
 
 def compile_connector(deps, dest):
     dest.mkdir()
-    jem, = deps.glob("libtikv_jemallocator-*.rlib")
+    jem, = sorted(deps.glob("libtikv_jemallocator-*.rlib"))
     subprocess.run(["rustc", "+1.95.0", "--crate-name", "result_probe", "--edition", "2021",
                     "-Copt-level=3", "-Coverflow-checks=yes", "-Ccodegen-units=16", "--emit=link",
                     "-Clto=thin", "-Csave-temps", "--out-dir", str(dest), "-L", f"dependency={deps}",
