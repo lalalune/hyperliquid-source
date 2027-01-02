@@ -51,7 +51,7 @@ def capture(root, label, units, cold, negative=False):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--export", type=Path, help="write compiler captures to a fresh directory")
     args = parser.parse_args()
     # One worker, irrespective of the number of codegen units.
