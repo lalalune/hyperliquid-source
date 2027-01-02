@@ -6,6 +6,13 @@ from pathlib import Path
 import subprocess
 import sys
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent
 ITEMS = HERE.parent
 sys.path.insert(0,str(ITEMS/'RE-001-node115-staking-validator-set-json'))
@@ -90,7 +97,7 @@ def review(t,g,wins,group,pairs,other):
                          for _,fn in pairs+other)
     assert frame(other[0]) == program
     names = sorted(set(base.demangle([fn[0] for _,fn in pairs])))
-    assert all(name.startswith('core::ptr::drop_in_place') for name in names)
+    assert _strict_all(name.startswith('core::ptr::drop_in_place') for name in names)
     rel = base.rows_for(f)
     ref = destinations(t,a,f)
     matches = []
@@ -116,7 +123,7 @@ def review(t,g,wins,group,pairs,other):
     programs = frames.read('artifacts/node/115/hl-node',{int(r['start'],16):n for r in matches})
     for r in matches:
         r['unwind'] = programs[int(r['start'],16)] == program
-    assert all(r['unwind'] for r in matches)
+    assert _strict_all(r['unwind'] for r in matches)
     strict = [r for r in matches if r['same'] and r['unwind']]
     seeds = [r for r in strict if r['allocation']==owner]
     shared = [r for r in strict if r['allocation']=='rust-core']
@@ -146,7 +153,7 @@ def review(t,g,wins,group,pairs,other):
             calls = [pc for parent,sites,_ in r['callers']
                      if parent==readers[r['start']] for pc in sites]
             assert len(calls)==4 and all(pc[1]=='call' and pc[3]==r['start'] for pc in calls)
-            assert all(t.read(int(pc[0],16),1)==b'\xe8' for pc in calls)
+            assert _strict_all(t.read(int(pc[0],16),1)==b'\xe8' for pc in calls)
         prior = json.loads((OLD/'census.json').read_bytes())
         assert prior['target_sha256']==base.SHA and len(names)==1
         assert [3304,4,-4,names[0],'0x1d9de50',None] in prior['details'][0]['fields']
@@ -155,7 +162,7 @@ def review(t,g,wins,group,pairs,other):
         assert len(strict)==5 and len(alternate)==4
         assert {r['start'] for r in seeds}=={'0x1885960','0x1d9de50'}
         assert {r['start'] for r in alternate if r['allocation']==owner}=={'0x485a2c0'}
-        assert all(r['fields']==alternate[0]['fields'] for r in alternate)
+        assert _strict_all(r['fields']==alternate[0]['fields'] for r in alternate)
         assert [x[0] for x,y in zip(ref,alternate[0]['fields']) if x!=y]==[89,141,247,309]
         assert Counter(r['allocation'] for r in matches)=={'node-runtime':6,'staking':3}
     elif not expected:
