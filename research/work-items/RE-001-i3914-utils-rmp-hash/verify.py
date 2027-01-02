@@ -161,7 +161,7 @@ def parse_elf_functions(obj: bytes) -> list[tuple[str, bytes, list[dict[str, int
             struct.unpack_from("<IIQQQQIIQQ", obj, off)
         )
         end = obj.index(b"\x00", shstr_off + sh_name)
-        name = obj[shstr_off + sh_name : end].decode("utf-8", "replace")
+        name = obj[shstr_off + sh_name : end].decode("utf-8")
         secs.append((i, name, sh_type, sh_offset, sh_size, sh_info))
     relas: dict[int, list[dict[str, int]]] = {}
     for _i, _name, sh_type, sh_offset, sh_size, sh_info in secs:
