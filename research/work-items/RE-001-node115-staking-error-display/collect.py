@@ -76,6 +76,7 @@ def decode_template(raw):
     while index < len(raw):
         marker = raw[index]
         if marker == 0:
+            if not parts: raise ValueError('empty template')
             return parts, raw[:index + 1]
         if marker >= 0x80:
             parts.append(('arg', marker))
