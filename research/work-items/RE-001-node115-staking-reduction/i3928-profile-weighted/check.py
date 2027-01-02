@@ -10,7 +10,8 @@ prior=here.parent/'i3928-profile-submit-vote'
 with contextlib.redirect_stdout(io.StringIO()) as log:
     old=runpy.run_path(str(prior/'check.py'))
 lines=log.getvalue().splitlines()
-assert lines[7:]==(prior/'offline.log').read_text().splitlines()[7:]
+if not (lines[7:]==(prior/'offline.log').read_text().splitlines()[7:]):
+    raise AssertionError()
 print(*lines[:10],lines[-1],sep='\n')
 from check import x,base,pair,history,image,source,dump,sha256
 weight=Path('src/node115-staking-weight-comparison/lib.rs')
@@ -29,7 +30,8 @@ class Weighted(old['Flow']):
         result=super().compare(data)
         if not self.bits:
             return result
-        assert 'I' in result
+        if not ('I' in result):
+            raise AssertionError()
         if len(self.bits)==2:
             result=result[:65]+self.bits[1]+result[65:]
         return self.bits[0]+result
@@ -47,44 +49,53 @@ class Weighted(old['Flow']):
                 self.bits.append(f'Q{epoch}/{r[x.RAX]&255}')
                 return pc
             if pc==0x3687391:
-                assert m.read(b,8)==2
+                if not (m.read(b,8)==2):
+                    raise AssertionError()
                 keys=[]
                 for at in (8,24):
                     start,stop=m.read(b+at,8),m.read(b+at+8,8)
                     keys.extend(m.bytes_at(j,32) for j in range(start,stop,32))
-                assert keys==sorted(set(keys)) and len(keys)<=4
+                if not (keys==sorted(set(keys)) and len(keys)<=4):
+                    raise AssertionError()
                 root=base+4096 if keys else 0
                 if keys:
                     m.put_bytes(root,b''.join(keys))
                     m.write(root+0x16a,2,len(keys))
                 m.put_bytes(a,pack('<3Q',root,0,len(keys)))
             elif pc==0x36873a0:
-                assert a==history
+                if not (a==history):
+                    raise AssertionError()
                 epoch=b
                 pc=self.advance(pc)
                 continue
             elif pc==0x3dd968b:
-                assert 280<=a<=1024
+                if not (280<=a<=1024):
+                    raise AssertionError()
                 r[x.RAX]=base+5120
                 pc+=6
                 continue
             elif pc in (0x3bcb65e,0x3bcb5b8,0x3bcb62a):
                 # Unique, sorted input. Sorting, dedup and zero rotation are identities.
                 if pc==0x3bcb65e:
-                    assert a==base+5120 and b==7
+                    if not (a==base+5120 and b==7):
+                        raise AssertionError()
                     keys=[m.bytes_at(a+40*i,32) for i in range(b)]
-                    assert keys==sorted(set(keys))
+                    if not (keys==sorted(set(keys))):
+                        raise AssertionError()
                 if pc==0x3bcb62a:
-                    assert b==0
+                    if not (b==0):
+                        raise AssertionError()
             elif pc==0x36c834b:
-                assert a==base+5120
+                if not (a==base+5120):
+                    raise AssertionError()
                 pc+=6
                 continue
             elif pc in (0x36873ac,0x36874a2):
                 pass
             elif pc==0x455ac9e or 0x455abb0<=pc<0x455ad9c and self.read_code(pc,2)==b'\xff\x15':
                 ins=x.decode(self.read_code,pc)
-                assert self.get(ins.a,8)==0x64dfb50 and c==32
+                if not (self.get(ins.a,8)==0x64dfb50 and c==32):
+                    raise AssertionError()
                 u,v=m.bytes_at(a,c),m.bytes_at(b,c)
                 r[x.RAX]=((u>v)-(u<v))&0xffffffff
                 pc=ins.next
@@ -135,14 +146,17 @@ for n in range(3):
         cases.append(case)
 machine=Weighted(image)
 actual=probe(cases,'3')
-assert actual==probe(cases,'0')
+if not (actual==probe(cases,'0')):
+    raise AssertionError()
 for i,(data,result) in enumerate(zip(cases,actual,strict=True)):
     expected=machine.compare(data)
-    assert result==expected,(i,result,expected)
+    if not (result==expected):
+        raise AssertionError((i,result,expected))
     print(i,result)
 print('matched',len(actual),'accepted',sum('/1:' in t for t in actual))
 for addr,new,i in [(0x422e24e,4,96),(0x4351e49,0x43,384),(0x422e169,0,432),
                    (0x4351693,24,96)]:
     changed=Weighted(image,{addr:new}).compare(cases[i])
-    assert changed!=actual[i],(hex(addr),i)
+    if not (changed!=actual[i]):
+        raise AssertionError((hex(addr),i))
     print('detected',hex(addr),new,i,changed)
