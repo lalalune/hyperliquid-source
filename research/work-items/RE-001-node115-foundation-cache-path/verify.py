@@ -47,6 +47,7 @@ SITES = {
 
 def context(im):
     for a,h in SITES.items():
+        require(len(h) % 2 == 0, 'odd-length site hex')
         require(read(im,a,len(h)//2).hex() == h,f'site {a:#x}')
     rel = im.relative()
     for slot,ptr in [(0x64b6818,0x9383c5),(0x649dbf8,0x918890)]:
