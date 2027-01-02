@@ -70,7 +70,7 @@ def dependencies():
     subprocess.run(["cargo", "+1.95.0", "build", "--offline", "--locked", "--release", "-j4",
                     "-p", "ad_val_ref", "--target-dir", work], cwd=HARNESS, check=True)
     deps = work / "release/deps"
-    lib, = deps.glob("libtikv_jemallocator-*.rlib")
+    lib, = sorted(deps.glob("libtikv_jemallocator-*.rlib"))
     return [f"-Ldependency={deps}", "--extern", f"tikv_jemallocator={lib}"]
 
 
@@ -92,7 +92,7 @@ def build(deps, role, control=False, tests=False):
             subprocess.run(["./unit", "--test-threads=1"], cwd=folder, check=True)
             return
         subprocess.run([*cmd, *FLAGS], cwd=folder, check=True)
-        objects = [ELFFile(io.BytesIO(p.read_bytes())) for p in Path(folder).glob("probe.probe.*.rcgu.o")]
+        objects = [ELFFile(io.BytesIO(p.read_bytes())) for p in sorted(Path(folder).glob("probe.probe.*.rcgu.o"))]
     (elf, symbol), = [(o, sym) for o in objects for sym in o.get_section_by_name(".symtab").iter_symbols()
                       if re.fullmatch(r"_ZN5probe6deploy17h[a-f0-9]{16}E", sym.name)
                       and sym["st_info"]["type"] == "STT_FUNC"]
