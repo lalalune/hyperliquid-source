@@ -54,7 +54,7 @@ def load(target):
         for sym, _, i, value in o.syms:
             if i and i < len(o.names) and sym:
                 env.definitions[sym] = o, i, value
-    alternate, = target.glob("tlsprobe.tlsprobe.*-cgu.0.rcgu.o")
+    alternate, = sorted(target.glob("tlsprobe.tlsprobe.*-cgu.0.rcgu.o"))
     env.alt = db.Object(alternate.read_bytes())
     env.std = json.loads(db.checked(HERE.parent / "RE-002-node115-std-census/census.json", uw.z.CENSUS))["records"]
     return env
