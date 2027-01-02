@@ -78,7 +78,7 @@ def compile_build(name, out, jobs):
                "--release", "--offline", "--locked", "--quiet", "--manifest-path", str(HERE / "harness/Cargo.toml"),
                "--target-dir", target] + (["--features", features] if features else []) + ["--", "-Clinker=true"]
         subprocess.run(cmd, env=env, check=True, stderr=subprocess.DEVNULL)
-        for p in Path(target).glob("release/deps/seqmap_json_visitors-*.rcgu.o"):
+        for p in sorted(Path(target).glob("release/deps/seqmap_json_visitors-*.rcgu.o")):
             if "no-opt" not in p.name:
                 p.rename(objects / p.name)
 
