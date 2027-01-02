@@ -34,7 +34,8 @@ def main():
     if not __debug__:
         raise RuntimeError("Replay requires assertions")
     image = Path("artifacts/node/115/hl-node").read_bytes()
-    assert digest(image) == TARGET
+    if not (digest(image) == TARGET):
+        raise AssertionError()
     print("Linux x86-64 node #115", TARGET, "Capstone", capstone.__version__)
     secs = sections(image)
     starts = {0x60BEDC0, 0x60BA600, 0x5EED6F0, 0x5F06BB0, *PARSE}
@@ -50,16 +51,20 @@ def main():
         end = frame["end"]
         raw = read_va(image, secs, va, end - va, True)
         w = windows[va]
-        assert w["component"] == "foundation" and w["end"] == end
-        assert w["target_body_sha256"] == digest(raw)
+        if not (w["component"] == "foundation" and w["end"] == end):
+            raise AssertionError()
+        if not (w["target_body_sha256"] == digest(raw)):
+            raise AssertionError()
         source = w["source"]
         with open(source["path"], "rb") as stream:
             stream.seek(source["offset"])
             body = stream.read(len(raw))
-        assert source["body_sha256"] == digest(body) and body == raw
+        if not (source["body_sha256"] == digest(body) and body == raw):
+            raise AssertionError()
         print(f"{va:#x}..{end:#x} FDE {frame['fde']:#x} {digest(raw)} equal")
         code = {i.address: i for i in md.disasm(raw, va)}
-        assert sum(i.size for i in code.values()) == len(raw)
+        if not (sum(i.size for i in code.values()) == len(raw)):
+            raise AssertionError()
         bodies[va] = code
 
     def table(base, length):
@@ -70,7 +75,8 @@ def main():
     for host, base, expected in ((0x60BEDC0, 0x9786B4, APPLY),
                                  (0x60BA600, 0x978650, EMIT)):
         entries = table(base, len(expected))
-        assert entries == expected, [hex(pc) for pc in entries]
+        if not (entries == expected):
+            raise AssertionError([hex(pc) for pc in entries])
         for kind, pc in enumerate(entries):
             print(f"kind {kind} entry {pc:#x}")
             calls = []
@@ -83,7 +89,8 @@ def main():
                     break
                 pc += insn.size
             if host == 0x60BEDC0:
-                assert hex(PARSE[kind]) in calls
+                if not (hex(PARSE[kind]) in calls):
+                    raise AssertionError()
 
     for va in sorted(set(PARSE)):
         code = bodies[va]
@@ -92,23 +99,28 @@ def main():
         if va in (0x61D1540, 0x61D18A0):
             # RIP-relative LEA at the suffix switch, followed by movsxd/add.
             lea = code[va + 0x106]
-            assert lea.bytes[:3] == b"\x48\x8d\x0d"
+            if not (lea.bytes[:3] == b"\x48\x8d\x0d"):
+                raise AssertionError()
             base = lea.address + lea.size + struct.unpack("<i", lea.bytes[3:])[0]
             for index, pc in enumerate(table(base, 46)):
                 char = chr(ord("G") + index)
                 shift = {"T": 40, "G": 30, "M": 20, "K": 10}.get(char.upper())
                 if shift:
-                    assert code[pc].mnemonic == "shl"
-                    assert code[pc].op_str == f"r15, {shift:#x}"
+                    if not (code[pc].mnemonic == "shl"):
+                        raise AssertionError()
+                    if not (code[pc].op_str == f"r15, {shift:#x}"):
+                        raise AssertionError()
                     print(f"{char} {pc:#x} shift {shift}")
                 else:
-                    assert pc == va + 0x148
+                    if not (pc == va + 0x148):
+                        raise AssertionError()
 
     for insn in bodies[0x5F06BB0].values():
         if insn.address < 0x5F06BE8:
             show(insn)
     fmt = ROW_FORMAT.encode("ascii") + b"\0"
-    assert read_va(image, secs, 0x96C040, len(fmt)) == fmt
+    if not (read_va(image, secs, 0x96C040, len(fmt)) == fmt):
+        raise AssertionError()
     print(f"0x96c040 {fmt!r}")
     for pc, insn in bodies[0x5EED6F0].items():
         if 0x5EEDAD0 <= pc <= 0x5EEDC20:
