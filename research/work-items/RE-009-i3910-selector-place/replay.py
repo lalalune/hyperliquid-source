@@ -421,7 +421,7 @@ def analyze(selectors, old):
 
 
 def main():
-    args = argparse.ArgumentParser()
+    args = argparse.ArgumentParser(allow_abbrev=False)
     args.add_argument("--record", action="store_true")
     opts = args.parse_args()
     for f, h in INPUT.items():
