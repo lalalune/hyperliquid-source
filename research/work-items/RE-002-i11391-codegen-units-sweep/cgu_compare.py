@@ -42,7 +42,7 @@ def sysroot_crates():
     partitioning does not follow the profile's codegen-units; they are labelled '<name> (sysroot)'."""
     sysroot = subprocess.check_output(["rustc", "+1.95.0", "--print", "sysroot"]).decode().strip()
     lib = Path(sysroot) / "lib/rustlib/x86_64-unknown-linux-gnu/lib"
-    return {p.name[3:-5] for p in lib.glob("lib*.rlib")}
+    return {p.name[3:-5] for p in sorted(lib.glob("lib*.rlib"))}
 
 
 SYSROOT = sysroot_crates()
@@ -60,7 +60,7 @@ def linked_functions(build):
     """(crate, cgu, names, body, rels) for every linked function of the post-LTO objects."""
     keep = linked_names(build)
     deps = Path(build) / "release/deps"
-    objs = sorted(p for p in deps.iterdir() if p.name.endswith(".rcgu.o.rcgu.o"))
+    objs = sorted(p for p in sorted(deps.iterdir()) if p.name.endswith(".rcgu.o.rcgu.o"))
     require(objs and all(OBJ.match(p.name) for p in objs), f"unparsed or missing post-LTO objects in {deps}")
     out = []
     for p in objs:
