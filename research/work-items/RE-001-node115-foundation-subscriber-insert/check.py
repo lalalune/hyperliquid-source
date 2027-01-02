@@ -40,7 +40,8 @@ def memcmp_slot(img, slot):
     table = elf.get_section_by_name(".rela.dyn")
     symbols = elf.get_section(table["sh_link"])
     info, = [i for p, i, a in struct.iter_unpack("<QQq", table.data()) if p == slot and a == 0]
-    assert info & 0xffffffff == 6 and symbols.get_symbol(info >> 32).name == "memcmp"
+    if not (info & 0xffffffff == 6 and symbols.get_symbol(info >> 32).name == "memcmp"):
+        raise AssertionError()
 
 
 def offsets(src, pc):
@@ -51,57 +52,78 @@ def compare(src, t, seen):
     pc = seen[INSERT]
     a, b = src.body(pc), t.body(INSERT)
     name, size = src.functions[pc]
-    assert "L1Map" in name and "6insert" in name
-    assert size == len(a) == len(b) == 0x4dd7004 - INSERT
-    assert offsets(src, pc) == sorted(FIELDS)
+    if not ("L1Map" in name and "6insert" in name):
+        raise AssertionError()
+    if not (size == len(a) == len(b) == 0x4dd7004 - INSERT):
+        raise AssertionError()
+    if not (offsets(src, pc) == sorted(FIELDS)):
+        raise AssertionError()
     print("insert", hex(pc), name, arc.digest(a), hex(INSERT), arc.digest(b))
     c, l = index.metadata(src, pc)
     tc, tl = index.metadata(t, INSERT)
-    assert c.rstrip(b"\0") == tc.rstrip(b"\0") and l == tl
+    if not (c.rstrip(b"\0") == tc.rstrip(b"\0") and l == tl):
+        raise AssertionError()
     print("FDE", hex(t.frames[INSERT]["fde"]), "CFI", c.hex(), tc.hex(), "LSDA", l.hex())
     md = arc.capstone.Cs(arc.capstone.CS_ARCH_X86, arc.capstone.CS_MODE_64)
     md.detail = True
     for image, start, body in ((src, pc, a), (t, INSERT, b)):
         text = arc.ELFFile(arc.BytesIO(image.data)).get_section_by_name(".text")
-        assert text["sh_addr"] <= start < start+size <= text["sh_addr"]+text["sh_size"]
+        if not (text["sh_addr"] <= start < start+size <= text["sh_addr"]+text["sh_size"]):
+            raise AssertionError()
         instructions = list(md.disasm(body, start))
-        assert sum(i.size for i in instructions) == size
+        if not (sum(i.size for i in instructions) == size):
+            raise AssertionError()
         fields = [i.address-start+(i.imm_offset if i.mnemonic == "call" and i.imm_size == 4
                                   else i.disp_offset) for i in instructions
                   if (i.mnemonic == "call" and i.imm_size == 4) or "rip" in i.op_str]
-        assert fields == sorted(FIELDS)
+        if not (fields == sorted(FIELDS)):
+            raise AssertionError()
     bindings, rels = [], []
     for off, (tag, dest, ref) in FIELDS.items():
         kind, symbol, sym, add = src.fields[pc+off]
         value = arc.destination(a, pc, off)
-        assert seen.setdefault(dest, value) == value
-        assert arc.destination(b, INSERT, off) == dest
+        if not (seen.setdefault(dest, value) == value):
+            raise AssertionError()
+        if not (arc.destination(b, INSERT, off) == dest):
+            raise AssertionError()
         if dest in (MSG, LOC):
-            assert kind == 2 and add == -4 and sym == value
+            if not (kind == 2 and add == -4 and sym == value):
+                raise AssertionError()
         elif dest == CMP:
-            assert kind == 9 and add == -4
+            if not (kind == 9 and add == -4):
+                raise AssertionError()
             memcmp_slot(src, value)
             memcmp_slot(t, dest)
         elif ref is not None:
-            assert kind == 9 and add == -4 and src.slots[value] == sym and t.slots[dest] == ref
-            assert sym in src.frames and ref in t.frames
+            if not (kind == 9 and add == -4 and src.slots[value] == sym and t.slots[dest] == ref):
+                raise AssertionError()
+            if not (sym in src.frames and ref in t.frames):
+                raise AssertionError()
         elif dest == arc.RESUME[1]:
-            assert kind == 4 and add == -4
+            if not (kind == 4 and add == -4):
+                raise AssertionError()
             for image, addr in ((src, value), (t, dest)):
                 j = image.read(addr, 6)
-                assert j[:2] == b"\xff\x25" and image.plt[arc.destination(j, addr, 2)] == tag
+                if not (j[:2] == b"\xff\x25" and image.plt[arc.destination(j, addr, 2)] == tag):
+                    raise AssertionError()
         else:
-            assert kind == 4 and sym+add+4 == value and a[off-1] == 0xe8
-            assert value in src.frames and dest in t.frames
+            if not (kind == 4 and sym+add+4 == value and a[off-1] == 0xe8):
+                raise AssertionError()
+            if not (value in src.frames and dest in t.frames):
+                raise AssertionError()
             symbol = symbol or src.functions[value][0]
-        assert tag in symbol
+        if not (tag in symbol):
+            raise AssertionError()
         rels.append(dict(offset=off, width=4, kind=kind, addend=add))
         bindings.append(dict(symbol=symbol, source=value, target=dest, relative_addend=ref))
         print("operand", off, kind, add, symbol, hex(value), hex(dest), hex(ref) if ref else "-")
     for image, msg, loc in ((src, seen[MSG], seen[LOC]), (t, MSG, LOC)):
-        assert image.read(msg, 20) == b"Out of bounds access"
-        assert image.read(loc, 24) == struct.pack("<QQII", 0, 24, 64, 17)
-        assert image.read(image.slots[loc], 24) == b"base/src/l1_map/entry.rs"
+        if not (image.read(msg, 20) == b"Out of bounds access"):
+            raise AssertionError()
+        if not (image.read(loc, 24) == struct.pack("<QQII", 0, 24, 64, 17)):
+            raise AssertionError()
+        if not (image.read(image.slots[loc], 24) == b"base/src/l1_map/entry.rs"):
+            raise AssertionError()
         print("panic", hex(msg), hex(loc), hex(image.slots[loc]), 64, 17)
 
     mask = {o+i for o in FIELDS for i in range(4)}
@@ -110,11 +132,13 @@ def compare(src, t, seen):
         return (len(x) == size and all(x[i] == a[i] for i in range(size) if i not in mask)
                 and all(arc.destination(x, INSERT, o) == field[1] for o, field in FIELDS.items()))
 
-    assert accepts(b) and not accepts(b[:-1]) and not accepts(b+b"\0")
+    if not (accepts(b) and not accepts(b[:-1]) and not accepts(b+b"\0")):
+        raise AssertionError()
     for i in range(size):
         bad = bytearray(b)
         bad[i] ^= 1
-        assert not accepts(bad)
+        if not (not accepts(bad)):
+            raise AssertionError()
     raw = sum(x == y for x, y in zip(a, b))
     print("raw", raw, size, "outside", size-len(mask), "rejected short, long and flips", size)
     return a, dict(start=INSERT, end=INSERT+size, symbol=name, relocations=rels, bindings=bindings,
@@ -126,16 +150,19 @@ def main():
     if not __debug__ or sys.argv[1:] not in ([], ["--register"]):
         raise SystemExit("Run check.py [--register] with assertions enabled")
     t = arc.Image(arc.prior.target_data())
-    assert arc.digest(t.data) == arc.SHA
+    if not (arc.digest(t.data) == arc.SHA):
+        raise AssertionError()
     print("node115", arc.SHA, "pyelftools", arc.elftools.__version__, "capstone", arc.capstone.__version__)
     print(subprocess.check_output(["rustc", "+1.95.0", "-V"], text=True).strip())
     src, repeat, control = map(arc.Build, ("first", "repeat", "control"))
-    assert src.data == repeat.data
+    if not (src.data == repeat.data):
+        raise AssertionError()
     print("two equal builds", arc.digest(src.data), "control", arc.digest(control.data))
     parent, call = 0x4fca1c0, 0x4fca396
     md = arc.capstone.Cs(arc.capstone.CS_ARCH_X86, arc.capstone.CS_MODE_64)
     ins = list(md.disasm(t.body(parent)[:call-parent+5], parent))[-1]
-    assert ins.address == call and ins.bytes[0] == 0xe8 and arc.destination(ins.bytes, call, 1) == CALLER
+    if not (ins.address == call and ins.bytes[0] == 0xe8 and arc.destination(ins.bytes, call, 1) == CALLER):
+        raise AssertionError()
     print("caller", hex(parent), hex(call), t.read(call-31, 36).hex())
     entry, = [p for p, (name, _) in src.functions.items() if "9subscribe" in name]
     seen = {CALLER: entry}
@@ -143,10 +170,12 @@ def main():
     a, rec = compare(src, t, seen)
     old, = [p for p, (name, _) in control.functions.items() if "L1Map" in name and "6insert" in name]
     body = control.body(old)
-    assert len(body) == len(a) and offsets(control, old) == sorted(FIELDS)
+    if not (len(body) == len(a) and offsets(control, old) == sorted(FIELDS)):
+        raise AssertionError()
     mask = {o+i for o in FIELDS for i in range(4)}
     diff = [i for i in range(len(a)) if i not in mask and body[i] != a[i]]
-    assert diff == [*range(578, 590), 592]
+    if not (diff == [*range(578, 590), 592]):
+        raise AssertionError()
     print("inlined add", arc.digest(body), diff, body[576:600].hex(), a[576:600].hex())
     for dest, addr in sorted(seen.items()):
         if dest in (CALLER, INSERT, LOC, MSG, CMP, arc.RESUME[1]):
@@ -175,14 +204,18 @@ def main():
     overlaps = [w for w in registry["windows"] if w["target"] == "node115"
                 and w["start"] < rec["end"] and w["end"] > INSERT]
     if "--register" in sys.argv:
-        assert not overlaps or overlaps == [row]
+        if not (not overlaps or overlaps == [row]):
+            raise AssertionError()
         for path, data in files.items():
             path.write_bytes(data)
         arc.upsert_windows([row], shard=arc.SHARD, evidence=pins)
     else:
-        assert overlaps == [row]
-        assert all(path.read_bytes() == data for path, data in files.items())
-        assert all(registry["evidence_sha256"][k] == v for k,v in pins.items())
+        if not (overlaps == [row]):
+            raise AssertionError()
+        if not (all(path.read_bytes() == data for path, data in files.items())):
+            raise AssertionError()
+        if not (all(registry["evidence_sha256"][k] == v for k,v in pins.items())):
+            raise AssertionError()
 
 
 if __name__ == "__main__":
