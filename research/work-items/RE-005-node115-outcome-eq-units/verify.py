@@ -36,8 +36,14 @@ def sha(b):
 
 
 def uleb(b, i):
+    if isinstance(i, bool) or not 0 <= i < len(b):
+        raise ValueError("uleb start index out of range: %r" % (i,))
     v = s = 0
     while True:
+        if s >= 64:
+            raise ValueError("uleb wider than 64 bits")
+        if i >= len(b):
+            raise ValueError("truncated uleb")
         v |= (b[i] & 127) << s
         s += 7
         i += 1
