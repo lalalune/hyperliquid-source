@@ -9,7 +9,8 @@ a = runpy.run_path(str(here.parent/"address-probes/replay.py"))
 base, image = a["base"], a["image"]
 for slot, target in [(b.SLOT_LOOP, b.LOOP), (b.SLOT_CALLEE, b.CALLEE)]:
     print(hex(slot), base["rel"][slot])
-    assert base["rel"][slot][:2] == (8, target)
+    if not (base["rel"][slot][:2] == (8, target)):
+        raise AssertionError()
 base["window"](*image.exact_fde(0x44a9430), 0x44a9480, 0x44a94a8)
 for start in [b.LOOP, b.RANGE, b.CALLEE]:
     base["window"](*image.exact_fde(start), *image.exact_fde(start))
@@ -19,7 +20,8 @@ print(hex(b.JUMP_TABLE), base["image"].get(b.JUMP_TABLE, 20).hex(), b.jump_rows(
 class Trace(b.Harness):
     def on_bounds(self, machine):
         self.index = machine.regs[b.RDI]
-        assert machine.regs[b.RSI] == len(self.case.rows)
+        if not (machine.regs[b.RSI] == len(self.case.rows)):
+            raise AssertionError()
         super().on_bounds(machine)
 
 
@@ -47,7 +49,8 @@ for i in range(256):
                 if out[0] == "panic":
                     out = ("bounds", h.index, *out[2:]) if out[1] == "bounds" else ("unwrap",)
             except b.Halt as exc:
-                assert str(exc) in ("division by zero at 0x448b85a", "division by zero at 0x448b884"), exc
+                if not (str(exc) in ("division by zero at 0x448b85a", "division by zero at 0x448b884")):
+                    raise AssertionError(exc)
                 out, log = ("division",), h.log
             events = "-"+"".join({b.LOC_SIGNED:"S", b.LOC_UNSIGNED:"U", b.LOC_CALLEE:"R"}[loc]
                                   for kind, loc in log if kind == "overflow")
