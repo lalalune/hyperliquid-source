@@ -15,8 +15,8 @@ class GreetingDecode(unittest.TestCase):
         cls.start = probe["START"]
         offset = cls.image.offset(cls.start)
         cls.target = cls.image.blob[offset:offset+414]
-        cls.source = bytes.fromhex((PACKET / "rebuilt.hex").read_text())
-        cls.row = json.loads((PACKET / "records.json").read_text())
+        cls.source = bytes.fromhex((PACKET / "rebuilt.hex").read_text(encoding='utf-8'))
+        cls.row = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))
         cls.relocs = cls.row["object"]["relocations"]
 
     def test_complete_comparison_is_still_unequal(self):
