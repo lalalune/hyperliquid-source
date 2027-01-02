@@ -5,6 +5,7 @@ from pathlib import Path
 import collect as c
 
 def binding_check(im):
+ c.require(c.BINDINGS,'no recorded bindings')
  sec=next(s for s in im.ss if s['name']=='.rela.dyn')
  c.require(sec['size']%24==0,'bad rela size')
  seen={}
