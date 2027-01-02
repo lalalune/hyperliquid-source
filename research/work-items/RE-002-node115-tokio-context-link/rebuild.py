@@ -50,7 +50,7 @@ def load(args):
             "same dependency lock")
     require((HERE/"probe/src/main.rs").read_bytes() == (TOKIO/"probe/src/main.rs").read_bytes(), "same source")
     d = args.target_dir/"x86_64-unknown-linux-gnu/release/deps"
-    f, = d.glob("oneguard-*.tokio-*-cgu.0.rcgu.o.rcgu.o")
+    f, = sorted(d.glob("oneguard-*.tokio-*-cgu.0.rcgu.o.rcgu.o"))
     single = e.objects[ONE] = db.Object(f.read_bytes())
     require(single.data(1231) == e.objects["tokio-10"].data(274), "same context")
     e.jobs = [(ONE if num == "X" else "tokio-"+num, i, a) for num, i, a in SELECT]
