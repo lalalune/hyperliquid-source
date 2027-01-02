@@ -8,6 +8,13 @@ from pathlib import Path
 import capstone
 from elftools.elf.elffile import ELFFile
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 here = Path(__file__).resolve().parent
 log = io.StringIO()
 with contextlib.redirect_stdout(log):
@@ -60,7 +67,7 @@ for pc, expected in facts.items():
     assert ins.mnemonic + " " + ins.op_str == expected, hex(pc)
     corrupt = bytearray(ins.bytes)
     corrupt[-1] ^= 1
-    assert all(i.mnemonic + " " + i.op_str != expected for i in cs.disasm(corrupt, pc, 1))
+    assert _strict_all(i.mnemonic + " " + i.op_str != expected for i in cs.disasm(corrupt, pc, 1))
 print("semantic mutations rejected", len(facts))
 
 def renderer(obj):
