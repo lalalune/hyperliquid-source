@@ -196,7 +196,7 @@ def masked_mismatches(obj, idx, image):
 
 def build(name, cgu, opt, share, concrete=False, threshold=None, image=None):
     out = ROOT / "work/RE-002-i11388-fee-history-drop-inlining" / name
-    for f in glob.glob(f"{out}/release/deps/probe-*"):
+    for f in sorted(glob.glob(f"{out}/release/deps/probe-*")):
         os.unlink(f)
     env = dict(os.environ)
     cmd = ["cargo", "+1.95.0", "rustc", "--release", "--frozen", "--bin", "probe",
