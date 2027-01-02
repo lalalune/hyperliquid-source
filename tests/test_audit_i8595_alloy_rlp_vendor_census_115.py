@@ -33,7 +33,7 @@ class AlloyRlpVendorCensus115Tests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.mod = load_census()
-        cls.doc = json.loads((PACKET / "census.json").read_text())
+        cls.doc = json.loads((PACKET / "census.json").read_text(encoding='utf-8'))
         cls.bodies = (PACKET / "bodies.bin").read_bytes()
         cls.target = (ROOT / "artifacts/node/115/hl-node").read_bytes()
         cls.text, cls.loc_by_va, _, cls.fde_by_start = cls.mod.load_node115_elf(cls.target)
@@ -51,10 +51,10 @@ class AlloyRlpVendorCensus115Tests(unittest.TestCase):
 
     def test_harness_safety_licenses_and_attribution(self):
         for rel in ("harness/lib_alloy/src/lib.rs", "harness/bin_alloy/src/main.rs"):
-            src = (PACKET / rel).read_text()
+            src = (PACKET / rel).read_text(encoding='utf-8')
             self.assertIn("#![forbid(unsafe_code)]", src)
             self.assertNotIn("unsafe ", src)
-        licenses = json.loads((PACKET / "licenses.json").read_text())
+        licenses = json.loads((PACKET / "licenses.json").read_text(encoding='utf-8'))
         self.assertGreaterEqual(len(licenses), 200)
         for pkg, lic in licenses.items():
             if lic.startswith("NOT-FETCHED"):
