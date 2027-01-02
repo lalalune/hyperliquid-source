@@ -17,7 +17,10 @@ def main():
         raise ValueError('packet whitelist differs')
     entries = {}
     for line in (HERE/'MANIFEST.sha256').read_text(encoding='utf-8').splitlines():
-        digest, name = line.split('  ',1)
+        parts = line.split('  ',1)
+        if len(parts) != 2:
+            raise ValueError('manifest line')
+        digest, name = parts
         if name in entries or name not in names-{'MANIFEST.sha256'}:
             raise ValueError('bad manifest entry')
         entries[name] = digest
