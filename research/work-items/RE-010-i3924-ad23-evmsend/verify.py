@@ -679,7 +679,7 @@ def build():
          '--crate-type=bin','--crate-name','send_to_evm','-L','dependency='+str(libs),
          f'--remap-path-prefix={rustroot}/lib/rustlib/src/rust=/rustc/{REV}']
     for lib in ('bytes','tikv_jemallocator','boundary'):
-        artifact,=libs.glob('lib'+lib+'-*.rlib')
+        artifact,=sorted(libs.glob('lib'+lib+'-*.rlib'))
         cmd+=['--extern',lib+'='+str(artifact)]
     blobs={}
     for label,mode in [(m,m) for m in ROOTS]+list(TRIALS.items()):
@@ -691,7 +691,7 @@ def build():
                     path.write_text(alternative(label))
                 run(cmd+['--out-dir',tmp,'--emit=link,obj','-Csave-temps','-Clto=thin',
                          '--cfg',mode,path])
-                obj,=[path for path in Path(tmp).glob('send_to_evm*send_to_evm*.rcgu.o')
+                obj,=[path for path in sorted(Path(tmp).glob('send_to_evm*send_to_evm*.rcgu.o'))
                       if any('11send_to_evm17h' in name for aliases,*_ in unwind.Object(path.read_bytes()).functions()
                              for name in aliases)]
                 data=obj.read_bytes()
@@ -701,7 +701,7 @@ def build():
                 print(label,'build',trial,len(data),'bytes',digest(data))
                 if trial:
                     companion, = [
-                        path for path in Path(tmp).glob('send_to_evm*send_to_evm*.rcgu.o')
+                        path for path in sorted(Path(tmp).glob('send_to_evm*send_to_evm*.rcgu.o'))
                         if any('Write9write_fmt17h' in name
                                for aliases,*_ in unwind.Object(path.read_bytes()).functions()
                                for name in aliases)
