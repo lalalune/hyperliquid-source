@@ -4,6 +4,16 @@ import argparse, copy, hashlib, importlib.util, json, re, struct
 from pathlib import Path
 import capstone
 from capstone.x86 import X86_OP_MEM, X86_OP_IMM, X86_REG_RIP, X86_REG_RSP
+
+def _strict_object_pairs_267_0104(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
 HERE=Path(__file__).resolve().parent
 ROOT=HERE.parents[2]
 PIN='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -51,7 +61,7 @@ def main():
     path=ROOT/'research/work-items/RE-001-node115-registry-row-labels/verify.py'
     spec=importlib.util.spec_from_file_location('elf_support',path);helper=importlib.util.module_from_spec(spec);spec.loader.exec_module(helper)
     image=helper.Image(data);decoder=capstone.Cs(capstone.CS_ARCH_X86,capstone.CS_MODE_64);decoder.detail=True
-    bindings=json.loads((HERE/'bindings.json').read_text())
+    bindings=json.loads((HERE/'bindings.json').read_text(), object_pairs_hook=_strict_object_pairs_267_0104)
     source=(ROOT/'src/node115-action-admission-binding/table.rs').read_text()
     count=check(image,decoder,bindings,source)
     controls=[]
