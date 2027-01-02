@@ -101,6 +101,8 @@ def body(image,va):
 
 
 def destination(code,base,off):
+    if isinstance(off, bool) or not 0 <= off <= len(code) - 4:
+        raise ValueError("destination offset out of code: %r" % (off,))
     return base+off+4+struct.unpack_from('<i',code,off)[0]
 
 
