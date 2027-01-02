@@ -43,7 +43,8 @@ def find(index, x):
 def main():
     out = Path(sys.argv[sys.argv.index("--out") + 1]) if "--out" in sys.argv else PACKET
     blob = tro.ELF.read_bytes()
-    assert hashlib.sha256(blob).hexdigest() == tro.SHA
+    if not (hashlib.sha256(blob).hexdigest() == tro.SHA):
+        raise AssertionError()
     sec = tro.sections(blob)
     secs = sorted((a, a + s, n) for n, (a, o, s) in sec.items() if s)
     text_a, text_o, _ = sec[".text"]
