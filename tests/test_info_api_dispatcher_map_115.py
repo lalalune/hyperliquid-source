@@ -12,7 +12,7 @@ PACKET = ROOT / "research/work-items/RE-015-node115-info-api-dispatcher-map"
 
 class InfoApiDispatcherMapTest(unittest.TestCase):
     def test_manifest(self):
-        for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
+        for line in (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines():
             digest, name = line.split()
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
 
@@ -24,7 +24,7 @@ class InfoApiDispatcherMapTest(unittest.TestCase):
         self.assertIn("PASS: 55 arms, 53 await states each reached by one arm, 56 destructor states", run.stdout)
 
     def test_map_shape(self):
-        m = json.loads((PACKET / "dispatcher-map.json").read_text())
+        m = json.loads((PACKET / "dispatcher-map.json").read_text(encoding='utf-8'))
         self.assertEqual([a["arm"] for a in m["arms"] if not a["states"]], [5, 13])
         boxed = [a for a in m["arms"] if a["vtables"]]
         self.assertEqual(len(boxed), 48)
