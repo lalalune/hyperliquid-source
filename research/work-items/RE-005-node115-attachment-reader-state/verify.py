@@ -17,6 +17,8 @@ def require(condition, message):
 
 
 def check_facts(rows, expected):
+    if not expected:
+        raise ValueError('check_facts requires at least one expected witness')
     for address, instruction in expected.items():
         require(rows.get(address) == instruction, f"semantic witness changed: {address}")
 
