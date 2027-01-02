@@ -17,19 +17,19 @@ SHARD = REPO_ROOT / "research/byte-windows/vendored-crates-i11389-spawn-forever-
 
 class TestI11389SpawnForeverStage115(unittest.TestCase):
     def test_manifest_digests(self) -> None:
-        lines = [l for l in (PACKET / "MANIFEST.sha256").read_text().splitlines() if l.strip()]
+        lines = [l for l in (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines() if l.strip()]
         self.assertGreaterEqual(len(lines), 10)
         for line in lines:
             expected, rel = line.split("  ", 1)
             self.assertEqual(hashlib.sha256((PACKET / rel).read_bytes()).hexdigest(), expected, rel)
 
     def test_census_and_registry_row(self) -> None:
-        doc = json.loads((PACKET / "census.json").read_text())
+        doc = json.loads((PACKET / "census.json").read_text(encoding='utf-8'))
         self.assertFalse(doc["captured_binary_executed"])
         self.assertEqual([(r["start"], r["end"]) for r in doc["records"]], [(0x15DCFD0, 0x15DD0AA)])
         self.assertEqual(doc["summary"]["raw_equal_bytes"], 188)
         self.assertEqual(doc["summary"]["callee_conflicts"], 0)
-        rows = json.loads(SHARD.read_text())["windows"]
+        rows = json.loads(SHARD.read_text(encoding='utf-8'))["windows"]
         self.assertEqual(len(rows), 1)
         row = rows[0]
         self.assertEqual((row["start"], row["end"]), (0x15DCFD0, 0x15DD0AA))
@@ -37,7 +37,7 @@ class TestI11389SpawnForeverStage115(unittest.TestCase):
         self.assertEqual(row["dependency"], "vendored-crates")
         self.assertIn("CoreStage<Measured<tracing::Instrumented", row["label"])
         self.assertEqual(row["evidence"], "research/work-items/RE-002-i11389-spawn-forever-stage-p09/census.json")
-        index = json.loads((REPO_ROOT / "research/byte-windows.json").read_text())
+        index = json.loads((REPO_ROOT / "research/byte-windows.json").read_text(encoding='utf-8'))
         self.assertIn(str(SHARD.relative_to(REPO_ROOT)), index["shards"])
 
     def test_verifier(self) -> None:
