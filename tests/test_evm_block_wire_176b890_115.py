@@ -21,7 +21,7 @@ class EvmBlockWire176b890Test(unittest.TestCase):
         cls.image = packet.Image(packet.TARGET.read_bytes())
         cls.bodies = packet.committed()
         cls.facts = packet.facts(cls.image, cls.bodies)
-        cls.obj = json.loads((PACKET / "object.json").read_text())["object"]["blockwire"]
+        cls.obj = json.loads((PACKET / "object.json").read_text(encoding='utf-8'))["object"]["blockwire"]
 
     def test_linked_shape_equal(self):
         f = self.facts["blockwire"]
