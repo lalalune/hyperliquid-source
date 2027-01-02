@@ -14,6 +14,15 @@ from pathlib import Path
 import capstone
 from capstone.x86 import X86_OP_IMM, X86_OP_MEM, X86_REG_RIP
 
+def _strict_object_pairs_270_0238(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 PIN = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
@@ -86,7 +95,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--target", type=Path, default=ROOT / "artifacts/node/115/hl-node")
     args = parser.parse_args()
-    packet = json.loads((HERE / "records.json").read_text())
+    packet = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_270_0238)
     data = args.target.read_bytes()
     require(hashlib.sha256(data).hexdigest() == PIN == packet["target_sha256"], "target SHA-256")
     require(capstone.__version__ == "5.0.7", "use recorded Capstone 5.0.7")
