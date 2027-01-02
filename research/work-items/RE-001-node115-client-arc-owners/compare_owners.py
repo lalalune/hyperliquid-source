@@ -6,6 +6,13 @@ from pathlib import Path
 import struct
 import sys
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 ROOT = Path("research/work-items")
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "RE-001-node115-consensus-timeout-chain"))
@@ -169,7 +176,7 @@ def measure(root):
     assert sha(img.data) == SHA
     print("node 115", SHA)
     ends = dict(load_fdes(img.data))
-    assert all(img.relative[d] == p and p in ends for d,p in SLOTS.items())
+    assert _strict_all(img.relative[d] == p and p in ends for d,p in SLOTS.items())
     frames = {r["start"]:dict(r,end=ends[r["start"]]) for r in eh_frame_records(img.data)[1]
               if r["start"] in CALLS}
     items = objects(root/"actual")
