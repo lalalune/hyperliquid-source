@@ -105,7 +105,7 @@ def binding(im, obj, dest, field, addend):
 
 
 def symbol(folder):
-    objs = [ELFFile(io.BytesIO(p.read_bytes())) for p in folder.glob("perp.perp*.rcgu.o")]
+    objs = [ELFFile(io.BytesIO(p.read_bytes())) for p in sorted(folder.glob("perp.perp*.rcgu.o"))]
     obj, = [o for o in objs if o.get_section_by_name(".text.check")]
     sym, = obj.get_section_by_name(".symtab").get_symbol_by_name("check")
     sec = obj.get_section(sym["st_shndx"])
