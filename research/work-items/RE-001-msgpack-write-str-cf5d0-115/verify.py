@@ -194,34 +194,51 @@ spec = importlib.util.spec_from_file_location(
 mod = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(mod)
 
-assert mod.header_bytes(0) == b"\xa0"
-assert mod.header_bytes(0x1F) == b"\xbf"
-assert mod.header_bytes(0x20) == b"\xd9\x20"
-assert mod.header_bytes(0xFF) == b"\xd9\xff"
-assert mod.header_bytes(0x100) == b"\xda\x01\x00"
-assert mod.header_bytes(0xFFFF) == b"\xda\xff\xff"
-assert mod.header_bytes(0x10000) == b"\xdb\x00\x01\x00\x00"
-assert mod.header_bytes((1 << 32) + 5) == b"\xa5"
+if not (mod.header_bytes(0) == b"\xa0"):
+    raise AssertionError()
+if not (mod.header_bytes(0x1F) == b"\xbf"):
+    raise AssertionError()
+if not (mod.header_bytes(0x20) == b"\xd9\x20"):
+    raise AssertionError()
+if not (mod.header_bytes(0xFF) == b"\xd9\xff"):
+    raise AssertionError()
+if not (mod.header_bytes(0x100) == b"\xda\x01\x00"):
+    raise AssertionError()
+if not (mod.header_bytes(0xFFFF) == b"\xda\xff\xff"):
+    raise AssertionError()
+if not (mod.header_bytes(0x10000) == b"\xdb\x00\x01\x00\x00"):
+    raise AssertionError()
+if not (mod.header_bytes((1 << 32) + 5) == b"\xa5"):
+    raise AssertionError()
 
 buf = mod.Buffer()
-assert mod.write_str(buf, b"", mod.pinned_growth(buf)) == (2, 0)
-assert buf.bytes() == b"\xa0"
-assert buf.grow_requests == [(0, 1)]
+if not (mod.write_str(buf, b"", mod.pinned_growth(buf)) == (2, 0)):
+    raise AssertionError()
+if not (buf.bytes() == b"\xa0"):
+    raise AssertionError()
+if not (buf.grow_requests == [(0, 1)]):
+    raise AssertionError()
 
 buf = mod.Buffer(capacity=10, contents=b"0123456789")
 mod.write_str(buf, b"hello", mod.pinned_growth(buf))
-assert buf.bytes() == b"0123456789\xa5hello"
-assert buf.grow_requests == [(10, 1)]
+if not (buf.bytes() == b"0123456789\xa5hello"):
+    raise AssertionError()
+if not (buf.grow_requests == [(10, 1)]):
+    raise AssertionError()
 
 buf = mod.Buffer(capacity=4, contents=b"xyz")
 mod.write_str(buf, b"a" * 0x100, mod.pinned_growth(buf))
-assert buf.bytes()[:6] == b"xyz\xda\x01\x00"
-assert (4, 2) in buf.grow_requests
+if not (buf.bytes()[:6] == b"xyz\xda\x01\x00"):
+    raise AssertionError()
+if not ((4, 2) in buf.grow_requests):
+    raise AssertionError()
 
 buf = mod.Buffer(capacity=8)
 payload = bytes(range(256)) * 2
 mod.write_str(buf, payload, mod.pinned_growth(buf))
-assert buf.bytes() == b"\xda\x02\x00" + payload
-assert [r for r in buf.grow_requests if r[1] == len(payload)]
+if not (buf.bytes() == b"\xda\x02\x00" + payload):
+    raise AssertionError()
+if not ([r for r in buf.grow_requests if r[1] == len(payload)]):
+    raise AssertionError()
 
 print("ALL CHECKS PASSED")
