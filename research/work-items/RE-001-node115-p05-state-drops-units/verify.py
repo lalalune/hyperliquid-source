@@ -120,6 +120,8 @@ class Obj:
         return None
 
     def text(self, sec, at, n):
+        if at < 0 or n < 0:
+            return None
         b = self.data(sec)[at:at + n]
         return b.decode('utf-8', 'replace') if len(b) == n else None
 
