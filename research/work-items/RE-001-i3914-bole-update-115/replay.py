@@ -38,7 +38,7 @@ def rebuild(folder):
         (symbol, raw, fields), = [r for r in builds if key in r[0]]
         require((entry, raw, fields) in list(sources()), "different object or relocation")
         found = []
-        for path in folder.glob("hl_rv_bin-*hl_rv_l1*rcgu.o.rcgu.o"):
+        for path in sorted(folder.glob("hl_rv_bin-*hl_rv_l1*rcgu.o.rcgu.o")):
             obj = uw.Object(path.read_bytes())
             for names, sec, off, size in obj.functions():
                 if symbol in names:
