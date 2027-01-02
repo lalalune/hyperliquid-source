@@ -66,6 +66,7 @@ def promotion_edges(image, objects, start, name, target):
         edge = dict(offset=pos, kind=kind, destination=dest)
         key = bucket["code_symbol"](build, label, section)
         if kind == 9:
+            require(dest in image.relative(), "unknown GOT slot")
             dest = image.relative()[dest]
             edge["resolved"] = dest
         if label == "_Unwind_Resume":
