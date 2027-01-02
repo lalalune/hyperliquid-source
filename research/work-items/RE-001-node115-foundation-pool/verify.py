@@ -84,6 +84,7 @@ def bindings(im, a, b, sec, target, symbols, chosen):
         item = dict(offset=p, destination=dest, symbol=name)
         require(d == -4 or (k == 2 and d == 20 and dest == 0x64f01d8), 'addend')
         if k == 9:
+            require(dest in GOT, 'GOT slot')
             marker, resolved = GOT[dest]
             require(marker in name and im.relative()[dest] == resolved, f'GOT {dest:#x}')
             item['resolved'] = resolved
