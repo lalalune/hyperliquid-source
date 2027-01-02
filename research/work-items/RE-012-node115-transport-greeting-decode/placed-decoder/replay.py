@@ -37,7 +37,7 @@ def build(directory, explicit, early):
             "-Copt-level=3", "-Coverflow-checks=yes", "-Ccodegen-units=1",
             "-Ldependency=" + str(directory / "debug/deps")]
     for crate in ("net_utils", "bincode_fork", "tikv_jemallocator"):
-        lib, = (directory / "debug/deps").glob(f"lib{crate}-*.rlib")
+        lib, = sorted((directory / "debug/deps").glob(f"lib{crate}-*.rlib"))
         args.extend(["--extern", f"{crate}={lib}"])
     if early:
         args.extend(FLAGS)
