@@ -540,20 +540,27 @@ def main() -> None:
     if args.self_test:
         doc = json.loads((HERE / "records.json").read_text(encoding="utf-8"))
         blob = (HERE / "bodies.bin").read_bytes()
-        assert sha256(blob) == doc["bodies_sha256"], "bodies.bin sha256 mismatch"
+        if not (sha256(blob) == doc["bodies_sha256"]):
+            raise AssertionError("bodies.bin sha256 mismatch")
         for rec in doc["records"]:
             s0, e0 = rec["start"], rec["end"]
-            assert fde_map.get(s0) == e0, f"FDE boundary mismatch at 0x{s0:x}"
+            if not (fde_map.get(s0) == e0):
+                raise AssertionError(f"FDE boundary mismatch at 0x{s0:x}")
             body = blob[rec["source_offset"] : rec["source_offset"] + rec["size"]]
-            assert sha256(body) == rec["source_body_sha256"]
+            if not (sha256(body) == rec["source_body_sha256"]):
+                raise AssertionError()
             t_off = text["offset"] + s0 - text["address"]
             tgt = img[t_off : t_off + rec["size"]]
-            assert sha256(tgt) == rec["target_body_sha256"]
+            if not (sha256(tgt) == rec["target_body_sha256"]):
+                raise AssertionError()
             locs = has_entry_location_ref(tgt, s0, loc_vas)
-            assert locs and locs == rec["location_refs"]
+            if not (locs and locs == rec["location_refs"]):
+                raise AssertionError()
             cmp = byte_progress.compare(body, tgt, rec["relocations"])
-            assert cmp["relocation_qualified"]
-            assert cmp["non_relocation_difference_offsets"] == []
+            if not (cmp["relocation_qualified"]):
+                raise AssertionError()
+            if not (cmp["non_relocation_difference_offsets"] == []):
+                raise AssertionError()
         neg = run_negative_controls(blob, doc["records"], img, text)
         print(json.dumps({"summary": summarize(doc["records"]), "negative_controls": neg}, indent=2))
         return
