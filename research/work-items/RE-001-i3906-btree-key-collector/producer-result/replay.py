@@ -16,11 +16,14 @@ node = prior["node"]
 start = 0x457c740
 target = read(start,472)
 old = json.loads((here.parent/"batch-unwind/records.json").read_text())["records"]
-assert old["project"]["target_hex"]==target.hex()
-assert read(0x44dcef1,5)==b"\xe8"+struct.pack("<i",start-0x44dcef6)
+if not (old["project"]["target_hex"]==target.hex()):
+    raise AssertionError()
+if not (read(0x44dcef1,5)==b"\xe8"+struct.pack("<i",start-0x44dcef6)):
+    raise AssertionError()
 frames = sp.check_output(["readelf","-wf",node],text=True).splitlines()
 for name in ("project","producer","caller","fill"):
-    assert old[name]["frame"] in frames
+    if not (old[name]["frame"] in frames):
+        raise AssertionError()
 
 def build(code):
     with tempfile.TemporaryDirectory(dir="work") as temp:
@@ -39,11 +42,14 @@ def build(code):
         return symbols,table
 
 built,table = build(source)
-assert (built,table)==build(source)
+if not ((built,table)==build(source)):
+    raise AssertionError()
 b,rel = built["project"]
 before = build(prior["model"])[0]["project"][0]
-assert len(before)==488 and len(b)==len(target)
-assert read(0x340ca4,40,".gcc_except_table").hex()==old["project"]["table"]
+if not (len(before)==488 and len(b)==len(target)):
+    raise AssertionError()
+if not (read(0x340ca4,40,".gcc_except_table").hex()==old["project"]["table"]):
+    raise AssertionError()
 print("RE-001 #3906 node #115",prior["digest"])
 print("Two builds agree. Project",len(before),"->",len(b),"target",len(target))
 print("LSDA source",table.hex(),"target",old["project"]["table"])
@@ -52,33 +58,42 @@ with tempfile.TemporaryDirectory(dir="work") as temp:
     (root/"row.rs").write_text(source)
     sp.run("rustc +1.95.0 --edition=2021 --test row.rs".split(),cwd=root,check=True)
     log = sp.check_output(["./row","--test-threads=1"],cwd=root,text=True)
-    assert "2 passed" in log
+    if not ("2 passed" in log):
+        raise AssertionError()
     print("Ordering and synthetic producer transfer tests passed.")
 edges = [("3row5drive",4,0x457d950),("_rjem_sdallocx",9,0x64df4a0),
          ("3row4fill",4,0x3d3a190),("linked_list..LinkedList",4,0x4591b90),
          ("btree..map..BTreeMap",4,0x392ffe0),("_Unwind_Resume",4,0x63f0a50),
          ("panic_in_cleanup",9,0x64df4c0)]
-assert len(edges)==len(rel)
+if not (len(edges)==len(rel)):
+    raise AssertionError()
 placed = bytearray(b)
 for (part,kind,dest),r in zip(edges,rel):
-    assert part in r["symbol"] and (r["kind"],r["width"],r["addend"])==(kind,4,-4)
+    if not (part in r["symbol"] and (r["kind"],r["width"],r["addend"])==(kind,4,-4)):
+        raise AssertionError()
     j = r["offset"]
-    assert b[j:j+4]==bytes(4)
+    if not (b[j:j+4]==bytes(4)):
+        raise AssertionError()
     struct.pack_into("<i",placed,j,dest-start-j-4)
-    assert placed[j:j+4]==target[j:j+4]
+    if not (placed[j:j+4]==target[j:j+4]):
+        raise AssertionError()
 fill = rel[2]["symbol"].removeprefix(".text.")
 fb,fr = built[fill]
 record = json.loads((here.parent/"ranked-insertion/records.json").read_text())["records"]
-assert fb.hex()==record[0]["source"] and fr==record[0]["rel"]
-assert built[fr[0]["symbol"]][0].hex()==record[1]["source"]
+if not (fb.hex()==record[0]["source"] and fr==record[0]["rel"]):
+    raise AssertionError()
+if not (built[fr[0]["symbol"]][0].hex()==record[1]["source"]):
+    raise AssertionError()
 stats = prior["compare"](b,target,rel)
-assert not stats["relocation_qualified"] and len(stats["non_relocation_difference_offsets"])==31
+if not (not stats["relocation_qualified"] and len(stats["non_relocation_difference_offsets"])==31):
+    raise AssertionError()
 decoder = prior["decoder"]
 decoder.detail=True
 
 def instructions(body):
     ops=list(decoder.disasm(body,start))
-    assert sum(i.size for i in ops)==472
+    if not (sum(i.size for i in ops)==472):
+        raise AssertionError()
     return ops
 
 def same_handoff(body):
@@ -97,11 +112,13 @@ def same_handoff(body):
             return False
     return [i.bytes for i in a]==[i.bytes for i in t[1:]+t[:1]]
 
-assert same_handoff(placed)
+if not (same_handoff(placed)):
+    raise AssertionError()
 for j in range(len(b)):
     bad = placed.copy()
     bad[j]^=1
-    assert not same_handoff(bad)
+    if not (not same_handoff(bad)):
+        raise AssertionError()
 print("Raw",stats["raw_equal_bytes"],"placed",sum(x==y for x,y in zip(placed,target)),
       "of 472. Unmatched. Rejected 472 corruptions in scheduling diagnostic.")
 def trace(buf):
@@ -117,4 +134,5 @@ if sys.argv[1:]==["--emit"]:
     (here/"records.json").write_text(encoded)
     (here/"body.bin").write_bytes(b)
 else:
-    assert (here/"records.json").read_text()==encoded and (here/"body.bin").read_bytes()==b
+    if not ((here/"records.json").read_text()==encoded and (here/"body.bin").read_bytes()==b):
+        raise AssertionError()
