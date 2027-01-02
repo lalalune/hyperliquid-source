@@ -78,6 +78,7 @@ def h(value):
 
 
 def signed(value):
+    assert 0 <= value < 1 << 64, value
     return value - (1 << 64) if value >= 1 << 63 else value
 
 
