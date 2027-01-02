@@ -28,20 +28,32 @@ def bind():
                       (0x150d971, 0x14cbdd0), (0x14cbde8, 0x5c8afb0),
                       (0x14cbe11, 0x14cc590), (0x14cc5d0, 0x6355830),
                       (0x14cb7a1, 0x1553950)]:
-        assert destination(ins[a]) == target
+        if not (destination(ins[a]) == target):
+            raise AssertionError()
     for a, end in [(0x1502566, 0x150257f), (0x1502659, 0x150266c), (0x26a4c67, 0x26a4c7d)]:
-        assert ins[a].mnemonic == 'je' and ins[a].op_str == hex(end)
-    assert ins[0x1502563].op_str == 'rax, rax'
-    assert ins[0x1502656].op_str == 'rsi, rsi'
-    assert ins[0x26a4c64].op_str == 'r13, r13'
-    assert ins[0x150257a].op_str == '0x1502651'
+        if not (ins[a].mnemonic == 'je' and ins[a].op_str == hex(end)):
+            raise AssertionError()
+    if not (ins[0x1502563].op_str == 'rax, rax'):
+        raise AssertionError()
+    if not (ins[0x1502656].op_str == 'rsi, rsi'):
+        raise AssertionError()
+    if not (ins[0x26a4c64].op_str == 'r13, r13'):
+        raise AssertionError()
+    if not (ins[0x150257a].op_str == '0x1502651'):
+        raise AssertionError()
     # RSI is rsp+16 after push and sub 64. Thus DL&1 is zero.
-    assert ins[0x1502729].op_str == 'rsi, [rsp + 0x10]'
-    assert ins[0x150d950].op_str == 'rdx, rsi'
-    assert ins[0x150d956].op_str == 'dl, 1'
-    assert ins[0x150d959].mnemonic == 'jne'
-    assert ins[0x14cc5cb].op_str == 'edi, 0x50'
-    assert slots[rip(ins[0x14cb7cc])] == 0x635de30
+    if not (ins[0x1502729].op_str == 'rsi, [rsp + 0x10]'):
+        raise AssertionError()
+    if not (ins[0x150d950].op_str == 'rdx, rsi'):
+        raise AssertionError()
+    if not (ins[0x150d956].op_str == 'dl, 1'):
+        raise AssertionError()
+    if not (ins[0x150d959].mnemonic == 'jne'):
+        raise AssertionError()
+    if not (ins[0x14cc5cb].op_str == 'edi, 0x50'):
+        raise AssertionError()
+    if not (slots[rip(ins[0x14cb7cc])] == 0x635de30):
+        raise AssertionError()
 
 
 def construct():
@@ -53,27 +65,32 @@ def construct():
     for start, end in [(0x14cc59c, 0x14cc5cb), (0x14cc5db, 0x14cc606)]:
         while start < end:
             i = ins[start]
-            assert i.mnemonic in ('mov', 'movups')
+            if not (i.mnemonic in ('mov', 'movups')):
+                raise AssertionError()
             dst, src = i.operands
-            assert src.size == dst.size
+            if not (src.size == dst.size):
+                raise AssertionError()
             if src.type == cs.CS_OP_MEM:
                 m = src.mem
                 registers[i.reg_name(dst.reg)] = memory[i.reg_name(m.base)][m.disp:m.disp+src.size]
             else:
                 m = dst.mem
                 memory[i.reg_name(m.base)][m.disp:m.disp+dst.size] = registers[i.reg_name(src.reg)]
-            assert not m.index
+            if not (not m.index):
+                raise AssertionError()
             start += i.size
         registers.clear()
     obj = memory['rax']
-    assert obj[8:] == list(range(8, 80))
+    if not (obj[8:] == list(range(8, 80))):
+        raise AssertionError()
     return int.from_bytes(bytes(obj[:8]), 'little')
 
 
 def check(table_slots, verbose=False):
     bind()
     table = construct()
-    assert table == 0x63fa198
+    if not (table == 0x63fa198):
+        raise AssertionError()
     # Three independent preservation sites. A call can clobber RAX.
     for mask in range(4):
         regs = {'rax': 'object'}
@@ -82,21 +99,30 @@ def check(table_slots, verbose=False):
                 (0x1502660, 0x1502663, 0x1502669, mask & 1, 0x635de30),
                 (0x26a4c71, 0x26a4c74, 0x26a4c7a, mask & 2, 0x635de30)]:
             if taken:
-                assert destination(ins[call]) == target
+                if not (destination(ins[call]) == target):
+                    raise AssertionError()
                 for a in (save, restore):
                     i = ins[a]
-                    assert i.mnemonic == 'mov'
+                    if not (i.mnemonic == 'mov'):
+                        raise AssertionError()
                     dst, src = i.op_str.split(', ')
                     regs[dst] = regs.get(src)
                     if a == save:
                         regs['rax'] = None
-            assert regs['rax'] == 'object'
-        assert ins[0x273bc7c].op_str == 'rax, rax'
-        assert ins[0x273bc7f].mnemonic == 'je' and ins[0x273bc7f].op_str == '0x273bc89'
-        assert ins[0x273bc81].op_str == 'rcx, qword ptr [rax]'
-        assert ins[0x273bc84].op_str == 'rdi, rax'
-        assert ins[0x273bc87].mnemonic == 'call' and ins[0x273bc87].op_str == 'qword ptr [rcx]'
-        assert table_slots[table] == 0x14cb790
+            if not (regs['rax'] == 'object'):
+                raise AssertionError()
+        if not (ins[0x273bc7c].op_str == 'rax, rax'):
+            raise AssertionError()
+        if not (ins[0x273bc7f].mnemonic == 'je' and ins[0x273bc7f].op_str == '0x273bc89'):
+            raise AssertionError()
+        if not (ins[0x273bc81].op_str == 'rcx, qword ptr [rax]'):
+            raise AssertionError()
+        if not (ins[0x273bc84].op_str == 'rdi, rax'):
+            raise AssertionError()
+        if not (ins[0x273bc87].mnemonic == 'call' and ins[0x273bc87].op_str == 'qword ptr [rcx]'):
+            raise AssertionError()
+        if not (table_slots[table] == 0x14cb790):
+            raise AssertionError()
         if verbose:
             print('release bits', mask, 'table', hex(table), 'drop', hex(table_slots[table]))
 
@@ -106,7 +132,8 @@ for a, reg in [(0x1502740, '4989c0'), (0x1502669, '4889c8'), (0x26a4c7a, '4889d0
                (0x14cc603, '0f1108'), (0x150d956, 'f6c202'), (0x273bc87, 'ff10')]:
     old = ins[a]
     ins[a] = next(lib['md'].disasm(bytes.fromhex(reg), a))
-    assert ins[a].size == old.size
+    if not (ins[a].size == old.size):
+        raise AssertionError()
     try:
         check(slots)
     except AssertionError:
