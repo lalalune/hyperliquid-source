@@ -17,11 +17,15 @@ for rows, va, slot, dest in [(caller, 0x44a95da, 0x64e6498, 0x369a210),
                               (lookup, 0x369a35e, 0x64fb8b0, start),
                               (lookup, 0x369a3ba, 0x64df9f0, 0x5c87d50)]:
     size = 7 if rows[va][0] == "lea" else 6
-    assert va + size + int.from_bytes(image.get(va+size-4, 4), "little", signed=True) == slot
-    assert b["rel"][slot][:2] == (8, dest)
+    if not (va + size + int.from_bytes(image.get(va+size-4, 4), "little", signed=True) == slot):
+        raise AssertionError()
+    if not (b["rel"][slot][:2] == (8, dest)):
+        raise AssertionError()
     print(hex(va), hex(slot), hex(dest))
-assert image.get(0x64fb8e8, 4) == (3).to_bytes(4, "little")
-assert lookup[0x369a365] == ("cmovne", "rax, r15")
+if not (image.get(0x64fb8e8, 4) == (3).to_bytes(4, "little")):
+    raise AssertionError()
+if not (lookup[0x369a365] == ("cmovne", "rax, r15")):
+    raise AssertionError()
 
 
 def build(reverse=False):
@@ -31,7 +35,8 @@ def build(reverse=False):
             source = b["src"].with_name(name).read_text()
             if reverse and name == "amount.rs":
                 field = "    pub store: AmountStore<4>,\n"
-                assert source.count(field) == 1
+                if not (source.count(field) == 1):
+                    raise AssertionError()
                 source = source.replace(field, "").replace("pub struct ThirdValue {\n",
                                                           "#[repr(C)]\npub struct ThirdValue {\n"+field)
             (root/name).write_text(source)
@@ -44,8 +49,10 @@ def build(reverse=False):
                    and (r.endswith("7Default7default") or "Default$GT$7default17h" in r)]
         print(" ".join(symbol))
         section = ".text."+symbol[-1]
-        assert int(symbol[1], 16) == 0 and int(symbol[2]) == len(target)
-        assert ".rela"+section not in read("-S")
+        if not (int(symbol[1], 16) == 0 and int(symbol[2]) == len(target)):
+            raise AssertionError()
+        if not (".rela"+section not in read("-S")):
+            raise AssertionError()
         sp.run(["objcopy", "--dump-section", section+"=body", "weights.o"], cwd=root, check=True)
         body = (root/"body").read_bytes()
         print("reverse", reverse, body.hex(), hashlib.sha256(body).hexdigest())
@@ -53,12 +60,15 @@ def build(reverse=False):
 
 
 for _ in range(2):
-    assert build() == target
+    if not (build() == target):
+        raise AssertionError()
 negative = build(True)
-assert negative != target
+if not (negative != target):
+    raise AssertionError()
 print("reordered differences", sum(x != y for x, y in zip(target, negative)))
 for i in range(len(target)):
     corrupt = bytearray(target)
     corrupt[i] ^= 1
-    assert corrupt != target
+    if not (corrupt != target):
+        raise AssertionError()
 print("49/49 bytes twice, 49/49 one-bit controls rejected")
