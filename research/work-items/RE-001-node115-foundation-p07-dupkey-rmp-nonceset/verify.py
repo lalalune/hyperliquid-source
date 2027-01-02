@@ -98,7 +98,11 @@ def census_from(objdir):
 
 
 def shard(census):
-    out = []
+    out, seen = [], set()
+    for w in census["windows"]:
+        if w["id"] in seen:
+            raise ValueError('duplicate window id')
+        seen.add(w["id"])
     for i, w in enumerate(census["windows"]):
         n = w["end"] - w["start"]
         out.append(dict(
