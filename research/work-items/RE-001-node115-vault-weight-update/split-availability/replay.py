@@ -6,6 +6,13 @@ import tempfile
 from target import Source, b, image, special, here
 
 
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
+
 def compare(folder, inputs, expected):
     for profile in ('debug','release'):
         lib = Path('work/vault')/profile
@@ -61,5 +68,5 @@ if __name__=='__main__':
             print(i,inputs[-1].strip(),out)
         counts[group]+=1
     print(counts,changed)
-    assert all(changed.values())
+    assert _strict_all(changed.values())
     compare(here,inputs,expected)
