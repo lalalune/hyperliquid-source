@@ -100,7 +100,7 @@ with tempfile.TemporaryDirectory(dir='work') as t:
                 f.link(elf,sec,a)
                 found.append(a)
     assert sorted(found)==[0x5c41140,0x5c41650]
-    for file in Path('src/node115-owned-db-open').glob('*.rs'):
+    for file in sorted(Path('src/node115-owned-db-open').glob('*.rs')):
         data = file.read_text()
         if file.name=='family.rs':
             assert data.count('pub(crate) fn wrap_families')==1
