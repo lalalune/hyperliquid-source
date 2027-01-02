@@ -45,10 +45,10 @@ subprocess.run(['cargo','build','--offline','--locked','--release','--manifest-p
                 '--target-dir',b],check=True)
 deps = b/'release/deps'
 def lib(name):
-    f, = deps.glob('lib'+name+'-*.rlib')
+    f, = sorted(deps.glob('lib'+name+'-*.rlib'))
     return f
 
-fp, = (b/'release/.fingerprint').glob('parking_lot_core-*/lib-parking_lot_core.json')
+fp, = sorted((b/'release/.fingerprint').glob('parking_lot_core-*/lib-parking_lot_core.json'))
 assert json.loads(fp.read_text())['features']=='[]'
 print('net-utils release build passed, core features []')
 relocs = run('readelf','-Wr',node).splitlines()
@@ -57,7 +57,7 @@ for name in ('syscall','sched_yield'):
     line, = [l for l in relocs if 'R_X86_64_GLOB_DAT' in l and ' '+name+'@GLIBC_2.2.5 ' in l]
     print(line)
     slots[name]=int(line.split()[0],16)
-std, = Path(run('rustc','--print','target-libdir').strip()).glob('libstd-*.rlib')
+std, = sorted(Path(run('rustc','--print','target-libdir').strip()).glob('libstd-*.rlib'))
 stdcode = run('objdump','-dr',std)
 stub = re.search(r'^0+ <(\w+functions9yield_now)>:\n.*ff 25 00 00 00 00.*\n.*R_X86_64_GOTPCREL\s+sched_yield-0x4$',stdcode,re.M)
 assert stub
