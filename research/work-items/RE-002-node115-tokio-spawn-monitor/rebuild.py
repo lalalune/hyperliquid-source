@@ -21,8 +21,8 @@ def build(out, tmp):
     check(digest((out / "harness/Cargo.lock").read_bytes()) ==
           "46f3a0b453e2e1c3cfffc28d50585cb8a8a05bae8252c4e56529fe02e68291c3", "P01 lock")
     deps = out / "target/release/deps"
-    tokio, = deps.glob("libtokio-*.rlib")
-    jem, = deps.glob("libtikv_jemallocator-*.rlib")
+    tokio, = sorted(deps.glob("libtokio-*.rlib"))
+    jem, = sorted(deps.glob("libtikv_jemallocator-*.rlib"))
     subprocess.run(["rustc", "+1.95.0", "--crate-name", "spawn_probe", "--edition", "2021",
                     "-Copt-level=3", "-Coverflow-checks=yes", "-Ccodegen-units=12", "--emit=link",
                     "-Clto=thin", "-Csave-temps", "--out-dir", tmp, "-L", f"dependency={deps}",
@@ -30,7 +30,7 @@ def build(out, tmp):
                     HERE / "probe.rs"], check=True)
     chunks = []
     sizes = {}
-    for obj in tmp.glob("spawn_probe.spawn_probe.*.rcgu.o"):
+    for obj in sorted(tmp.glob("spawn_probe.spawn_probe.*.rcgu.o")):
         chunks.extend(p.sections(obj).items())
         syms = ELFFile(BytesIO(obj.read_bytes())).get_section_by_name(".symtab")
         for s in syms.iter_symbols():
