@@ -70,7 +70,7 @@ def build(out):
     linked = ELFFile(io.BytesIO((out/'mapfmt').read_bytes()))
     rel = relatives(linked)
     found = {}
-    for path in out.glob('mapfmt.mapfmt*.rcgu.o'):
+    for path in sorted(out.glob('mapfmt.mapfmt*.rcgu.o')):
         obj = ELFFile(io.BytesIO(path.read_bytes()))
         syms = obj.get_section_by_name('.symtab')
         for sym in syms.iter_symbols():
@@ -128,7 +128,7 @@ def iterator_probes(out):
                     '-Clto=thin', '-Ccodegen-units=2', '-Csymbol-mangling-version=v0',
                     '--emit=obj', '--out-dir', aux, P/'mapfmt.rs'], check=True)
     found = {}
-    for path in aux.glob('mapfmt.mapfmt*.rcgu.o'):
+    for path in sorted(aux.glob('mapfmt.mapfmt*.rcgu.o')):
         obj = ELFFile(io.BytesIO(path.read_bytes()))
         syms = obj.get_section_by_name('.symtab')
         for sym in syms.iter_symbols():
