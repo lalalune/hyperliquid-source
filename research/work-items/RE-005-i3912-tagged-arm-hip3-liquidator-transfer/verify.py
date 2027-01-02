@@ -29,7 +29,8 @@ LITERALS = [b'dex', b'ntl', b'isDeposit']
 def find(build: Path) -> dict:
     hits = [f for p in sorted(glob.glob(str(build / "*.o"))) for f in B.parse_obj_funcs(Path(p))
             if "arms..Hip3LiquidatorTransferAction$GT$" in f["symbol"] and "9serialize" in f["symbol"]]
-    assert len(hits) == 1, len(hits)
+    if len(hits) != 1:
+        raise ValueError('expected one matching serialize function, got %d' % len(hits))
     return hits[0]
 
 
