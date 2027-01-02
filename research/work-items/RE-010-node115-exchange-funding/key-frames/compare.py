@@ -73,7 +73,7 @@ def compare(va,label,pattern,faddr,laddr):
     symbol = None
     if label == "vector":
         symbol, = {s.split()[1] for s in lines if s.startswith("object ") and s.endswith(sha256(body).hexdigest())}
-    (common,raw,lsda), = objects(work.glob(pattern),body,symbol)
+    (common,raw,lsda), = objects(sorted(work.glob(pattern)),body,symbol)
     print('VA',hex(va),'object',common.hex(),raw.hex(),lsda.hex())
     print('target',data(cie_va,32).hex(),frame.hex(),table.hex())
     assert len(common)==32 and common[19:23]==raw[8:12]==raw[17:21]==bytes(4)
