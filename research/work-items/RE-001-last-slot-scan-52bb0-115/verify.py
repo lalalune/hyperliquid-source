@@ -173,11 +173,14 @@ def main():
 
     result, _ = model.last_slot_scan(
         3, [(0, 0), (0, 0), (0, 8)], never, never)
-    assert result == 3, result
+    if not (result == 3):
+        raise AssertionError(result)
     result, events = model.last_slot_scan(
         2, [(0, 0), (0, 0)], lambda i: 2, lambda c: 5)
-    assert result == 2, result
-    assert events[1] == ("first", 1, 2) and events[2] == ("second", 2, 5)
+    if not (result == 2):
+        raise AssertionError(result)
+    if not (events[1] == ("first", 1, 2) and events[2] == ("second", 2, 5)):
+        raise AssertionError()
     spec = importlib.util.spec_from_file_location(
         "scan_tests", ROOT / "tests/test_last_slot_scan_52bb0_115.py")
     tests = importlib.util.module_from_spec(spec)
