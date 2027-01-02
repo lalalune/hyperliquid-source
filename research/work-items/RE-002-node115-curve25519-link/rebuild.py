@@ -25,9 +25,9 @@ def role(name):
 
 
 def compile_objects(args, work):
-    lib, = args.lib.glob("libcurve25519_dalek_ng-*.rlib")
-    thin, = args.thin.glob("libcurve25519_dalek_ng-*.rlib")
-    subtle, = args.lib.glob("libsubtle_ng-*.rlib")
+    lib, = sorted(args.lib.glob("libcurve25519_dalek_ng-*.rlib"))
+    thin, = sorted(args.thin.glob("libcurve25519_dalek_ng-*.rlib"))
+    subtle, = sorted(args.lib.glob("libsubtle_ng-*.rlib"))
     subprocess.run(["rustc","+1.95.0","--edition=2021","--crate-name=curve_probe","-Copt-level=3",
                     "-Coverflow-checks=yes","-Clto=thin","-Csave-temps","-Cembed-bitcode=yes",
                     "--extern",f"curve25519_dalek_ng={thin}",f"-Ldependency={args.thin}",
