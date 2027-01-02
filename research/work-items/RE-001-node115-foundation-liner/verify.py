@@ -73,6 +73,7 @@ def source_location(build, section):
     (pos, kind, addend, (_, name, offset)), = build.operands(section)
     require((pos, kind) == (0, 1), "source Location")
     path = build.data[name][offset+addend:offset+addend+length].decode()
+    require(line >= 1 and col >= 1, 'source line/column')
     require(Path(path).read_text().splitlines()[line-1][col-1:].startswith("panic!("), "source panic")
     return [path, line, col]
 
