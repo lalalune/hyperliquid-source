@@ -24,6 +24,8 @@ CALLER = 0x2e466b0
 
 
 def authenticate(path, digest):
+    if not isinstance(digest, str) or len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest):
+        raise ValueError("digest must be 64 lowercase hex chars")
     assert hashlib.sha256(path.read_bytes()).hexdigest() == digest
     print(path.name, digest)
 
