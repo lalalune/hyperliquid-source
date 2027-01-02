@@ -179,7 +179,7 @@ def build_harness(target_dir: Path) -> tuple[Path, list[Path]]:
     subprocess.run(cmd, check=True, env=env)
     bin_path = target_dir / "release" / "info_api_i3921_l4_bin"
     deps_dir = target_dir / "release" / "deps"
-    objs = sorted(Path(p) for p in glob.glob(str(deps_dir / "info_api_i3921_l4_bin-*.rcgu.o")))
+    objs = sorted(Path(p) for p in sorted(glob.glob(str(deps_dir / "info_api_i3921_l4_bin-*.rcgu.o"))))
     if not bin_path.exists() or not objs:
         raise RuntimeError(f"Build missing binary or save-temps objects under {target_dir}")
     return bin_path, objs
