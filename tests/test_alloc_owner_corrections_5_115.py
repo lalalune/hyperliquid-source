@@ -20,7 +20,7 @@ class AllocOwnerCorrections5(unittest.TestCase):
         self.assertEqual(out.stdout, '')
 
     def test_rows(self):
-        rows = json.loads((PACKET / 'owners.json').read_text())['corrections']
+        rows = json.loads((PACKET / 'owners.json').read_text(encoding='utf-8'))['corrections']
         self.assertEqual(len({r['id'] for r in rows}), 94)
         self.assertEqual(sum(r['bytes'] for r in rows), 24148)
         self.assertTrue(all(r['to'] == 'rust-alloc' and r['from'] in ('rust-core', 'rust-std', 'vendored-crates') for r in rows))
