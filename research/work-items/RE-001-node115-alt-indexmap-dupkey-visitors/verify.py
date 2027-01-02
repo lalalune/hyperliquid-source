@@ -66,6 +66,8 @@ def check_window(raw: bytes, text_addr: int, text_off: int, plt_range: tuple[int
     # Verify every E8/E9 direct call/jump target lands on a real #115 FDE start or .plt stub
     for r in w["relocations"]:
         off = r["offset"]
+        if not isinstance(off, int) or isinstance(off, bool) or off < 0 or off + 4 > len(tb):
+            raise ValueError(f"Relocation offset outside window in {w['id']}")
         if r["kind"] in (2, 4) and off >= 1 and tb[off - 1] in (0xE8, 0xE9):
             disp = struct.unpack_from("<i", tb, off)[0]
             dest = start + off + 4 + disp
