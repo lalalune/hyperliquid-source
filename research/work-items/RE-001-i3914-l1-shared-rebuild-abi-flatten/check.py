@@ -28,7 +28,7 @@ def verify_sequences(read):
 
 def candidate(directory):
     found=[]
-    for p in (directory/'release/deps').glob('event_flatten*.rcgu.o'):
+    for p in sorted((directory/'release/deps').glob('event_flatten*.rcgu.o')):
         for n,b,rs in m.functions(p):
             if 'flatten_words' in n:
                 elf=ELFFile(io.BytesIO(p.read_bytes()))
