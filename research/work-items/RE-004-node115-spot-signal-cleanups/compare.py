@@ -36,7 +36,7 @@ def find(objects, pattern):
 
 
 def compare(directory, trees=False):
-    objects = [ELFFile(BytesIO(p.read_bytes())) for p in directory.glob("view_probe.twap_views*rcgu.o.rcgu.o")]
+    objects = [ELFFile(BytesIO(p.read_bytes())) for p in sorted(directory.glob("view_probe.twap_views*rcgu.o.rcgu.o"))]
     node = err["Image"](err["Q"]["NODE"])
     model = err["Image"](directory / "view_probe")
     linked = ELFFile(BytesIO(model.data)).get_section_by_name(".symtab")
