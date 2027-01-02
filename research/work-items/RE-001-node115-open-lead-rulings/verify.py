@@ -22,7 +22,7 @@ def table(name):
 def rules(rows):
     """Problems that need no binary: the table's own rules."""
     bad = []
-    if len({r['address'] for r in rows}) != len(rows) or [int(r['address'], 16) for r in rows] != sorted(int(r['address'], 16) for r in rows):
+    if len({int(r['address'], 16) for r in rows}) != len(rows) or [int(r['address'], 16) for r in rows] != sorted(int(r['address'], 16) for r in rows):
         bad.append('addresses not unique and sorted')
     for r in rows:
         a, owner, strength, basis = r['address'], r['owner'], r['strength'], r['basis']
