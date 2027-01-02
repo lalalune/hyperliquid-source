@@ -16,7 +16,7 @@ class RawEqualWave10(unittest.TestCase):
         rows = [line.split('  ', 1) for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines()]
         for digest, name in rows:
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
-        files = {str(p.relative_to(PACKET)) for p in PACKET.rglob('*') if p.is_file() and '__pycache__' not in p.parts}
+        files = {str(p.relative_to(PACKET)) for p in sorted(PACKET.rglob('*')) if p.is_file() and '__pycache__' not in p.parts}
         self.assertEqual({name for _, name in rows}, files - {'MANIFEST.sha256'})
 
     def test_read_fields_are_only_the_three_that_the_readme_names(self):
