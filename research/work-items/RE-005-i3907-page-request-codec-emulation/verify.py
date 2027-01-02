@@ -184,6 +184,8 @@ WIDTHS = GR.WIDTHS
 
 def pairs(lengths, count=None):
     """Rows whose key and value have these lengths."""
+    if count is not None and count != len(lengths):
+        raise ValueError('pair count %r != rows %d' % (count, len(lengths)))
     return varint(len(lengths) if count is None else count) + b"".join(
         varint(k) + BS.payload(2 * i, k) + varint(v) + BS.payload(2 * i + 1, v) for i, (k, v) in enumerate(lengths))
 
