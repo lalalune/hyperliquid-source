@@ -164,7 +164,7 @@ class ArtifactTests(unittest.TestCase):
         for line in (WORK / 'MANIFEST.sha256').read_text().splitlines():
             digest, name = line.split('  ')
             listed[name] = digest
-        files = sorted(p.name for p in WORK.iterdir() if p.name != 'MANIFEST.sha256')
+        files = sorted(p.name for p in sorted(WORK.iterdir()) if p.name != 'MANIFEST.sha256')
         self.assertEqual(sorted(listed), files)
         for name, digest in listed.items():
             self.assertEqual(hashlib.sha256((WORK / name).read_bytes()).hexdigest(), digest, name)
