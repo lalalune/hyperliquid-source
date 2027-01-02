@@ -184,6 +184,9 @@ def check_shard(census):
 
 
 def shard(census):
+    for w in census["windows"]:
+        if w["end"] < w["start"] or w["body_offset"] < 0:
+            raise ValueError("window end before start or negative body_offset")
     return dict(schema_version=1, windows=[dict(
         id=w["id"], label=w["label"], component="foundation", target="node115", start=w["start"], end=w["end"],
         target_body_sha256=w["target_body_sha256"],
