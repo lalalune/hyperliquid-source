@@ -59,13 +59,13 @@ def build():
     deps = target / "release/deps"
     args = ["rustc", "+1.95.0", *FLAGS, "-L", f"dependency={deps}"]
     for name in ("eq_lib", "indexmap", "tikv_jemallocator"):
-        lib, = deps.glob(f"lib{name}-*.rlib")
+        lib, = sorted(deps.glob(f"lib{name}-*.rlib"))
         args += ["--extern", f"{name}={lib}"]
     with tempfile.TemporaryDirectory(dir=work) as tmp:
         for name, blob in inputs().items():
             (Path(tmp) / name).write_bytes(blob)
         subprocess.run([*args, "main.rs"], cwd=tmp, check=True)
-        objects = [d.Object(p.read_bytes()) for p in Path(tmp).glob("ad_val_ref.ad_val_ref.*.rcgu.o")]
+        objects = [d.Object(p.read_bytes()) for p in sorted(Path(tmp).glob("ad_val_ref.ad_val_ref.*.rcgu.o"))]
         (obj, func), = [(obj, f) for obj in objects for f in obj.functions
                        if f[0].startswith("_ZN10ad_val_ref8route_8217h")]
         symbol, idx, offset, size = func
