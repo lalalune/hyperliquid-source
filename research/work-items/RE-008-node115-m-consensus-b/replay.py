@@ -18,7 +18,7 @@ target = Path("artifacts/node/115/hl-node")
 digest = sha(target.read_bytes())
 assert digest == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 subprocess.run(["bash", p/"build.sh"], check=True)
-obj = ELFFile(next(d.glob("probe.probe.*rcgu.o")).open("rb"))
+obj = ELFFile(next(sorted(d.glob("probe.probe.*rcgu.o"))).open("rb"))
 src = ELFFile((d/"probe").open("rb"))
 dst = ELFFile(target.open("rb"))
 assert all(e["e_machine"] == "EM_X86_64" for e in (obj, src, dst))
