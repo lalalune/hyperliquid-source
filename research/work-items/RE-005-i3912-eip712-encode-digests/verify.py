@@ -38,7 +38,10 @@ def expected_digest(spec: dict) -> str:
 
 
 def check_digests(text: str) -> None:
-    got = dict((a, bytes(json.loads(v)).hex()) for a, v in (line.split(" ", 1) for line in text.splitlines()))
+    pairs = [(a, bytes(json.loads(v)).hex()) for a, v in (line.split(" ", 1) for line in text.splitlines())]
+    if len({a for a, _ in pairs}) != len(pairs):
+        raise ValueError("duplicate digest line")
+    got = dict(pairs)
     assert len(got) == len(B.SPECS)
     for spec in B.SPECS:
         assert got[spec["start"]] == expected_digest(spec), spec["start"]
