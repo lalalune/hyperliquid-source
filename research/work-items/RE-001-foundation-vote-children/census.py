@@ -51,7 +51,8 @@ def build_delta(records, bodies_sha, census_sha):
     windows = []
     for n, (row, start) in enumerate(zip(records, CASES, strict=True)):
         end = CASES[start][0]
-        assert row["start"] == start and row["end"] == end
+        if not (row["start"] == start and row["end"] == end):
+            raise AssertionError()
         windows.append(dict(id=WINDOW_PREFIX + f"{start:x}", start=start, end=end,
             label=f"core::ptr::drop_in_place vote layout {row['model']} ({start:#x})",
             component="foundation", target="node115", dependency="rust-core",
@@ -73,7 +74,8 @@ def extract(directory, start, image, frame):
             and s["st_size"] == end-start and "13drop_in_place" in s.name
             and all(t in s.name for t in tags)]
     code = obj.get_section(sym["st_shndx"])
-    assert sym["st_value"] == 0 and code.data_size == end-start
+    if not (sym["st_value"] == 0 and code.data_size == end-start):
+        raise AssertionError()
 
     def name(r):
         s = symbols.get_symbol(r["r_info_sym"])
@@ -85,19 +87,25 @@ def extract(directory, start, image, frame):
     pos, = [p-8 for p, r in refs.items() if name(r) == code.name]
     f = obj.get_section_by_name(".eh_frame").data()
     pc = refs[pos+8]
-    assert (pc["r_info_type"], pc["r_addend"]) == (2, 0)
+    if not ((pc["r_info_type"], pc["r_addend"]) == (2, 0)):
+        raise AssertionError()
     t = frame["fde"]
-    assert f[pos+12:pos+17] == image[t+12:t+17]
+    if not (f[pos+12:pos+17] == image[t+12:t+17]):
+        raise AssertionError()
     table = obj.get_section_by_name(".gcc_except_table."+sym.name)
-    assert bool(table) == bool(frame["lsda"])
+    if not (bool(table) == bool(frame["lsda"])):
+        raise AssertionError()
     if table:
         r = refs[pos+17]
-        assert (name(r), r["r_info_type"], r["r_addend"]) == (table.name, 2, 0)
-        assert table.data_size == 28 and image[frame["lsda"]:frame["lsda"]+28] == table.data()
+        if not ((name(r), r["r_info_type"], r["r_addend"]) == (table.name, 2, 0)):
+            raise AssertionError()
+        if not (table.data_size == 28 and image[frame["lsda"]:frame["lsda"]+28] == table.data()):
+            raise AssertionError()
     skip = 21 if table else 17
     cfi = f[pos+skip:pos+4+i32(f, pos)]
     actual = image[t+skip:t+4+i32(image, t)]
-    assert cfi == actual, (cfi.hex(), actual.hex())
+    if not (cfi == actual):
+        raise AssertionError((cfi.hex(), actual.hex()))
     return sym.name, code.data(), fields, cfi.hex(), actual.hex(), table.data().hex() if table else ""
 
 
@@ -111,20 +119,28 @@ def dispatch(directory, image, frames):
     code = section.data()
     start = 0x24b47e0
     target = image[start-4096:frames[start]["end"]-4096]
-    assert len(code) == 779 and len(target) == 793 and code[:26] == target[:26]
+    if not (len(code) == 779 and len(target) == 793 and code[:26] == target[:26]):
+        raise AssertionError()
     table = start+37+i32(target, 33)
-    assert table == 0x5ee708
+    if not (table == 0x5ee708):
+        raise AssertionError()
     group = [table+i32(image, table+4*i)-start for i in range(110)]
     compiled = []
     for i, rel in enumerate(obj.get_section_by_name(".rela.rodata."+sym.name).iter_relocations()):
         s = symbols.get_symbol(rel["r_info_sym"])
-        assert s["st_shndx"] == sym["st_shndx"] and rel["r_info_type"] == 2 and rel["r_offset"] == 4*i
+        if not (s["st_shndx"] == sym["st_shndx"] and rel["r_info_type"] == 2 and rel["r_offset"] == 4*i):
+            raise AssertionError()
         compiled.append(rel["r_addend"]-4*i)
-    assert len(set(compiled)) == len(set(group)) == 30
-    assert [compiled.index(x) for x in compiled] == [group.index(x) for x in group]
-    assert all(0 <= i < 779 for i in compiled) and all(0 <= i < 793 for i in group)
-    assert start + group[89] == 0x24b4995
-    assert target[0x1db:0x1df] == bytes.fromhex("4883c738")
+    if not (len(set(compiled)) == len(set(group)) == 30):
+        raise AssertionError()
+    if not ([compiled.index(x) for x in compiled] == [group.index(x) for x in group]):
+        raise AssertionError()
+    if not (all(0 <= i < 779 for i in compiled) and all(0 <= i < 793 for i in group)):
+        raise AssertionError()
+    if not (start + group[89] == 0x24b4995):
+        raise AssertionError()
+    if not (target[0x1db:0x1df] == bytes.fromhex("4883c738")):
+        raise AssertionError()
     print("Key 0x24b47e0, unmatched", sha(code), 779, sha(target), 793)
     for n in (89, 94, 80):
         print("index", n, "source", hex(compiled[n]), code[compiled[n]:compiled[n]+48].hex(),
@@ -134,9 +150,11 @@ def dispatch(directory, image, frames):
 
 
 def main():
-    assert __debug__ and Path.cwd() == ROOT
+    if not (__debug__ and Path.cwd() == ROOT):
+        raise AssertionError()
     image = Path("artifacts/node/115/hl-node").read_bytes()
-    assert sha(image) == SHA
+    if not (sha(image) == SHA):
+        raise AssertionError()
     print("RE-001 #3906 #115", SHA, "pyelftools", elftools.__version__, "Python", sys.version.split()[0])
     print(subprocess.check_output(["rustc", "+1.95.0", "-vV"], text=True).strip())
     for path in [PROBE/"Cargo.lock", PROBE/"Cargo.toml", PROBE/"src/lib.rs", PROBE/"src/l1_map.rs",
@@ -144,52 +162,67 @@ def main():
         print(path, sha(path.read_bytes()))
     elf = ELFFile(io.BytesIO(image))
     text = elf.get_section_by_name(".text")
-    assert text["sh_addr"] - text["sh_offset"] == 4096
+    if not (text["sh_addr"] - text["sh_offset"] == 4096):
+        raise AssertionError()
     frames = {f["start"]: f for f in eh_frame_records(image)[1]}
     relative = {r["r_offset"]: r["r_addend"] for r in elf.get_section_by_name(".rela.dyn").iter_relocations()
                 if r["r_info_type"] == 8}
-    assert relative[0x64df4c0] == 0x1680cab and relative[0x64df4a0] == 0x635de30
+    if not (relative[0x64df4c0] == 0x1680cab and relative[0x64df4a0] == 0x635de30):
+        raise AssertionError()
     plt = RESUME[2]
-    assert image[plt-4096:plt-4094] == b"\xff\x25"
+    if not (image[plt-4096:plt-4094] == b"\xff\x25"):
+        raise AssertionError()
     resume, = [r for r in elf.get_section_by_name(".rela.plt").iter_relocations()
                if r["r_offset"] == plt+6+i32(image, plt-4094)]
-    assert resume["r_info_type"] == 7
-    assert elf.get_section_by_name(".dynsym").get_symbol(resume["r_info_sym"]).name == RESUME[1]
-    assert dispatch(Path(sys.argv[1]), image, frames) == dispatch(Path(sys.argv[2]), image, frames)
+    if not (resume["r_info_type"] == 7):
+        raise AssertionError()
+    if not (elf.get_section_by_name(".dynsym").get_symbol(resume["r_info_sym"]).name == RESUME[1]):
+        raise AssertionError()
+    if not (dispatch(Path(sys.argv[1]), image, frames) == dispatch(Path(sys.argv[2]), image, frames)):
+        raise AssertionError()
     bodies, records = b"", []
     for start, (end, caller, call, unit, tags, edges) in CASES.items():
-        assert text["sh_addr"] <= start < end <= text["sh_addr"]+text.data_size
+        if not (text["sh_addr"] <= start < end <= text["sh_addr"]+text.data_size):
+            raise AssertionError()
         frame = frames[start]
-        assert frame["end"] == end and caller <= call <= frames[caller]["end"]-5
-        assert image[call-4096] == 232 and call+5+i32(image, call-4095) == start
+        if not (frame["end"] == end and caller <= call <= frames[caller]["end"]-5):
+            raise AssertionError()
+        if not (image[call-4096] == 232 and call+5+i32(image, call-4095) == start):
+            raise AssertionError()
         print(f"{caller:#x} at {call:#x} -> {start:#x}..{end:#x}", frame)
         a, b = (extract(Path(d), start, image, frame) for d in sys.argv[1:3])
-        assert a == b
+        if not (a == b):
+            raise AssertionError()
         name, code, fields, cfi, target_cfi, table = a
         target = image[start-4096:end-4096]
         rels, refs = [], []
         print("Two equal builds", sha(code), name)
         print("source CFI", cfi, "target CFI", target_cfi, "LSDA", table or "absent")
         for (off, kind, add, symbol), (k, token, dest) in zip(fields, edges, strict=True):
-            assert kind == k and add == -4 and token in symbol
+            if not (kind == k and add == -4 and token in symbol):
+                raise AssertionError()
             resolved = relative[dest] if k == 9 else dest
-            assert resolved in frames or resolved == plt
+            if not (resolved in frames or resolved == plt):
+                raise AssertionError()
             print(f"+{off:#x} kind {k} -4 {symbol} -> {dest:#x} resolves {resolved:#x}")
             rels.append(dict(offset=off, width=4, kind=k, addend=add))
             refs.append(dict(symbol=symbol, destination=dest, resolved=resolved))
         if table:
-            assert refs[1] == refs[2]
+            if not (refs[1] == refs[2]):
+                raise AssertionError()
 
         def matches(data):
             return (len(data) == len(code) and compare(code, data, rels)["relocation_qualified"]
                     and all(start+o-add+i32(data, o) == ref["destination"]
                             for (o, _, add, _), ref in zip(fields, refs, strict=True)))
 
-        assert matches(target) and not matches(target[:-1]) and not matches(target+b"\0")
+        if not (matches(target) and not matches(target[:-1]) and not matches(target+b"\0")):
+            raise AssertionError()
         for i in range(8*len(code)):
             bad = bytearray(target)
             bad[i//8] ^= 1 << (i%8)
-            assert not matches(bad)
+            if not (not matches(bad)):
+                raise AssertionError()
         stats = compare(code, target, rels)
         print("Rejected length +/-1 and", 8*len(code), "single-bit mutations", stats)
         records.append(dict(start=start, end=end, caller=caller, call=call, frame=frame,
@@ -202,7 +235,8 @@ def main():
     for name, data in [("census.json", info.encode()), ("bodies.bin", bodies)]:
         if "--write" in sys.argv:
             (PACKET/name).write_bytes(data)
-        assert (PACKET/name).read_bytes() == data
+        if not ((PACKET/name).read_bytes() == data):
+            raise AssertionError()
         print(name, sha(data))
 
 
