@@ -17,7 +17,10 @@ def main():
     lines = (HERE / 'MANIFEST.sha256').read_text(encoding='utf-8').splitlines()
     entries = {}
     for line in lines:
-        digest, name = line.split('  ', 1)
+        parts = line.split('  ', 1)
+        if len(parts) != 2:
+            raise ValueError('manifest entry mismatch')
+        digest, name = parts
         if name in entries or name not in FILES - {'MANIFEST.sha256'}:
             raise ValueError('manifest entry mismatch')
         entries[name] = digest
