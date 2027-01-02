@@ -112,7 +112,8 @@ def generate(objdump):
      except (ValueError,native.cpu.ToolError) as e:negative.append(dict(name=name,va=hex(va),new=hex(byte),input=row,rejected=str(e)));break
     else:raise ValueError('ineffective negativeCOW '+name)
    finally:changed.close()
-  assert hashlib.sha256(im.data).hexdigest()==native.SHA
+  if not (hashlib.sha256(im.data).hexdigest()==native.SHA):
+      raise AssertionError()
   record=dict(target_sha256=native.SHA,base='05bc2de303c05525b71e7e257426e741bc66a390',rows=len(expected.splitlines()),input_sha256=hashlib.sha256(inputs).hexdigest(),expected_sha256=hashlib.sha256(expected).hexdigest(),owner=dict(start=hex(start),end=hex(end),bytes=len(body),instructions=len(ins),sha256=hashlib.sha256(body).hexdigest(),unwind=frame(im.view,start)),visited_addresses=sorted(seen),owners=owners,exact_body_census=census,visited_bytes=sum(o["bytes"] for o in owners),visited_instructions=len(seen),callees=[],actual_caller=dict(site=hex(caller),instruction_hex=raw.hex(),fde=list(map(hex,im.view.fde(caller)))),source_location=dict(va='0x64768a8',path_va=hex(pathva),path=path,line=line,column=col),captured_process_executed=False,normalization='Only exact raw AL. UpperRAX/unusedregisters not compared. Valid declaredfield memory; no objectpadding read or input write; real RET; three complete bodies300B84starts;two unique encodings. No units/financialpolicy/ABI.')
   p=native.PACKET;(p/'inputs.jsonl').write_bytes(inputs);(p/'expected.jsonl').write_bytes(expected);(p/'proof.json').write_text(json.dumps(record,indent=2)+'\n');(p/'native-controls.json').write_text(json.dumps(dict(output_changes=changes,rejections=negative),indent=2)+'\n');(p/'55ff9e0.gnu.txt').write_text(text)
   print('FREEZE PASS',record['rows'],record['visited_bytes'],len(seen),len(changes),'outputCOW',len(negative),'negativeCOW',flush=True)
