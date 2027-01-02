@@ -30,7 +30,8 @@ def witness(packet, off, n, digest):
     with (P.parent / packet / "linked-code.bin").open("rb") as f:
         f.seek(off)
         raw = f.read(n)
-    assert len(raw) == n and sha(raw) == digest
+    if not (len(raw) == n and sha(raw) == digest):
+        raise AssertionError()
     return raw
 
 
@@ -54,12 +55,14 @@ class Image:
         self.text = bytearray(section('.text'))
         for a, n in OMIT.items():
             pos = a - self.start
-            assert 0 <= pos <= len(self.text) - n
+            if not (0 <= pos <= len(self.text) - n):
+                raise AssertionError()
             self.text[pos:pos+n] = bytes(n)
         hdr = self.addr['.eh_frame_hdr']
         header = section('.eh_frame_hdr')
         eh = section('.eh_frame')
-        assert header[:4].hex() == '011b033b'
+        if not (header[:4].hex() == '011b033b'):
+            raise AssertionError()
         self.fdes = {}
         for pc, frame in struct.iter_unpack('<ii', header[12:]):
             a = hdr + pc
@@ -67,9 +70,11 @@ class Image:
                 continue
             ptr = hdr + frame + 8
             delta, n = struct.unpack_from('<iI', eh, ptr - self.addr['.eh_frame'])
-            assert ptr + delta == a
+            if not (ptr + delta == a):
+                raise AssertionError()
             self.fdes[a] = n
-        assert all(self.fdes[a] == n for a, n in OMIT.items())
+        if not (all(self.fdes[a] == n for a, n in OMIT.items())):
+            raise AssertionError()
         self.starts = sorted(self.fdes)
         self.plt = section('.plt')
         self.ro = section('.rodata')
@@ -86,14 +91,16 @@ class Image:
 
     def body(self, a):
         n = self.fdes[a]
-        assert all(a+n <= x or x+k <= a for x, k in OMIT.items())
+        if not (all(a+n <= x or x+k <= a for x, k in OMIT.items())):
+            raise AssertionError()
         i = a - self.start
         return self.text[i:i+n]
 
     def instructions(self, a):
         code = self.body(a)
         items = list(self.cpu.disasm(code, a))
-        assert sum(i.size for i in items) == len(code)
+        if not (sum(i.size for i in items) == len(code)):
+            raise AssertionError()
         return items
 
     def resume(self):
@@ -101,7 +108,8 @@ class Image:
         base = self.addr['.plt']
         stub, = [base+i for i in occurrences(self.plt, b'\xff\x25')
                  if base+i+6+struct.unpack_from('<i', self.plt, i+2)[0] == slot]
-        assert (stub - base) % 16 == 0
+        if not ((stub - base) % 16 == 0):
+            raise AssertionError()
         return stub
 
     def release(self):
@@ -116,7 +124,8 @@ class Image:
         # containing RIP-relative MOVUPS loads of their initial bytes.
         source = (B / 'update.rs').read_text()
         messages = re.findall(r'Error::Invalid\("([^"]+)"\.into\(\)\)', source)
-        assert len(set(messages)) == 3
+        if not (len(set(messages)) == 3):
+            raise AssertionError()
         words = {}
         for message in messages:
             off, = occurrences(self.ro, message.encode())
@@ -157,9 +166,11 @@ def resolve(raw, obj):
     loop = obj['unmatched'][0]['raw']
     vec = obj['support_only'][0]['raw']
     tree = obj['unmatched'][2]['raw']
-    assert '7changed17' in loop['symbol']
+    if not ('7changed17' in loop['symbol']):
+        raise AssertionError()
     for child in (vec, tree):
-        assert any(r[3].removeprefix('.text.') == child['symbol'] for r in loop['rela'])
+        if not (any(r[3].removeprefix('.text.') == child['symbol'] for r in loop['rela'])):
+            raise AssertionError()
 
     # Use the same Rust deque destructor outside its four-byte fields.
     deque_bytes = bytes.fromhex(vec['hex'])
@@ -179,10 +190,12 @@ def resolve(raw, obj):
     resolved = []
     for offset, kind, add, symbol in base['rela']:
         need, dest = bindings[symbol.removeprefix('.text.')]
-        assert need == kind and add == -4 and buf[offset:offset+4] == bytes(4)
+        if not (need == kind and add == -4 and buf[offset:offset+4] == bytes(4)):
+            raise AssertionError()
         struct.pack_into('<i', buf, offset, dest + add - (APPLY + offset))
         resolved.append(dict(offset=offset, kind=kind, addend=add, symbol=symbol, destination=dest))
-    assert len(resolved) == 8
+    if not (len(resolved) == 8):
+        raise AssertionError()
     return bytes(buf), dict(donor=donor, literal_refs=sites, deque_call=vec_site,
                             iterator_call=tree_site, bindings=resolved)
 
@@ -195,32 +208,40 @@ def main():
     if not __debug__ or sys.argv[1:] not in ([], ['--record']):
         raise SystemExit('Use Python with assertions enabled. --record is for initial capture.')
     raw = NODE.read_bytes()
-    assert sha(raw) == SHA
+    if not (sha(raw) == SHA):
+        raise AssertionError()
     obj = json.loads((B / 'records.json').read_bytes())
-    assert obj['target_sha256'] == SHA
+    if not (obj['target_sha256'] == SHA):
+        raise AssertionError()
     placed, proof = resolve(raw, obj)
     text, = [s for s in sections(raw) if s['name'] == '.text']
     shift = text['offset'] - text['address']
     test = bytearray(raw)
     for a, n in OMIT.items():
         test[a+shift:a+shift+n] = b'\xcc' * n
-    assert resolve(test, obj) == (placed, proof)
+    if not (resolve(test, obj) == (placed, proof)):
+        raise AssertionError()
     del test
     target = raw[APPLY+shift:APPLY+shift+len(placed)]
-    assert len(placed) == OMIT[APPLY] and placed == target
+    if not (len(placed) == OMIT[APPLY] and placed == target):
+        raise AssertionError()
     for r in proof['bindings']:
         bad = bytearray(placed)
         struct.pack_into('<i', bad, r['offset'], r['destination'] + 1 - 4 - APPLY - r['offset'])
-        assert bad != target
+        if not (bad != target):
+            raise AssertionError()
     print('node #115', SHA)
     print('donor', hex(proof['donor']), 'drop calls', hex(proof['deque_call']), hex(proof['iterator_call']))
     print('634/634 placed, both ranges withheld, eight destination shifts rejected')
 
     rows = json.loads((B/'candidates.json').read_bytes())['windows']
-    assert [r['start'] for r in rows] == [APPLY, RING]
+    if not ([r['start'] for r in rows] == [APPLY, RING]):
+        raise AssertionError()
     src = (B/'bodies.bin').read_bytes()
-    assert src[:634] == bytes.fromhex(obj['windows'][0]['raw']['hex'])
-    assert sha(target) == rows[0]['target_body_sha256']
+    if not (src[:634] == bytes.fromhex(obj['windows'][0]['raw']['hex'])):
+        raise AssertionError()
+    if not (sha(target) == rows[0]['target_body_sha256']):
+        raise AssertionError()
     gaps = bytearray()
     specs = [('dex-registry', 'HIP-3 sub-deployer change loop', 'changed', 2241, 2196),
              ('foundation', 'L1Map::retain over sub-deployer sets', 'retain', 1076, 1381)]
@@ -229,11 +250,15 @@ def main():
         a, b = gap['frame']['start'], gap['frame']['end']
         code = bytes.fromhex(gap['raw']['hex'])
         full = raw[a+shift:b+shift]
-        assert len(code) == n != m == len(full) == b-a
-        assert sha(code) == gap['raw']['sha256'] and full.hex() == gap['target_hex']
-        assert role in gap['raw']['symbol']
-        assert any(x[3].removeprefix('.text.') == gap['raw']['symbol'] for x in
-                   (obj['windows'][0] if not i else obj['unmatched'][0])['raw']['rela'])
+        if not (len(code) == n != m == len(full) == b-a):
+            raise AssertionError()
+        if not (sha(code) == gap['raw']['sha256'] and full.hex() == gap['target_hex']):
+            raise AssertionError()
+        if not (role in gap['raw']['symbol']):
+            raise AssertionError()
+        if not (any(x[3].removeprefix('.text.') == gap['raw']['symbol'] for x in
+                   (obj['windows'][0] if not i else obj['unmatched'][0])['raw']['rela'])):
+            raise AssertionError()
         rows.append(dict(id=f'node115-i3920-sub-deployers-{role}-{a:x}', component=owner,
                          target='node115', start=a, end=b, label=f'{label} ({a:#x}, unequal extents)',
                          source_kind='first-party clean-room rebuild', comparison_mode='extent-mismatch',
@@ -257,7 +282,8 @@ def main():
                        'placed-candidates.json': encode(dict(schema_version=1, windows=[linked, rows[1]]))}.items():
         if sys.argv[1:]:
             (HERE/name).write_bytes(data)
-        assert (HERE/name).read_bytes() == data
+        if not ((HERE/name).read_bytes() == data):
+            raise AssertionError()
         print(sha(data), name)
 
 
