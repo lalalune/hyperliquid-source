@@ -2,7 +2,8 @@ from datetime import datetime, timedelta
 from pathlib import Path
 import hashlib, json, subprocess
 
-assert __debug__
+if not (__debug__):
+    raise AssertionError()
 root = Path('research/work-items/RE-010-node115-agent-approval')
 sha = lambda b: hashlib.sha256(b).hexdigest()
 epoch = datetime(1970, 1, 1)
@@ -15,9 +16,11 @@ def time(words):
         return None
     day, sec, ns = words
     if day == 0x7fffd6de:
-        assert (sec,ns) == (86399,999999999)
+        if not ((sec,ns) == (86399,999999999)):
+            raise AssertionError()
         return '+262142-12-31T23:59:59.999999999'
-    assert day >> 13 == 1970
+    if not (day >> 13 == 1970):
+        raise AssertionError()
     return (epoch + timedelta(days=((day >> 4) & 511)-1,seconds=sec)).isoformat()+f'.{ns:09}'
 
 def wire(value):
@@ -60,7 +63,8 @@ def add(r):
 
 for line in (root/'writes.jsonl').read_text().splitlines():
     add(json.loads(line))
-assert len(cases)==167
+if not (len(cases)==167):
+    raise AssertionError()
 
 def data(rows):
     return ''.join('\t'.join(map(str,row))+'\n' for row in rows).encode()
@@ -69,7 +73,8 @@ exe = ['work/l1-approval']
 out = subprocess.check_output(exe,input=data(cases))
 for i,(line,want) in enumerate(zip(out.splitlines(),results,strict=True)):
     got = list(map(int,line.split()))
-    assert got == want,(i,got,want)
+    if not (got == want):
+        raise AssertionError((i,got,want))
     print(i,*got,sha(cases[i][-1].encode()))
 print(sha(data(cases)),sha(out))
 
@@ -77,7 +82,8 @@ print(sha(data(cases)),sha(out))
 matrix = (root/'cases.jsonl').read_text().splitlines()
 for i in (138,140,142,146,148,150,166,167,172,173):
     r = json.loads(matrix[i])
-    assert not r['zero'] and r['now'][:2] == [0xf6401a,17]
+    if not (not r['zero'] and r['now'][:2] == [0xf6401a,17]):
+        raise AssertionError()
     ms = int(r['name'].removeprefix('valid_until'))
     stamp = (epoch+timedelta(milliseconds=ms)).isoformat()
     row = cases[1].copy()
@@ -86,13 +92,15 @@ for i in (138,140,142,146,148,150,166,167,172,173):
         row[-1] = row[-2]
         expected = 88
     else:
-        assert r['expected']['kind']=='primary'
+        if not (r['expected']['kind']=='primary'):
+            raise AssertionError()
         post = json.loads(row[-1])
         post[0][0][1][0] = time(r['expected']['deadline'])
         row[-1] = wire(post)
         expected = 418
     got = subprocess.check_output(exe,input=data([row])).decode().strip()
-    assert got==f'{expected} 0'
+    if not (got==f'{expected} 0'):
+        raise AssertionError()
     print('deadline',i,r['now'][2],ms,got)
 
 # Mutate only inputs to the real compiled probe. Keep frozen state fixed.
@@ -100,6 +108,7 @@ for i,col,val in [(34,4,'a'),(39,4,'ë'*8),(142,4,'n0'),(152,7,'member'),(156,7,
     row = cases[i].copy()
     row[col] = val
     run = subprocess.run(exe,input=data([row]),capture_output=True)
-    assert run.returncode!=0 and b'post-state 0' in run.stderr,(i,run.stdout)
+    if not (run.returncode!=0 and b'post-state 0' in run.stderr):
+        raise AssertionError((i,run.stdout))
     print('rejected',i,col,repr(val))
 print(json.dumps(dict(writer_states=167,deadline_checks=10,mismatches=0,rejected=6)))
