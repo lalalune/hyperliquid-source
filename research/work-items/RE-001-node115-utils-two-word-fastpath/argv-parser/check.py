@@ -65,7 +65,7 @@ def run():
         assert len(code) != size
         print(json.dumps(dict(va=hex(addr), size=size, dependency="clap", symbol=symbol,
                               compiler_size=len(code), compiler_sha256=sha(code),
-                              result="different extents", target_sha256=sha(image))))
+                              result="different extents", target_sha256=sha(image)), sort_keys=True))
     sequence = [0x64e1b98, 0x64e1cd0, 0x64e1ce0, 0x64e1ce8, 0x64e1b98,
                 0x64e0938, 0x64df498, 0x64df480, 0x64df508, 0x64dfca8, 0x64df498,
                 0x64df480, 0x64df508, 0x64df4a0, 0x64df4a0, 0x64df4a0, parse]
