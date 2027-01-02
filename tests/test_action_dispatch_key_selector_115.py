@@ -14,8 +14,8 @@ SPEC.loader.exec_module(selector)
 class KeySelector(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.rec = json.loads((PACKET / "records.json").read_text())
-        cls.body = bytes.fromhex((PACKET / "rebuilt.hex").read_text())
+        cls.rec = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))
+        cls.body = bytes.fromhex((PACKET / "rebuilt.hex").read_text(encoding='utf-8'))
         with selector.d.NODE.open("rb") as node:
             node.seek(cls.rec["file_offset"])
             cls.target = node.read(selector.SIZE)
