@@ -123,6 +123,8 @@ def pc_field(i, start, end):
 
 
 def references(code):
+    if not code:
+        raise ValueError('empty code')
     lo, hi = code[0].address, code[-1].address+code[-1].size
     return {i.address-lo: r for i in code if (r := pc_field(i, lo, hi))}
 
