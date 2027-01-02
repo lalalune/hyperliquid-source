@@ -79,7 +79,8 @@ def fde_containing(fdes, starts, va):
     if i < 0:
         return None
     s = starts[i]
-    return (s, fdes[s]) if s <= va < fdes[s] else None
+    end = fdes.get(s)
+    return (s, end) if end is not None and s <= va < end else None
 
 
 def raw_scan(text_va, text):
