@@ -637,7 +637,7 @@ def render_readme_progress(components, progress, coverage, code, requirements):
         _, module_size, module_percent = share(functions)
         rows.append((module_percent, f"| [{c['name']}](docs/COMPONENTS.md#{c['id']}) | **{module_percent:.0f}%** | "
                      f'{sum(m for _, m in functions):,} of {len(functions):,} | {module_size / 1000:,.0f} KB |'))
-    lines += [row for _, row in sorted(rows, key=lambda r: -r[0])]
+    lines += [row for _, row in sorted(rows, key=lambda r: (-r[0], r[1]))]
     lines += ['', 'These percentages measure matching code, not tested behavior. Totals can change as functions are assigned.',
               'See the [detailed progress tables](docs/PROGRESS.md) for gates, libraries and byte counts.']
     return '\n'.join(lines)
