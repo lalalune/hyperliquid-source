@@ -38,6 +38,13 @@ def sha(data):
 
 
 def encode(value):
+    def walk(v):
+        check(not isinstance(v, (bytes, bytearray)), "evidence values must not be bytes")
+        if isinstance(v, dict):
+            for x in v.values(): walk(x)
+        elif isinstance(v, (list, tuple)):
+            for x in v: walk(x)
+    walk(value)
     return (json.dumps(value, ensure_ascii=False, separators=(",", ":")) + "\n").encode()
 
 
