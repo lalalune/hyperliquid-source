@@ -39,12 +39,12 @@ def compile_probe(jem_dir, index_dir):
         cmd = BUILD.split()
         for dep, name in [(jem_dir, "tikv_jemallocator"), (index_dir, "indexmap")]:
             dep = dep / "release/deps"
-            lib, = dep.glob(f"lib{name}-*.rlib")
+            lib, = sorted(dep.glob(f"lib{name}-*.rlib"))
             cmd.extend(["-L", f"dependency={dep}", "--extern", f"{name}={lib}"])
         subprocess.run(cmd + [str(HERE.relative_to(ROOT)/"probe.rs"), "--out-dir", path],
                        cwd=ROOT, check=True)
         found, layouts, locations = [], [], {}
-        for file in Path(path).glob("probe.probe.*.rcgu.o"):
+        for file in sorted(Path(path).glob("probe.probe.*.rcgu.o")):
             obj = file.read_bytes()
             elf = ELFFile(BytesIO(obj))
             for sym in elf.get_section_by_name(".symtab").iter_symbols():
