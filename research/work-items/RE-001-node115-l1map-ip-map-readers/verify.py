@@ -140,6 +140,8 @@ class Obj:
 
     def table(self, sec, at, end, fn, val):
         """Block offsets of a jump table of 32-bit entries, or None."""
+        if (end - at) % 4:
+            return None
         r = {o: (add, sy) for o, k, add, sy in self.rel.get(sec, []) if at <= o < end and k == 2}
         out = []
         for o in range(at, end, 4):
