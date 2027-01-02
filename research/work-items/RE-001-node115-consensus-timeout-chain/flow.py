@@ -4,6 +4,13 @@ from capstone.x86 import X86_OP_IMM
 from collections import Counter
 import struct
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 WORK = 0x5a5b3b0
 FREE,WRITE,HEAD,BODY = 0x64df4a0,0x5a59590,0x5a47120,0x5a462f0
 ROWS,OPT,STREAM,LINKS = 0x5b50990,0x5a55ef0,0x5a50650,0x5a4dd90
@@ -68,7 +75,7 @@ def decode(text,tab,refs=None):
             edges[pc] = ((bytes(x.bytes).hex(),),[] if x.mnemonic=='ret' else [after])
     if refs is not None:
         assert seen==refs
-    assert all(v in edges for _,targets in edges.values() for v in targets)
+    assert _strict_all(v in edges for _,targets in edges.values() for v in targets)
     return edges,seen,table
 
 
