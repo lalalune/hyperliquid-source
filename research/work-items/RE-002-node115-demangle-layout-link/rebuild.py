@@ -33,7 +33,7 @@ class Resolver(U["Resolver"]):
 
 
 def source(root, deps, thin, earlier):
-    paths = list(deps.glob("*hl_w12_coll*rustc_demangle*.rcgu.o.rcgu.o"))
+    paths = list(sorted(deps.glob("*hl_w12_coll*rustc_demangle*.rcgu.o.rcgu.o")))
     require(len(paths) == 1, "demangler object")
     blob = paths[0].read_bytes()
     obj = U["Object"](blob)
