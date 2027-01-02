@@ -624,7 +624,8 @@ def main():
     #     that folds cleanly on the real body instead takes the overflow stub.
     p1 = bytearray(body)
     off_jne = 0x15472D3 - FUNC_VA
-    assert p1[off_jne] == 0x75, "control-1 anchor"
+    if not (p1[off_jne] == 0x75):
+        raise AssertionError("control-1 anchor")
     p1[off_jne] = 0x74
     insns1 = decode(bytes(p1))
     small = b"\x41\x42"                         # folds to 0x4241 on the real body
@@ -645,7 +646,8 @@ def main():
     #     input wider than 8 bytes diverges from the little-endian pack.
     p2 = bytearray(body)
     off_shld = 0x15472D8 - FUNC_VA
-    assert p2[off_shld:off_shld + 5] == b"\x48\x0f\xa4\xc1\x08", "control-2 anchor"
+    if not (p2[off_shld:off_shld + 5] == b"\x48\x0f\xa4\xc1\x08"):
+        raise AssertionError("control-2 anchor")
     p2[off_shld:off_shld + 5] = b"\x90\x90\x90\x90\x90"
     insns2 = decode(bytes(p2))
     wide = bytes(range(1, 16))  # 15 bytes -> needs the high limb
