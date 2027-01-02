@@ -170,7 +170,7 @@ def package_report(archives):
         checksum = json.loads((directory / ".cargo-checksum.json").read_text())
         require(checksum["package"] == hashes[name, version], f"archive checksum differs: {name}")
         actual = {p.relative_to(directory).as_posix(): digest(p.read_bytes())
-                  for p in directory.rglob("*") if p.is_file() and p.name != ".cargo-checksum.json"}
+                  for p in sorted(directory.rglob("*")) if p.is_file() and p.name != ".cargo-checksum.json"}
         require(actual == checksum["files"], f"vendored source differs: {name}")
         if archives:
             archive = archives / f"{name}-{version}.crate"
