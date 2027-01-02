@@ -33,13 +33,17 @@ def task_table(t, obj, key):
           if obj.sections[j].name.startswith('.data.rel.ro.') and 0 in fields
           and symbol(obj, fields[0][1]) == key]
     data = obj.bytes(j)
-    assert len(data) == 80 and data[56:] == t.read(TABLE+56, 24) == struct.pack('<3Q', 88, 32, 48)
-    assert sorted(obj.relocs[j]) == list(range(0, 56, 8))
+    if not (len(data) == 80 and data[56:] == t.read(TABLE+56, 24) == struct.pack('<3Q', 88, 32, 48)):
+        raise AssertionError()
+    if not (sorted(obj.relocs[j]) == list(range(0, 56, 8))):
+        raise AssertionError()
     for i, (va, role, edges) in enumerate(SLOTS):
         kind, sym, add = obj.relocs[j][i*8]
         name = symbol(obj, sym).removeprefix('unlikely.')
-        assert (kind, add) == (1, 0) and t.rel[TABLE+i*8] == va
-        assert '::raw::'+role+'::' in c.demangle([name])[0]
+        if not ((kind, add) == (1, 0) and t.rel[TABLE+i*8] == va):
+            raise AssertionError()
+        if not ('::raw::'+role+'::' in c.demangle([name])[0]):
+            raise AssertionError()
         yield va, name, edges
 
 
@@ -51,25 +55,33 @@ def fields(t, obj, fn, defs, va, edges, shared):
         key = symbol(obj, sym)
         name, = c.demangle([key])
         if dest < 0:
-            assert struct.unpack_from('<i', code, i)[0] == dest
+            if not (struct.unpack_from('<i', code, i)[0] == dest):
+                raise AssertionError()
             if k == 22:
-                assert dest == -0x1130 and add == -4 and 'context::CONTEXT' in name
+                if not (dest == -0x1130 and add == -4 and 'context::CONTEXT' in name):
+                    raise AssertionError()
                 r['relaxation'] = 'gottpoff-ie-le'
             else:
-                assert k == 23 and dest == -0x460+add and 'LOCAL_PANIC_COUNT' in name
+                if not (k == 23 and dest == -0x460+add and 'LOCAL_PANIC_COUNT' in name):
+                    raise AssertionError()
                 r['tls_offset'] = -0x460
         else:
-            assert add == -4 and resolve(va, code, i) == dest
+            if not (add == -4 and resolve(va, code, i) == dest):
+                raise AssertionError()
             if k == 2:
                 name = spawn.data_label(t, obj, sym, defs, dest)
             elif k == 9:
                 ptr, token = GOT[dest]
-                assert t.rel[dest] == ptr and token in name
-                assert ptr in t.fde or dest == 0x64dfe90
+                if not (t.rel[dest] == ptr and token in name):
+                    raise AssertionError()
+                if not (ptr in t.fde or dest == 0x64dfe90):
+                    raise AssertionError()
             elif dest == RESUME:
-                assert k == 4 and name == '_Unwind_Resume'
+                if not (k == 4 and name == '_Unwind_Resume'):
+                    raise AssertionError()
             else:
-                assert k == 4 and key == shared[dest]
+                if not (k == 4 and key == shared[dest]):
+                    raise AssertionError()
         names.append(name)
         print(hex(va+i), k, add, hex(dest), name)
     return rel, names
@@ -90,22 +102,27 @@ def controls(code, body, rel, edges, other):
         except ValueError:
             return False
 
-    assert valid(code) and not valid(code[1:]) and not valid(code+b'\0')
+    if not (valid(code) and not valid(code[1:]) and not valid(code+b'\0')):
+        raise AssertionError()
     for i in range(len(code)):
         bad = bytearray(code)
         bad[i] ^= 1
-        assert not valid(bad)
+        if not (not valid(bad)):
+            raise AssertionError()
     for want, alt in [(STAGE, 0x2aade80), (CELL, 0x2aaf040)]:
         i = rel[edges.index(want)]['offset']
         bad = bytearray(code)
         struct.pack_into('<i', bad, i, alt-RELEASE-i-4)
-        assert c.byte_progress.compare(body, bad, rel)['relocation_qualified'] and not valid(bad)
+        if not (c.byte_progress.compare(body, bad, rel)['relocation_qualified'] and not valid(bad)):
+            raise AssertionError()
         print('rejected', hex(RELEASE+i), hex(alt))
-    assert len(other) == len(code) and not valid(other)
+    if not (len(other) == len(code) and not valid(other)):
+        raise AssertionError()
     # A different poll has the same release instruction sequence. Its
     # RIP-relative references have to be evaluated at the peer's own VA.
     peer = 0x2b1ba90
-    assert c.byte_progress.compare(body, other, rel)['relocation_qualified']
+    if not (c.byte_progress.compare(body, other, rel)['relocation_qualified']):
+        raise AssertionError()
     changes = []
     for r, expected in zip(rel, edges, strict=True):
         i = r['offset']
@@ -114,9 +131,10 @@ def controls(code, body, rel, edges, other):
         if observed != expected:
             changes.append((hex(i), hex(expected), hex(observed)))
     print('peer changes', changes)
-    assert changes == [('0xc8', '0x2aad5d0', '0x2aade80'),
+    if not (changes == [('0xc8', '0x2aad5d0', '0x2aade80'),
                        ('0x159', '0x2aae3b0', '0x2aaf040'),
-                       ('0x1a5', '0x2aad5d0', '0x2aade80')]
+                       ('0x1a5', '0x2aad5d0', '0x2aade80')]):
+        raise AssertionError()
     print('rejected 670 flips, short and long bodies, peer 0x2b1ba90')
 
 
@@ -124,24 +142,31 @@ def reader(t, target, frames, path):
     # Multiple codegen units can define the same symbol. Require the
     # destructor referenced and defined in the reader's own object.
     va, stage = 0x2b157b0, 0x2aade80
-    assert t.rel[0x6449740] == 0x2b27960 and t.rel[0x6449758] == va
-    assert t.rel[0x644a158] == 0x2b15f60
+    if not (t.rel[0x6449740] == 0x2b27960 and t.rel[0x6449758] == va):
+        raise AssertionError()
+    if not (t.rel[0x644a158] == 0x2b15f60):
+        raise AssertionError()
     funcs, defs = discard.objects(path.parent / 'read')
     o, fn = next((o, f) for k, (o, f) in funcs.items() if 'try_read_output' in k and len(f[1]) == 368)
-    assert 'harness' in fn[0]
+    if not ('harness' in fn[0]):
+        raise AssertionError()
     s, = [sym for _, k, sym, _ in fn[2] if k == 4 and 'Stage' in symbol(o, sym)]
     key = symbol(o, s)
-    assert 'worker..make' in key and 'CoreStage' not in key
+    if not ('worker..make' in key and 'CoreStage' not in key):
+        raise AssertionError()
     drop, = [f for f in o.funcs if f[0] == key]
-    assert drop[3] == s['st_shndx']
+    if not (drop[3] == s['st_shndx']):
+        raise AssertionError()
     discard.poll.helper(target, drop, stage)
     fields(t, o, drop, defs, stage, spawn.EDGES[spawn.STAGE], {})
     edges = [stage if x == spawn.STAGE else x for x in spawn.EDGES[spawn.READ]]
     rel, labels = fields(t, o, fn, defs, va, edges, {stage: key})
     f, code, body = frames[va], target.body(va), fn[1]
-    assert len(body) == len(code) == f['end']-va
+    if not (len(body) == len(code) == f['end']-va):
+        raise AssertionError()
     stats = c.byte_progress.compare(body, code, rel)
-    assert stats['relocation_qualified']
+    if not (stats['relocation_qualified']):
+        raise AssertionError()
     table = unwind(t, f, o, fn)
     print('reader', hex(va), stats)
     print('FDE', hex(f['fde']), 'LSDA', hex(f['lsda']), table)
@@ -153,15 +178,18 @@ def reader(t, target, frames, path):
             return False
         return c.byte_progress.compare(body, buf, rel)['relocation_qualified']
 
-    assert valid(code) and not valid(code[1:]) and not valid(code+b'\0')
+    if not (valid(code) and not valid(code[1:]) and not valid(code+b'\0')):
+        raise AssertionError()
     for i in range(len(code)):
         bad = bytearray(code)
         bad[i] ^= 1
-        assert not valid(bad)
+        if not (not valid(bad)):
+            raise AssertionError()
     i = rel[edges.index(stage)]['offset']
     changed = bytearray(code)
     struct.pack_into('<i', changed, i, STAGE-va-i-4)
-    assert c.byte_progress.compare(body, changed, rel)['relocation_qualified'] and not valid(changed)
+    if not (c.byte_progress.compare(body, changed, rel)['relocation_qualified'] and not valid(changed)):
+        raise AssertionError()
     print('rejected 368 flips, short and long bodies and redirected Stage', hex(va+i), hex(STAGE))
     row = dict(start=va, end=f['end'], offset=0, component='foundation', dependency='vendored-crates',
                symbol='Marker result '+c.demangle([fn[0]])[0], body_sha256=digest(body),
@@ -174,15 +202,18 @@ def compare(t, target, frames, path):
     funcs, defs = discard.objects(path)
     key, = [s for s, (_, f) in funcs.items() if '4task3raw4poll' in s and len(f[1]) == 1262]
     obj, poll = funcs[key]
-    assert poll[1] == (Path(discard.__file__).parent / 'bodies.bin').read_bytes()
+    if not (poll[1] == (Path(discard.__file__).parent / 'bodies.bin').read_bytes()):
+        raise AssertionError()
     shared = {va: symbol(obj, s) for (_, _, s, _), va in zip(poll[2], discard.ALT, strict=True)
               if va in (STAGE, CELL, CANCEL, FINISH)}
-    assert len(shared) == 4 and target.plt_import(RESUME) == '_Unwind_Resume'
+    if not (len(shared) == 4 and target.plt_import(RESUME) == '_Unwind_Resume'):
+        raise AssertionError()
     slots = []
     for va, key, edges in task_table(t, obj, key):
         o, fn = funcs[key]
         code, body = target.body(va), fn[1]
-        assert len(code) == len(body) == frames[va]['end']-va
+        if not (len(code) == len(body) == frames[va]['end']-va):
+            raise AssertionError()
         print('slot', hex(va), key, len(body), digest(body))
         slots.append((va, key, digest(body)))
         if va == POLL:
@@ -190,7 +221,8 @@ def compare(t, target, frames, path):
         rel, labels = fields(t, o, fn, defs, va, edges, shared)
         stats = c.byte_progress.compare(body, code, rel)
         print(hex(va), stats)
-        assert stats['relocation_qualified']
+        if not (stats['relocation_qualified']):
+            raise AssertionError()
         if va == RELEASE:
             f = frames[va]
             table = unwind(t, f, o, fn)
@@ -217,19 +249,24 @@ def main():
     parser.add_argument('dirs', nargs=2, type=Path)
     parser.add_argument('--write', action='store_true')
     args = parser.parse_args()
-    assert args.dirs[0].resolve() != args.dirs[1].resolve()
+    if not (args.dirs[0].resolve() != args.dirs[1].resolve()):
+        raise AssertionError()
     t, target = c.Target(), rebuild.Target()
-    assert digest(t.raw) == c.SHA
+    if not (digest(t.raw) == c.SHA):
+        raise AssertionError()
     print(c.SHA)
     cies, fs = eh_frame_records(t.raw)
     frames = {f['start']: f for f in fs}
-    assert cies[frames[RELEASE]['cie']]['personality_slot'] == 0x64efa28
+    if not (cies[frames[RELEASE]['cie']]['personality_slot'] == 0x64efa28):
+        raise AssertionError()
     a, b = [compare(t, target, frames, d) for d in args.dirs]
-    assert a == b
+    if not (a == b):
+        raise AssertionError()
     for filename, buf in zip(('bodies.bin', 'census.json'), a):
         if args.write:
             (HERE/filename).write_bytes(buf)
-        assert (HERE/filename).read_bytes() == buf
+        if not ((HERE/filename).read_bytes() == buf):
+            raise AssertionError()
         print(filename, digest(buf))
     c.HERE = HERE
     c.verify()
