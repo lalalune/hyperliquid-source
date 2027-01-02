@@ -119,7 +119,7 @@ def dynamic_symbol(image, info):
     require(name < strings['size'], 'dynamic string index')
     start = strings['offset'] + name
     end = image.data.find(b'\0', start, strings['offset'] + strings['size'])
-    require(end >= start, 'unterminated dynamic symbol')
+    require(end > start, 'empty or unterminated dynamic symbol')
     return {'name': image.data[start:end].decode('ascii'), 'symbol_index': index,
             'symbol_file_offset': hex(off), 'name_file_offset': hex(start),
             'info': flags, 'other': other, 'section_index': shndx,
