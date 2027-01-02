@@ -35,7 +35,7 @@ def symbol_name(obj, index):
 
 def extract(folder, target):
     objects = []
-    for path in folder.glob("release/deps/agent_named_probe-*.agent_named_probe.*rcgu.o"):
+    for path in sorted(folder.glob("release/deps/agent_named_probe-*.agent_named_probe.*rcgu.o")):
         obj = uw.Object(path.read_bytes())
         for names, section, off, size in obj.functions():
             if size in SIZES.values():
