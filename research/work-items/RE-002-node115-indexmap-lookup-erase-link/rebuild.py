@@ -35,9 +35,9 @@ def templates(p, args):
         p.rows[v] = dict(row, alternate_id=row["id"])
         archived[key] = v, body, layout
     require(len(p.rows) == 2, "two registered callers")
-    prefix, = {f.name.split(".")[0] for f in args.deps.glob("hl_w20_vd_binh-*.hl_w20_vd_libh-*.rcgu.o")
+    prefix, = {f.name.split(".")[0] for f in sorted(args.deps.glob("hl_w20_vd_binh-*.hl_w20_vd_libh-*.rcgu.o"))
                if V["CORE"] in f.read_bytes()}
-    paths = sorted(f for f in args.deps.glob(prefix + ".*.rcgu.o")
+    paths = sorted(f for f in sorted(args.deps.glob(prefix + ".*.rcgu.o"))
                    if f.name.split(".")[1].startswith(("hl_w20_vd_libh-", "core-", "alloc-")))
     p.symbols, _ = T["objects"](paths)
     choices = defaultdict(list)
