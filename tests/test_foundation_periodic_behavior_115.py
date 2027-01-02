@@ -15,7 +15,7 @@ class PeriodicBehavior(unittest.TestCase):
     def setUpClass(cls):
         cls.image = proof["load_image"]()
         cls.bodies, cls.sites = proof["inspect"](cls.image)
-        cls.native = (PACKET / "native.log").read_text()
+        cls.native = (PACKET / "native.log").read_text(encoding='utf-8')
 
     def test_committed_traces(self):
         got = proof["capture"](self.image, self.sites)
