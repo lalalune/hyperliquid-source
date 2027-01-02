@@ -290,7 +290,7 @@ def controls(image, proof, body, o, actual):
 
 
 def main():
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(allow_abbrev=False)
     ap.add_argument('--write', action='store_true')
     opts = ap.parse_args()
     objects = json.loads((HERE / 'object.json').read_bytes())
