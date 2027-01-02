@@ -41,7 +41,7 @@ def predict(prior, directory, seeds, hits, refs, all_frames, image, ro, links, r
         return prior["read_va"](image, q, size)
 
     def member(crate):
-        file, = directory.glob(f"w5_cli*.{crate}-*.rcgu.o")
+        file, = sorted(directory.glob(f"w5_cli*.{crate}-*.rcgu.o"))
         return prior["NAME"]["Object"](file.read_bytes())
 
     def binding(v, name, q, method, alternatives=()):
