@@ -138,6 +138,7 @@ def call_sites(blob):
         _, at = uleb(2)
     require(blob[at] == 0x01, 'uleb128 call sites')
     length, at = uleb(at + 1)
+    require(at + length <= len(blob), 'call-site table extends past LSDA')
     rows, end = [], at + length
     while at < end:
         row = []
