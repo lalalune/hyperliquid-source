@@ -136,6 +136,7 @@ def validate(source, target, start, fields):
     result = compare(source, target, fields)
     require(result["relocation_qualified"], "non-relocation difference")
     for field in fields:
+        require(field.get("width", 4) == 4, "relocation field width must be 4")
         off = field["offset"]
         disp = struct.unpack_from("<i", target, off)[0]
         require(start + off + disp == field["symbol_va"] + field["addend"], "destination")
