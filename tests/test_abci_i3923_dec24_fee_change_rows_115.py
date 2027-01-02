@@ -27,7 +27,7 @@ class FeeChangeRows115(unittest.TestCase):
     def test_records_and_shard_follow_from_the_bodies(self):
         raw, doc, shard = proof.assemble(self.node, self.windows, self.body)
         self.assertEqual(raw, (PACKET / "bodies.bin").read_bytes())
-        self.assertEqual(doc, json.loads((PACKET / "records.json").read_text()))
+        self.assertEqual(doc, json.loads((PACKET / "records.json").read_text(encoding='utf-8')))
         self.assertEqual(shard, proof.compiler_shard(proof.SHARD, PACKET.name))
 
     def test_every_unmasked_byte_is_equal(self):
@@ -37,7 +37,7 @@ class FeeChangeRows115(unittest.TestCase):
         self.assertEqual(len(masked), 4 * 21)
 
     def test_projection_and_worker_entry_are_reached(self):
-        links = json.loads((PACKET / "records.json").read_text())["records"][0]["links"]
+        links = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))["records"][0]["links"]
         reached = {x["offset"]: x.get("function") for x in links}
         self.assertEqual((reached[0x164], reached[0x3E5]), (0x54C2AF0, 0x59EF310))
 
@@ -48,13 +48,13 @@ class FeeChangeRows115(unittest.TestCase):
         self.assertEqual(log.getvalue().count("rejected:"), 13)
 
     def test_manifest_covers_the_packet_and_no_registry_is_used(self):
-        rows = dict(reversed(line.split("  ", 1)) for line in (PACKET / "MANIFEST.sha256").read_text().splitlines())
+        rows = dict(reversed(line.split("  ", 1)) for line in (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines())
         files = {p.relative_to(PACKET).as_posix() for p in PACKET.rglob("*")
                  if p.is_file() and "__pycache__" not in p.parts and p.name != "MANIFEST.sha256"}
         self.assertEqual(set(rows), files)
         for name, digest in rows.items():
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
-        self.assertNotIn("crates.io-index", (PACKET / "probe/Cargo.lock").read_text())
+        self.assertNotIn("crates.io-index", (PACKET / "probe/Cargo.lock").read_text(encoding='utf-8'))
 
 
 if __name__ == "__main__":
