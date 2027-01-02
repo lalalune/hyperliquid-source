@@ -102,7 +102,7 @@ print(json.dumps(dict(label=label,component='l1-shared',dependency=None,uses='ru
     placed_equal=linked==target,comparison_mode='extent-mismatch',masks=[],
     suffix_va=hex(end-64),suffix_offset=len(raw)-64,suffix_size=64,
     suffix_raw_equal_bytes=sum(a==b for a,b in zip(raw[-64:],target[-64:])),
-    suffix_placed_equal_bytes=64)))
+    suffix_placed_equal_bytes=64), sort_keys=True))
 t = r['decode'](target)
 # Only adjust the evaluator's PC origin. The end check remains identical.
 r['decode'].__globals__['start'] = base
