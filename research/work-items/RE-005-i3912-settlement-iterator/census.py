@@ -161,7 +161,7 @@ def insertion(image, directory, control_dir, source_offset):
              for n, b, f in R.read_object(p)[0]}
     name, = [n for n in funcs if 'BTreeMap' in n and '6insert17h' in n]
     path, code, fields = funcs[name]
-    control, = [b for p in control_dir.glob('insert.insert*.o')
+    control, = [b for p in sorted(control_dir.glob('insert.insert*.o'))
                 for n, b, _ in R.read_object(p)[0] if n == name]
     require(len(code) == 810 and image.ends[start] == end and len(control) == 818, 'insert extent')
     for parent, site in calls.items():
@@ -185,7 +185,7 @@ def insertion(image, directory, control_dir, source_offset):
                 0x64df508, 0x64df490, 0x4585c0, 0x649a4b0, 0x64df730, 0x4c33cd0,
                 0x64df4c0, 0x51c5500, 0x63f0a50]
     helpers = {}
-    data_file, = directory.glob('insert.insert.*-cgu.0.rcgu.o')
+    data_file, = sorted(directory.glob('insert.insert.*-cgu.0.rcgu.o'))
     with path.open('rb') as fh, data_file.open('rb') as df:
         data_obj = ELFFile(df)
         obj = ELFFile(fh)
