@@ -53,6 +53,7 @@ class Image:
     def relocs(self):
         sec, = [s for s in self.sections if s['name'] == '.rela.dyn']
         require(sec['size'] % 24 == 0, 'partial RELA record')
+        require(sec['offset'] + sec['size'] <= len(self.data), 'RELA section beyond image')
         result = {}
         for off in range(sec['offset'], sec['offset'] + sec['size'], 24):
             slot, info, addend = struct.unpack_from('<QQq', self.data, off)
