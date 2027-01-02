@@ -53,7 +53,7 @@ def join(directory):
     check(sites == old["xrefs"], "caller xrefs")
     f = frames[caller.VA]
     check(f == old["frame"], "signal frame")
-    objects = [ELFFile(BytesIO(path.read_bytes())) for path in directory.glob("*twap_views*rcgu.o.rcgu.o")]
+    objects = [ELFFile(BytesIO(path.read_bytes())) for path in sorted(directory.glob("*twap_views*rcgu.o.rcgu.o"))]
     (obj, sym), = [(o, s) for o in objects for s in o.get_section_by_name(".symtab").iter_symbols()
                    if s["st_info"]["type"] == "STT_FUNC" and "6signal17h" in s.name]
     idx = sym["st_shndx"]
