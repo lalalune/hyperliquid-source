@@ -18,7 +18,8 @@ HERE=Path(__file__).resolve().parent
 
 def census():
     image=Image(TARGET.read_bytes())
-    assert hashlib.sha256(image.data).hexdigest()==SHA
+    if not (hashlib.sha256(image.data).hexdigest()==SHA):
+        raise AssertionError()
     ends=dict(load_fdes(image.data))
     rel=image.relative
     def read(a,n):
@@ -62,16 +63,22 @@ def census():
         for off,name in [(0,'drop'),(24,'Display')]:
             if u+off in rel:
                 uses[rel[u+off]].append([hex(u+off),name])
-    assert not secondary(0x64094b8,0x64bebc8)
-    assert not secondary(0x64bebe8,0x6409498)
-    assert not secondary(0x64bebe8,0x64bebc8+8)
-    assert {int(v[0],16) for v in groups['67ca9ee6b1fdc2c5df25dc7b1896b99d']}=={0x64094b8,0x64bebe8}
+    if not (not secondary(0x64094b8,0x64bebc8)):
+        raise AssertionError()
+    if not (not secondary(0x64bebe8,0x6409498)):
+        raise AssertionError()
+    if not (not secondary(0x64bebe8,0x64bebc8+8)):
+        raise AssertionError()
+    if not ({int(v[0],16) for v in groups['67ca9ee6b1fdc2c5df25dc7b1896b99d']}=={0x64094b8,0x64bebe8}):
+        raise AssertionError()
     parents=defaultdict(set)
     cache=Path('work/eight-refs.jsonl')
-    assert hashlib.sha256(cache.read_bytes()).hexdigest()=='90f6ab9ce04dfd9361fbd1aa3316416f9b48bbbc47bf4f7ddabb6233c29de40e'
+    if not (hashlib.sha256(cache.read_bytes()).hexdigest()=='90f6ab9ce04dfd9361fbd1aa3316416f9b48bbbc47bf4f7ddabb6233c29de40e'):
+        raise AssertionError()
     tables={int(x,16) for g in groups.values() for row in g for x in row[:2]}
     with cache.open() as stream:
-        assert json.loads(next(stream))[0]==SHA
+        if not (json.loads(next(stream))[0]==SHA):
+            raise AssertionError()
         for line in stream:
             a,b,_,refs=json.loads(line)
             for off,kind,dest in refs:
@@ -79,14 +86,17 @@ def census():
                     dest=rel.get(dest)
                 if kind in ('lea','mem') and dest in tables:
                     parents[hex(dest)].add((hex(a),hex(a+off),kind))
-    assert ('0x16bffa0','0x16c04e1','lea') in parents['0x64094b8']
-    assert ('0x5bd74a0','0x5bd784a','lea') in parents['0x64bebe8']
+    if not (('0x16bffa0','0x16c04e1','lea') in parents['0x64094b8']):
+        raise AssertionError()
+    if not (('0x5bd74a0','0x5bd784a','lea') in parents['0x64bebe8']):
+        raise AssertionError()
     doc=json.loads(subprocess.check_output(['git','show',BASE+':research/catalogue/byte-coverage.json']))
     reg={}
     for row in doc['windows']+doc['extent_mismatches']:
         a,b=row['start'],row['end']
         if row['target']=='node115' and a in uses and b==ends[a]:
-            assert a not in reg and hashlib.sha256(read(a,b-a)).hexdigest()==row['target_body_sha256']
+            if not (a not in reg and hashlib.sha256(read(a,b-a)).hexdigest()==row['target_body_sha256']):
+                raise AssertionError()
             reg[a]=row
     records=[]
     counts=Counter()
@@ -100,7 +110,8 @@ def census():
             lane.append(a)
         records.append([hex(a),hex(ends[a]),status,row.get('component'),row.get('dependency'),
                         row.get('id'),sorted(set(map(tuple,sites)))])
-    assert lane==[0x14cace0,0x16d4180,0x2a00bb0,0x5bd79f0] and reg[0x16ba050]['dependency']=='rust-core'
+    if not (lane==[0x14cace0,0x16d4180,0x2a00bb0,0x5bd79f0] and reg[0x16ba050]['dependency']=='rust-core'):
+        raise AssertionError()
     print('TypeId load FDEs',len(ids),'IDs in table pairs',len(groups),'primary tables',sum(map(len,groups.values())),
           'distinct table addresses',len(tables),'with references',len(parents))
     print('unique FDEs',len(records),'bytes',sum(ends[a]-a for a in uses),sorted(counts.items()))
@@ -115,4 +126,5 @@ if __name__=='__main__':
     if sys.argv[1:]==['--write']:
         path.write_bytes(data)
     else:
-        assert path.read_bytes()==data
+        if not (path.read_bytes()==data):
+            raise AssertionError()
