@@ -12,23 +12,30 @@ if not __debug__ or len(sys.argv) != 4:
     raise ValueError("provide two split builds and --record, --compare, --register or --check")
 
 left, right = map(Path, sys.argv[1:3])
-assert left.resolve() != right.resolve()
+if not (left.resolve() != right.resolve()):
+    raise AssertionError()
 mode = sys.argv[3]
-assert mode in ("--record", "--compare", "--register", "--check")
+if not (mode in ("--record", "--compare", "--register", "--check")):
+    raise AssertionError()
 target = state.Target()
 rows, calls = walk(target, left)
-assert (rows, calls) == walk(target, right)
-assert len(rows) == 28 and all(ok for ok, _ in rows.values())
+if not ((rows, calls) == walk(target, right)):
+    raise AssertionError()
+if not (len(rows) == 28 and all(ok for ok, _ in rows.values())):
+    raise AssertionError()
 a = 0x357f3a0
-assert calls[0x387ad49] == a
+if not (calls[0x387ad49] == a):
+    raise AssertionError()
 _, row = rows[a]
-assert row[3] == 1715 and "bulk_push" in row[2] and len(row[9]) == 30
+if not (row[3] == 1715 and "bulk_push" in row[2] and len(row[9]) == 30):
+    raise AssertionError()
 relocs = [dict(offset=x, kind=k, width=4, addend=-4, destination=d, relative=r)
           for x, k, d, r in row[9]]
 base = Path(__file__).resolve().parent.relative_to(Path.cwd())
 binary, document = base/"bulk.bin", base/"bulk.json"
 body = bytes.fromhex(row[11])
-assert digest(body) == row[4]
+if not (digest(body) == row[4]):
+    raise AssertionError()
 record = dict(target_sha256=state.SHA, start=a, end=target.fde[a],
               symbol=row[2], source_body_sha256=row[4], target_body_sha256=row[5],
               raw_equal_bytes=row[6], equal_non_relocation_bytes=row[7],
@@ -40,7 +47,8 @@ if mode == "--record":
     binary.write_bytes(body)
     document.write_bytes(data)
     sys.exit()
-assert binary.read_bytes() == body and document.read_bytes() == data
+if not (binary.read_bytes() == body and document.read_bytes() == data):
+    raise AssertionError()
 if mode == "--compare":
     sys.exit()
 entry = dict(id="node115-foundation-mempool-bulk-357f3a0", target="node115",
@@ -59,4 +67,5 @@ hits = [w for w in registry["windows"] if w["target"] == "node115"
 if mode == "--register" and not hits:
     upsert_windows([entry], shard="research/byte-windows/dep-rust-alloc-02.json", evidence=pins)
 else:
-    assert hits == [entry] and pins.items() <= registry["evidence_sha256"].items()
+    if not (hits == [entry] and pins.items() <= registry["evidence_sha256"].items()):
+        raise AssertionError()
