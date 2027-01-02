@@ -234,7 +234,8 @@ def main():
 
     def read_vaddr(addr, size):
         off = vaddr_to_offset(loads, addr, size)
-        assert off is not None, hex(addr)
+        if not (off is not None):
+            raise AssertionError(hex(addr))
         return data[off:off + size]
 
     lit_ok = True
