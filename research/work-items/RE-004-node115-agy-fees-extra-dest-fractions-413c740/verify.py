@@ -50,6 +50,8 @@ def sha256_file(path: Path) -> str:
 
 
 def read_elf_va(path: Path, va: int, size: int) -> bytes:
+    if size < 0:
+        raise ValueError('negative read size')
     """Read `size` bytes at ELF virtual address `va` using pure Python stdlib."""
     with path.open("rb") as f:
         ehdr = f.read(64)
