@@ -35,13 +35,13 @@ class GossipBidValidate(unittest.TestCase):
         v.main(["--negative"])
 
     def test_committed_bodies(self):
-        record = json.loads((HERE / "records.json").read_text())
+        record = json.loads((HERE / "records.json").read_text(encoding='utf-8'))
         self.assertEqual(len(record["copies"]), 3)
         from elftools.elf.elffile import ELFFile
         with open(v.NODE, "rb") as handle:
             node = ELFFile(handle)
             for c in record["copies"]:
-                body = bytes.fromhex((HERE / c["rebuilt"]).read_text())
+                body = bytes.fromhex((HERE / c["rebuilt"]).read_text(encoding='utf-8'))
                 self.assertEqual(hashlib.sha256(body).hexdigest(), c["rebuilt_sha256"])
                 native = v.read_va(node, c["start"], v.SIZE)
                 self.assertEqual(hashlib.sha256(native).hexdigest(), c["target_sha256"])
