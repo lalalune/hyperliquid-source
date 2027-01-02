@@ -48,7 +48,8 @@ def select(found):
             first = first_literal(f[2])
             if len(f[1]) == size and first.startswith(lit.encode()) and (lit or not first):
                 cands.append(f)
-        assert len(cands) == 1, (name, len(cands))
+        if not (len(cands) == 1):
+            raise AssertionError((name, len(cands)))
         out[name] = cands[0]
     return out
 
@@ -94,7 +95,8 @@ def main():
             sym, body, relocs = bodies[name]
             got = V.masked_hits(data, body, relocs)
             print(" ", name, size, "B masked occurrences in .text:", [hex(h) for h in got])
-            assert got == hits, name
+            if not (got == hits):
+                raise AssertionError(name)
     if args.write:
         write(data, bodies)
     doc = json.loads((HERE / "records.json").read_text())
@@ -103,15 +105,21 @@ def main():
     total, raw_eq, rel_b = 0, 0, 0
     for rec in doc["records"]:
         body = blob[rec["body_offset"]:rec["body_offset"] + rec["size"]]
-        assert V.sha(body) == rec["body_sha256"] == rec["source_body_sha256"]
-        assert rec["start"] in expected[rec["clone"]]
+        if not (V.sha(body) == rec["body_sha256"] == rec["source_body_sha256"]):
+            raise AssertionError()
+        if not (rec["start"] in expected[rec["clone"]]):
+            raise AssertionError()
         if args.rebuild:
             same = body == bodies[rec["clone"]][1] and rec["relocations"] == bodies[rec["clone"]][2]
-            assert same, "rebuild differs"
-        assert V.masked_hits(data, body, rec["relocations"]) == expected[rec["clone"]]
+            if not (same):
+                raise AssertionError("rebuild differs")
+        if not (V.masked_hits(data, body, rec["relocations"]) == expected[rec["clone"]]):
+            raise AssertionError()
         res, dests, rod, neg = V.check(data, rec["start"], body, rec["relocations"])
-        assert [hex(d) for d in dests] == rec["target_relocation_destinations"]
-        assert neg == rec["negative_controls"] and rod == rec["rodata_literals_equal"]
+        if not ([hex(d) for d in dests] == rec["target_relocation_destinations"]):
+            raise AssertionError()
+        if not (neg == rec["negative_controls"] and rod == rec["rodata_literals_equal"]):
+            raise AssertionError()
         total += rec["size"]
         raw_eq += res["raw_equal"]
         rel_b += res["relocation_bytes"]
