@@ -210,6 +210,7 @@ def build_delta(records, bodies_sha, census_sha):
     windows = []
     for i, r in enumerate(records):
         a, end = r["start"], r["end"]
+        assert r["source_offset"] >= 0, "negative source_offset"
         windows.append(dict(
             id=WINDOW_PREFIX + f"{a:x}", label=f"serde_json 1.0.154 pretty optional u64 variant {r['tag']} at {a:#x}",
             component="foundation", dependency="vendored-crates",
