@@ -42,9 +42,9 @@ class FieldAdapterByteArmTests(unittest.TestCase):
         self.assertEqual(self.report['owner']['bytes'],95)
         with tempfile.TemporaryDirectory() as directory:
             out=Path(directory);subject.generate(subject.TARGET,out)
-            self.assertEqual(sorted(p.name for p in out.iterdir()),
+            self.assertEqual(sorted(p.name for p in sorted(out.iterdir())),
                              ['byte_arm.objdump.txt','frames.txt','records.json'])
-            for p in out.iterdir():self.assertEqual(p.read_bytes(),(subject.PACKET/p.name).read_bytes(),p.name)
+            for p in sorted(out.iterdir()):self.assertEqual(p.read_bytes(),(subject.PACKET/p.name).read_bytes(),p.name)
 
     def test_owner_identity(self):
         owner=self.report['owner']
