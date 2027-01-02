@@ -25,7 +25,7 @@ def load_verify():
 class TimedRecordingWrappersWave2Test(unittest.TestCase):
     def test_manifest_and_fresh_rebuild_match(self) -> None:
         manifest = PACKET / "MANIFEST.sha256"
-        lines = [l.strip() for l in manifest.read_text().splitlines() if l.strip()]
+        lines = [l.strip() for l in manifest.read_text(encoding='utf-8').splitlines() if l.strip()]
         self.assertGreaterEqual(len(lines), 5)
         for line in lines:
             expected_hex, rel_name = line.split(None, 1)
@@ -35,7 +35,7 @@ class TimedRecordingWrappersWave2Test(unittest.TestCase):
         mod = load_verify()
         img = X.load_image()
         blob, doc, _ = mod.build_all(img)
-        self.assertEqual((PACKET / "rebuilt.hex").read_text(), blob.hex() + "\n")
+        self.assertEqual((PACKET / "rebuilt.hex").read_text(encoding='utf-8'), blob.hex() + "\n")
         mod.verify_report((PACKET / "records.json").read_bytes(), doc)
         self.assertEqual(len(doc["records"]), 68)
         self.assertEqual(sum(r["size"] for r in doc["records"]), 146002)
@@ -84,8 +84,8 @@ class TimedRecordingWrappersWave2Test(unittest.TestCase):
         mod = load_verify()
         img = X.load_image()
         entries = mod.load_entries()
-        doc = json.loads((PACKET / "records.json").read_text())
-        rebuilt = bytes.fromhex((PACKET / "rebuilt.hex").read_text().strip())
+        doc = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))
+        rebuilt = bytes.fromhex((PACKET / "rebuilt.hex").read_text(encoding='utf-8').strip())
 
         r0 = doc["records"][0]
         body0 = bytearray(rebuilt[r0["source_offset"] : r0["source_offset"] + r0["source_length"]])
@@ -114,7 +114,7 @@ class TimedRecordingWrappersWave2Test(unittest.TestCase):
     def test_windows_registered_and_pinned(self) -> None:
         reg = byte_progress.load_registry(ROOT)
         by_id = {w["id"]: w for w in reg["windows"]}
-        doc = json.loads((PACKET / "records.json").read_text())
+        doc = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))
         for r in doc["records"]:
             self.assertIn(r["id"], by_id, f"missing registered window {r['id']}")
             w = by_id[r["id"]]
