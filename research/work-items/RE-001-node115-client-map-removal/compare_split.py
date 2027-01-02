@@ -25,21 +25,25 @@ def external_direct(body, pc):
     end = pc + len(body)
     cursor, out = pc, []
     for ins in dis.disasm(body, pc):
-        assert cursor == ins.address
+        if not (cursor == ins.address):
+            raise AssertionError()
         cursor += ins.size
         if not (ins.group(CS_GRP_CALL) or ins.group(CS_GRP_JUMP)):
             continue
         operand = ins.operands[0]
         if operand.type == X86_OP_IMM and not pc <= operand.imm < end:
             out.append((ins.address + ins.imm_offset - pc, operand.imm))
-    assert cursor == end
+    if not (cursor == end):
+        raise AssertionError()
     return out
 
 
 def replay(root):
-    assert __debug__
+    if not (__debug__):
+        raise AssertionError()
     img = v.Image(v.TARGET.read_bytes())
-    assert v.sha(img.data) == v.SHA
+    if not (v.sha(img.data) == v.SHA):
+        raise AssertionError()
     print("node 115", v.SHA)
     ends = dict(v.load_fdes(img.data))
     frames = {f["start"]: dict(f, end=ends[f["start"]])
@@ -50,7 +54,8 @@ def replay(root):
     r.tokens.update({v.VECTOR: "u64$C$map..Value", v.THIRD: "map..Counted", v.LAST: "map..Tail",
                      v.ADD: v.TOKENS[v.ADD], v.ERROR: v.TOKENS[v.ERROR]})
     r.slots.update({d: v.SLOTS[d] for d in (v.ADD, v.ERROR)})
-    assert all(img.relative[d] == p and p in ends for d, p in r.slots.items())
+    if not (all(img.relative[d] == p and p in ends for d, p in r.slots.items())):
+        raise AssertionError()
     r.locations[v.BLOCK] = (361, 36)
     r.tokens.update({v.SECOND: "map..Counted", v.TAIL: "map..Tail"})
     r.literals.update({0x913496: 40, 0x9134e5: 51, 0x913518: 39, 0x91353f: 50, 0x913571: 40})
@@ -75,7 +80,8 @@ def replay(root):
     names[REMOVE], = [n for n in items if "L1Map" in n and "6remove17" in n]
 
     elf = v.load(root / "libmap.so")
-    assert elf.header["e_type"] == "ET_DYN"
+    if not (elf.header["e_type"] == "ET_DYN"):
+        raise AssertionError()
     text = elf.get_section_by_name(".text")
     base = text["sh_addr"]
     code = text.data()
@@ -94,56 +100,77 @@ def replay(root):
                     if s.name == names[a] and s["st_shndx"] != "SHN_UNDEF"]
             sec = obj.get_section(sym["st_shndx"])
         owners[a] = obj
-        assert sym["st_info"]["type"] == "STT_FUNC" and sym["st_value"] == 0
-        assert sym["st_size"] == sec.data_size
+        if not (sym["st_info"]["type"] == "STT_FUNC" and sym["st_value"] == 0):
+            raise AssertionError()
+        if not (sym["st_size"] == sec.data_size):
+            raise AssertionError()
         if sec.name != ".text." + names[a]:
-            assert ((a == r.SEARCH and "16binary_search_by" in sec.name) or
-                    (a in (r.RESERVE, 0x5963650) and sec.name == ".text.unlikely." + names[a]))
+            if not ((a == r.SEARCH and "16binary_search_by" in sec.name) or
+                    (a in (r.RESERVE, 0x5963650) and sec.name == ".text.unlikely." + names[a])):
+                raise AssertionError()
         row = r.compare(img, ends, frames, items, obj, sec, a, names)
         u = row["unwind"]
         if not u["same_fixed"]:
-            assert a in (r.LEAF, CONVERT, r.INTO)
-            assert bytes.fromhex(u["source_hex"])[21:] == bytes.fromhex(u["target_hex"])[21:] + bytes(4)
+            if not (a in (r.LEAF, CONVERT, r.INTO)):
+                raise AssertionError()
+            if not (bytes.fromhex(u["source_hex"])[21:] == bytes.fromhex(u["target_hex"])[21:] + bytes(4)):
+                raise AssertionError()
 
         pc = placed[a]
-        assert funcs[pc][names[a]] == sec.data_size
+        if not (funcs[pc][names[a]] == sec.data_size):
+            raise AssertionError()
         if len(funcs[pc]) > 1:
-            assert a == r.SEARCH and len(funcs[pc]) == 4
+            if not (a == r.SEARCH and len(funcs[pc]) == 4):
+                raise AssertionError()
             for alias, size in funcs[pc].items():
                 ob, alias_sym, alias_sec = items[alias]
-                assert ob is obj and alias_sec.name == sec.name and alias_sym["st_value"] == 0
-                assert alias_sym["st_size"] == size == sec.data_size
-        assert pc >= base and pc + sec.data_size <= base + len(code)
+                if not (ob is obj and alias_sec.name == sec.name and alias_sym["st_value"] == 0):
+                    raise AssertionError()
+                if not (alias_sym["st_size"] == size == sec.data_size):
+                    raise AssertionError()
+        if not (pc >= base and pc + sec.data_size <= base + len(code)):
+            raise AssertionError()
         body = code[pc-base:pc-base+sec.data_size]
         mask, edges = set(), []
         for (offset, kind, _, _), dest in zip(row["fields"], row["links"], strict=True):
             mask.update(range(offset, offset+4))
             if dest in ORDER:
-                assert kind == 4 and body[offset-1] in (0xe8, 0xe9)
+                if not (kind == 4 and body[offset-1] in (0xe8, 0xe9)):
+                    raise AssertionError()
                 addr = v.dest(body, pc, offset)
-                assert addr == placed.setdefault(dest, addr)
+                if not (addr == placed.setdefault(dest, addr)):
+                    raise AssertionError()
                 edges.append([offset, dest, addr])
         direct = [(off, dest) for (off, kind, _, _), dest in zip(row["fields"], row["links"])
                   if kind == 4]
-        assert all(d in ORDER or d == r.U for _, d in direct)
-        assert external_direct(bytes.fromhex(row["target"]), a) == direct
+        if not (all(d in ORDER or d == r.U for _, d in direct)):
+            raise AssertionError()
+        if not (external_direct(bytes.fromhex(row["target"]), a) == direct):
+            raise AssertionError()
         linked_calls = external_direct(body, pc)
-        assert [off for off, _ in linked_calls] == [off for off, _ in direct]
-        assert [(off, addr) for (off, addr), (_, d) in zip(linked_calls, direct) if d != r.U] == [
-            (off, addr) for off, _, addr in edges]
+        if not ([off for off, _ in linked_calls] == [off for off, _ in direct]):
+            raise AssertionError()
+        if not ([(off, addr) for (off, addr), (_, d) in zip(linked_calls, direct) if d != r.U] == [
+            (off, addr) for off, _, addr in edges]):
+            raise AssertionError()
         diff = [i for i, (x, y) in enumerate(zip(body, sec.data(), strict=True))
                 if x != y and i not in mask]
-        assert not diff, (hex(a), diff)
+        if not (not diff):
+            raise AssertionError((hex(a), diff))
         row.update(linked=pc, aliases=sorted(funcs[pc]), linked_hex=body.hex(), internal=edges,
                    linked_raw=sum(x == y for x, y in zip(body, bytes.fromhex(row["target"]), strict=True)))
         rows[a] = row
 
-    assert len(set(placed.values())) == len(ORDER)
+    if not (len(set(placed.values())) == len(ORDER)):
+        raise AssertionError()
     for p, q in zip(sorted(placed.values()), sorted(placed.values())[1:]):
-        assert p + max(funcs[p].values()) <= q
+        if not (p + max(funcs[p].values()) <= q):
+            raise AssertionError()
     for a in (REMOVE, TREE, CONVERT, DROP, v.TREE, r.ALT):
-        assert rows[a]["bound"] == [a]
-    assert len({names[DROP], names[v.TREE], names[r.ALT]}) == 3
+        if not (rows[a]["bound"] == [a]):
+            raise AssertionError()
+    if not (len({names[DROP], names[v.TREE], names[r.ALT]}) == 3):
+        raise AssertionError()
     # The senders and tails have repeated code. Freeze the placement
     # reached from the root, then redirect each internal edge in isolation.
     rejected = 0
@@ -152,15 +179,18 @@ def replay(root):
         def matches(candidate):
             return all(v.dest(candidate, placed[a], off) == placed[dest]
                        for off, dest, _ in row["internal"])
-        assert matches(body)
+        if not (matches(body)):
+            raise AssertionError()
         for off, dest, _ in row["internal"]:
             peer = next((q for q in rows if q != dest and ends[q]-q == ends[dest]-dest),
                         DROP if dest != DROP else v.TREE)
             bad = bytearray(body)
             struct.pack_into("<i", bad, off, placed[peer] - placed[a] - off - 4)
-            assert not matches(bad)
+            if not (not matches(bad)):
+                raise AssertionError()
             rejected += 1
-    assert rejected == 67
+    if not (rejected == 67):
+        raise AssertionError()
     print("rejected internal redirects", rejected)
     print("target linked internal target@linked")
     for a, row in rows.items():
@@ -178,4 +208,5 @@ if __name__ == "__main__":
     path = HERE / "split.json"
     if sys.argv[2:] == ["--write"]:
         path.write_text(result)
-    assert path.read_text() == result
+    if not (path.read_text() == result):
+        raise AssertionError()
