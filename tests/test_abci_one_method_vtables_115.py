@@ -18,7 +18,7 @@ import byte_progress  # noqa: E402
 
 class AbciOneMethodVtables115(unittest.TestCase):
     def test_manifest(self):
-        for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines():
+        for line in (PACKET / 'MANIFEST.sha256').read_text(encoding='utf-8').splitlines():
             digest, name = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
 
@@ -32,8 +32,8 @@ class AbciOneMethodVtables115(unittest.TestCase):
         node = onemethod.V.Node()
         dyn = dict(node.rela)
         model = (PACKET / 'model.bin').read_bytes()
-        doc = json.loads((PACKET / 'candidates.json').read_text())
-        rows = json.loads(SHARD.read_text())['data_windows']
+        doc = json.loads((PACKET / 'candidates.json').read_text(encoding='utf-8'))
+        rows = json.loads(SHARD.read_text(encoding='utf-8'))['data_windows']
         self.assertEqual(len(rows), 4)
         for w in rows:
             r = doc['records'][w['relocations']['pointer'][1]]
@@ -49,14 +49,14 @@ class AbciOneMethodVtables115(unittest.TestCase):
     def test_model_rebuild(self):
         with tempfile.TemporaryDirectory() as d:
             subprocess.run(onemethod.RUSTC + ['-o', d + '/model.o', str(PACKET / 'crate/src/lib.rs')], check=True)
-            saved = (PACKET / 'model.bin').read_bytes(), (PACKET / 'model.json').read_text()
+            saved = (PACKET / 'model.bin').read_bytes(), (PACKET / 'model.json').read_text(encoding='utf-8')
             try:
                 onemethod.objects(d)
                 self.assertEqual((PACKET / 'model.bin').read_bytes(), saved[0])
-                self.assertEqual((PACKET / 'model.json').read_text(), saved[1])
+                self.assertEqual((PACKET / 'model.json').read_text(encoding='utf-8'), saved[1])
             finally:
                 (PACKET / 'model.bin').write_bytes(saved[0])
-                (PACKET / 'model.json').write_text(saved[1])
+                (PACKET / 'model.json').write_text(saved[1], encoding='utf-8')
 
 
 if __name__ == '__main__':
