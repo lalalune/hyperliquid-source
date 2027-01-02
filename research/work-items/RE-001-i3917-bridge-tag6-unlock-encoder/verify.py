@@ -111,7 +111,8 @@ def register(rec):
     shard = json.loads(path.read_text(encoding='utf-8'))
     others = [w for w in shard['windows'] if w['id'] != WINDOW_ID]
     for w in others:
-        assert not (w['start'] < END and START < w['end']) or w.get('target') != 'node115', w['id']
+        if not (not (w['start'] < END and START < w['end']) or w.get('target') != 'node115'):
+            raise AssertionError(w['id'])
     shard['windows'] = others + [window]
     path.write_text(json.dumps(shard, separators=(',', ':')) + '\n', encoding='utf-8')
     index_path = ROOT / "research/byte-windows.json"
@@ -127,14 +128,18 @@ def main():
     ap.add_argument('--register', action='store_true')
     args = ap.parse_args()
     image = (ROOT / 'artifacts/node/115/hl-node').read_bytes()
-    assert sha(image) == SHA, 'wrong target'
+    if not (sha(image) == SHA):
+        raise AssertionError('wrong target')
     secs = {s['name']: s for s in sections(image)}
     bounds = {f['start']: f['end'] for f in eh_frame_records(image)[1]}
-    assert bounds[START] == END, 'FDE extent'
+    if not (bounds[START] == END):
+        raise AssertionError('FDE extent')
     t = secs['.text']
     text, base = image[t['offset']:t['offset'] + t['size']], t['address']
-    assert CALLER <= SITE < bounds[CALLER] and text[SITE - base] == 0xe8
-    assert SITE + 5 + struct.unpack_from('<i', text, SITE + 1 - base)[0] == START, 'call edge'
+    if not (CALLER <= SITE < bounds[CALLER] and text[SITE - base] == 0xe8):
+        raise AssertionError()
+    if not (SITE + 5 + struct.unpack_from('<i', text, SITE + 1 - base)[0] == START):
+        raise AssertionError('call edge')
     target = text[START - base:END - base]
     rd = secs['.rela.dyn']
     rela = list(struct.iter_unpack('<QQq', image[rd['offset']:rd['offset'] + rd['size']]))
@@ -163,14 +168,19 @@ def main():
                    difference_span=[hex(diff[0]), hex(diff[-1])] if diff else None)
         report['builds'][key] = rec
         if key == 'harness_min':
-            assert diff, 'negative control unexpectedly matched'
+            if not (diff):
+                raise AssertionError('negative control unexpectedly matched')
             continue
-        assert not diff and len(body) == len(target), 'harness mismatch'
-        assert sorted(b6) == [r['offset'] for r in rows], 'field offsets differ from batch 6'
+        if not (not diff and len(body) == len(target)):
+            raise AssertionError('harness mismatch')
+        if not (sorted(b6) == [r['offset'] for r in rows]):
+            raise AssertionError('field offsets differ from batch 6')
         for r in rows:
             roles = [rs for pat, rs in SYMBOL_ROLES if pat in r['symbol']][0]
-            assert b6[r['offset']] in roles, (r, b6[r['offset']])
-            assert r['addend'] == -4 and r['type'] == (9 if roles[0] in GOT_ENTRY else 4), r
+            if not (b6[r['offset']] in roles):
+                raise AssertionError((r, b6[r['offset']]))
+            if not (r['addend'] == -4 and r['type'] == (9 if roles[0] in GOT_ENTRY else 4)):
+                raise AssertionError(r)
             r['binding'] = b6[r['offset']]
 
         def place(rows_):
@@ -180,11 +190,13 @@ def main():
             return bytes(out)
 
         placed = place(rows)
-        assert placed == target, 'placed body differs'
+        if not (placed == target):
+            raise AssertionError('placed body differs')
         shifted = sum(place([dict(x, addend=x['addend'] + 8) if j == i else x for j, x in enumerate(rows)]) != target
                       for i in range(len(rows)))
         merged = place([dict(x, binding='outer') if x['binding'] == 'recursive' else x for x in rows]) != target
-        assert shifted == len(rows) and merged
+        if not (shifted == len(rows) and merged):
+            raise AssertionError()
         rec.update(placed_sha256=sha(placed), placed_equal_bytes=len(target), shift8_rejected=shifted,
                    merged_drop_rejected=merged,
                    relocations=[dict(offset=r['offset'], type=r['type'], addend=r['addend'], binding=r['binding'],
@@ -195,7 +207,8 @@ def main():
     for name, value in files.items():
         if args.write:
             (HERE / name).write_bytes(value)
-        assert (HERE / name).read_bytes() == value, name + ' drift'
+        if not ((HERE / name).read_bytes() == value):
+            raise AssertionError(name + ' drift')
     if args.register:
         register(report['builds']['harness'])
     print(json.dumps({k: {kk: vv for kk, vv in v.items() if kk != 'relocations'} for k, v in report['builds'].items()}, indent=1))
