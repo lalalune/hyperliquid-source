@@ -56,7 +56,7 @@ def run():
             out=tmp/repeat;out.mkdir()
             subprocess.run(['rustc','+1.95.0','--edition=2024','--crate-type=lib','--crate-name=borrowed_sort','-Copt-level=3','-Coverflow-checks=yes','-Ccodegen-units=16','--emit=obj','--out-dir',str(out),str(P/'probe.rs')],check=True)
             candidates=[]
-            for path in out.glob('*.o'):
+            for path in sorted(out.glob('*.o')):
                 obj=ELFFile(io.BytesIO(path.read_bytes()));syms=obj.get_section_by_name('.symtab')
                 for s in syms.iter_symbols():
                     if 'insertion_sort_shift_left' not in s.name or not s['st_size']:continue
