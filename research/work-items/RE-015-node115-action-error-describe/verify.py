@@ -28,6 +28,14 @@ sys.path.insert(0, str(ROOT / "tools"))
 import byte_progress
 import fde_extents
 
+def _strict_object_pairs_268_0134(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
 TARGET_REL = "artifacts/node/115/hl-node"
 TARGET_SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 FN_VA, FN_END = 0x25F77A0, 0x25F79EA
@@ -172,7 +180,7 @@ def check_operand(node: Elf, data: bytes, meta: dict, reg: list, force_text: str
                     masked(body, of) == masked(oc, of), "public code lookup shape")
             ref, = operands(body, dest)
             table = ref["target"]
-            proof = json.loads((HERE.with_name("RE-010-i3912-action-public-codes") / "record.json").read_bytes())
+            proof = json.loads((HERE.with_name("RE-010-i3912-action-public-codes") / "record.json").read_bytes(), object_pairs_hook=_strict_object_pairs_268_0134)
             require(proof["target_sha256"] == TARGET_SHA256 and proof["target_body_sha256"] == sha(body)
                     and table == proof["relocations"][0]["destination"] == 0x7DE728, "code table binding")
             values = node.read(table, 4 * VARIANTS)
@@ -212,7 +220,7 @@ def analyze() -> dict:
     node = Elf(data)
     require(fde_end(data, FN_VA) == FN_END, "FDE extent changed")
     code = node.read(FN_VA, FN_END - FN_VA)
-    meta = json.loads((HERE / "ours.json").read_text())
+    meta = json.loads((HERE / "ours.json").read_text(), object_pairs_hook=_strict_object_pairs_268_0134)
     ours = (HERE / "ours.bin").read_bytes()
     require(sha(ours) == meta["fn"]["sha256"] and len(ours) == len(code), "ours.bin does not match ours.json or node size")
     relocs = meta["fn"]["relocations"]
