@@ -283,7 +283,7 @@ def escape(raw):
     text = raw.decode()
     for a, b in (("\\", "\\\\"), ("\n", "\\n"), ("\t", "\\t"), ("\r", "\\r"), ("\0", "\\0")):
         text = text.replace(a, b)
-    return text
+    return "".join(ch if 0x20 <= ord(ch) < 0x7F else "\\x%02x" % ord(ch) for ch in text)
 
 
 def run_job(img, plain, job, patches=None):
