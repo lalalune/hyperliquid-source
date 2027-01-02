@@ -220,13 +220,15 @@ def build(out, cfg, control=False):
     result = {}
     for path in sorted(out.glob('driver.rows.*.rcgu.o')):
         obj = ELFFile(io.BytesIO(path.read_bytes()))
-        assert obj['e_type'] == 'ET_REL' and obj['e_machine'] == 'EM_X86_64'
+        if not (obj['e_type'] == 'ET_REL' and obj['e_machine'] == 'EM_X86_64'):
+            raise AssertionError()
         for sym in obj.get_section_by_name('.symtab').iter_symbols():
             if not isinstance(sym['st_shndx'], int) or not sym['st_size']:
                 continue
             sec = obj.get_section(sym['st_shndx'])
             if sym['st_info']['type'] == 'STT_FUNC':
-                assert sym['st_value'] == 0 and sec.data_size == sym['st_size']
+                if not (sym['st_value'] == 0 and sec.data_size == sym['st_size']):
+                    raise AssertionError()
             result.setdefault(sym.name, []).append((obj, sym, sec))
     return result
 
@@ -237,7 +239,8 @@ def main():
     sys.path.insert(0, 'tools')
     from fde_extents import eh_frame_records
     image = Path('artifacts/node/115/hl-node').read_bytes()
-    assert sha(image) == SHA
+    if not (sha(image) == SHA):
+        raise AssertionError()
     print('RE-001 #3906 Linux x86-64 node #115', SHA, sys.version.split()[0],
           'capstone', capstone.__version__, 'pyelftools', elftools.__version__)
     run(['rustc', '+1.95.0', '-Vv'])
@@ -253,17 +256,23 @@ def main():
            for r in elf.get_section_by_name(sec).iter_relocations()}
     for slot, addr in SLOTS.items():
         r = dyn[slot]
-        assert r['r_info_type'] == 8 and not r['r_info_sym'] and r['r_addend'] == addr
+        if not (r['r_info_type'] == 8 and not r['r_info_sym'] and r['r_addend'] == addr):
+            raise AssertionError()
         print('RELATIVE', hex(slot), hex(addr))
     for slot, name in [(MEMCMP, 'memcmp'), (0x64df508, 'memcpy'), (0x64df568, 'memmove')]:
         r = dyn[slot]
-        assert r['r_info_type'] == 6 and r['r_addend'] == 0
-        assert elf.get_section_by_name('.dynsym').get_symbol(r['r_info_sym']).name == name
+        if not (r['r_info_type'] == 6 and r['r_addend'] == 0):
+            raise AssertionError()
+        if not (elf.get_section_by_name('.dynsym').get_symbol(r['r_info_sym']).name == name):
+            raise AssertionError()
     stub = read(RESUME, 6)
-    assert stub[:2] == b'\xff\x25' and rel(stub, 2, RESUME)+4 == 0x64ee178
+    if not (stub[:2] == b'\xff\x25' and rel(stub, 2, RESUME)+4 == 0x64ee178):
+        raise AssertionError()
     r = dyn[0x64ee178]
-    assert r['r_info_type'] == 7 and r['r_addend'] == 0
-    assert elf.get_section_by_name('.dynsym').get_symbol(r['r_info_sym']).name == '_Unwind_Resume'
+    if not (r['r_info_type'] == 7 and r['r_addend'] == 0):
+        raise AssertionError()
+    if not (elf.get_section_by_name('.dynsym').get_symbol(r['r_info_sym']).name == '_Unwind_Resume'):
+        raise AssertionError()
     decoder = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
 
     for path in [HERE / 'rows.rs', BASE / 'entry.rs', BASE / 'driver.rs', BASE / 'census.py', c.PRIOR, c.nested.PRIOR]:
@@ -273,32 +282,42 @@ def main():
         with tempfile.TemporaryDirectory(dir='work') as tmp:
             first, second = [c.trace(build(Path(tmp) / part, cfg), frames, read, decoder, text, a)
                              for part in ('first', 'second')]
-            assert first == second
+            if not (first == second):
+                raise AssertionError()
             control = build(Path(tmp) / 'control', cfg, True)
             bad, = [v[0][2].data() for k, v in control.items() if c.is_root(k, a)]
             print('alternate vacant path', cfg, len(bad), sha(bad))
-            assert len(bad) == rejected
-            assert not c.prior.equal(a, read(a, len(first[0])), bad, first[1]['relocations'], first[1]['destinations'])
-            assert bad != first[0]
+            if not (len(bad) == rejected):
+                raise AssertionError()
+            if not (not c.prior.equal(a, read(a, len(first[0])), bad, first[1]['relocations'], first[1]['destinations'])):
+                raise AssertionError()
+            if not (bad != first[0]):
+                raise AssertionError()
         code, row = first
         row['source_offset'] = len(blob)
         blob += code
         rows.append(row)
         print('two builds agree', cfg, row['raw_equal'], '/', len(code), 'raw')
-    assert set(MATCHES) == {r['start'] for row in rows for r in [row, *row['helpers']]
-                            if r['status'] == 'relocation-qualified'}
-    assert set(GAPS) == {r["start"] for row in rows for r in row["helpers"] if r["status"] == "unmatched"}
+    if not (set(MATCHES) == {r['start'] for row in rows for r in [row, *row['helpers']]
+                            if r['status'] == 'relocation-qualified'}):
+        raise AssertionError()
+    if not (set(GAPS) == {r["start"] for row in rows for r in row["helpers"] if r["status"] == "unmatched"}):
+        raise AssertionError()
     left, right = rows
-    assert left['symbol'] != right['symbol'] and '5Voter' in left['symbol'] and '6LongId' in right['symbol']
-    assert left['destinations'] != right['destinations']
-    assert not c.prior.equal(right['start'], read(right['start'], 996), code,
-                             left['relocations'], left['destinations'])
+    if not (left['symbol'] != right['symbol'] and '5Voter' in left['symbol'] and '6LongId' in right['symbol']):
+        raise AssertionError()
+    if not (left['destinations'] != right['destinations']):
+        raise AssertionError()
+    if not (not c.prior.equal(right['start'], read(right['start'], 996), code,
+                             left['relocations'], left['destinations'])):
+        raise AssertionError()
     print('crossed destination control rejected')
     doc = json.dumps(dict(target_sha256=SHA, records=rows), indent=2)+'\n'
     for name, data in [('census.json', doc.encode()), ('bodies.bin', blob)]:
         if '--write' in sys.argv:
             (HERE / name).write_bytes(data)
-        assert data == (HERE / name).read_bytes()
+        if not (data == (HERE / name).read_bytes()):
+            raise AssertionError()
         print(name, sha(data))
 
 
