@@ -72,7 +72,7 @@ def prepare(root):
                     "--release", "-p", "rayon", "--manifest-path", RAYON / "Cargo.toml",
                     "--target-dir", root / "deps"], check=True)
     deps = root / "deps/release/deps"
-    rayon, = deps.glob("librayon-*.rlib")
+    rayon, = sorted(deps.glob("librayon-*.rlib"))
     return ["rustc", "+1.95.0", *FLAGS, "-L", f"dependency={deps}", "--extern", f"rayon={rayon}"]
 
 
