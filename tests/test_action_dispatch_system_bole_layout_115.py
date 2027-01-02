@@ -13,10 +13,10 @@ SPEC.loader.exec_module(proof)
 class SystemBoleLayout(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        raw = bytes.fromhex((HERE / "rebuilt.hex").read_text())
+        raw = bytes.fromhex((HERE / "rebuilt.hex").read_text(encoding='utf-8'))
         cls.samples = {}
         with proof.d.NODE.open("rb") as node:
-            for row in json.loads((HERE / "records.json").read_text())["records"]:
+            for row in json.loads((HERE / "records.json").read_text(encoding='utf-8'))["records"]:
                 off, size = row["source_offset"], row["length"]
                 node.seek(row["file_offset"])
                 cls.samples[row["family"]] = (
