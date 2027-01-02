@@ -28,7 +28,7 @@ def cohort(p,args):
     reg = {r["start"]:r for r in json.loads(records)["windows"]}
     doc = json.loads(census)
     require(doc["target_binary"]["sha256"]==S["TARGET"],"JSON target")
-    files = [f for f in args.deps.glob("hl_node115_sjb_bin-*.rcgu.o") if
+    files = [f for f in sorted(args.deps.glob("hl_node115_sjb_bin-*.rcgu.o")) if
              f.name.split(".")[1].startswith(("hl_node115_sjb_bin","serde","alloc","core","std-","itoa","ryu"))
              and f.read_bytes()[:4]==b"\x7fELF"]
     objects,_ = T["objects"](files)
@@ -98,7 +98,7 @@ def reader_location(cache):
     snippets = []
     for version,line in (("140",570),("154",597)):
         crate = f"serde_json-1.0.{version}"
-        blob = next(cache.glob("*/"+crate+".crate")).read_bytes()
+        blob = next(sorted(cache.glob("*/"+crate+".crate"))).read_bytes()
         require(digest(blob)==CRATES[version],"licensed JSON release")
         with tarfile.open(fileobj=BytesIO(blob),mode="r:gz") as archive:
             src = archive.extractfile(crate+"/src/read.rs").read().splitlines()
