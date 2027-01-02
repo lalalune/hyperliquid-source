@@ -55,7 +55,7 @@ def census(build):
     refs = list(relocs(elf, sec.name))
     table, = {refs[j][2] for j in (0, 1, 4, 5)}
     found = []
-    for path in (build / "normal").glob("top.*.o"):
+    for path in sorted((build / "normal").glob("top.*.o")):
         other = ELFFile(io.BytesIO(path.read_bytes()))
         for sym in other.get_section_by_name(".symtab").iter_symbols():
             if sym.name == table and isinstance(sym["st_shndx"], int):
