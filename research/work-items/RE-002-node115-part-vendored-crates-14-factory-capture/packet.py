@@ -29,7 +29,7 @@ require, digest = S.require, S.digest
 def copy_harness(source, target):
     """Copy a harness and make its outside path dependencies absolute, so that it builds elsewhere."""
     shutil.copytree(source, target)
-    for manifest in target.rglob("Cargo.toml"):
+    for manifest in sorted(target.rglob("Cargo.toml")):
         original = source / manifest.relative_to(target).parent
 
         def absolute(match):
