@@ -8,6 +8,14 @@ import struct
 import subprocess
 import tempfile
 
+def _strict_object_pairs_268_0134(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 HARNESS = HERE.parent / "RE-015-node115-info-api-identity-batch-10"
@@ -40,7 +48,7 @@ def pc(node, field):
 
 
 def witnesses(node):
-    parent, = json.loads((HARNESS / "records.json").read_bytes())["records"]
+    parent, = json.loads((HARNESS / "records.json").read_bytes(), object_pairs_hook=_strict_object_pairs_268_0134)["records"]
     caller = node.read(handler.START, handler.END - handler.START)
     require(node.fdes[handler.START] == handler.END and sha(caller) == parent["target_sha256"], "parent FDE")
     field = 0x2E40B11
@@ -194,7 +202,7 @@ def main():
         if args.generate:
             records.write_text(json.dumps(rebuilt[0], indent=2) + "\n")
             binary.write_bytes(rebuilt[1])
-    doc, body = json.loads(records.read_text()), binary.read_bytes()
+    doc, body = json.loads(records.read_text(), object_pairs_hook=_strict_object_pairs_268_0134), binary.read_bytes()
     check(doc, body, node, witness)
     if args.rebuild:
         require(rebuilt == (doc, body), "rebuild differs")
