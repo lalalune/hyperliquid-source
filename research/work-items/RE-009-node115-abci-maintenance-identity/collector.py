@@ -18,7 +18,7 @@ def build_filter(out):
         subprocess.run(["cargo", "+1.95.0", "build", "--lib", "--release", "--offline", "--locked",
                         "--target-dir", out, "--manifest-path", SRC.parent / "Cargo.toml", "-j4"],
                        cwd=ROOT, check=True)
-    jemalloc, = deps.glob("libtikv_jemallocator-*.rlib")
+    jemalloc, = sorted(deps.glob("libtikv_jemallocator-*.rlib"))
     rust = ["rustc", "+1.95.0", "--edition=2024", "-Copt-level=3", "-Coverflow-checks=yes"]
     report = out / "libreport.rlib"
     subprocess.run([*rust, "--crate-name=report", "--crate-type=rlib", "-Ccodegen-units=1",
@@ -28,7 +28,7 @@ def build_filter(out):
                         ("single", ["-Ccodegen-units=1", "-Clto=off"])]:
         dest = out / mode
         dest.mkdir(exist_ok=True)
-        for obj in dest.glob("*.o"):
+        for obj in sorted(dest.glob("*.o")):
             obj.unlink()
         subprocess.run([*rust, "--crate-name=checkpoint_probe", "-Csymbol-mangling-version=v0",
                         "--emit=obj", "-L", f"dependency={deps}", "--extern", f"report={report}",
