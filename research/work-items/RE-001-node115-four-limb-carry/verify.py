@@ -22,6 +22,8 @@ def main():
         if not sep or found != name or len(digest) != 64:
             raise ValueError('manifest whitelist')
         path = HERE / name if not name.startswith('../../../') else ROOT / name[9:]
+        if path.is_symlink() or not path.is_file():
+            raise ValueError('manifest file: ' + name)
         if hashlib.sha256(path.read_bytes()).hexdigest() != digest:
             raise ValueError('manifest hash: ' + name)
     with binding.TARGET.open('rb') as f, mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) as data:
