@@ -60,7 +60,7 @@ def load_sections(data):
     for entry in entries:
         stop = names.find(b'\x00', entry['name_off'])
         assert stop >= 0, 'unterminated section name'
-        entry['name'] = names[entry['name_off']:stop].decode('utf-8', 'replace')
+        entry['name'] = names[entry['name_off']:stop].decode('utf-8')
     return entries
 
 
