@@ -54,8 +54,8 @@ def compiler(path, pin):
 def read(target):
     objects, members = {}, {}
     for crate, (cgu, pin) in OBJECTS.items():
-        path, = (target / "x86_64-unknown-linux-gnu/release/deps").glob(
-            HARNESS+"-*."+crate+"-*."+crate+".*-cgu."+cgu+".rcgu.o.rcgu.o")
+        path, = sorted((target / "x86_64-unknown-linux-gnu/release/deps").glob(
+            HARNESS+"-*."+crate+"-*."+crate+".*-cgu."+cgu+".rcgu.o.rcgu.o"))
         members[crate] = path.name
         objects[crate] = compiler(path, pin)
     elf, syms, rel = objects["hyper"]
