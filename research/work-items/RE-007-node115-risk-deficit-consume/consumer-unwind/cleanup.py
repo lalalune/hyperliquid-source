@@ -17,7 +17,7 @@ def object_table(directory, name):
     config = here.parent.with_name("RE-007-node115-risk-deficit-" + name)
     item, = json.loads((config/"packet.json").read_text())["windows"]
     matches = []
-    for p in directory.glob("release/deps/recon-*.recon.*-cgu.*.rcgu.o"):
+    for p in sorted(directory.glob("release/deps/recon-*.recon.*-cgu.*.rcgu.o")):
         with p.open("rb") as f:
             elf = ELFFile(f)
             for s in elf.iter_sections():
