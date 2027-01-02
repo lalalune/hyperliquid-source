@@ -310,7 +310,7 @@ class RegistryRefreshTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory)
             evidence.write_outputs(output, self.outputs)
-            self.assertEqual(set(p.name for p in output.iterdir()), set(self.outputs))
+            self.assertEqual(set(p.name for p in sorted(output.iterdir())), set(self.outputs))
             for name in self.outputs:
                 with self.subTest(name=name):
                     self.assertEqual((output / name).read_bytes(), (saved / name).read_bytes())
