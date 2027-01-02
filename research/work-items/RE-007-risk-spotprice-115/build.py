@@ -69,7 +69,7 @@ def dependencies(directory):
     subprocess.run([*cmd, 'build', '-j1', '--locked', '--release', '-p', 'indexmap'],
                    cwd=cargo, env=env, check=True)
     deps = cargo / 'target/release/deps'
-    library, = deps.glob('libindexmap-*.rlib')
+    library, = sorted(deps.glob('libindexmap-*.rlib'))
     return ['-L', f'dependency={deps}', '--extern', f'indexmap={library}']
 
 
