@@ -136,7 +136,11 @@ name, = funcs
 free = 0x64df4a0
 step,item,tail = 0x51dc470,0x5242510,0x5247710
 def code(addr):
-    return {i.address-addr:i for i in decoder.disasm(data(addr),addr)}
+    out = {}
+    for i in decoder.disasm(data(addr), addr):
+        check(i.address - addr not in out, "duplicate instruction address")
+        out[i.address - addr] = i
+    return out
 check(code(item)[118].op_str==hex(step),"nested step")
 rows = [
     (0x4df7d90,[(0x4d56d10,672),(0x4d56d10,1174),(0x4dfe6d0,710),(0x4dfe6d0,4571)]),
