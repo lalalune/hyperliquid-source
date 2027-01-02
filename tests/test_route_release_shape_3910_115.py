@@ -10,7 +10,7 @@ PACKET = ROOT / 'research/work-items/RE-009-i3910-route-release-shape'
 
 class RouteReleaseShape(unittest.TestCase):
     def test_manifest(self):
-        lines = (PACKET / 'MANIFEST.sha256').read_text().splitlines()
+        lines = (PACKET / 'MANIFEST.sha256').read_text(encoding='utf-8').splitlines()
         self.assertGreaterEqual(len(lines), 6)
         for line in lines:
             digest, rel = line.split('  ', 1)
@@ -26,7 +26,7 @@ class RouteReleaseShape(unittest.TestCase):
             self.assertIn(a, out)
 
     def test_logged_build(self):
-        log = (PACKET / 'offline.log').read_text()
+        log = (PACKET / 'offline.log').read_text(encoding='utf-8')
         self.assertIn('rustc 1.95.0 (59807616e 2026-04-14)', log)
         self.assertIn('Route$LT$5_usize$GT$$GT$', log)
         self.assertIn(': 157 bytes, 8 relocations', log)
@@ -38,7 +38,7 @@ class RouteReleaseShape(unittest.TestCase):
 
     def test_harness_safe(self):
         for name in ('main.rs', 'lib.rs'):
-            src = (PACKET / 'harness/src' / name).read_text()
+            src = (PACKET / 'harness/src' / name).read_text(encoding='utf-8')
             self.assertTrue(src.startswith(chr(35) + '![forbid(unsafe_code)]'), name)
             self.assertNotIn('unsafe ', src)
 
