@@ -21,7 +21,7 @@ def build(root):
     cmd = ["rustc", "+1.95.0", "--edition=2024", "-O", "-Cpanic=abort",
            "-Coverflow-checks=yes", "-L", libs, "-L", root, "--out-dir", root]
     for name in ("serde_json", "serde", "serde_core", "rmp_serde", "chrono"):
-        lib, = libs.glob(f"lib{name}-*.rlib")
+        lib, = sorted(libs.glob(f"lib{name}-*.rlib"))
         cmd.extend(["--extern", f"{name}={lib}"])
     for name in ("node115_daycount_date signed_days clock_shift clock_writer date_writer "
                  "stamp_writer stamp_subtract epoch_fallback parsed_stamp ordinal_stamp "
