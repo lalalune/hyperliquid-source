@@ -106,7 +106,7 @@ def build(args):
                             "-Clink-arg=-Wl,-Map=hl_hf_probe.map"], cwd=src, env=env, check=True)
             http.snapshot(args.target_dir, key)
             # Only unused temporary bitcode created here, never the measured ELF inputs.
-            for bc in (args.target_dir/"release/deps").glob("hl_hf_probe-*.bc"):
+            for bc in sorted((args.target_dir/"release/deps").glob("hl_hf_probe-*.bc")):
                 bc.unlink()
 
 
