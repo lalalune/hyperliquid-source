@@ -2342,7 +2342,7 @@ def generate(out_dir):
     (out_dir / "measure.json").write_text(json.dumps({"cases": count, "negative_controls": len(controls),
                                                       "negative_detected": detected, "equivalent": len(equiv)},
                                                      sort_keys=True) + "\n")
-    names = sorted(p.name for p in out_dir.iterdir() if p.name not in ("README.md", "MANIFEST.sha256"))
+    names = sorted(p.name for p in sorted(out_dir.iterdir()) if p.name not in ("README.md", "MANIFEST.sha256"))
     lines = ["%s  %s\n" % (hashlib.sha256((out_dir / n).read_bytes()).hexdigest(), n) for n in names]
     return summary, lines
 
@@ -2363,7 +2363,7 @@ def main(argv=None):
     out = pathlib.Path(args.out)
     summary, _ = generate(out)
     if args.manifest:
-        names = sorted(p.name for p in out.iterdir() if p.name != "MANIFEST.sha256")
+        names = sorted(p.name for p in sorted(out.iterdir()) if p.name != "MANIFEST.sha256")
         (out / "MANIFEST.sha256").write_text("".join("%s  %s\n" % (hashlib.sha256((out / n).read_bytes()).hexdigest(), n)
                                                     for n in names))
     print(json.dumps(summary, sort_keys=True))
