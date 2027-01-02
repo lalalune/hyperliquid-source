@@ -12,7 +12,7 @@ key, place = base['key'], base['place']
 
 def build(directory, source=HERE/'observer.rs'):
     deps = Path(directory)/'release/deps'
-    lib, = deps.glob('libtikv_jemallocator-*.rlib')
+    lib, = sorted(deps.glob('libtikv_jemallocator-*.rlib'))
     out = deps.parent/(source.stem+'.o')
     subprocess.run(['rustc','+1.95.0','--edition=2021','--crate-type=lib','-O',
                     '--emit=obj','-L',f'dependency={deps}','--extern',
