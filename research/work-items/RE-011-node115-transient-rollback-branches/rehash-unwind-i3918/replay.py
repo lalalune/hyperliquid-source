@@ -79,7 +79,7 @@ def build(folder, thin):
     args = ["rustc", "--edition=2024", "-O", "-Ccodegen-units=1", "-Clink-dead-code=yes",
             "-Crelocation-model=pie", "--out-dir", folder, here/"probe.rs"]
     r.run(*args, *(["-Clto=thin", "-Csave-temps"] if thin else ["--emit=obj"]))
-    obj, = folder.glob("probe.probe.*.rcgu.o" if thin else "probe.o")
+    obj, = sorted(folder.glob("probe.probe.*.rcgu.o" if thin else "probe.o"))
     symbol, = [x.split()[-1] for x in r.run("nm", "-S", obj).splitlines()
                if "ScopeGuard" in x and "rehash_in_place" in x]
     section = ".text." + symbol
