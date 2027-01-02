@@ -230,7 +230,12 @@ def pick(node, found, t):
         if t["symbol"] in sym and all(r[1] in (2, 4) + GOT for r in rels):
             if compare(body, actual, fields(rels))["relocation_qualified"]:
                 hits.append((len(rels), sym, body, rels, meaning))
-    return min(hits, key=lambda x: (x[0], x[1])) if hits else None
+    if not hits:
+        return None
+    hits.sort(key=lambda x: (x[0], x[1]))
+    if len(hits) > 1 and hits[0][:2] == hits[1][:2]:
+        raise ValueError('ambiguous harness function')
+    return hits[0]
 
 
 def destinations(node, t, actual, rels):
