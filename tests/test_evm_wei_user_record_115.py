@@ -83,7 +83,7 @@ class GeneratedFiles(unittest.TestCase):
 
     def test_manifest_lists_every_file(self):
         rows = {}
-        for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
+        for line in (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines():
             digest, name = line.split("  ", 1)
             rows[name] = digest
         files = sorted(p.name for p in PACKET.iterdir() if p.name != "MANIFEST.sha256")
@@ -103,7 +103,7 @@ class GeneratedFiles(unittest.TestCase):
         self.assertEqual(s["equivalent_sites_excluded"], 2)
 
     def test_unreached_instructions_are_explained(self):
-        rows = (self.tmp / "out" / "unreached.tsv").read_text().splitlines()[1:]
+        rows = (self.tmp / "out" / "unreached.tsv").read_text(encoding='utf-8').splitlines()[1:]
         self.assertFalse(any(r.endswith("unexplained") for r in rows))
         in_bodies = [r for r in rows if int(r.split("\t")[0], 16) in t.BODIES]
         self.assertEqual({int(r.split("\t")[0], 16) for r in in_bodies}, {JSON})
