@@ -39,7 +39,7 @@ def helper_fields(obj, sym):
 
 
 def symbols(out, pattern, folder="obj"):
-    for path in (out / folder).glob(pattern):
+    for path in sorted((out / folder).glob(pattern)):
         obj = ELFFile(io.BytesIO(path.read_bytes()))
         for s in obj.get_section_by_name(".symtab").iter_symbols():
             if s["st_info"]["type"] == "STT_FUNC" and s["st_size"]:
