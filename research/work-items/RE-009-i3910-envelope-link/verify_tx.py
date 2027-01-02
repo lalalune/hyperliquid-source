@@ -336,7 +336,7 @@ def controls(t,folder,data,placed,old,bindings):
 
 
 def main():
-    cli=argparse.ArgumentParser()
+    cli=argparse.ArgumentParser(allow_abbrev=False)
     cli.add_argument('folder',nargs='?',type=Path,default=HERE)
     cli.add_argument('--legacy',action='store_true',help='read prior source and comparison directly from wave6')
     cli.add_argument('--positive-only',action='store_true',help='check a separate positive rerun')
