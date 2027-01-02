@@ -78,7 +78,7 @@ def decisions(stderr):
 
 def extract(folder):
     matches = []
-    for path in folder.glob("driver.adapter.*.rcgu.o"):
+    for path in sorted(folder.glob("driver.adapter.*.rcgu.o")):
         with path.open("rb") as stream:
             elf = ELFFile(stream)
             for sym in elf.get_section_by_name(".symtab").iter_symbols():
