@@ -26,7 +26,7 @@ def sha(data):
 
 def objects(binary):
     deps = binary.parent / "deps"
-    files = deps.glob(binary.name.replace("-", "_") + "-*")
+    files = sorted(deps.glob(binary.name.replace("-", "_") + "-*"))
     exe, = (p for p in files if p.samefile(binary))
     paths = []
     for f in sorted(deps.glob(exe.name + ".*.rcgu.o")):
