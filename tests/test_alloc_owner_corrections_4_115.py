@@ -15,7 +15,7 @@ class AllocOwnerCorrections4(unittest.TestCase):
         self.assertIn('total 33 windows 3933 bytes now rust-core; 0 changed', out.stdout)
 
     def test_rows(self):
-        rows = json.loads((PACKET / 'owners.json').read_text())['corrections']
+        rows = json.loads((PACKET / 'owners.json').read_text(encoding='utf-8'))['corrections']
         self.assertEqual(len({r['id'] for r in rows}), 33)
         self.assertTrue(all(r['from'] == 'rust-alloc' and r['to'] == 'rust-core' for r in rows))
 
