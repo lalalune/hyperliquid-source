@@ -257,6 +257,8 @@ def literal_label(data):
         zero, low, high = struct.unpack("<QII", data)
         require(zero == 0 and bool(low) != bool(high), "unexpected pair of bounds or lengths")
         return f"range 0..={high}" if high else f"formatting constant (0, {low})"
+    if not data:
+        raise ValueError('empty literal has no label')
     return data.decode()
 
 
