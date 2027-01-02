@@ -11,7 +11,8 @@ prev = root.parent / "scheduler-owner-5ce86d0"
 log = io.StringIO()
 with contextlib.redirect_stdout(log):
     owner = runpy.run_path(str(prev / "replay.py"))
-assert log.getvalue() == (prev / "offline.txt").read_text()
+if not (log.getvalue() == (prev / "offline.txt").read_text()):
+    raise AssertionError()
 h = owner["h"]
 spawn = h["spawn"]
 ctx = owner["ctx"]
@@ -33,8 +34,9 @@ rel, = [line for line in subprocess.check_output(
     ["readelf", "-Wr", "artifacts/node/115/hl-node"], text=True).splitlines()
         if line.startswith("00000000064dfe50 ")]
 print(rel)
-assert rel.split()[2:] == ["R_X86_64_GLOB_DAT", "0000000000000000",
-                            "pthread_detach@GLIBC_2.34", "+", "0"]
+if not (rel.split()[2:] == ["R_X86_64_GLOB_DAT", "0000000000000000",
+                            "pthread_detach@GLIBC_2.34", "+", "0"]):
+    raise AssertionError()
 elf = h["probe"](root, "thread")
 spec = [(21, 9, "pthread_detach", 0x64dfe50), (36, 9, "first", 0x64dfe58),
         (66, 9, "second", 0x64ecc48), (100, 9, "second", 0x64ecc48),
@@ -42,4 +44,5 @@ spec = [(21, 9, "pthread_detach", 0x64dfe50), (36, 9, "first", 0x64dfe58),
 h["compare"](elf, ".text.cleanup", 0x5ce7c90, thread, spec)
 table = elf.get_section_by_name(".gcc_except_table.cleanup").data()
 print("object LSDA", table.hex())
-assert table == ctx["lsda"](0x5ce7c90)[0]
+if not (table == ctx["lsda"](0x5ce7c90)[0]):
+    raise AssertionError()
