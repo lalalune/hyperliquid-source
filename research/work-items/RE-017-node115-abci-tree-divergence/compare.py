@@ -7,6 +7,16 @@ import json
 from pathlib import Path
 import re
 
+def _strict_object_pairs_267_0104(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
+
 U64_MAX = (1 << 64) - 1
 DIGEST = re.compile(r"0x[0-9a-f]{64}")
 SHA256 = re.compile(r"[0-9a-f]{64}")
@@ -108,7 +118,7 @@ def checkpoint_owners(difference, reference_tree, observation_tree):
 
     records = (Path(__file__).resolve().parent.parent /
                "RE-009-node115-checkpoint-to-root-slots" / "records.json")
-    fields = {row["index"]: row["key"] for row in json.loads(records.read_text())
+    fields = {row["index"]: row["key"] for row in json.loads(records.read_text(), object_pairs_hook=_strict_object_pairs_267_0104)
               if row["scope"] == "exchange"}
 
     def owner(slot):
