@@ -246,7 +246,7 @@ def propose(path, folder, report):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--objects",type=Path,help="root containing cap, l1, l16 and the additional builds")
     parser.add_argument("--export",type=Path,help="existing scratch directory for comparison outputs")
     parser.add_argument("--propose",type=Path,help="private proposal from historical rows")
