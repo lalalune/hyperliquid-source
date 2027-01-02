@@ -18,6 +18,15 @@ import subprocess
 import sys
 from pathlib import Path
 
+def _strict_object_pairs_273_0240(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
 PACKET_DIR = Path(__file__).resolve().parent
 REPO_ROOT = PACKET_DIR.parents[2]
 BINARY = REPO_ROOT / "work" / "hl-node-115.bin"
@@ -103,7 +112,7 @@ def main():
     if hashlib.sha256(data).hexdigest() != SHA256:
         return fail("binary digest mismatch")
     with open(REPO_ROOT / "provenance" / "artifacts.json") as fh:
-        provenance = json.load(fh)
+        provenance = json.load(fh, object_pairs_hook=_strict_object_pairs_273_0240)
     if SHA256 not in json.dumps(provenance):
         return fail("provenance entry missing")
 
@@ -153,7 +162,7 @@ def main():
     )
     if proc.returncode != 0:
         return fail("census.py failed")
-    census = json.loads(proc.stdout)
+    census = json.loads(proc.stdout, object_pairs_hook=_strict_object_pairs_273_0240)
     for target, expected in EXPECTED_CENSUS.items():
         got = census[target]
         for key, want in expected.items():
