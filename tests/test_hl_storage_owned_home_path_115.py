@@ -153,7 +153,7 @@ class EvidenceShape(unittest.TestCase):
         for line in manifest.read_text().splitlines():
             digest, name = line.split("  ", 1)
             listed[name] = digest
-        names = sorted(p.name for p in WORK.iterdir() if p.is_file() and p.name != "MANIFEST.sha256")
+        names = sorted(p.name for p in sorted(WORK.iterdir()) if p.is_file() and p.name != "MANIFEST.sha256")
         self.assertEqual(sorted(listed), names)
         for name in names:
             self.assertEqual(hashlib.sha256((WORK / name).read_bytes()).hexdigest(), listed[name], name)
