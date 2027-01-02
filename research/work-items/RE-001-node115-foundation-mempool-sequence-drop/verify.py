@@ -6,6 +6,13 @@ import runpy
 import struct
 import sys
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 items = Path(__file__).resolve().parents[1]
 frames = runpy.run_path(str(items / "RE-008-staking-byte-sequences/census.py"))
 state = frames["state"]
@@ -208,7 +215,7 @@ def main(paths):
     results, links = walk(t, paths[0])
     assert (results, links) == walk(t, paths[1])
     assert len(links) == 45 and len(results) == 28
-    assert all(ok for ok, row in results.values())
+    assert _strict_all(ok for ok, row in results.values())
     print("call sites", [(hex(x), hex(y)) for x, y in sorted(links.items())])
     print("qualified start end role object_size source_sha target_sha raw outside fields",
           "(offset, type, destination, RELATIVE) frame bytes [switch]")
@@ -221,7 +228,7 @@ def main(paths):
     for r in rows:
         twins[r[4]].append(r[0])
     print("object hashes", len(twins), "reused", [v for v in twins.values() if len(v) > 1])
-    assert all(r[6] < r[3] and r[7]+4*r[8] == r[3] for r in rows)
+    assert _strict_all(r[6] < r[3] and r[7]+4*r[8] == r[3] for r in rows)
     print("qualified functions bytes raw outside fields", len(rows),
           *(sum(r[i] for r in rows) for i in [3, 6, 7, 8]))
     for mode, path, misses in [
@@ -234,7 +241,7 @@ def main(paths):
         ("both", paths[8], {0x357f3a0: 2422}),
     ]:
         other, edges = walk(t, path)
-        assert all(links[x] == d for x, d in edges.items())
+        assert _strict_all(links[x] == d for x, d in edges.items())
         assert {a: row[3] for a, (ok, row) in other.items() if not ok} == misses
         print(mode, "calls", len(edges), "checked", len(other))
         for a, (ok, row) in sorted(other.items()):
