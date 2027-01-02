@@ -29,16 +29,19 @@ if control == "plain":
     tail = tail[:a] + tail[b:].replace("for (a, v) in votes {", "for (a, v) in votes.iter() {", 1)
 elif control == "kept-first":
     old = "    let mut expired = Vec::new();" + NL + "    let mut kept = Vec::new();" + NL
-    assert tail.count(old) == 1
+    if not (tail.count(old) == 1):
+        raise AssertionError()
     tail = tail.replace(old, "    let mut kept = Vec::new();" + NL + "    let mut expired = Vec::new();" + NL)
 elif control == "ref-rows":
     old = "        let (a, v) = (*a, *v);" + NL
-    assert tail.count(old) == 1
+    if not (tail.count(old) == 1):
+        raise AssertionError()
     tail = tail.replace(old, "").replace("push((a, v))", "push((*a, *v))").replace("Sample(v.1)", "Sample(v.1)")
 elif control:
     sys.exit("unknown control " + control)
 s = s[:k] + tail
 for old, new in edits:
-    assert s.count(old) == 1, old
+    if not (s.count(old) == 1):
+        raise AssertionError(old)
     s = s.replace(old, new)
 open(sys.argv[3], "w").write(s)
