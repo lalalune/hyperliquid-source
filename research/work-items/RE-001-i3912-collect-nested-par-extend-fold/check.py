@@ -44,7 +44,8 @@ def relocs(obj, sec):
     heads = [l.split(Q)[1] for l in text.splitlines() if l.startswith("Relocation section")]
     want = ".rela" + sec
     hit = [h for h in heads if h == want] or [h for h in heads if len(h) >= 200 and want.startswith(h)]
-    assert len(hit) <= 1, (sec, hit)
+    if not (len(hit) <= 1):
+        raise AssertionError((sec, hit))
     for l in text.splitlines():
         if l.startswith("Relocation section"):
             cur = l.split(Q)[1]
@@ -75,7 +76,8 @@ def fde_rows(text, pat):
 
 def main():
     blob = ELF.read_bytes()
-    assert hashlib.sha256(blob).hexdigest() == SHA
+    if not (hashlib.sha256(blob).hexdigest() == SHA):
+        raise AssertionError()
     print(SHA, sh("rustc", "+1.95.0", "--version").strip())
     sg = segs()
     global RELATIVE, FRAMES
@@ -123,18 +125,21 @@ def lsda_compare(obj, sym, S, d):
     has = (".gcc_except_table." + sym) in names
     if fde["lsda"] is None or fde["lsda"]["value"] is None:
         print("LSDA: target none; candidate section present:", has)
-        assert not has
+        if not (not has):
+            raise AssertionError()
         return
     t = L.decode_lsda(data[gx["offset"]:gx["offset"] + gx["size"]], fde["lsda"]["value"], gx["va"])
     c = L.decode_lsda(secbytes(obj, ".gcc_except_table." + sym, d), 0, 0)
     same = t["header"]["header_bytes_hex"] == c["header"]["header_bytes_hex"] and t["call_site_table_bytes_hex"] == c["call_site_table_bytes_hex"]
     print("LSDA at %#x: %d call sites, header and call-site table bytes equal: %s; actions %s" % (fde["lsda"]["value"], len(t["call_sites"]), same, sorted({x["action"] for x in t["call_sites"]})))
-    assert same and t["call_sites"] == c["call_sites"]
+    if not (same and t["call_sites"] == c["call_sites"]):
+        raise AssertionError()
     cb = secbytes(obj, ".gcc_except_table." + sym, d)
     off = fde["lsda"]["value"] - gx["va"] + gx["offset"]
     tb = data[off:off + len(cb)]
     print("  ttype encoding %#x; whole LSDA %d bytes raw-equal: %s (%s)" % (t["header"]["ttype_encoding"], len(cb), tb == cb, cb.hex()))
-    assert tb == cb and not relocs(obj, ".gcc_except_table." + sym)
+    if not (tb == cb and not relocs(obj, ".gcc_except_table." + sym)):
+        raise AssertionError()
 
 
 def compare(d, blob, sg, syms, PAT, S, E):
@@ -155,7 +160,8 @@ def compare(d, blob, sg, syms, PAT, S, E):
     eq = sum(1 for i in range(len(t)) if t[i] == c[i])
     bad = [i for i in range(len(t)) if t[i] != c[i] and i not in mask]
     print("text bytes %d/%d raw-equal; outside %d relocation fields %d/%d equal" % (eq, len(t), len(rel), len(t) - len(mask) - len(bad), len(t) - len(mask)))
-    assert len(c) == len(t) and not bad
+    if not (len(c) == len(t) and not bad):
+        raise AssertionError()
     raw = [i for i in range(len(t)) if t[i] != c[i]]
     RECORDS.append(dict(start=S, end=E, va="%#x" % S, symbol=sym, source_offset=len(BODIES),
                         source_body_sha256=hashlib.sha256(c).hexdigest(), target_body_sha256=hashlib.sha256(t).hexdigest(),
@@ -171,7 +177,8 @@ def compare(d, blob, sg, syms, PAT, S, E):
         dm = sh("c++filt", input=name).strip()
         note = ""
         if off in EXPECT.get(S, {}):
-            assert EXPECT[S][off][0] in name and dest == EXPECT[S][off][1], (hex(off), name, hex(dest))
+            if not (EXPECT[S][off][0] in name and dest == EXPECT[S][off][1]):
+                raise AssertionError((hex(off), name, hex(dest)))
             note = "expected"
         if ty == "R_X86_64_PC32" and name in syms:
             dobj, dsec, val, n = syms[name]
@@ -182,7 +189,8 @@ def compare(d, blob, sg, syms, PAT, S, E):
             tgt = dest - (add + 4)
             td = read(blob, sg, tgt, n)
             if dmask:
-                assert n == 24 and dmask == set(range(8)), name
+                if not (n == 24 and dmask == set(range(8))):
+                    raise AssertionError(name)
                 r = [r for r in relocs(dobj, dsec) if r[0] == val][0]
                 sobj, ssec, sval, _ = syms[r[2]] if r[2] in syms else (dobj, r[2], 0, 0)
                 clen = int.from_bytes(cd[8:16], "little")
@@ -190,10 +198,12 @@ def compare(d, blob, sg, syms, PAT, S, E):
                 tptr = [int(x.split()[-1], 16) for x in RELATIVE if int(x.split()[0], 16) == tgt][0]
                 tpath = read(blob, sg, tptr, int.from_bytes(td[8:16], "little")).decode()
                 ctail, ttail = cpath.split("rayon-1.10.0/", 1)[1], tpath.split("z_vendor/rayon/", 1)[1]
-                assert cd[16:] == td[16:] and ctail == ttail, (name, cpath, tpath)
+                if not (cd[16:] == td[16:] and ctail == ttail):
+                    raise AssertionError((name, cpath, tpath))
                 note = "Location %s:%d:%d (target %s; path pointer and length masked)" % (ctail, int.from_bytes(td[16:20], "little"), int.from_bytes(td[20:24], "little"), tpath)
             else:
-                assert cd == td, name
+                if not (cd == td):
+                    raise AssertionError(name)
                 note = "data %d bytes equal %s" % (n, bytes(cd))
             dest = tgt
         if ty in ("R_X86_64_PLT32", "R_X86_64_GOTPCREL"):
@@ -214,7 +224,8 @@ def compare(d, blob, sg, syms, PAT, S, E):
     trow = fde_rows(FRAMESI, "pc=0*%x[.][.]0*%x" % (S, E))
     norm = lambda rows: ["%x %s" % (int(r.split()[0], 16) - int(rows[0].split()[0], 16), " ".join(r.split()[1:])) for r in rows]
     print("CFI rows target %d candidate %d; equal after rebasing pc: %s" % (len(trow), len(crow), norm(trow) == norm(crow)))
-    assert norm(trow) == norm(crow)
+    if not (norm(trow) == norm(crow)):
+        raise AssertionError()
     lsda_compare(obj, sym, S, d)
     for r in norm(trow):
         print("  ", r)
