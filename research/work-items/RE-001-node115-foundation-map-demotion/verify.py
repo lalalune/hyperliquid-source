@@ -83,7 +83,7 @@ def calls(image, objects, slot, name, start, target, data_binding=None):
 
 
 def matches(edge):
-    return edge.get("comparison", {}).get("relocation_qualified", False)
+    return (edge.get("comparison") or {}).get("relocation_qualified", False)
 
 
 def method(symbol):
