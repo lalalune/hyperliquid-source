@@ -93,7 +93,7 @@ def paths(root, pattern="*/records.json"):
     local_base = local_root / "research/work-items"
     # Extra candidate records can add conflicts, but cannot replace pinned
     # reference inputs or establish a positive is_documented() claim.
-    overlays = tuple(local_base.glob("*/records.json")) if local_base.exists() else ()
+    overlays = tuple(sorted(local_base.glob("*/records.json"))) if local_base.exists() else ()
     if pattern.endswith("records.json"):
         result = {str(p) for p in found
                   if fnmatch.fnmatch(p.parent.name + "/records.json", pattern)}
