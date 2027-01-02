@@ -112,7 +112,7 @@ def object_relocated_functions(obj):
     shn = sh[shstrndx]
 
     def cstr(base, n):
-        return obj[base + n:obj.index(bytes(1), base + n)].decode(errors="replace")
+        return obj[base + n:obj.index(bytes(1), base + n)].decode()
 
     symtab = next(i for i, s in enumerate(sh) if s[1] == 2)
     strbase = sh[sh[symtab][6]][4]
