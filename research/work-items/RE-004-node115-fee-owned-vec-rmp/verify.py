@@ -120,6 +120,7 @@ def pick(objs, unit):
 def fields_of(relocs):
     rows = []
     for r in relocs:
+        require(r['offset'] >= 0, 'negative relocation offset')
         require(r['kind'] in (PC32, PLT32), 'unexpected relocation kind')
         if r['kind'] == PLT32:
             require(r['addend'] == -4, 'call addend')
