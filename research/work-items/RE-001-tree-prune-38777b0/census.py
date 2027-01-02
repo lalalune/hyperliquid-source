@@ -169,7 +169,7 @@ def build_delta(records, bodies_sha, census_sha):
 
 
 def main():
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument("builds", nargs=2, type=Path)
     parser.add_argument("--write", action="store_true")
     args = parser.parse_args()
