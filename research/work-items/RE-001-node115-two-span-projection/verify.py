@@ -5,6 +5,8 @@ from pathlib import Path
 
 p = Path(__file__).resolve().parent
 names = ("README.md", "records.json", "verify.py")
+if any(x.is_symlink() for x in p.iterdir()):
+    raise SystemExit("Packet whitelist or manifest mismatch")
 lines = (p / "MANIFEST.sha256").read_text().splitlines()
 expected = [hashlib.sha256((p / n).read_bytes()).hexdigest() + "  " + n for n in names]
 if lines != expected or {x.name for x in p.iterdir()} != set(names) | {"MANIFEST.sha256"}:
