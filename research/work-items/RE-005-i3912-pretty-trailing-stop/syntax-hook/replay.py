@@ -32,7 +32,7 @@ def section(elf, name):
 
 
 def read_object(folder, name):
-    path, = folder.glob("tagged_arm_rmp.std-*.rcgu.o")
+    path, = sorted(folder.glob("tagged_arm_rmp.std-*.rcgu.o"))
     with path.open("rb") as f:
         elf = ELFFile(f)
         raw, rows = section(elf, ".text."+name)
