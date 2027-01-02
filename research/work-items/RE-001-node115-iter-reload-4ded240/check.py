@@ -31,7 +31,8 @@ def check(directory, image):
     for path in sorted((Path(directory) / "5").glob("it81.it81.*.rcgu.o")):
         obj = unwind.Object(path.read_bytes())
         for f in h.functions([path], ""):
-            assert f.name not in funcs
+            if not (f.name not in funcs):
+                raise AssertionError()
             funcs[f.name] = f, obj
     cs = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
     bodies = bytearray()
@@ -39,40 +40,52 @@ def check(directory, image):
     records = []
     for va, callers, size, tree, rows in CASES:
         frame = image.frame(va)
-        assert frame["range"] == 230
+        if not (frame["range"] == 230):
+            raise AssertionError()
         raw = image.body(va, 230)
         xrefs = []
         for caller in callers:
             end = caller + image.frame(caller)["range"]
             calls = [i.address for i in cs.disasm(image.body(caller, end-caller), caller)
                      if i.mnemonic == "call" and i.op_str == hex(va)]
-            assert calls
+            if not (calls):
+                raise AssertionError()
             xrefs.append(dict(start=caller, end=end, calls=calls))
         (root, obj), = [(f, o) for name, (f, o) in funcs.items()
                         if "6Owning" in name and ("5L1Map" in name) == (size == 56)]
-        assert len(root.body) == len(raw)
+        if not (len(root.body) == len(raw)):
+            raise AssertionError()
         controls = []
         for label, length in [(".", 218), ("4", 232)]:
             control, = [g for path in (Path(directory) / label).glob("it81.it81.*.rcgu.o")
                         for g in h.functions([path], "6Owning") if g.name == root.name]
-            assert len(control.body) == length
+            if not (len(control.body) == length):
+                raise AssertionError()
             controls.append(dict(profile=label, length=length, sha256=h.sha(control.body)))
         loads = [i.address for i in cs.disasm(raw, 0)
                  if i.mnemonic == "mov" and i.op_str == "rax, qword ptr [rbx + 8]"]
-        assert len(loads) == 2
+        if not (len(loads) == 2):
+            raise AssertionError()
         if size not in offsets:
             offsets[size] = len(bodies)
             bodies.extend(root.body)
         pos = offsets[size]
-        assert bodies[pos:pos+230] == root.body
+        if not (bodies[pos:pos+230] == root.body):
+            raise AssertionError()
         fields = [dict(r, symbol=x["symbol"]) for r, x in zip(root.relocations, root.fields, strict=True)]
-        assert [r["kind"] for r in fields] == [4, 4, 4, 9, 4, 9, 4, 9]
-        assert all(r["addend"] == -4 for r in fields)
+        if not ([r["kind"] for r in fields] == [4, 4, 4, 9, 4, 9, 4, 9]):
+            raise AssertionError()
+        if not (all(r["addend"] == -4 for r in fields)):
+            raise AssertionError()
         names = [r["symbol"] for r in fields]
-        assert "8IntoIter" in names[0] and "4Drop4drop" in names[0]
-        assert "drop_in_placeST" in names[1] and names[1] == names[2] == names[4]
-        assert names[3] == names[5] == "_rjem_sdallocx"
-        assert names[6] == "_Unwind_Resume" and "panic_in_cleanup" in names[7]
+        if not ("8IntoIter" in names[0] and "4Drop4drop" in names[0]):
+            raise AssertionError()
+        if not ("drop_in_placeST" in names[1] and names[1] == names[2] == names[4]):
+            raise AssertionError()
+        if not (names[3] == names[5] == "_rjem_sdallocx"):
+            raise AssertionError()
+        if not (names[6] == "_Unwind_Resume" and "panic_in_cleanup" in names[7]):
+            raise AssertionError()
         expected = [tree, rows, rows, 0x64df4a0, rows, 0x64df4a0, 0x63f0a50, 0x64df4c0]
         for r, dest in zip(fields, expected, strict=True):
             r["destination"] = dest
@@ -81,14 +94,18 @@ def check(directory, image):
             return (len(code) == 230 and bp.compare(root.body, code, root.relocations)["relocation_qualified"]
                     and targets(va, code, fields) == expected)
 
-        assert accepts(raw) and not accepts(raw[:-1])
+        if not (accepts(raw) and not accepts(raw[:-1])):
+            raise AssertionError()
         for i in range(230):
             bad = bytearray(raw)
             bad[i] ^= 1
-            assert not accepts(bad)
+            if not (not accepts(bad)):
+                raise AssertionError()
         compiled = obj.frame(root.index, 0)
-        assert unwind.cause(compiled, frame) == "equal"
-        assert unwind.cause(dict(compiled, range=229), frame) == "range"
+        if not (unwind.cause(compiled, frame) == "equal"):
+            raise AssertionError()
+        if not (unwind.cause(dict(compiled, range=229), frame) == "range"):
+            raise AssertionError()
         helpers = []
         for addr, name in zip((tree, rows), names[:2], strict=True):
             f, obj = funcs[name]
@@ -98,12 +115,14 @@ def check(directory, image):
             comparison = None
             if len(code) == len(f.body):
                 comparison = bp.compare(f.body, code, f.relocations)
-                assert comparison["relocation_qualified"] and cause == "equal"
+                if not (comparison["relocation_qualified"] and cause == "equal"):
+                    raise AssertionError()
             helpers.append(dict(start=addr, end=addr+len(code), symbol=name, length=len(f.body),
                                 source_sha256=h.sha(f.body), target_sha256=h.sha(code), unwind=cause,
                                 comparison=comparison, fields=f.relocations,
                                 destinations=targets(addr, code, f.relocations) if comparison else None))
-        assert all(r["comparison"] for r in helpers)
+        if not (all(r["comparison"] for r in helpers)):
+            raise AssertionError()
         records.append(dict(start=va, end=va+230, xrefs=xrefs,
                             row_size=size, symbol=root.name, source_offset=pos,
                             source_body_sha256=h.sha(root.body), target_body_sha256=h.sha(raw),
@@ -123,7 +142,8 @@ def register(records):
         key = f"node115-iter-reload-{start:x}"
         for w in existing:
             if w["target"] == "node115" and w["start"] < end and w["end"] > start:
-                assert w["id"] == key
+                if not (w["id"] == key):
+                    raise AssertionError()
         windows.append(dict(
             id=key, component="foundation", dependency="rust-core", target="node115",
             start=start, end=end, evidence=EV,
@@ -139,20 +159,25 @@ def register(records):
 
 
 if __name__ == "__main__":
-    assert __debug__ and sys.argv[3:] in ([], ["--write"], ["--register"])
-    assert Path(sys.argv[1]).resolve() != Path(sys.argv[2]).resolve()
+    if not (__debug__ and sys.argv[3:] in ([], ["--write"], ["--register"])):
+        raise AssertionError()
+    if not (Path(sys.argv[1]).resolve() != Path(sys.argv[2]).resolve()):
+        raise AssertionError()
     node = h.Node()
     image = unwind.Image(node.data, unwind.TARGET_NAMES)
     slots = {hex(k): node.pointers[k] for k in (0x64df4a0, 0x64df4c0)}
-    assert list(slots.values()) == [0x635de30, 0x1680cab]
+    if not (list(slots.values()) == [0x635de30, 0x1680cab]):
+        raise AssertionError()
     body, results = check(sys.argv[1], image)
-    assert (body, results) == check(sys.argv[2], image)
+    if not ((body, results) == check(sys.argv[2], image)):
+        raise AssertionError()
     doc = dict(target_sha256=h.SHA256, slots=slots, records=results)
     print("Linux x86-64 node #115", h.SHA256)
     for name, data in [(SRC, body), (EV, (json.dumps(doc, indent=1)+"\n").encode())]:
         if "--write" in sys.argv:
             Path(name).write_bytes(data)
-        assert Path(name).read_bytes() == data
+        if not (Path(name).read_bytes() == data):
+            raise AssertionError()
         print(name, h.sha(data))
     for r in results:
         c = r["comparison"]
