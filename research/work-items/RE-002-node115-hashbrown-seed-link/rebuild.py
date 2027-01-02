@@ -45,7 +45,7 @@ def sources(p,args):
         p.rows[v] = dict(r,alternate_id=r["id"])
         originals[r["id"]] = dict(versions=w["candidate_versions"],symbol=w["symbol"])
     names = ("revm_context_interface-","revm_handler-","foldhash-","hashbrown-","core-","alloc-")
-    paths = [f for f in args.deps.glob("thinlto_w3_revm41-*.rcgu.o") if f.name.split(".")[1].startswith(names)]
+    paths = [f for f in sorted(args.deps.glob("thinlto_w3_revm41-*.rcgu.o")) if f.name.split(".")[1].startswith(names)]
     p.symbols,_ = T["objects"](paths)
     compiled = {}
     for name,(obj,t) in sorted(p.symbols.items()):
