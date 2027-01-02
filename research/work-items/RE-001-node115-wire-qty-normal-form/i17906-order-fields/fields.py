@@ -1,6 +1,13 @@
 """Resolve two same-shape serde_json writers at the unmatched Order site."""
 from pathlib import Path
 import sys
+
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'i17906-modify-order'))
 from compare import body, decode, direct, rip, rust, im, records, blob
 
@@ -12,7 +19,7 @@ def at(va, raw):
 def field(va, raw, key, entry, source):
     assert len(raw) == 55
     fixed = set(range(55)) - {j for p in (11, 21, 46) for j in range(p, p+4)}
-    assert all(raw[j] == source[j] for j in fixed)
+    assert _strict_all(raw[j] == source[j] for j in fixed)
     code = at(va, raw)
     name = rip(code[va+8])
     assert im.get('.rodata', name, 1) == key
