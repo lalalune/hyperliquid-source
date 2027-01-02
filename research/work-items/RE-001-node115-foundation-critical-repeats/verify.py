@@ -26,6 +26,7 @@ SITES = {
 
 
 def check_site(pc, data):
+    require(pc in SITES,'unknown site '+hex(pc))
     require(data.hex()==SITES[pc],hex(pc))
 
 
