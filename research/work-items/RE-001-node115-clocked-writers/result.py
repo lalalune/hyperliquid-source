@@ -16,7 +16,8 @@ def result(paths):
             if ('serde_core3ser5impls' in sym.name and 'result..Result' in sym.name
                     and '9serialize17' in sym.name and sym['st_info']['type']=='STT_FUNC'):
                 sec=elf.get_section(sym['st_shndx'])
-                assert sym['st_value']==0 and sym['st_size']==sec.data_size
+                if not (sym['st_value']==0 and sym['st_size']==sec.data_size):
+                    raise AssertionError()
                 found.append((elf,sec,sym.name))
     one,=found
     return one
@@ -24,14 +25,17 @@ def result(paths):
 
 def compare(root):
     img=Image(TARGET.read_bytes())
-    assert sha(img.data)==SHA
+    if not (sha(img.data)==SHA):
+        raise AssertionError()
     ends=dict(load_fdes(img.data))
-    assert ends[START]==START+691
+    if not (ends[START]==START+691):
+        raise AssertionError()
     row,=[r for r in eh_frame_records(img.data)[1] if r['start']==START]
     elf,sec,name=result((root/'result').glob('*.o'))
     raw=sec.data()
     target=read(img,START,691)
-    assert len(raw)==len(target)
+    if not (len(raw)==len(target)):
+        raise AssertionError()
     symtab=elf.get_section_by_name('.symtab')
     fields=[]
     mask=set()
@@ -39,45 +43,58 @@ def compare(root):
         off=rel['r_offset']
         sym=symtab.get_symbol(rel['r_info_sym'])
         kind=rel['r_info_type']
-        assert rel['r_addend']==-4 and raw[off:off+4]==bytes(4)
+        if not (rel['r_addend']==-4 and raw[off:off+4]==bytes(4)):
+            raise AssertionError()
         if isinstance(role,bytes):
-            assert kind==2 and raw[off-3:off]==bytes.fromhex('488d35')
-            assert sym['st_size']==len(role) and not sym['st_value']
-            assert elf.get_section(sym['st_shndx']).data()==role==read(img,d,len(role))
+            if not (kind==2 and raw[off-3:off]==bytes.fromhex('488d35')):
+                raise AssertionError()
+            if not (sym['st_size']==len(role) and not sym['st_value']):
+                raise AssertionError()
+            if not (elf.get_section(sym['st_shndx']).data()==role==read(img,d,len(role))):
+                raise AssertionError()
         else:
-            assert kind==4 and raw[off-1]==0xe8 and role in sym.name and d in ends
+            if not (kind==4 and raw[off-1]==0xe8 and role in sym.name and d in ends):
+                raise AssertionError()
         fields.append(dict(offset=off,type=kind,addend=-4,destination=d,
                            symbol=re.sub(r'\.llvm\.\d+$','',sym.name)))
         mask.update(range(off,off+4))
-    assert len(mask)==60
+    if not (len(mask)==60):
+        raise AssertionError()
     def check(body):
         return len(body)==691 and all(i in mask or x==body[i] for i,x in enumerate(raw)) and all(
             dest(body,START,r['offset'])==r['destination'] for r in fields)
-    assert check(target) and not check(target[:-1]) and not check(target+b'\0')
+    if not (check(target) and not check(target[:-1]) and not check(target+b'\0')):
+        raise AssertionError()
     for i in range(691):
         bad=bytearray(target)
         bad[i]^=1
-        assert not check(bad)
+        if not (not check(bad)):
+            raise AssertionError()
     negative=result((root/'target/release/deps').glob('hl-*.node-*.o'))[1].data()
     differences=[i for i,(x,y) in enumerate(zip(raw,negative,strict=True)) if x!=y and i not in mask]
-    assert len(differences)==1
+    if not (len(differences)==1):
+        raise AssertionError()
     sites=[]
     for a,pc in [(0x50e8120,0x50e8292),(0x50e8540,0x50e8765)]:
         call=read(img,pc,5)
-        assert a<=pc and pc+5<=ends[a] and call[0]==0xe8 and dest(call,pc,1)==START
+        if not (a<=pc and pc+5<=ends[a] and call[0]==0xe8 and dest(call,pc,1)==START):
+            raise AssertionError()
         sites.append([a,pc,call.hex()])
-    assert not row['lsda']
+    if not (not row['lsda']):
+        raise AssertionError()
     return dict(sha256=SHA,start=START,end=ends[START],symbol=name,fields=fields,sites=sites,
                 source=raw.hex(),target=target.hex(),frame=unwind(img,elf,sec,row),
                 raw_equal=sum(x==y for x,y in zip(raw,target)),negative=negative.hex(),different=differences)
 
 
 if __name__=='__main__':
-    assert __debug__
+    if not (__debug__):
+        raise AssertionError()
     report=compare(Path(sys.argv[1]))
     print(SHA,hex(START),'raw',report['raw_equal'],'fixed 631/631, negative differs at',report['different'])
     out=HERE/'result.json'
     if sys.argv[2:]==['--write']:
         out.write_text(json.dumps(report,indent=2)+'\n')
     else:
-        assert json.loads(out.read_bytes())==report
+        if not (json.loads(out.read_bytes())==report):
+            raise AssertionError()
