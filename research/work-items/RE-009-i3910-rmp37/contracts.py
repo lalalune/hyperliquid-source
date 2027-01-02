@@ -8,7 +8,7 @@ import sys
 
 import capstone as cs
 HERE = Path(__file__).resolve().parent
-ap = ArgumentParser(description=__doc__)
+ap = ArgumentParser(description=__doc__, allow_abbrev=False)
 ap.add_argument('--root', type=Path, default=HERE.parents[2])
 args = ap.parse_args()
 root = args.root.resolve()
