@@ -72,13 +72,13 @@ cmd=['cargo','+1.95.0','build','--release','--offline','--locked','--manifest-pa
 r=subprocess.run(cmd,env=env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
 (W/'cargo.log').write_text(r.stdout);assert r.returncode==0,r.stdout
 deps=W/'dependencies/release/deps'
-rlib,=deps.glob('libtikv_jemallocator-*.rlib')
+rlib,=sorted(deps.glob('libtikv_jemallocator-*.rlib'))
 builds=[]; commands=[]
 for i in range(2):
     d=W/f'build{i}';d.mkdir(exist_ok=True)
     cmd=['rustc','+1.95.0','--crate-name','risk_owned_tiers','--edition=2021','-C','opt-level=3','-C','overflow-checks=on','-C','codegen-units=16','-C','lto=thin','-C','save-temps','-L',f'dependency={deps}','--extern',f'tikv_jemallocator={rlib}',P/'probe.rs','-o',d/'probe']
     run(cmd);commands.append([str(x).replace(str(ROOT)+'/', '') for x in cmd])
-    objects=list(d.glob('*.o'))
+    objects=list(sorted(d.glob('*.o')))
     builds.append({name:extracted(objects,needle) for name,_,_,needle in TARGETS})
 
 records=[];dump=[]
