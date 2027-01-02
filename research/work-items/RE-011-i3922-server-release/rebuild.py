@@ -37,7 +37,7 @@ CASES = {0x2deeea0: (120, "Inner"), 0x2dff930: (120, "Client"),
 
 def build(threshold):
     deps = ROOT / "work/regdeps/release/deps"
-    alloc, = deps.glob("libtikv_jemallocator-*.rlib")
+    alloc, = sorted(deps.glob("libtikv_jemallocator-*.rlib"))
     flags = ["rustc", "+1.95.0", "--edition=2021", "-O", "-Coverflow-checks=yes",
              "-Ccodegen-units=16", "-Adead_code", "-L", ".", "-L", f"dependency={deps}",
              "-Csymbol-mangling-version=v0", f"-Cllvm-args=-inline-threshold={threshold}"]
@@ -51,7 +51,7 @@ def build(threshold):
                      "-Clto=thin", "-Csave-temps", "-Clinker=true", "app.rs"]]:
             subprocess.run([*flags, *cmd], cwd=path, check=True)
         found = {}
-        for obj in path.glob("app.model.*.rcgu.o"):
+        for obj in sorted(path.glob("app.model.*.rcgu.o")):
             data = obj.read_bytes()
             unit = unwind.Object(data)
             for names, sec, pos, size in unit.functions():
