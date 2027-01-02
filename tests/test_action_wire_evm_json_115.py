@@ -32,7 +32,7 @@ class EvmJsonWriter(unittest.TestCase):
 
     def test_only_unplaced_shared_records(self):
         writer = self.obj['writer']
-        body = bytes.fromhex((HERE/'writer.hex').read_text())
+        body = bytes.fromhex((HERE/'writer.hex').read_text(encoding='utf-8'))
         self.assertEqual(body, proof.validate(writer))
         shard = json.loads((ROOT/'research/byte-windows/fp-action-wire.json').read_bytes())
         for r in self.report['rows']:
