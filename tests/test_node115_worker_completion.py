@@ -37,7 +37,7 @@ class TargetControls(unittest.TestCase):
 
     def test_complete_observation(self):
         actual = m.analyze(self.data)
-        self.assertEqual(actual, json.loads((m.PACKET / 'static/records.json').read_text()))
+        self.assertEqual(actual, json.loads((m.PACKET / 'static/records.json').read_text(encoding='utf-8')))
         self.assertEqual((len(actual['bodies']), sum(r['bytes'] for r in actual['bodies'])), (27, 17695))
         self.assertEqual(actual['primary_bytes'], 8821)
 
@@ -137,7 +137,7 @@ class PacketInventory(unittest.TestCase):
             p.write_bytes(relative.encode())
         self.manifest = self.packet / 'MANIFEST.sha256'
         self.lines = [hashlib.sha256((self.root / p).read_bytes()).hexdigest() + '  ' + p for p in sorted(self.paths)]
-        self.manifest.write_text('\n'.join(self.lines) + '\n')
+        self.manifest.write_text('\n'.join(self.lines) + '\n', encoding='utf-8')
 
     def test_exact_inventory_passes(self):
         self.assertEqual(v.verify_manifest(self.root), len(self.paths))
@@ -147,7 +147,7 @@ class PacketInventory(unittest.TestCase):
         p.mkdir()
         with self.assertRaises(ValueError):
             v.verify_manifest(self.root)
-        (p / 'nested').write_text('extra')
+        (p / 'nested').write_text('extra', encoding='utf-8')
         with self.assertRaises(ValueError):
             v.verify_manifest(self.root)
 
@@ -185,7 +185,7 @@ class PacketInventory(unittest.TestCase):
                      ['0' * 64 + '  ../outside'] + self.lines,
                      ['0' * 64 + self.lines[0][64:]] + self.lines[1:]]:
             with self.subTest(rows=rows[0]):
-                self.manifest.write_text('\n'.join(rows) + '\n')
+                self.manifest.write_text('\n'.join(rows) + '\n', encoding='utf-8')
                 with self.assertRaises(ValueError):
                     v.verify_manifest(self.root)
 
