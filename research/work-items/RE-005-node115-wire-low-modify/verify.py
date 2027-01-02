@@ -73,6 +73,8 @@ class Image:
 
 
 def check_field(body, offset, kind):
+    if isinstance(offset, bool) or not 1 <= offset <= len(body):
+        raise ValueError("field offset out of range")
     if kind == 4:
         require(body[offset-1] == 0xe8, 'expected direct call')
     elif kind == 9:
