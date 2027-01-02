@@ -156,6 +156,12 @@ def build(spec_tree):
         return node
 
     tree.root = make(spec_tree)
+    _keys, _stack, _node = [], [], tree.root
+    while _stack or _node is not None:
+        while _node is not None:
+            _stack.append(_node); _node = _node.left
+        _node = _stack.pop(); _keys.append(_node.key); _node = _node.right
+    assert _keys == sorted(set(_keys)), 'spec tree is not a BST'
 
     def count(node):
         return 0 if node is None else 1 + count(node.left) + count(node.right)
