@@ -21,7 +21,7 @@ EDGES = [
 
 
 def functions(path):
-    return {name: (code, fields, file) for file in path.glob('record.record*.rcgu.o')
+    return {name: (code, fields, file) for file in sorted(path.glob('record.record*.rcgu.o'))
             for name, code, fields in read_object(file)[0]}
 
 
