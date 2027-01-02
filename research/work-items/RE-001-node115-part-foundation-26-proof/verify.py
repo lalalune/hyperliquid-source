@@ -25,17 +25,22 @@ def decode(f, elf, record, cie, aug, start, size):
     delta = eh['sh_offset'] - eh['sh_addr']
     f.seek(cie + delta)
     # Both CIEs encode R as DW_EH_PE_pcrel | DW_EH_PE_sdata4.
-    assert f.read(len(aug)) == aug
+    if not (f.read(len(aug)) == aug):
+        raise AssertionError()
     f.seek(record + delta)
     length, back, rel, extent = struct.unpack('<IIiI', f.read(16))
-    assert length >= 12 and record + 4 - back == cie
-    assert (record + 8 + rel, extent) == (start, size)
+    if not (length >= 12 and record + 4 - back == cie):
+        raise AssertionError()
+    if not ((record + 8 + rel, extent) == (start, size)):
+        raise AssertionError()
     text = elf.get_section_by_name('.text')
-    assert 0 <= start - text['sh_addr'] <= text['sh_size'] - size
+    if not (0 <= start - text['sh_addr'] <= text['sh_size'] - size):
+        raise AssertionError()
     f.seek(start + text['sh_offset'] - text['sh_addr'])
     body = f.read(size)
     code = {i.address: i for i in decoder.disasm(body, start)}
-    assert sum(i.size for i in code.values()) == size
+    if not (sum(i.size for i in code.values()) == size):
+        raise AssertionError()
     print(f'FDE {record:#x} CIE {cie:#x} [{start:#x},{start+size:#x})',
           hashlib.sha256(body).hexdigest())
     return code
@@ -67,8 +72,10 @@ def walk(code, words, visited):
             if x.type == cs.CS_OP_REG:
                 return regs[reg(x)] & ((1 << (8*x.size)) - 1)
             m = x.mem
-            assert not m.index and regs[ins.reg_name(m.base)] == 0
-            assert m.disp in (0, 8, 16, 24) and x.size == 8
+            if not (not m.index and regs[ins.reg_name(m.base)] == 0):
+                raise AssertionError()
+            if not (m.disp in (0, 8, 16, 24) and x.size == 8):
+                raise AssertionError()
             return words[m.disp // 8]
 
         if op == 'call':
@@ -76,7 +83,8 @@ def walk(code, words, visited):
             if target == LEAF:
                 resume, pc = pc, target
             else:
-                assert target == (0x3c6d260 if args else 0x3c6d3d0)
+                if not (target == (0x3c6d260 if args else 0x3c6d3d0)):
+                    raise AssertionError()
                 args.append(regs['rsi'])
                 if len(args) == 2:
                     return 'Row { first: %d, second: %d }' % tuple(args)
@@ -103,7 +111,8 @@ def walk(code, words, visited):
             if op == 'mov':
                 regs[key] = b
             elif op == 'xor':
-                assert key == reg(src)
+                if not (key == reg(src)):
+                    raise AssertionError()
                 regs[key] = 0
             elif op.startswith('cmov'):
                 if {'cmovb': below, 'cmovae': not below,
@@ -131,7 +140,8 @@ def main():
     print('RE-001 #3906', cs.__version__, elftools.__version__)
     with open('artifacts/node/115/hl-node', 'rb') as f:
         digest = hashlib.file_digest(f, 'sha256').hexdigest()
-        assert digest == DIGEST
+        if not (digest == DIGEST):
+            raise AssertionError()
         print(digest)
         f.seek(0)
         elf = ELFFile(f)
@@ -142,8 +152,10 @@ def main():
                       bytes.fromhex('1400000000000000017a5200017810011b'), LEAF, 83)
     code = {a: i for a, i in caller.items()
             if ENTRY <= a < 0x3d6ec69 or 0x3d6ecb0 <= a < 0x3d6ecff} | leaf
-    assert caller[0x3d6ecb8].operands[0].imm == LEAF
-    assert all(a in caller for a in (0x3d6ec69, 0x3d6ed12))
+    if not (caller[0x3d6ecb8].operands[0].imm == LEAF):
+        raise AssertionError()
+    if not (all(a in caller for a in (0x3d6ec69, 0x3d6ed12))):
+        raise AssertionError()
     for a, i in code.items():
         print(f'{a:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip())
 
@@ -153,18 +165,21 @@ def main():
     cases.extend(tuple(rng.getrandbits(64) for _ in range(4)) for _ in range(512))
     seen = set()
     expected = [walk(code, words, seen) for words in cases]
-    assert seen == set(code)
+    if not (seen == set(code)):
+        raise AssertionError()
     print('visited', len(seen), 'instructions across', len(cases), 'inputs')
     site = 0x3d6ecd6
     damaged = bytearray(code[site].bytes)
-    assert damaged[2] == 0x43
+    if not (damaged[2] == 0x43):
+        raise AssertionError()
     damaged[2] = 0x47
     mutant = dict(code)
     mutant[site] = next(decoder.disasm(bytes(damaged), site))
     seam = (8, 100, 5, 4)
     wrong = walk(mutant, seam, set())
     right = expected[cases.index(seam)]
-    assert wrong != right
+    if not (wrong != right):
+        raise AssertionError()
     print('corrupt cmovae -> cmova', seam, right, 'vs', wrong)
 
     with tempfile.TemporaryDirectory(dir='work') as tmp:
@@ -185,9 +200,11 @@ def main():
                               'src/node115-bounded-offset/lib.rs', '-o', lib], check=True)
         subprocess.run(rust + [source, '--extern', f'offset={lib}', '-o', exe], check=True)
         rows = subprocess.check_output([exe], text=True).splitlines()
-        assert len(rows) == len(expected)
+        if not (len(rows) == len(expected)):
+            raise AssertionError()
         for words, actual, want in zip(cases, rows, expected):
-            assert actual == want, (words, actual, want)
+            if not (actual == want):
+                raise AssertionError((words, actual, want))
         print('Rust vs decoded slice:', len(rows), 'matches, 0 differences')
 
 
