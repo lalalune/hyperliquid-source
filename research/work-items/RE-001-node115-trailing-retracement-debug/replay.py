@@ -10,6 +10,13 @@ from pathlib import Path
 
 from elftools.elf.elffile import ELFFile
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent.relative_to(Path.cwd())
 sys.path.insert(0, "research/work-items/RE-001-node115-genesis-account-cleanup")
 from rebuild import check, prior, sha, fde_extents, load, upsert_windows
@@ -155,7 +162,7 @@ def run(out):
             co, cs, size = defs[symbol]
             assert size == length == len(cs.data()) == fdes[addr]["end"]-addr
             mask = {i for r, _ in refs(co, cs) for i in range(r["r_offset"], r["r_offset"]+4)}
-            assert all(i in mask or x == y for i, (x,y) in enumerate(zip(read(addr, size), cs.data(), strict=True)))
+            assert _strict_all(i in mask or x == y for i, (x,y) in enumerate(zip(read(addr, size), cs.data(), strict=True)))
             helper_targets[addr] = symbol
         selected[order] = name
         bindings[order] = [0x938561, 0x46e7c4, trigger, 0x458ce0, 0x46e7c4, parent,
@@ -166,7 +173,7 @@ def run(out):
         (child, (co, cs, n)), = [(k, v) for k, v in defs.items() if v[2] == size and "$GT$3fmt" in k]
         assert fdes[addr]["end"] == addr+size and len(cs.data()) == size
         mask = {i for r, _ in refs(co, cs) for i in range(r["r_offset"], r["r_offset"]+4)}
-        assert all(i in mask or x == y for i, (x,y) in enumerate(zip(read(addr, size), cs.data(), strict=True)))
+        assert _strict_all(i in mask or x == y for i, (x,y) in enumerate(zip(read(addr, size), cs.data(), strict=True)))
         print("helper", hex(addr), size, "equal outside", len(mask), "operand bytes")
     rows, blob = [], b""
     for a in sorted(selected):
