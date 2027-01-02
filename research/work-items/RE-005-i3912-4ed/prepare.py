@@ -18,19 +18,19 @@ mod order_id;
 def prepare(h):
     assert h.is_relative_to((Path.cwd() / 'work').resolve())
     for p in (h / 'l/src').glob('*.rs'):
-        text = p.read_text().replace('pub fn run(b:', 'pub(crate) fn run(b:')
+        text = p.read_text(encoding="utf-8").replace('pub fn run(b:', 'pub(crate) fn run(b:')
         if p.name == 'lib.rs':
             text = text[:text.index('pub fn exercise_all(b:')] + ROOTS
-        p.write_text(text)
+        p.write_text(text, encoding="utf-8")
 
 
 def explicit(path):
     old = "std::cmp::min(hint.unwrap_or(0), (1024 * 1024) / std::mem::size_of::<T>())"
     new = ("let n = hint.unwrap_or(0); let limit = (1024 * 1024) / std::mem::size_of::<T>(); "
            "if n < limit { n } else { limit }")
-    text = path.read_text()
+    text = path.read_text(encoding="utf-8")
     assert text.count(old) == 1
-    path.write_text(text.replace(old, new))
+    path.write_text(text.replace(old, new), encoding="utf-8")
 
 
 if __name__ == '__main__':
