@@ -165,7 +165,7 @@ def audit(image):
 
 
 def extract(out):
-    objs = list((out / "release/deps").glob("node115_fee_stake_check-*.node115_fee_stake_check.*.rcgu.o"))
+    objs = list(sorted((out / "release/deps").glob("node115_fee_stake_check-*.node115_fee_stake_check.*.rcgu.o")))
     with next(p for p in objs if b"11stake_level" in p.read_bytes()).open("rb") as stream:
         elf = ELFFile(stream)
         symbols = elf.get_section_by_name(".symtab")
