@@ -177,16 +177,19 @@ def main(argv):
             first = next(iter(sorted(snap)))
             moved = dict(snap)
             moved[first] = (snap[first][0], "exchange")
-            assert build(moved)["inventory.tsv"] != files["inventory.tsv"], "moved window not noticed"
+            if not (build(moved)["inventory.tsv"] != files["inventory.tsv"]):
+                raise AssertionError("moved window not noticed")
             dropped = dict(snap)
             del dropped[first]
-            assert build(dropped)["registry.tsv"] != files["registry.tsv"], "dropped window not noticed"
+            if not (build(dropped)["registry.tsv"] != files["registry.tsv"]):
+                raise AssertionError("dropped window not noticed")
             row = next(r for r in read_tsv(HERE / "candidates.tsv") if "direct callers registered" in r["evidence"])
             s = int(row["start_va"], 16)
             back = dict(snap)
             for c in read_callers()[s]:
                 back[c] = (snap[c][0], "foundation")
-            assert row["start_va"] in build(back)["inventory.tsv"], "caller rule not noticed"
+            if not (row["start_va"] in build(back)["inventory.tsv"]):
+                raise AssertionError("caller rule not noticed")
             print("self-test ok: 3 negative controls fail as expected")
     elif mode == "--live":
         snap, live = snapshot_registry(), live_registry()
