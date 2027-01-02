@@ -46,7 +46,7 @@ class PacketTest(unittest.TestCase):
                 self.assertEqual((self.out / name).read_bytes(), (FOLDER / name).read_bytes())
 
     def test_manifest(self):
-        rows = (FOLDER / "MANIFEST.sha256").read_text().splitlines()
+        rows = (FOLDER / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines()
         names = sorted(p.name for p in FOLDER.iterdir() if p.name != "MANIFEST.sha256")
         self.assertEqual(sorted(r.split("  ", 1)[1] for r in rows), names)
         for r in rows:
@@ -57,17 +57,17 @@ class PacketTest(unittest.TestCase):
         pins = self.summary["full_listings"]
         self.assertTrue(pins)
         for name, pin in pins.items():
-            rows = (self.out / name).read_text().splitlines()
+            rows = (self.out / name).read_text(encoding='utf-8').splitlines()
             self.assertEqual(len(rows) - 1, (pin["rows"] + t.SAMPLE_EVERY - 1) // t.SAMPLE_EVERY, name)
-        summary = json.loads((FOLDER / "summary.json").read_text())
+        summary = json.loads((FOLDER / "summary.json").read_text(encoding='utf-8'))
         self.assertEqual(summary["full_listings"], pins)
 
     def test_sampling_rejects_a_changed_row(self):
         with tempfile.TemporaryDirectory() as tmp:
             p = pathlib.Path(tmp) / "x.tsv"
-            p.write_text("h\na\nb\n")
+            p.write_text("h\na\nb\n", encoding='utf-8')
             pin = t.sample_listing(p)
-            p.write_text("h\na\nc\n")
+            p.write_text("h\na\nc\n", encoding='utf-8')
             self.assertNotEqual(t.sample_listing(p)["sha256"], pin["sha256"])
 
 
