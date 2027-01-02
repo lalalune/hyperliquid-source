@@ -42,17 +42,25 @@ def run(args):
         (0x1f5b90b, 0x64204e8, b'struct DelayedAction with 6 elements'),
         (0x1f42f99, 0x5d305c, b'delayed_actions'), (0x1bddd75, 0x5c99d2, b'delayed_actions'),
     ]:
-        assert lea(t, site) == addr
-        assert t.read(t.rel.get(addr, addr), len(label)) == label
+        if not (lea(t, site) == addr):
+            raise AssertionError()
+        if not (t.read(t.rel.get(addr, addr), len(label)) == label):
+            raise AssertionError()
         print('label', hex(site), hex(addr), label)
-    assert lea(t, 0x26f9a6c) == 0x6405818
-    assert t.read(t.rel[0x6405818], struct.unpack('<Q', t.read(0x6405820, 8))[0]).endswith(b'chrono/src/naive/time/mod.rs')
+    if not (lea(t, 0x26f9a6c) == 0x6405818):
+        raise AssertionError()
+    if not (t.read(t.rel[0x6405818], struct.unpack('<Q', t.read(0x6405820, 8))[0]).endswith(b'chrono/src/naive/time/mod.rs')):
+        raise AssertionError()
     for addr in (0x2676030, 0x22f9bc3, 0x22f9c23):
-        assert t.read(addr+3, 4) == struct.pack('<I', 328)
+        if not (t.read(addr+3, 4) == struct.pack('<I', 328)):
+            raise AssertionError()
         print('element stride', hex(addr), 328)
-    assert t.read(0x642e2b8+8, 16) == struct.pack('<QII', 64, 1096, 17)
-    assert t.read(t.rel[0x642e2b8], 64).endswith(b'serde_core/src/de/value.rs')
-    assert t.read(0x5f7454, 13) == b'duplicate key'
+    if not (t.read(0x642e2b8+8, 16) == struct.pack('<QII', 64, 1096, 17)):
+        raise AssertionError()
+    if not (t.read(t.rel[0x642e2b8], 64).endswith(b'serde_core/src/de/value.rs')):
+        raise AssertionError()
+    if not (t.read(0x5f7454, 13) == b'duplicate key'):
+        raise AssertionError()
     frames = {f['start']: f for f in fde_extents.eh_frame_records(t.raw)[1]}
     objects = [c.Obj(p) for p in c.objects(args.deps, 'map_rows')]
 
@@ -62,7 +70,8 @@ def run(args):
         if sym['st_shndx'] == 'SHN_UNDEF':
             [(owner, sym)] = [(o, item) for o in objects for item in (o.st.get_symbol_by_name(sym.name) or [])
                               if isinstance(item['st_shndx'], int)]
-        assert sym['st_value'] == 0
+        if not (sym['st_value'] == 0):
+            raise AssertionError()
         return owner, sym['st_shndx']
 
     def resolve(owner, sym):
@@ -77,19 +86,23 @@ def run(args):
         return result
 
     def compare(a, n, contains, selected=None):
-        assert frames[a]['end'] == t.fde[a] == a + n
+        if not (frames[a]['end'] == t.fde[a] == a + n):
+            raise AssertionError()
         if selected is None:
             [selected] = [(o, f) for o in objects for f in o.funcs
                           if len(f[1]) == n and contains in f[0] and 'MapVisitor' in f[0]]
         obj, fn = selected
-        assert len(fn[1]) == n and contains in fn[0]
+        if not (len(fn[1]) == n and contains in fn[0]):
+            raise AssertionError()
         name = c.demangle([fn[0]])[0]
         target = t.read(a, n)
         counts, bad, literals = c.operand_check(t, obj, fn, a)
-        assert not bad
+        if not (not bad):
+            raise AssertionError()
         rel = c.rows_for(fn)
         result = c.byte_progress.compare(fn[1], target, rel)
-        assert result['relocation_qualified']
+        if not (result['relocation_qualified']):
+            raise AssertionError()
         frame = frames[a]
         eh = unwind(t, obj, fn, frame) if frame['lsda'] else frame_check(t, frame, obj, fn)
         print(hex(a), hex(a+n), name)
@@ -109,7 +122,8 @@ def run(args):
     for a, n, caller, site, seed, access in CASES:
         edge(t, caller, site, a)
         obj, fn, name, target, rel, result, eh, counts, literals = compare(a, n, 'visit_seq')
-        assert PAIR in name and access in name and b'duplicate key' in literals
+        if not (PAIR in name and access in name and b'duplicate key' in literals):
+            raise AssertionError()
         if access == JSON:
             want = [seed, GROW, ELEM, FREE, 0x2d9e630, 0x5f7454, 0x2e322d0]
         else:
@@ -124,18 +138,22 @@ def run(args):
                 owner, sec = data_section(obj, sym)
                 raw = owner.bytes(sec)
                 ptr, length, line, col = struct.unpack('<QQII', raw)
-                assert (ptr, line, col) == (0, 1096, 17)
+                if not ((ptr, line, col) == (0, 1096, 17)):
+                    raise AssertionError()
                 [(at, (kind, path, add))] = owner.relocs[sec].items()
-                assert (at, kind, add) == (0, 1, 0)
+                if not ((at, kind, add) == (0, 1, 0)):
+                    raise AssertionError()
                 src = owner.bytes(path['st_shndx'])[path['st_value']:][:length]
-                assert src.endswith(b'serde_core-1.0.229/src/de/value.rs'), src
+                if not (src.endswith(b'serde_core-1.0.229/src/de/value.rs')):
+                    raise AssertionError(src)
                 print('count overflow serde_core/src/de/value.rs', line, col, 'different build paths')
                 continue
             if dst not in (GROW, seed, 0x2774f80, 0x2777430, 0x2d9e630, ELEM):
                 continue
             if dst in helpers:
                 continue
-            assert seen.setdefault(dst, r['symbol']) == r['symbol']
+            if not (seen.setdefault(dst, r['symbol']) == r['symbol']):
+                raise AssertionError()
             child, f = resolve(obj, sym)
             dest = SLOTS.get(dst, dst)
             body = t.read(dest, t.fde[dest]-dest)
@@ -144,17 +162,20 @@ def run(args):
                 diff = c.byte_progress.compare(f[1], body, c.rows_for(f))
                 info.update(qualified=diff['relocation_qualified'], raw=diff['raw_equal_bytes'])
             if dst in (seed, GROW, 0x2777430):
-                assert info['qualified']
+                if not (info['qualified']):
+                    raise AssertionError()
             helpers[dst] = info
             print('helper', hex(dest), len(f[1]), len(body), info.get('qualified'), info.get('raw'))
         for shifted in (a-1, a+1):
-            assert not c.byte_progress.compare(fn[1], t.read(shifted, n), rel)['relocation_qualified']
+            if not (not c.byte_progress.compare(fn[1], t.read(shifted, n), rel)['relocation_qualified']):
+                raise AssertionError()
         probes = [0, 0x29, n-5]
         pos = next(r['offset'] for r in bound if r['destination'] == hex(seed))
         wrong = 0x264d290 if seed != 0x264d290 else 0x1c09020
         swapped = bytearray(target)
         struct.pack_into('<i', swapped, pos, wrong-a-pos-4)
-        assert c.byte_progress.compare(fn[1], swapped, rel)['relocation_qualified']
+        if not (c.byte_progress.compare(fn[1], swapped, rel)['relocation_qualified']):
+            raise AssertionError()
         try:
             bindings(t, obj, fn, a, swapped, want)
         except AssertionError:
@@ -164,11 +185,13 @@ def run(args):
         for off in probes:
             corrupt = bytearray(target)
             corrupt[off] ^= 1
-            assert not c.byte_progress.compare(fn[1], corrupt, rel)['relocation_qualified']
+            if not (not c.byte_progress.compare(fn[1], corrupt, rel)['relocation_qualified']):
+                raise AssertionError()
         for r in rel:
             corrupt = bytearray(target)
             corrupt[r['offset']] ^= 1
-            assert c.byte_progress.compare(fn[1], corrupt, rel)['relocation_qualified']
+            if not (c.byte_progress.compare(fn[1], corrupt, rel)['relocation_qualified']):
+                raise AssertionError()
             try:
                 bindings(t, obj, fn, a, corrupt, want)
             except AssertionError:
@@ -188,7 +211,8 @@ def run(args):
         if args.write:
             (HERE / file).write_bytes(data)
         else:
-            assert (HERE / file).read_bytes() == data
+            if not ((HERE / file).read_bytes() == data):
+                raise AssertionError()
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('deps', type=Path)
