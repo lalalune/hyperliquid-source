@@ -4,6 +4,16 @@ import hashlib
 import json
 import subprocess
 
+def _strict_object_pairs_267_0104(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
+
 
 def require(condition, text):
     if not condition:
@@ -26,7 +36,7 @@ def run(manifest, manifest_sha, scratch, mixed_probe, ordinary, ordinary_ops):
     source_path.write_bytes(original)
     output = scratch / "mixed-payloads"
     output.mkdir(exist_ok=True)
-    events = [json.loads(line) for line in subprocess.check_output(
+    events = [json.loads(line, object_pairs_hook=_strict_object_pairs_267_0104) for line in subprocess.check_output(
         [mixed_probe, source_path, output],
     ).splitlines()]
     expected = source["frames"]
