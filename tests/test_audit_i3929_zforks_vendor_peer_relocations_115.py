@@ -25,7 +25,7 @@ class ZforksVendorPeerRelocations115Tests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.node = (ROOT / "artifacts/node/115/hl-node").read_bytes()
-        cls.report = json.loads((PACKET / "comparison.json").read_text())
+        cls.report = json.loads((PACKET / "comparison.json").read_text(encoding='utf-8'))
         cls.placed = (PACKET / "placed.bin").read_bytes()
         cls.rejected = (PACKET / "rejected.bin").read_bytes()
         cls.secs = {s["name"]: s for s in sections(cls.node)}
