@@ -27,8 +27,11 @@ def placed(node):
 
 
 def fields(rel, y, size):
-    return [dict(offset=k-y, width=4, kind=r['r_info_type'], addend=r['r_addend'])
+    out = [dict(offset=k-y, width=4, kind=r['r_info_type'], addend=r['r_addend'])
             for k, r in rel.items() if y <= k < y+size]
+    if any(f['offset'] + f['width'] > size for f in out):
+        raise ValueError('relocation field extends past function end')
+    return out
 
 
 def same_frame(a, b):
