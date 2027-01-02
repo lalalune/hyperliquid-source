@@ -84,6 +84,9 @@ def census(every, img):
 
 
 def shard(c):
+    starts = [w['start'] for w in c['windows']]
+    if len(set(starts)) != len(starts):
+        raise ValueError('duplicate window start')
     out = []
     for i, w in enumerate(c["windows"]):
         start, sites = w["start"], ", ".join(hex(x) for x in w["call_sites"])
