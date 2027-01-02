@@ -107,6 +107,8 @@ def main():
         [sys.executable, os.path.join(HERE, "census.py"), BIN],
         cwd=ROOT, capture_output=True, text=True, check=True,
     ).stdout
+    if any(census.count(label + ":") != 1 for label in ("direct calls", "tail jumps", "qword hits (file offsets)", "RELATIVE slots")):
+        fail("duplicate or missing census line")
     m = re.search(r"direct calls: (.*)", census)
     calls = [] if m.group(1) == "(none)" else m.group(1).split()
     m = re.search(r"tail jumps: (.*)", census)
