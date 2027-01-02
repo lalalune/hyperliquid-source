@@ -8,6 +8,13 @@ census.py --verify [OBJDIR[,...]]      recheck the saved packet, optionally agai
 import argparse, bisect, collections, glob, itertools, hashlib, importlib.util, json, re, struct, subprocess
 from pathlib import Path
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent
 ROOT = next(p for p in HERE.parents if (p / 'tools/byte_progress.py').is_file())
 _spec = importlib.util.spec_from_file_location(
@@ -103,7 +110,7 @@ def demangle(name):
 
 def write(objdirs):
     t, fam = base.Target(), functions()
-    assert all(a in t.fde for a in fam)
+    assert _strict_all(a in t.fde for a in fam)
     old = json.loads((HERE / 'census.json').read_text())['windows'] if (HERE / 'census.json').exists() else []
     pool0 = (HERE / 'bodies.bin').read_bytes() if old else b''
     keep = {w['start']: (w, pool0[w['offset']:w['offset'] + w['end'] - w['start']]) for w in old}
