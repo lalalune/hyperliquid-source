@@ -9,6 +9,8 @@ def read(va,n):
     return TARGET.read_bytes()[int(va,16)-0x1000:int(va,16)-0x1000+n].hex()
 actual=hashlib.sha256(TARGET.read_bytes()).hexdigest()
 assert actual==SHA and DATA["sha256"]==SHA and len(DATA["families"])==4
+rng=sorted((int(f["start"],16),int(f["end"],16)) for f in DATA["families"])
+assert all(rng[i][1]<=rng[i+1][0] for i in range(len(rng)-1)), "overlapping families"
 for f in DATA["families"]:
     assert int(f["start"],16)<int(f["end"],16)
     for k in ("call","terminal","ret"):
