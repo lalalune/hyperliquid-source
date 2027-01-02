@@ -9,6 +9,14 @@ from freeze_snapshot_115 import read_va
 from elf_index import unwind_index
 from fde_extents import eh_frame_records
 
+def _strict_object_pairs_269_0204(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
 data = Path("artifacts/node/115/hl-node").read_bytes()
 assert hashlib.sha256(data).hexdigest() == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 sections, header = unwind_index(data)
@@ -22,7 +30,7 @@ for lo, hi in bounds:
     assert (lo, hi) in extents
     for i in md.disasm(read_va(data, lo, hi-lo), lo):
         actual[f"{i.address:x}"] = f"{i.mnemonic} {i.op_str}".rstrip()
-expected = json.loads(Path(__file__).with_name("instructions.json").read_text())
+expected = json.loads(Path(__file__).with_name("instructions.json").read_text(), object_pairs_hook=_strict_object_pairs_269_0204)
 def matches(values):
     return all(values.get(k) == v for k, v in expected.items())
 assert matches(actual)
