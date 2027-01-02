@@ -96,6 +96,7 @@ def export_rows(image, name, start, end):
 
 def call_candidates(image, target, prefix):
     text, = [s for s in image.sections if s['name'] == '.text']
+    require(0 <= text['offset'] and text['offset'] + text['size'] <= len(image.data), 'text extent')
     raw = image.data[text['offset']:text['offset'] + text['size']]
     pos, found = 0, []
     while True:
