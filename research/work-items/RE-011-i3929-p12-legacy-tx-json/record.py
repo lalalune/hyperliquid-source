@@ -7,6 +7,13 @@ The comparison is tools/byte_progress.compare through RE-008-alt-state-decoders/
 import argparse, glob, hashlib, json, struct, sys
 from pathlib import Path
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "RE-008-alt-state-decoders"))
 import census as C
@@ -55,7 +62,7 @@ def write(objdir):
         counts, bad, text = C.operand_check(t, o, f, a)
         assert not bad, (hex(a), bad)
         names = callees(t, a, f)
-        assert all(d in t.fde for _, _, d in names), (hex(a), names)
+        assert _strict_all(d in t.fde for _, _, d in names), (hex(a), names)
         r = C.byte_progress.compare(f[1], target, rel)
         if f[1] not in offsets:
             offsets[f[1]] = len(pool)
