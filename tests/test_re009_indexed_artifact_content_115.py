@@ -47,7 +47,7 @@ class IndexedArtifactContentTest(unittest.TestCase):
         for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines():
             digest, name = line.split('  ', 1)
             listed[name] = digest
-        present = sorted(p.name for p in PACKET.iterdir() if p.name != 'MANIFEST.sha256')
+        present = sorted(p.name for p in sorted(PACKET.iterdir()) if p.name != 'MANIFEST.sha256')
         self.assertEqual(sorted(listed), present)
         for name, digest in listed.items():
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
