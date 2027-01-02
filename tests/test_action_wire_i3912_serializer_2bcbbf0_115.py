@@ -14,7 +14,7 @@ class ActionWireSerializer2bcbbf0Test(unittest.TestCase):
         mf = PKT / "MANIFEST.sha256"
         self.assertTrue(mf.is_file())
         checked = 0
-        for line in mf.read_text().splitlines():
+        for line in mf.read_text(encoding='utf-8').splitlines():
             if not line.strip():
                 continue
             digest, rel = line.split(None, 1)
@@ -34,7 +34,7 @@ class ActionWireSerializer2bcbbf0Test(unittest.TestCase):
         )
         self.assertIn("PASS 0x2bcbbf0..0x2bce565 (10613 B)", proc.stdout)
         self.assertIn("8765/8765 unmasked, all 10613 placed", proc.stdout)
-        shard = json.loads((ROOT / "research/byte-windows/fp-action-wire.json").read_text())
+        shard = json.loads((ROOT / "research/byte-windows/fp-action-wire.json").read_text(encoding='utf-8'))
         ids = {w["id"] for w in shard["windows"]}
         self.assertIn("node115-fp-action-wire-serializer-2bcbbf0", ids)
 
