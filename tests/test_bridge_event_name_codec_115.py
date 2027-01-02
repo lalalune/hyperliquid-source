@@ -82,7 +82,7 @@ class BridgeEventNameCodec115(unittest.TestCase):
             self.assertLessEqual(mismatches, cases)
 
     def test_packet_files_are_byte_identical(self):
-        on_disk = sorted(p.name for p in PACKET.iterdir() if p.name not in ('README.md', 'MANIFEST.sha256'))
+        on_disk = sorted(p.name for p in sorted(PACKET.iterdir()) if p.name not in ('README.md', 'MANIFEST.sha256'))
         self.assertEqual(on_disk, sorted(self.files))
         for name, text in self.files.items():
             self.assertEqual((PACKET / name).read_bytes(), text.encode('ascii'), name)
@@ -90,7 +90,7 @@ class BridgeEventNameCodec115(unittest.TestCase):
     def test_manifest(self):
         rows = [line.split('  ', 1) for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines()]
         names = sorted(n for _, n in rows)
-        self.assertEqual(names, sorted(p.name for p in PACKET.iterdir() if p.name != 'MANIFEST.sha256'))
+        self.assertEqual(names, sorted(p.name for p in sorted(PACKET.iterdir()) if p.name != 'MANIFEST.sha256'))
         for digest, name in rows:
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
 
