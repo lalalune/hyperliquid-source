@@ -13,8 +13,8 @@ SPEC.loader.exec_module(probe)
 class StreamCallerProbe(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.record = json.loads((HERE / "probe.json").read_text())
-        cls.body = bytes.fromhex((HERE / "rebuilt.hex").read_text())
+        cls.record = json.loads((HERE / "probe.json").read_text(encoding='utf-8'))
+        cls.body = bytes.fromhex((HERE / "rebuilt.hex").read_text(encoding='utf-8'))
         cls.target = probe.target_body()
 
     def test_committed_results(self):
@@ -36,7 +36,7 @@ class StreamCallerProbe(unittest.TestCase):
     def test_sources_bound(self):
         for name, digest in self.record["sources"].items():
             self.assertEqual(probe.d.digest((HERE / name).read_bytes()), digest, name)
-        names = [v["name"] for v in json.loads((HERE / "variants.json").read_text())]
+        names = [v["name"] for v in json.loads((HERE / "variants.json").read_text(encoding='utf-8'))]
         self.assertEqual(names, [r["name"] for r in self.record["variants"]])
 
 
