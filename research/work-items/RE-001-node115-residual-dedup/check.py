@@ -44,23 +44,29 @@ def compile_probe(out, threshold):
                 candidates.append((elf, sym))
     (elf, sym), = candidates
     sec = elf.get_section(sym['st_shndx'])
-    assert sym['st_value'] == 0 and sym['st_size'] == sec.data_size
+    if not (sym['st_value'] == 0 and sym['st_size'] == sec.data_size):
+        raise AssertionError()
     body = sec.data()
     if threshold == 225:
-        assert len(body) == 445
+        if not (len(body) == 445):
+            raise AssertionError()
         return dict(inline_threshold=threshold, length=len(body), sha256=digest(body))
     reloc = elf.get_section_by_name('.rela' + sec.name)
     refs = []
     for r, (fragment, kind, dest) in zip(reloc.iter_relocations(), CALLS, strict=True):
         name = elf.get_section(reloc['sh_link']).get_symbol(r['r_info_sym']).name
-        assert (r['r_info_type'], r['r_addend']) == (kind, -4)
+        if not ((r['r_info_type'], r['r_addend']) == (kind, -4)):
+            raise AssertionError()
         offset = r['r_offset']
-        assert body[offset:offset+4] == bytes(4)
+        if not (body[offset:offset+4] == bytes(4)):
+            raise AssertionError()
         ref = dict(offset=offset, type=kind, addend=-4, symbol=name, expected=dest)
         if fragment.startswith('_'):
-            assert name == fragment
+            if not (name == fragment):
+                raise AssertionError()
         else:
-            assert fragment in name and 'ops..drop..Drop' in name and '4drop' in name
+            if not (fragment in name and 'ops..drop..Drop' in name and '4drop' in name):
+                raise AssertionError()
             ref['helper_probe_size'] = sizes[name]
         refs.append(ref)
     return sym.name, body, refs, lib['object_unwind'](elf, sym)
@@ -86,7 +92,8 @@ def check_ring(out, data, frames):
                 matches.append((elf, sym))
     (elf, sym), = matches
     sec = elf.get_section(sym['st_shndx'])
-    assert sym['st_value'] == 0 and sec.data_size == len(target) == 262
+    if not (sym['st_value'] == 0 and sec.data_size == len(target) == 262):
+        raise AssertionError()
     reloc = elf.get_section_by_name('.rela' + sec.name)
     refs = []
     for r in reloc.iter_relocations():
@@ -98,10 +105,12 @@ def check_ring(out, data, frames):
                 '_Unwind_Resume': (4, 0x63f0a50),
                 '_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup': (9, 0x64df4c0),
             }[name]
-        assert (r['r_info_type'], r['r_addend']) == (kind, -4)
+        if not ((r['r_info_type'], r['r_addend']) == (kind, -4)):
+            raise AssertionError()
         refs.append(dict(offset=r['r_offset'], type=kind, addend=-4,
                          symbol=name, expected=expected))
-    assert len(refs) == 9 and lib['qualified'](va, sec.data(), target, refs)
+    if not (len(refs) == 9 and lib['qualified'](va, sec.data(), target, refs)):
+        raise AssertionError()
     return dict(codegen_units=2, symbol=sym.name, source_sha256=digest(sec.data()),
                 target_sha256=digest(target), relocations=refs,
                 comparison=bp.compare(sec.data(), target, refs))
@@ -141,20 +150,24 @@ def compile_set(out, shared):
                 candidates.append((elf, sym))
     (elf, sym), = candidates
     sec = elf.get_section(sym['st_shndx'])
-    assert sym['st_value'] == 0 and sym['st_size'] == sec.data_size
+    if not (sym['st_value'] == 0 and sym['st_size'] == sec.data_size):
+        raise AssertionError()
     body = sec.data()
     reloc = elf.get_section_by_name('.rela' + sec.name)
     refs = []
     for r, (fragment, kind, dest) in zip(reloc.iter_relocations(), SET_CALLS, strict=True):
         name = elf.get_section(reloc['sh_link']).get_symbol(r['r_info_sym']).name
-        assert fragment in name and r['r_addend'] == -4
+        if not (fragment in name and r['r_addend'] == -4):
+            raise AssertionError()
         if fragment == 'driftsort_main' and not shared:
             kind = 4
-        assert kind == r['r_info_type']
+        if not (kind == r['r_info_type']):
+            raise AssertionError()
         refs.append(dict(offset=r['r_offset'], type=kind, addend=-4, symbol=name,
                          expected=dest, probe_size=sizes.get(name)))
     if not shared:
-        assert len(body) == 255
+        if not (len(body) == 255):
+            raise AssertionError()
         return dict(length=len(body), sha256=digest(body), driftsort_type=refs[4]['type'])
     return sym.name, body, refs, lib['object_unwind'](elf, sym)
 
@@ -162,25 +175,31 @@ def compile_set(out, shared):
 def measure_set(data, elf, frames, relative, source_offset):
     with tempfile.TemporaryDirectory(dir='work') as tmp:
         first = compile_set(Path(tmp)/'first', True)
-        assert first == compile_set(Path(tmp)/'again', True)
+        if not (first == compile_set(Path(tmp)/'again', True)):
+            raise AssertionError()
         negative = compile_set(Path(tmp)/'single', False)
     symbol, body, refs, unwind = first
     frame, = [f for f in frames if f['start'] == SET]
-    assert frame['end'] == SET + len(body) == 0x2eed480
+    if not (frame['end'] == SET + len(body) == 0x2eed480):
+        raise AssertionError()
     md = Cs(CS_ARCH_X86, CS_MODE_64)
     incoming = []
     for site in [0x2a4ebe2, 0x2a4ed6f, 0x2b81488]:
         caller, = [f for f in frames if f['start'] <= site < f['end']]
         code = data[caller['start']-4096:caller['end']-4096]
         xref, = [i for i in md.disasm(code, caller['start']) if i.address == site]
-        assert (xref.mnemonic, xref.op_str) == ('call', hex(SET))
+        if not ((xref.mnemonic, xref.op_str) == ('call', hex(SET))):
+            raise AssertionError()
         incoming.append(dict(site=hex(site), caller=caller, call_hex=xref.bytes.hex()))
     target = data[SET-4096:frame['end']-4096]
-    assert relative[0x64e8b58] == 0x2eee500
+    if not (relative[0x64e8b58] == 0x2eee500):
+        raise AssertionError()
     calls = [i for i in md.disasm(target, SET) if i.mnemonic == 'call']
     for i, ref in zip(calls, refs, strict=True):
-        assert i.address + i.size == SET + ref['offset'] + 4
-        assert i.bytes[:-4] == (b'\xff\x15' if ref['type'] == 9 else b'\xe8')
+        if not (i.address + i.size == SET + ref['offset'] + 4):
+            raise AssertionError()
+        if not (i.bytes[:-4] == (b'\xff\x15' if ref['type'] == 9 else b'\xe8')):
+            raise AssertionError()
         dest = ref['expected']
         if ref['type'] == 9:
             dest = relative[dest]
@@ -188,18 +207,23 @@ def measure_set(data, elf, frames, relative, source_offset):
             ref['helper_fde'], = [f for f in frames if f['start'] == dest]
     obj = bytes.fromhex(unwind['fde_hex'])
     raw = lib['frame_record'](data, frame['fde'])
-    assert obj[12:17] == raw[12:17] and obj[21:] == raw[21:] + bytes(4)
+    if not (obj[12:17] == raw[12:17] and obj[21:] == raw[21:] + bytes(4)):
+        raise AssertionError()
     table = bytes.fromhex(unwind['lsda_hex'])
     offset, = elf.address_offsets(frame['lsda'], len(table))
-    assert len(table) == 20 and data[offset:offset+len(table)] == table
+    if not (len(table) == 20 and data[offset:offset+len(table)] == table):
+        raise AssertionError()
     unwind.update(target_fde_hex=raw.hex(), extra_object_nops=4)
     qualified = lib['qualified']
-    assert qualified(SET, body, target, refs)
-    assert not qualified(SET, body, target[:-1], refs)
+    if not (qualified(SET, body, target, refs)):
+        raise AssertionError()
+    if not (not qualified(SET, body, target[:-1], refs)):
+        raise AssertionError()
     for pos in [0, 0xb8] + [r['offset'] for r in refs]:
         corrupt = bytearray(target)
         corrupt[pos] ^= 1
-        assert not qualified(SET, body, corrupt, refs)
+        if not (not qualified(SET, body, corrupt, refs)):
+            raise AssertionError()
     return dict(start=SET, end=frame['end'], fde=frame, incoming=incoming,
                 dependency='rust-alloc', label='alloc BTreeSet::from_iter (String layout probe)',
                 symbol=symbol, source_offset=source_offset, source_body_sha256=digest(body),
@@ -209,55 +233,72 @@ def measure_set(data, elf, frames, relative, source_offset):
 
 def measure():
     data = Path('artifacts/node/115/hl-node').read_bytes()
-    assert digest(data) == SHA
+    if not (digest(data) == SHA):
+        raise AssertionError()
     elf = ELFFile(io.BytesIO(data))
     text = elf.get_section_by_name('.text')
-    assert text['sh_addr'] - text['sh_offset'] == 4096
+    if not (text['sh_addr'] - text['sh_offset'] == 4096):
+        raise AssertionError()
     frames = lib['eh_frame_records'](data)[1]
     frame, = [f for f in frames if f['start'] == VA]
-    assert (frame['end'], frame['lsda']) == (END, 0x2b98b4)
+    if not ((frame['end'], frame['lsda']) == (END, 0x2b98b4)):
+        raise AssertionError()
     caller, = [f for f in frames if f['start'] <= SITE < f['end']]
-    assert caller['start'] == 0x35575b0
+    if not (caller['start'] == 0x35575b0):
+        raise AssertionError()
     md = Cs(CS_ARCH_X86, CS_MODE_64)
     code = data[caller['start']-4096:caller['end']-4096]
     xref, = [i for i in md.disasm(code, caller['start']) if i.address == SITE]
-    assert (xref.mnemonic, xref.op_str) == ('call', hex(VA))
+    if not ((xref.mnemonic, xref.op_str) == ('call', hex(VA))):
+        raise AssertionError()
     with tempfile.TemporaryDirectory(dir='work') as tmp:
         a = compile_probe(Path(tmp)/'a', 350)
-        assert a == compile_probe(Path(tmp)/'b', 350)
+        if not (a == compile_probe(Path(tmp)/'b', 350)):
+            raise AssertionError()
         negative = compile_probe(Path(tmp)/'negative', 225)
         ring = check_ring(Path(tmp)/'ring', data, frames)
-        assert ring == check_ring(Path(tmp)/'repeat', data, frames)
+        if not (ring == check_ring(Path(tmp)/'repeat', data, frames)):
+            raise AssertionError()
     symbol, body, refs, unwind = a
     target = data[VA-4096:END-4096]
-    assert len(body) == len(target) == 536
+    if not (len(body) == len(target) == 536):
+        raise AssertionError()
     calls = [i for i in md.disasm(target, VA) if i.mnemonic == 'call']
     for i, r in zip(calls, refs, strict=True):
-        assert i.address + i.size == VA + r['offset'] + 4
-        assert i.bytes[:-4] == (b'\xff\x15' if r['type'] == 9 else b'\xe8')
+        if not (i.address + i.size == VA + r['offset'] + 4):
+            raise AssertionError()
+        if not (i.bytes[:-4] == (b'\xff\x15' if r['type'] == 9 else b'\xe8')):
+            raise AssertionError()
         if 'helper_probe_size' in r:
             helper, = [f for f in frames if f['start'] == r['expected']]
             r['helper_fde'] = helper
-            assert r['helper_probe_size'] != helper['end'] - helper['start']
+            if not (r['helper_probe_size'] != helper['end'] - helper['start']):
+                raise AssertionError()
     relative = {r['r_offset']: r['r_addend'] for r in elf.get_section_by_name('.rela.dyn').iter_relocations()
                 if r['r_info_type'] == 8}
-    assert relative[0x64df4a0] == 0x635de30
+    if not (relative[0x64df4a0] == 0x635de30):
+        raise AssertionError()
     lib['check_unwind_slots'](elf, data, relative)
     # The last FDE in the object has four additional DW_CFA_nop bytes.
     obj = bytes.fromhex(unwind['fde_hex'])
     raw = lib['frame_record'](data, frame['fde'])
-    assert obj[12:17] == raw[12:17] and obj[21:] == raw[21:] + bytes(4)
+    if not (obj[12:17] == raw[12:17] and obj[21:] == raw[21:] + bytes(4)):
+        raise AssertionError()
     table = bytes.fromhex(unwind['lsda_hex'])
     offset, = elf.address_offsets(frame['lsda'], len(table))
-    assert len(table) == 24 and data[offset:offset+len(table)] == table
+    if not (len(table) == 24 and data[offset:offset+len(table)] == table):
+        raise AssertionError()
     unwind.update(target_fde_hex=raw.hex(), extra_object_nops=4)
     qualified = lib['qualified']
-    assert qualified(VA, body, target, refs)
-    assert not qualified(VA, body, target[:-1], refs)
+    if not (qualified(VA, body, target, refs)):
+        raise AssertionError()
+    if not (not qualified(VA, body, target[:-1], refs)):
+        raise AssertionError()
     for pos in [0, len(target)-5] + [r['offset'] for r in refs]:
         corrupt = bytearray(target)
         corrupt[pos] ^= 1
-        assert not qualified(VA, body, corrupt, refs)
+        if not (not qualified(VA, body, corrupt, refs)):
+            raise AssertionError()
     record = dict(start=VA, end=END, fde=frame, caller=caller, site=hex(SITE),
                   call_hex=xref.bytes.hex(), dependency='rust-alloc',
                   label='alloc BTreeMap DedupSortedIter::next (48-byte layout probe)',
@@ -273,7 +314,8 @@ def measure():
 
 
 if __name__ == '__main__':
-    assert __debug__ and sys.argv[1:] in ([], ['--register'])
+    if not (__debug__ and sys.argv[1:] in ([], ['--register'])):
+        raise AssertionError()
     doc, blob = measure()
     files = {P/'comparison.json': (json.dumps(doc, indent=2)+'\n').encode(), P/'bodies.bin': blob}
     if sys.argv[1:]:
@@ -298,11 +340,13 @@ if __name__ == '__main__':
                 evidence=evidence, relocations=dict(path=evidence, pointer=['records', index, 'relocations']))
             for w in existing:
                 if w['target'] == 'node115' and start < w['end'] and end > w['start']:
-                    assert w['id'] == window['id']
+                    if not (w['id'] == window['id']):
+                        raise AssertionError()
             windows.append(window)
         lib['upsert_windows'](windows, shard='research/byte-windows/dep-rust-alloc-02.json',
                               evidence={str(p): digest(b) for p, b in files.items()})
     else:
         for path, data in files.items():
-            assert path.read_bytes() == data
+            if not (path.read_bytes() == data):
+                raise AssertionError()
     print(doc['totals'])
