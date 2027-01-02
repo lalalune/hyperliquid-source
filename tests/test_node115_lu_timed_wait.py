@@ -53,47 +53,47 @@ class TestTimedWait(unittest.TestCase):
     def test_body_hex_matches_binary(self):
         data = NODE.read_bytes()
         body = data[BODY_LO - 0x1000:BODY_HI - 0x1000]
-        pinned = bytes.fromhex((PACKET / "fde2440.hex").read_text().strip())
+        pinned = bytes.fromhex((PACKET / "fde2440.hex").read_text(encoding='utf-8').strip())
         self.assertEqual(pinned, body)
         self.assertEqual(len(body), BODY_HI - BODY_LO)
 
     def test_single_ret_inside_fde(self):
-        pinned = bytes.fromhex((PACKET / "fde2440.hex").read_text().strip())
+        pinned = bytes.fromhex((PACKET / "fde2440.hex").read_text(encoding='utf-8').strip())
         self.assertEqual(pinned[0x1046], 0xC3)
         # pop rbp immediately before ret (0x5bb3485 -> 0x5bb3486).
         self.assertEqual(pinned[0x1045], 0x5D)
 
     def test_corrupt_body_hex_rejected(self):
         def mutate(p):
-            hx = (p / "fde2440.hex").read_text().strip()
+            hx = (p / "fde2440.hex").read_text(encoding='utf-8').strip()
             bad = ("00" if hx[:2] != "00" else "ff") + hx[2:]
-            (p / "fde2440.hex").write_text(bad + "\n")
+            (p / "fde2440.hex").write_text(bad + "\n", encoding='utf-8')
         r = corrupt_and_run("body", mutate)
         self.assertNotEqual(r.returncode, 0)
 
     def test_corrupt_futex_nr_rejected(self):
         def mutate(p):
-            hx = (p / "fde2440.hex").read_text().strip()
+            hx = (p / "fde2440.hex").read_text(encoding='utf-8').strip()
             off = (0x5BB25BC - BODY_LO) * 2
             self.assertEqual(hx[off:off + 10], "bfca000000")
-            (p / "fde2440.hex").write_text(hx[:off] + "bfcb000000" + hx[off + 10:] + "\n")
+            (p / "fde2440.hex").write_text(hx[:off] + "bfcb000000" + hx[off + 10:] + "\n", encoding='utf-8')
         r = corrupt_and_run("futex", mutate)
         self.assertNotEqual(r.returncode, 0)
 
     def test_corrupt_xorshift_shift_rejected(self):
         def mutate(p):
-            hx = (p / "fde2440.hex").read_text().strip()
+            hx = (p / "fde2440.hex").read_text(encoding='utf-8').strip()
             off = (0x5BB317B - BODY_LO) * 2
             self.assertEqual(hx[off:off + 6], "c1e60d")
-            (p / "fde2440.hex").write_text(hx[:off] + "c1e60e" + hx[off + 6:] + "\n")
+            (p / "fde2440.hex").write_text(hx[:off] + "c1e60e" + hx[off + 6:] + "\n", encoding='utf-8')
         r = corrupt_and_run("shift", mutate)
         self.assertNotEqual(r.returncode, 0)
 
     def test_corrupt_records_byte_count_rejected(self):
         def mutate(p):
-            rec = json.loads((p / "records.json").read_text())
+            rec = json.loads((p / "records.json").read_text(encoding='utf-8'))
             rec["bodies"]["timed_wait"]["bytes"] += 1
-            (p / "records.json").write_text(json.dumps(rec))
+            (p / "records.json").write_text(json.dumps(rec), encoding='utf-8')
         r = corrupt_and_run("records", mutate)
         self.assertNotEqual(r.returncode, 0)
 
