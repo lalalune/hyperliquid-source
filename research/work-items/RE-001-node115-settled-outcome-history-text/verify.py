@@ -63,6 +63,7 @@ class Image:
 
 def export_rows(image, name, start, end):
     """Require byte-complete independent exports with equal instruction starts."""
+    require(end > start, 'empty export range')
     providers = []
     for provider in ('gnu', 'llvm'):
         cursor, rows = start, []
