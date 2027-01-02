@@ -42,7 +42,7 @@ def load(args):
         require(tar.extractfile("clap-2.34.0/LICENSE-MIT").read() == (HERE/"clap-LICENSE-MIT").read_bytes(),
                 "upstream license")
         commit = json.loads(tar.extractfile("clap-2.34.0/.cargo_vcs_info.json").read())["git"]["sha1"]
-    path, = d.glob("w5_*.clap-*-cgu.15.rcgu.o.rcgu.o")
+    path, = sorted(d.glob("w5_*.clap-*-cgu.15.rcgu.o.rcgu.o"))
     e.objects[U] = db.Object(path.read_bytes())
     e.report = dict(target_sha256=db.prior.TARGET, registry_sha256=ray.LEDGER, base_registry_sha256=base.REGISTRY,
                     lock_sha256=LOCK, clap_sha256=digest(raw), commit=commit, codecs_sha256=REPORT,
