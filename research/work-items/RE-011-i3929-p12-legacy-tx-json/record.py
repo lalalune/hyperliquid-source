@@ -53,9 +53,11 @@ def write(objdir):
                 hits.append((o, f, rel))
         (o, f, rel), = hits
         counts, bad, text = C.operand_check(t, o, f, a)
-        assert not bad, (hex(a), bad)
+        if not (not bad):
+            raise AssertionError((hex(a), bad))
         names = callees(t, a, f)
-        assert all(d in t.fde for _, _, d in names), (hex(a), names)
+        if not (all(d in t.fde for _, _, d in names)):
+            raise AssertionError((hex(a), names))
         r = C.byte_progress.compare(f[1], target, rel)
         if f[1] not in offsets:
             offsets[f[1]] = len(pool)
@@ -103,12 +105,14 @@ def verify(objdir=None):
     for w in doc["windows"]:
         for c in w["callees"]:
             a = w["start"] + c["offset"]
-            assert hex(a + 4 + struct.unpack("<i", t.read(a, 4))[0]) == c["target"]
+            if not (hex(a + 4 + struct.unpack("<i", t.read(a, 4))[0]) == c["target"]):
+                raise AssertionError()
     if objdir:
         funcs = {f[0]: f[1] for _, f in functions(objdir)}
         pool = (HERE / "bodies.bin").read_bytes()
         for w in doc["windows"]:
-            assert funcs[w["mangled"]] == pool[w["offset"]:w["offset"] + w["end"] - w["start"]], hex(w["start"])
+            if not (funcs[w["mangled"]] == pool[w["offset"]:w["offset"] + w["end"] - w["start"]]):
+                raise AssertionError(hex(w["start"]))
     print("verified", doc["windows_total"], "windows", doc["bytes_total"], "bytes", doc["raw_equal_bytes"], "raw-equal")
     return doc
 
