@@ -56,7 +56,7 @@ def source(va):
     assert rec['harness'] == 'rsc5_nearfix_rv2'
     name = rec['symbol']
     section = '.text.'+name
-    path, = [p for p in deps.glob('hl_v2_bin-*.hl_v2q4_lib-*.rcgu.o')
+    path, = [p for p in sorted(deps.glob('hl_v2_bin-*.hl_v2q4_lib-*.rcgu.o'))
              if section.encode()+b'\0' in p.read_bytes()]
     with tempfile.TemporaryDirectory(dir='work') as work:
         out = Path(work)/'body'
