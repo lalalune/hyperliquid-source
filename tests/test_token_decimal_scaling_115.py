@@ -325,8 +325,8 @@ class Generated(unittest.TestCase):
                 t.main()
             finally:
                 sys.argv = old
-            names = sorted(p.name for p in Path(tmp).iterdir())
-            self.assertEqual(names, sorted(p.name for p in FOLDER.iterdir() if p.name not in ("README.md", "MANIFEST.sha256")))
+            names = sorted(p.name for p in sorted(Path(tmp).iterdir()))
+            self.assertEqual(names, sorted(p.name for p in sorted(FOLDER.iterdir()) if p.name not in ("README.md", "MANIFEST.sha256")))
             for name in names:
                 self.assertEqual((Path(tmp) / name).read_bytes(), (FOLDER / name).read_bytes(), name)
 
