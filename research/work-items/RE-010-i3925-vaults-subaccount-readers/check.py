@@ -30,7 +30,7 @@ def frames(out,model):
         return read_frames(out.parent,dict(model,kind=out.name))
     body = bytes.fromhex(model['body'])
     found = []
-    for p in (out/'objects').glob('*.o'):
+    for p in sorted((out/'objects').glob('*.o')):
         if body not in p.read_bytes():
             continue
         with p.open('rb') as stream:
