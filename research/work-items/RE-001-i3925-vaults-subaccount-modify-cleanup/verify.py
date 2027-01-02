@@ -124,10 +124,10 @@ def build(control=False):
         shutil.copytree(PACKET / "harness", source)
         if control:
             path = source / "l1/src/sub_account.rs"
-            text = path.read_text()
+            text = path.read_text(encoding="utf-8")
             old = "if let Some(name) = action.name.as_deref() {"
             assert text.count(old) == 1
-            path.write_text(text.replace(old, "if let Some(name) = &action.name {"))
+            path.write_text(text.replace(old, "if let Some(name) = &action.name {"), encoding="utf-8")
         target_dir = tmp / "target"
         cmd = ["cargo", "+1.95.0", "build", "--locked", "--offline", "--release", "--target",
                "x86_64-unknown-linux-gnu", "--manifest-path", str(source / "Cargo.toml")]
@@ -242,9 +242,9 @@ def main():
     assert len(control["pads"]) == 1
     if "--write" in sys.argv:
         (PACKET / "candidate.bin").write_bytes(first["body"])
-        (PACKET / "candidate.dis").write_text(first["dis"])
+        (PACKET / "candidate.dis").write_text(first["dis"], encoding="utf-8")
         target_dis = objdump([f"--start-address={VA}", f"--stop-address={VA + SIZE}", str(NODE)])
-        (PACKET / "target.dis").write_text("\n".join(target_dis) + "\n")
+        (PACKET / "target.dis").write_text("\n".join(target_dis) + "\n", encoding="utf-8")
         records = {
             "schema_version": 1,
             "target": {"sha256": SHA, "start": VA, "end": VA + SIZE, "bytes": SIZE,
@@ -260,11 +260,11 @@ def main():
                         "normalized_equal_instructions": 96, "landing_pad_offsets": control["pads"]},
             "status": "unmatched extent and six normalized opcode groups; no registry or gate credit",
         }
-        (PACKET / "records.json").write_text(json.dumps(records, indent=2) + "\n")
+        (PACKET / "records.json").write_text(json.dumps(records, indent=2) + "\n", encoding="utf-8")
     else:
         assert first["body"] == (PACKET / "candidate.bin").read_bytes()
-        assert first["dis"] == (PACKET / "candidate.dis").read_text()
-        records = json.loads((PACKET / "records.json").read_text())
+        assert first["dis"] == (PACKET / "candidate.dis").read_text(encoding="utf-8")
+        records = json.loads((PACKET / "records.json").read_text(encoding="utf-8"))
         assert records["candidate"]["body_sha256"] == digest(first["body"])
         assert records["candidate"]["relocations"] == first["relocations"]
         assert records["control"]["landing_pad_offsets"] == control["pads"]
