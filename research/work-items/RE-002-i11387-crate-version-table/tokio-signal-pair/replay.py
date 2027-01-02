@@ -52,9 +52,9 @@ def build(tmp):
                    cwd=d, env=dict(os.environ, CARGO_PROFILE_RELEASE_LTO='thin'), check=True)
     deps = d/'target/release/deps'
     for name in ['tokio', 'mio']:
-        fp, = (deps.parent/'.fingerprint').glob(name+'-*/lib-'+name+'.json')
+        fp, = sorted((deps.parent/'.fingerprint').glob(name+'-*/lib-'+name+'.json'))
         print(name, json.loads(fp.read_text())['features'])
-    lib, = deps.glob('libtokio-*.rlib')
+    lib, = sorted(deps.glob('libtokio-*.rlib'))
     subprocess.run(['rustc', '--edition=2021', '-O', '-Coverflow-checks=yes', '-Clto=thin',
                     '-Csave-temps', '-Ccodegen-units=16', '-L', f'dependency={deps}',
                     '--extern', f'tokio={lib}', '--crate-name', 'probe', '-'], cwd=tmp, check=True,
