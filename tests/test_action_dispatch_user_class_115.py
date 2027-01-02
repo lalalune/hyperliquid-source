@@ -14,8 +14,8 @@ SPEC.loader.exec_module(proof)
 class UserClass(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.body = bytes.fromhex((HERE / "rebuilt.hex").read_text())
-        record = json.loads((HERE / "records.json").read_text())
+        cls.body = bytes.fromhex((HERE / "rebuilt.hex").read_text(encoding='utf-8'))
+        record = json.loads((HERE / "records.json").read_text(encoding='utf-8'))
         cls.meta = record["object"]
         cls.table = bytes.fromhex(record["table"])
         with proof.d.NODE.open("rb") as node:
