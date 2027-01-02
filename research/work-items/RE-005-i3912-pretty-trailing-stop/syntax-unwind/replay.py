@@ -42,7 +42,7 @@ def metadata(im, addr, ix):
 
 def objects(folder):
     result = {}
-    for p in folder.glob("*serde_json*.o"):
+    for p in sorted(folder.glob("*serde_json*.o")):
         with p.open("rb") as stream:
             obj = ELFFile(stream)
             for section in obj.iter_sections():
