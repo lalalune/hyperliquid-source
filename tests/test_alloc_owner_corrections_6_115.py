@@ -20,7 +20,7 @@ class AllocOwnerCorrections6(unittest.TestCase):
         self.assertEqual(out.stdout, '')
 
     def test_rows(self):
-        rows = json.loads((PACKET / 'owners.json').read_text())['corrections']
+        rows = json.loads((PACKET / 'owners.json').read_text(encoding='utf-8'))['corrections']
         self.assertEqual(len({r['id'] for r in rows}), 3)
         self.assertEqual(sum(r['bytes'] for r in rows), 377)
         self.assertEqual(sorted((r['from'], r['to']) for r in rows),
