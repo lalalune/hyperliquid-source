@@ -111,7 +111,8 @@ def destination(img, va, r, fde_starts):
 
 def match(register):
     B = Path(ELF).read_bytes()
-    assert hashlib.sha256(B).hexdigest() == SHA
+    if not (hashlib.sha256(B).hexdigest() == SHA):
+        raise AssertionError()
     img = base.Image(B)
     reg = json.loads(Path("research/byte-windows.json").read_text())
     node = [w for w in load_registry(".")["windows"] if w["target"] == "node115" and not w["id"].startswith(PREFIX)]
@@ -140,7 +141,8 @@ def match(register):
             if not res["relocation_qualified"]:
                 continue
             dests = [destination(img, s, r, fde_starts) for r in b["relocations"]]
-            assert all(d.get("fde_start", True) for d in dests), hex(s)
+            if not (all(d.get("fde_start", True) for d in dests)):
+                raise AssertionError(hex(s))
             for d in dests:
                 if d["va"] is not None and d["kind"] == 4:
                     d["registered_window_at_destination"] = at.get(int(d["va"], 16))
@@ -158,7 +160,8 @@ def match(register):
                 controls.append(rec)
             else:
                 records.append(rec)
-    assert all(anchors.get(p["key"]) for p in PROBES), anchors
+    if not (all(anchors.get(p["key"]) for p in PROBES)):
+        raise AssertionError(anchors)
     records.sort(key=lambda r: r["start"])
     summary = {"windows": len(records), "bytes": sum(r["end"] - r["start"] for r in records),
                "raw_equal_bytes": sum(r["comparison"]["raw_equal_bytes"] for r in records),
