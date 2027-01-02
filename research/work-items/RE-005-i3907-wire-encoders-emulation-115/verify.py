@@ -434,6 +434,8 @@ def packed_date_from_ymd(year, month, day):
 
 
 def header_seconds(packed_date, second_of_day):
+    if not 0 <= second_of_day < 86400:
+        raise ValueError('second of day out of range: %r' % (second_of_day,))
     signed = packed_date - (1 << 32) if packed_date & 0x80000000 else packed_date
     years = (signed >> 13) - 1
     ordinal = (packed_date >> 4) & 511
