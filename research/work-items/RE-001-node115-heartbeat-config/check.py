@@ -61,7 +61,8 @@ def objects(path):
             sec=e.get_section(s['st_shndx'])
             if not any(k in s.name for k in ('deserialize_seq','9visit_seq','tracker_harness4main17h','limits..Limits','write_value','read_from_file','reload_if_changed','from_trait','deserialize_struct','any_inner','__FieldVisitor')): continue
             if s['st_value']==0 and s['st_size']==sec.data_size:
-                assert s.name not in out
+                if not (s.name not in out):
+                    raise AssertionError()
                 out[s.name]=(e,sec)
     return out
 
@@ -84,25 +85,32 @@ def select(objs):
         e,s=objs[names[a]]
         for o,k,add,q in fields(e,s):
             if o in offsets:
-                assert (k,add)==(4,-4)
+                if not ((k,add)==(4,-4)):
+                    raise AssertionError()
                 names[offsets[o]]=ref_name(e,q).removeprefix('unlikely.')
     e,s=objs[names[J]]
     names[V],=[ref_name(e,q) for _,_,_,q in fields(e,s) if 'deserialize_struct' in ref_name(e,q)]
-    assert 'any_inner' in names[M] and 'from_trait' in names[J]
-    assert len(set(names.values()))==len(names)==10
+    if not ('any_inner' in names[M] and 'from_trait' in names[J]):
+        raise AssertionError()
+    if not (len(set(names.values()))==len(names)==10):
+        raise AssertionError()
     return names
 
 
 def jump_table(img,e,s,q,d):
     sec=e.get_section(q['st_shndx'])
-    assert sec.data()==bytes(28)
+    if not (sec.data()==bytes(28)):
+        raise AssertionError()
     branches=[]
     for i,(o,k,add,sym) in enumerate(fields(e,sec)):
-        assert (o,k)==(4*i,2) and e.get_section(sym['st_shndx']).name==s.name
+        if not ((o,k)==(4*i,2) and e.get_section(sym['st_shndx']).name==s.name):
+            raise AssertionError()
         target=d+struct.unpack('<i',read(img,d+o,4))[0]
-        assert target==C+add-o and C<=target<C+s.data_size
+        if not (target==C+add-o and C<=target<C+s.data_size):
+            raise AssertionError()
         branches.append(target)
-    assert len(branches)==7
+    if not (len(branches)==7):
+        raise AssertionError()
     return branches
 
 
@@ -116,19 +124,26 @@ def unwind(img, elf, sec, row):
     src = data[off:off+4+struct.unpack_from('<I',data,off)[0]]
     va = row['fde']
     tgt = read(img,va,4+int.from_bytes(read(img,va,4),'little'))
-    assert dest(tgt,va,8)-4 == row['start']
-    assert struct.unpack_from('<I',src,12)[0]==sec.data_size
-    assert src[12:17]==tgt[12:17]
+    if not (dest(tgt,va,8)-4 == row['start']):
+        raise AssertionError()
+    if not (struct.unpack_from('<I',src,12)[0]==sec.data_size):
+        raise AssertionError()
+    if not (src[12:17]==tgt[12:17]):
+        raise AssertionError()
     lsda = b''
     skip = 17
     if row['lsda'] is not None:
         skip = 21
-        assert dest(tgt,va,17)-4==row['lsda']
+        if not (dest(tgt,va,17)-4==row['lsda']):
+            raise AssertionError()
         tab = elf.get_section(links[off+17])
-        assert tab.name == '.gcc_except_table.'+sec.name[6:].removeprefix('unlikely.')
+        if not (tab.name == '.gcc_except_table.'+sec.name[6:].removeprefix('unlikely.')):
+            raise AssertionError()
         lsda = tab.data()
-        assert lsda==read(img,row['lsda'],len(lsda))
-    assert src[skip:].rstrip(b'\0') == tgt[skip:].rstrip(b'\0')
+        if not (lsda==read(img,row['lsda'],len(lsda))):
+            raise AssertionError()
+    if not (src[skip:].rstrip(b'\0') == tgt[skip:].rstrip(b'\0')):
+        raise AssertionError()
     return dict(row,source_hex=src.hex(),target_hex=tgt.hex(),lsda_hex=lsda.hex(),
                 same_fixed=src[:4]==tgt[:4] and src[skip:]==tgt[skip:])
 
@@ -137,62 +152,79 @@ def compare(img,frame,objs,names,a):
     e,sec=objs[names[a]]
     b=sec.data()
     t=read(img,a,frame['end']-a)
-    assert len(t)==len(b)
+    if not (len(t)==len(b)):
+        raise AssertionError()
     rows=[]
     mask=set()
     for (o,k,add,q),d in zip(fields(e,sec),LAYOUT[a],strict=True):
         name=ref_name(e,q)
-        assert b[o:o+4]==bytes(4) and dest(t,a,o)==d
-        assert add==(20 if d==0x64f01d8 else -4)
+        if not (b[o:o+4]==bytes(4) and dest(t,a,o)==d):
+            raise AssertionError()
+        if not (add==(20 if d==0x64f01d8 else -4)):
+            raise AssertionError()
         row=dict(offset=o,kind=k,addend=add,destination=d,symbol=name)
         if k==9:
-            assert img.relative[d]==SLOTS[d]
+            if not (img.relative[d]==SLOTS[d]):
+                raise AssertionError()
             row['relative']=SLOTS[d]
         elif k==4:
-            assert b[o-1] in (0xe8,0xe9)
+            if not (b[o-1] in (0xe8,0xe9)):
+                raise AssertionError()
             if d in names:
-                assert name.removeprefix('unlikely.')==names[d]
+                if not (name.removeprefix('unlikely.')==names[d]):
+                    raise AssertionError()
         else:
-            assert k==2
+            if not (k==2):
+                raise AssertionError()
             if d in LITERALS:
                 raw=data(e,q)
-                assert raw and raw==read(img,d,len(raw))
+                if not (raw and raw==read(img,d,len(raw))):
+                    raise AssertionError()
                 row['literal']=raw.hex()
             elif d==0x91a3c8:
                 row['branches']=jump_table(img,e,sec,q,d)
             elif d in (0x64f01c0,0x64f01d8):
-                assert 'build_mode9ARGUMENTS' in name and d-add-4==0x64f01c0
+                if not ('build_mode9ARGUMENTS' in name and d-add-4==0x64f01c0):
+                    raise AssertionError()
             elif d in (0x57b97a0,0x4fcd700,0x582a220):
-                assert 'Display' in name
+                if not ('Display' in name):
+                    raise AssertionError()
             elif d in (0x64a41c8,0x64a4220):
                 src=struct.unpack('<II',data(e,q)[16:24])
                 tgt=struct.unpack('<II',read(img,d+16,8))
                 path=read(img,img.relative[d],int.from_bytes(read(img,d+8,8),'little'))
                 if d==0x64a41c8:
-                    assert path.endswith(b'/serde_json/src/read.rs') and src==(597,9) and tgt==(570,9)
+                    if not (path.endswith(b'/serde_json/src/read.rs') and src==(597,9) and tgt==(570,9)):
+                        raise AssertionError()
                 else:
-                    assert path.endswith(b'/serde_json/src/de.rs') and src==tgt==(1750,17)
+                    if not (path.endswith(b'/serde_json/src/de.rs') and src==tgt==(1750,17)):
+                        raise AssertionError()
                 row.update(source_coordinates=src,target_coordinates=tgt,location_equal=src==tgt)
             else:
-                assert d in (0x63fe250,0x63fe278,0x64a4238)
+                if not (d in (0x63fe250,0x63fe278,0x64a4238)):
+                    raise AssertionError()
         rows.append(row)
         mask.update(range(o,o+4))
-    assert len(mask)==len(rows)*4
+    if not (len(mask)==len(rows)*4):
+        raise AssertionError()
     def accept(raw):
         return len(raw)==len(b) and all(i in mask or v==raw[i] for i,v in enumerate(b)) and all(
             dest(raw,a,r['offset'])==r['destination'] for r in rows)
-    assert accept(t) and not accept(t[:-1]) and not accept(t+b'\0')
+    if not (accept(t) and not accept(t[:-1]) and not accept(t+b'\0')):
+        raise AssertionError()
     for i in range(len(t)):
         wrong=bytearray(t)
         wrong[i]^=1
-        assert not accept(wrong)
+        if not (not accept(wrong)):
+            raise AssertionError()
     return dict(start=a,end=frame['end'],symbol=names[a],source=b.hex(),target=t.hex(),fields=rows,
                 raw=sum(x==y for x,y in zip(b,t)),fixed=len(b)-len(mask),frame=unwind(img,e,sec,frame))
 
 
 def run(root):
     img=Image(TARGET.read_bytes())
-    assert sha(img.data)==SHA
+    if not (sha(img.data)==SHA):
+        raise AssertionError()
     print('Linux x86-64 node #115',SHA)
     ends=dict(load_fdes(img.data))
     frames={r['start']:dict(r,end=ends[r['start']]) for r in eh_frame_records(img.data)[1] if r['start'] in LAYOUT}
@@ -215,60 +247,72 @@ def run(root):
     probes=[]
     for a,(pc,_,_,shim) in zip((0x50dad90,0x50dc740,0x50db0f0,CACHE,LOCK),main_edges,strict=True):
         key=ref_name(main[0],shim)
-        assert 'read_from_file' in key and 'reify.shim' in key
+        if not ('read_from_file' in key and 'reify.shim' in key):
+            raise AssertionError()
         unit,func=family[key]
         n,=[ref_name(unit,q) for _,kind,_,q in fields(unit,func) if kind==4]
-        assert 'read_from_file17h' in n
+        if not ('read_from_file17h' in n):
+            raise AssertionError()
         e,s=family[n]
         probes.append(dict(main_offset=pc,shim=key,symbol=n,start=a,length=s.data_size))
         if a in (CACHE,LOCK):
             other_names[a]=n
         else:
-            assert ends[a]-a!=s.data_size
+            if not (ends[a]-a!=s.data_size):
+                raise AssertionError()
             print('extent',hex(a),s.data_size,ends[a]-a)
             alternatives[a]=dict(start=a,end=ends[a],symbol=n,source=s.data().hex(),
                                  target=read(img,a,ends[a]-a).hex())
         for o,k,add,q in fields(e,s):
             fn=ref_name(e,q).removeprefix('unlikely.')
             if a in (LOCK,CACHE) and 'closure' in fn:
-                assert other_names[dest(read(img,a,s.data_size),a,o)]==fn
+                if not (other_names[dest(read(img,a,s.data_size),a,o)]==fn):
+                    raise AssertionError()
             if a==LOCK and 'from_trait' in fn:
                 other_names[JSON]=fn
-    assert len(alternatives)==3
+    if not (len(alternatives)==3):
+        raise AssertionError()
     vector=objects(root/'vector')
     vn=select(vector)
     main,=[obj for name,obj in vector.items() if 'tracker_harness4main17h' in name]
     shim=ref_name(main[0],list(fields(*main))[1][3])
-    assert 'reify.shim' in shim
+    if not ('reify.shim' in shim):
+        raise AssertionError()
     for a,d,role in [(shim,VECTOR,'read_from_file17h'),(VECTOR,VJ,'from_trait'),(VJ,VS,'deserialize_seq'),
                      (VS,0x58ce580,'9visit_seq'),(VECTOR,0x4b64f60,'any_inner')]:
         e,s=vector[shim if a==shim else vn[a]]
         vn[d],=[ref_name(e,q) for _,kind,_,q in fields(e,s) if kind==4 and role in ref_name(e,q)]
-    assert read(img,0x50dca07,2)==b'\x31\xd2' and read(img,0x58ce619,4)==bytes.fromhex('4983c514')
+    if not (read(img,0x50dca07,2)==b'\x31\xd2' and read(img,0x58ce619,4)==bytes.fromhex('4983c514')):
+        raise AssertionError()
     probes.append(dict(main_offset=20,shim=shim,symbol=vn[VECTOR],start=VECTOR,length=859))
     for a in [0x58ce580,0x4b64f60]:
         b=vector[vn[a]][1].data()
-        assert len(b)!=ends[a]-a
+        if not (len(b)!=ends[a]-a):
+            raise AssertionError()
         print('extent',hex(a),len(b),ends[a]-a)
         alternatives[a]=dict(start=a,end=ends[a],symbol=vn[a],source=b.hex(),target=read(img,a,ends[a]-a).hex())
     for a in (A,B,C,D):
-        assert compare(img,frames[a],vector,vn,a)['source']==objs[names[a]][1].data().hex()
+        if not (compare(img,frames[a],vector,vn,a)['source']==objs[names[a]][1].data().hex()):
+            raise AssertionError()
     for a in LAYOUT:
         if a==CACHE:
             for closure in (A,B,C,D):
                 r=compare(img,frames[closure],family,other_names,closure)
-                assert r['source']==out[closure]['source']
+                if not (r['source']==out[closure]['source']):
+                    raise AssertionError()
         row=(compare(img,frames[a],vector,vn,a) if a in (VECTOR,VJ,VS) else
              compare(img,frames[a],family,other_names,a) if a in (CACHE,LOCK,JSON)
              else compare(img,frames[a],objs,names,a))
         print(hex(a),ends[a]-a,'raw',row['raw'],'fixed',row['fixed'],'fields',len(row['fields']))
         out[a]=row
     rejected=out.pop(VS)
-    assert sum(f.get('location_equal') is False for f in rejected['fields'])==1
+    if not (sum(f.get('location_equal') is False for f in rejected['fields'])==1):
+        raise AssertionError()
     print('reject',hex(VS),'read.rs 597 vs 570')
     print('sum',len(out),sum(ends[a]-a for a in out),sum(r['raw'] for r in out.values()),
           sum(r['fixed'] for r in out.values()),sum(len(r['fields']) for r in out.values()))
-    assert out[A]['source']==out[B]['source'] and out[A]['fields'][2]['literal']!=out[B]['fields'][2]['literal']
+    if not (out[A]['source']==out[B]['source'] and out[A]['fields'][2]['literal']!=out[B]['fields'][2]['literal']):
+        raise AssertionError()
     controls={}
     for stage in ('default','wrong'):
         other=objects(root/stage)
@@ -276,19 +320,23 @@ def run(root):
         for a in (T,R,J,K):
             x=other[sel[a]][1].data()
             same=x==objs[names[a]][1].data()
-            assert same==((stage,a) not in [('default',J),('wrong',K)])
+            if not (same==((stage,a) not in [('default',J),('wrong',K)])):
+                raise AssertionError()
             if stage=='default' and a==J:
                 mask={i for o,_,_,_ in fields(*other[sel[a]]) for i in range(o,o+4)}
-                assert sum(v!=w and i not in mask for i,(v,w) in enumerate(zip(x,read(img,J,277),strict=True)))==52
+                if not (sum(v!=w and i not in mask for i,(v,w) in enumerate(zip(x,read(img,J,277),strict=True)))==52):
+                    raise AssertionError()
             if not same:
                 print(stage,hex(a),len(x),'changed')
                 controls[stage]=dict(start=a,symbol=sel[a],body=x.hex())
-    assert [i for i,(x,y) in enumerate(zip(bytes.fromhex(out[JSON]['source']),bytes.fromhex(out[J]['source']))) if x!=y]==[80,227]
+    if not ([i for i,(x,y) in enumerate(zip(bytes.fromhex(out[JSON]['source']),bytes.fromhex(out[J]['source']))) if x!=y]==[80,227]):
+        raise AssertionError()
     gaps=list(alternatives.values())
     for a in (S,Q,M,V):
         e,s=objs[names[a]]
         t=read(img,a,ends[a]-a)
-        assert s.data_size!=len(t)
+        if not (s.data_size!=len(t)):
+            raise AssertionError()
         print('extent',hex(a),s.data_size,len(t))
         gaps.append(dict(start=a,end=ends[a],symbol=names[a],source=s.data().hex(),target=t.hex(),
                          fields=[[o,k,add,ref_name(e,q)] for o,k,add,q in fields(e,s)]))
@@ -299,17 +347,22 @@ def inventory(img,ends):
     previous=json.loads((BASE/'counts.json').read_bytes())
     def table(name):
         raw=gzip.decompress((BASE/(name+'.tsv.gzip')).read_bytes())
-        assert sha(raw)==previous[name]['sha256']
+        if not (sha(raw)==previous[name]['sha256']):
+            raise AssertionError()
         return list(csv.DictReader(raw.decode().splitlines(),delimiter='\t'))
     members={int(r['start'],16):r for r in table('members')}
     frontier={int(r['start'],16):r for r in table('frontier')}
-    assert len(members)==9899 and len(frontier)==1802
-    assert {a for a in (M,S) if a in frontier and a not in members}=={M,S}
+    if not (len(members)==9899 and len(frontier)==1802):
+        raise AssertionError()
+    if not ({a for a in (M,S) if a in frontier and a not in members}=={M,S}):
+        raise AssertionError()
     edges=[]
     def call(src,ip,d):
-        assert src<=ip and ip+5<=ends[src]
+        if not (src<=ip and ip+5<=ends[src]):
+            raise AssertionError()
         b=read(img,ip,5)
-        assert b[0]==0xe8 and dest(b,ip,1)==d
+        if not (b[0]==0xe8 and dest(b,ip,1)==d):
+            raise AssertionError()
         edges.append([src,ip,d,b.hex()])
     for src,ip,d in [(0x5a71e20,0x5a71e47,T),(0x5a71ee0,0x5a72115,0x57d1dc0),
                      (0x57d1dc0,0x57d1e58,W),(0x57d1dc0,0x57d1f31,R),
@@ -321,27 +374,36 @@ def inventory(img,ends):
     for ip,d,key in [(0x5a72aa2,0x93b1f8,b'dry_run'),(0x5a72b08,0x93b1ff,b'latency_ema_jail_threshold'),
                      (0x5a72c68,0x93b1f8,b'dry_run'),(0x5a72c8f,0x93b1ff,b'latency_ema_jail_threshold')]:
         b=read(img,ip,7)
-        assert b[:3]==bytes.fromhex('488d35') and dest(b,ip,3)==d and read(img,d,len(key))==key
+        if not (b[:3]==bytes.fromhex('488d35') and dest(b,ip,3)==d and read(img,d,len(key))==key):
+            raise AssertionError()
     for ip,p,text in [(0x5a720a2,0x64b89c0,b'heartbeat_jailing_config'),
                       (0x5a720fe,0x64b8d08,b'node/src/consensus/heartbeat_tracker.rs'),
                       (0x57d1fe1,0x64b0c00,b'base/src/file_mod_time_tracker.rs'),
                       (0x4aefc67,0x649a3c0,b'rmp-serde/src/decode.rs')]:
-        assert dest(read(img,ip,7),ip,3)==p
+        if not (dest(read(img,ip,7),ip,3)==p):
+            raise AssertionError()
         n=int.from_bytes(read(img,p+8,8),'little')
-        assert read(img,img.relative[p],n).endswith(text)
-    assert read(img,0x64b8d08+16,8)==struct.pack('<II',59,39)
-    assert [img.relative[i] for i in (0x63fe268,0x63fe270)]==[0x1568980,0x155fd80]
-    assert read(img,0x63fe278+16,8)==struct.pack('<II',219,20)
-    assert read(img,0x64f01d8,4)==struct.pack('<I',3)
+        if not (read(img,img.relative[p],n).endswith(text)):
+            raise AssertionError()
+    if not (read(img,0x64b8d08+16,8)==struct.pack('<II',59,39)):
+        raise AssertionError()
+    if not ([img.relative[i] for i in (0x63fe268,0x63fe270)]==[0x1568980,0x155fd80]):
+        raise AssertionError()
+    if not (read(img,0x63fe278+16,8)==struct.pack('<II',219,20)):
+        raise AssertionError()
+    if not (read(img,0x64f01d8,4)==struct.pack('<I',3)):
+        raise AssertionError()
     shared={a:set() for a in (A,B,C,D)}
     for row in table('external'):
         d=int(row['destination'],16)
         if d in shared:
             src=int(row['caller'],16)
-            assert members[src]['component']=='foundation'
+            if not (members[src]['component']=='foundation'):
+                raise AssertionError()
             call(src,int(row['site'],16),d)
             shared[d].add(src)
-    assert all(v=={0x50db930,0x50dbcb0,0x50dc030,0x50dc3d0,R} for v in shared.values())
+    if not (all(v=={0x50db930,0x50dbcb0,0x50dc030,0x50dc3d0,R} for v in shared.values())):
+        raise AssertionError()
     # Count transport-internal calls and callers absent from the prior eight sets too.
     starts=sorted(ends)
     md=Cs(CS_ARCH_X86,CS_MODE_64)
@@ -355,38 +417,50 @@ def inventory(img,ends):
             ip=va+i
             src=starts[bisect.bisect_right(starts,ip)-1]
             ins=list(md.disasm(read(img,src,ends[src]-src),src))
-            assert any(u.address==ip and u.mnemonic=='call' for u in ins)
-            assert d not in direct.setdefault(src,{})
+            if not (any(u.address==ip and u.mnemonic=='call' for u in ins)):
+                raise AssertionError()
+            if not (d not in direct.setdefault(src,{})):
+                raise AssertionError()
             direct[src][d]=ip
             if src not in shared[d]:
                 call(src,ip,d)
         i+=1
-    assert set(direct)==shared[A]|{0x50dad90,0x50db0f0,CACHE,0x50dc740,LOCK,0x50dd140}
-    assert all(s.keys()==shared.keys() for s in direct.values())
+    if not (set(direct)==shared[A]|{0x50dad90,0x50db0f0,CACHE,0x50dc740,LOCK,0x50dd140}):
+        raise AssertionError()
+    if not (all(s.keys()==shared.keys() for s in direct.values())):
+        raise AssertionError()
     for src in sorted(direct):
         ins=list(md.disasm(read(img,src,ends[src]-src),src))
-        assert any(u.mnemonic=='call' and u.op_str=='0x159fca0' for u in ins)
-        assert any(u.bytes[:3]==bytes.fromhex('488d15') and dest(u.bytes,u.address,3)==0x91c30a for u in ins)
+        if not (any(u.mnemonic=='call' and u.op_str=='0x159fca0' for u in ins)):
+            raise AssertionError()
+        if not (any(u.bytes[:3]==bytes.fromhex('488d15') and dest(u.bytes,u.address,3)==0x91c30a for u in ins)):
+            raise AssertionError()
     updates=[]
     for a in (A,B,C,D,0x50dd140):
-        assert members[a]['component']=='transport'
+        if not (members[a]['component']=='transport'):
+            raise AssertionError()
         updates.append([a,ends[a],'transport','foundation',members[a]['comparison']])
-    assert members[Q]['component']=='node-runtime'
+    if not (members[Q]['component']=='node-runtime'):
+        raise AssertionError()
     updates.extend([[S,ends[S],'frontier','node-runtime','extent'],[M,ends[M],'frontier','vendored-crates','extent']])
     for a in sorted(set(direct)-members.keys()):
-        assert a not in members
+        if not (a not in members):
+            raise AssertionError()
         updates.append([a,ends[a],'frontier' if a in frontier else 'outside','foundation',
                         'reloc' if a in (LOCK,CACHE,VECTOR) else 'extent'])
     print('shared readers',len(direct),'closures',len(shared),'unique bytes',sum(ends[a]-a for a in shared))
     from collections import Counter
     for a,end,old,new,state in updates:
-        assert end==ends[a]
+        if not (end==ends[a]):
+            raise AssertionError()
         if new=='vendored-crates':
             continue
         members[a]=dict(component=new,comparison=state,end=hex(end))
-    assert len(members)==9905
+    if not (len(members)==9905):
+        raise AssertionError()
     unique=sorted(members)
-    assert all(int(members[a]['end'],16)==ends[a]<=b for a,b in zip(unique,unique[1:]))
+    if not (all(int(members[a]['end'],16)==ends[a]<=b for a,b in zip(unique,unique[1:]))):
+        raise AssertionError()
     counts={c:Counter(r['comparison'] for r in members.values() if r['component']==c)
             for c in sorted({r['component'] for r in members.values()})}
     for c,stats in counts.items():
@@ -395,10 +469,12 @@ def inventory(img,ends):
 
 
 if __name__=='__main__':
-    assert __debug__
+    if not (__debug__):
+        raise AssertionError()
     result=json.dumps(run(Path(sys.argv[1])),indent=2,sort_keys=True)+'\n'
     path=HERE/'records.json'
     if sys.argv[2:]==['--write']:
         path.write_text(result)
     else:
-        assert path.read_text()==result
+        if not (path.read_text()==result):
+            raise AssertionError()
