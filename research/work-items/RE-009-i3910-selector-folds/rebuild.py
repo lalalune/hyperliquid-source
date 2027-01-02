@@ -131,7 +131,7 @@ def build(stride, loop):
         env = dict(os.environ, CARGO_TARGET_DIR=str(tmp / "target"), RUSTFLAGS=flags.strip())
         subprocess.run(cmd, check=True, cwd=tmp, env=env)
         callers, found = {}, {}
-        for obj in (tmp / "target/release/deps").glob(glob):
+        for obj in sorted((tmp / "target/release/deps").glob(glob)):
             edges, items = extract(obj, stride)
             callers.update(edges)
             found.update(items)
