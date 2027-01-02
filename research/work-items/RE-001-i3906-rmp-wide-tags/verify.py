@@ -29,6 +29,8 @@ decoder.detail = True
 
 
 def check(ok, detail):
+    if not isinstance(detail, str) or not detail:
+        raise ValueError("check detail required")
     if not ok:
         raise ValueError(detail)
 
