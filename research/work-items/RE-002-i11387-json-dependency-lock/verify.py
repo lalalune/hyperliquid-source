@@ -77,7 +77,9 @@ def verify_lock(root, lock):
 
 
 def total(run, prefix, field):
-    return sum(row[field] for name, row in run["groups"].items() if name.startswith(prefix))
+    rows = [row[field] for name, row in run["groups"].items() if name.startswith(prefix)]
+    require(all(type(v) is int and v >= 0 for v in rows), f"{prefix} {field} count")
+    return sum(rows)
 
 
 def verify(doc, root=ROOT):
