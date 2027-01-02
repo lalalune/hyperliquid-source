@@ -171,10 +171,14 @@ def main():
     a, b = mod.Ref("A"), mod.Ref("B")
     dest = mod.Dest()
     new = mod.apply(dest, ("a0", a), ("b0", b), mod.Singleton(), events.append)
-    assert a.owners == 2 and b.owners == 2, (a.owners, b.owners)
-    assert dest.view is new.sub and dest.owner is new
-    assert new.singleton_link == "record_a+0x10"
-    assert ("return_no_release",) in events
+    if not (a.owners == 2 and b.owners == 2):
+        raise AssertionError((a.owners, b.owners))
+    if not (dest.view is new.sub and dest.owner is new):
+        raise AssertionError()
+    if not (new.singleton_link == "record_a+0x10"):
+        raise AssertionError()
+    if not (("return_no_release",) in events):
+        raise AssertionError()
     spec2 = importlib.util.spec_from_file_location(
         "test_rebuild_replace_56120_115",
         ROOT / "tests/test_rebuild_replace_56120_115.py")
