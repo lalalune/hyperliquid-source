@@ -97,10 +97,10 @@ def build():
     h = OUT / "harness"; shutil.rmtree(h, ignore_errors=True); shutil.copytree(HERE / "harness", h); (h / "src").mkdir(exist_ok=True)
     subprocess.run([sys.executable, "gen.py", "spec.py"], cwd=h, check=True)
     env = dict(os.environ, RUSTFLAGS="-C save-temps", CARGO_TARGET_DIR=str(OUT / "target"))
-    for p in (OUT / "target/release/deps").glob("dg-*"): p.unlink()
+    for p in sorted((OUT / "target/release/deps").glob("dg-*")): p.unlink()
     subprocess.run(["cargo", "+1.95.0", "build", "--release", "--locked"], cwd=h, env=env, check=True)
     shutil.rmtree(OUT / "objects", ignore_errors=True); (OUT / "objects").mkdir()
-    for p in (OUT / "target/release/deps").glob("dg-*.dg.*-cgu.*.rcgu.o"): shutil.move(str(p), OUT / "objects" / p.name.split(".", 2)[2])
+    for p in sorted((OUT / "target/release/deps").glob("dg-*.dg.*-cgu.*.rcgu.o")): shutil.move(str(p), OUT / "objects" / p.name.split(".", 2)[2])
 
 def compiled():
     out = {}; obs = [objfile.Obj(p.read_bytes(), p.name) for p in sorted((OUT / "objects").iterdir())]
