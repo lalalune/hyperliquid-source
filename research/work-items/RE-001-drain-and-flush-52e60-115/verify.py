@@ -183,11 +183,14 @@ def main():
                     "str_b": ("b2", None), "f50": 4, "f58": 5, "f60": 6}}
     ops, state = model.flush([["e1"]], [], recs, {2: model.HEAD}, 10,
                              "r1", 2, 5)
-    assert state["head"] is None and state["count"] == 0
-    assert state["tail_counter"] == 4
-    assert [op for op in ops if op[0] == "emit"] == [
+    if not (state["head"] is None and state["count"] == 0):
+        raise AssertionError()
+    if not (state["tail_counter"] == 4):
+        raise AssertionError()
+    if not ([op for op in ops if op[0] == "emit"] == [
         ("emit", 0x5E4B7C0, 3, "a1", "b1", 1, 2),
-        ("emit", 0x5E4B7C0, 6, "a2", "b2", 4, 5)]
+        ("emit", 0x5E4B7C0, 6, "a2", "b2", 4, 5)]):
+        raise AssertionError()
     spec = importlib.util.spec_from_file_location(
         "drain_and_flush_tests",
         ROOT / "tests/test_drain_and_flush_52e60_115.py")
