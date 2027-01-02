@@ -26,14 +26,17 @@ for who,head,amount,initial,ratio in product([6,8,7],range(4),[0,1,999999,2**53+
     bridge.initial=initial
     with patch.object(move,'install_stubs',bridge.install),patch.object(move,'value_of',lambda c,k: initial):
         got,_,_=move.run_case(vm,layout,c)
-    assert got['regs_ok'] and not got['panic'], got['calls']
+    if not (got['regs_ok'] and not got['panic']):
+        raise AssertionError(got['calls'])
     start,n=(vm.load(move.VAULT_AT+j,8) for j in (96,104))
-    assert n==1+(who!=7) and start<4
+    if not (n==1+(who!=7) and start<4):
+        raise AssertionError()
     records=[]
     for j in range(n):
         at=move.RING_AT+72*((start+j)%4)
         records.append(read(vm,at,20)+read(vm,at+24,48))
-    assert [r[:20] for r in records]==sorted({source,leader})
+    if not ([r[:20] for r in records]==sorted({source,leader})):
+        raise AssertionError()
     line=(got['regions']['out'][:36]+b''.join(records)).hex()
     inputs.append(' '.join(map(str,[who,amount,initial,*aux,*value]))+'\n')
     expected.append(line)
