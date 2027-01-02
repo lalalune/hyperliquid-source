@@ -99,6 +99,7 @@ def compose(index, w8, w16, w48, w64):
 
 def spec(w8, w16, w48, w64, mut=frozenset()):
     """Action ('S' or 'Q') and the stored count."""
+    require(all(0 <= w <= MAX for w in (w8, w16, w48, w64)), "word range")
     count = (w64 + 1) & MAX if "wrapping" in mut else min(w64 + 1, MAX)
     reached = w48 > w8 if "strict" in mut else w48 >= w8
     q = b2f(w16) / 60.0
