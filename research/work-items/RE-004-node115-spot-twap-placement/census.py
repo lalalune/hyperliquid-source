@@ -207,7 +207,7 @@ def analyze(directory):
     frames = {f["start"]: f for f in prior.eh_frame_records(image.blob, image.sections)[1]
               if f["start"] in (ref.TRIGGER, ref.RUNNING)}
     objects = [ELFFile(io.BytesIO(p.read_bytes())) for p in
-               directory.glob("view_probe*twap_views*rcgu.o.rcgu.o")]
+               sorted(directory.glob("view_probe*twap_views*rcgu.o.rcgu.o"))]
     records, bodies, inputs = [], bytearray(), {}
     for name, va in [("trigger", ref.TRIGGER), ("running", ref.RUNNING)]:
         row, raw, placed = resolve(image, objects, frames[va], name, old[name], len(bodies))
