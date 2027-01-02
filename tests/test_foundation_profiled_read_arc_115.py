@@ -21,7 +21,7 @@ class Packet(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.node = v.BASE.Elf(v.NODE)
-        cls.envelope = json.loads((HERE / "records.json").read_text())
+        cls.envelope = json.loads((HERE / "records.json").read_text(encoding='utf-8'))
         cls.record = cls.envelope["record"]
         cls.candidate = (HERE / "candidate.bin").read_bytes()
         cls.target = cls.node.read(v.START, v.END - v.START)
@@ -30,7 +30,7 @@ class Packet(unittest.TestCase):
 
     def test_manifest(self):
         listed = set()
-        for line in (HERE / "MANIFEST.sha256").read_text().splitlines():
+        for line in (HERE / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines():
             digest, path = line.split("  ", 1)
             listed.add(path)
             self.assertEqual(hashlib.sha256((HERE / path).read_bytes()).hexdigest(), digest, path)
