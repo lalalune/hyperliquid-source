@@ -30,7 +30,7 @@ def make_temp_copy():
     tmp = tempfile.mkdtemp(prefix="hl278-")
     packet_dst = os.path.join(tmp, "research", "work-items", SLUG)
     os.makedirs(packet_dst)
-    for name in os.listdir(PACKET):
+    for name in sorted(os.listdir(PACKET)):
         shutil.copy2(os.path.join(PACKET, name), os.path.join(packet_dst, name))
     tools_dst = os.path.join(tmp, "tools")
     os.makedirs(tools_dst)
