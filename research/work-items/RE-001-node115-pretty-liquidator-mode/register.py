@@ -18,9 +18,11 @@ if sys.argv[1:] == ["--register"]:
     register(ROOT / HERE)
     index = json.loads(INDEX.read_text())
     rows = [w for w in index["windows"] if w["id"].startswith(WINDOW_PREFIX)]
-    assert len(rows) == 1
+    if not (len(rows) == 1):
+        raise AssertionError()
     for dep, path in SHARDS.items():
-        assert str(path) in index["shards"]
+        if not (str(path) in index["shards"]):
+            raise AssertionError()
         shard = json.loads(path.read_text())
         shard["windows"].extend(w for w in rows if w.get("dependency") == dep)
         write(path, shard)
@@ -30,9 +32,11 @@ if sys.argv[1:] == ["--register"]:
 doc = (HERE / "census.json").read_bytes()
 delta = build_delta(json.loads(doc)["records"], sha((HERE / "bodies.bin").read_bytes()), sha(doc))
 index = json.loads(INDEX.read_text())
-assert delta["evidence_sha256"].items() <= index["evidence_sha256"].items()
+if not (delta["evidence_sha256"].items() <= index["evidence_sha256"].items()):
+    raise AssertionError()
 for dep, path in SHARDS.items():
     expected = [{k: v for k, v in w.items() if v is not None} for w in delta["windows"] if w["dependency"] == dep]
     actual = [w for w in json.loads(path.read_text())["windows"] if w["id"].startswith(WINDOW_PREFIX)]
-    assert expected == actual
+    if not (expected == actual):
+        raise AssertionError()
     print(path, len(actual), sum(w["end"] - w["start"] for w in actual))
