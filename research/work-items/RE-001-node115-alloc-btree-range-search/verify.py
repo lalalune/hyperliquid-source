@@ -98,6 +98,8 @@ def compare(img, start, body, rel):
 def node_targets(img, start, rel):
     out = []
     for r in rel:
+        if not isinstance(r['offset'], int) or isinstance(r['offset'], bool) or r['offset'] < 0:
+            raise ValueError("relocation offset must be a non-negative integer")
         o = img.offset(start + r['offset'])
         disp = int.from_bytes(bytes(img.blob[o:o + 4]), 'little', signed=True)
         out.append(start + r['offset'] + 4 + disp)
