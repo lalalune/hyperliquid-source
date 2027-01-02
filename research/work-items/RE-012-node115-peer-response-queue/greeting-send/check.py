@@ -95,7 +95,7 @@ def build(mode):
         print(mode,65536,4*65536,sha256(data).hexdigest())
         if mode == "debug":
             return
-        obj, = (out/"deps").glob("node115_peer_queue-*.o")
+        obj, = sorted((out/"deps").glob("node115_peer_queue-*.o"))
         symbol, = [l.split() for l in subprocess.check_output(
             ["nm","-S",obj],text=True).splitlines() if "greeting6append17" in l and " T " in l]
         section = ".text."+symbol[-1]
