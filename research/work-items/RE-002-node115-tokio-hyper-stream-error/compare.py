@@ -81,10 +81,10 @@ def collect(args):
     release = root/"target/release"
     program = release/"hl_h2_stream_probe"
     exe = vt.Image(program)
-    bins = [p for p in (release/"deps").glob(program.name+"-????????????????")
+    bins = [p for p in sorted((release/"deps").glob(program.name+"-????????????????"))
             if vt.digest(p.read_bytes()) == exe.sha]
     binary, = bins
-    paths = [p for p in (release/"deps").glob(binary.name+".*.rcgu.o") if b"11on_user_err17h" in p.read_bytes()]
+    paths = [p for p in sorted((release/"deps").glob(binary.name+".*.rcgu.o")) if b"11on_user_err17h" in p.read_bytes()]
     (obj, code), = vt.objects(paths, lambda n: "stream" if "SendStreamExt$GT$11on_user_err17h" in n else None)
     assert "h2..share..SendStream" in obj["symbol"] and "hyper..proto..h2" in obj["symbol"]
     loc, = [a for a, symbols in exe.names.items() if obj["symbol"] in symbols]
