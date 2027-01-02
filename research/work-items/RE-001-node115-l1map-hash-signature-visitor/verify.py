@@ -258,6 +258,8 @@ def tls_fields(body, src, rel):
         if r['kind'] == 22:
             r['relaxation'] = 'gottpoff-ie-le'
         elif r['kind'] == 19:
+            if o < 0 or o + 8 > len(body):
+                raise ValueError(f"TLSGD field at {o} outside {len(body)}-byte body")
             r['relaxation'] = 'tlsgd-gd-ie' if body[o + 5:o + 8] == b'\x48\x03\x05' else 'tlsgd-gd-le'
         elif r['kind'] == 23:
             r['tls_offset'] = struct.unpack_from('<i', body, o)[0] - r['addend']
