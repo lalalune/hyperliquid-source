@@ -13,7 +13,7 @@ sys.path.insert(0, "research/work-items/RE-004-node115-spot-sweep")
 import census as sweep
 from census import check, find, prior, ref, sha, signal, stores, views
 
-objects = [ELFFile(io.BytesIO(p.read_bytes())) for p in Path(sys.argv[1]).glob("view_probe*twap_views*rcgu.o.rcgu.o")]
+objects = [ELFFile(io.BytesIO(p.read_bytes())) for p in sorted(Path(sys.argv[1]).glob("view_probe*twap_views*rcgu.o.rcgu.o"))]
 image = ref.x.load_image(expected=views.DIGEST)
 frames = {f["start"]: f for f in prior.eh_frame_records(image.blob, image.sections)[1]}
 decoder = cs.Cs(cs.CS_ARCH_X86, cs.CS_MODE_64)
@@ -490,7 +490,7 @@ def recursive_frame(obj, name, va):
 def recursive_copies():
     # The default build folds the vector destructor differently in each CGU.
     build = [ELFFile(io.BytesIO(p.read_bytes())) for p in
-             Path(sys.argv[2]).glob("view_probe*twap_views*rcgu.o.rcgu.o")]
+             sorted(Path(sys.argv[2]).glob("view_probe*twap_views*rcgu.o.rcgu.o"))]
     caller, event, raw = find(build, "twap_views..Event$GT$")
     check(len(raw) == 726, "alternate event")
     local, = [s.name for s in caller.get_section_by_name(".symtab").iter_symbols()
@@ -534,7 +534,7 @@ recursive_copies()
 
 def removal_drops():
     other = [ELFFile(io.BytesIO(p.read_bytes())) for p in
-             Path(sys.argv[3]).glob("view_probe*twap_views*rcgu.o.rcgu.o")]
+             sorted(Path(sys.argv[3]).glob("view_probe*twap_views*rcgu.o.rcgu.o"))]
     original = (sweep.BASE / "bodies.bin").read_bytes()
 
     def caller(build, pattern, va, body):
