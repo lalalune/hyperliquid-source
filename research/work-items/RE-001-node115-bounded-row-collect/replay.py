@@ -31,7 +31,8 @@ def symbols(out, pattern, folder="obj"):
 
 def run(out):
     image = prior.NODE.read_bytes()
-    assert sha(image) == prior.SHA == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+    if not (sha(image) == prior.SHA == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"):
+        raise AssertionError()
     print("Linux AMD64 node #115", prior.SHA)
     elf = ELFFile(io.BytesIO(image))
     fdes = {f["start"]: f for f in fde_extents(image)[1]}
@@ -48,8 +49,9 @@ def run(out):
     subprocess.run(["bash", HERE / "build.sh", out], check=True)
     plt = elf.get_section_by_name(".rela.plt")
     slot = prior.target(prior.insns(read(RESUME, 6), RESUME)[0])
-    assert [elf.get_section(plt["sh_link"]).get_symbol(r["r_info_sym"]).name
-            for r in plt.iter_relocations() if r["r_offset"] == slot] == ["_Unwind_Resume"]
+    if not ([elf.get_section(plt["sh_link"]).get_symbol(r["r_info_sym"]).name
+            for r in plt.iter_relocations() if r["r_offset"] == slot] == ["_Unwind_Resume"]):
+        raise AssertionError()
     def candidate(folder):
         defs = {s.name: (o, s) for o, s in symbols(out, "rows.rows.*.rcgu.o", folder)}
         (obj, sym), = [pair for name, pair in defs.items()
@@ -60,28 +62,39 @@ def run(out):
     a = START
     fde = fdes[a]
     end, lsda = fde["end"], fde["lsda"]
-    assert fde["section"] == ".text" and lsda == 0x3fa70c and ledger[a] == end == a+402
+    if not (fde["section"] == ".text" and lsda == 0x3fa70c and ledger[a] == end == a+402):
+        raise AssertionError()
     callers = []
     for parent in PARENTS:
-        assert fdes[parent]["end"] == parent + 0x10f8
+        if not (fdes[parent]["end"] == parent + 0x10f8):
+            raise AssertionError()
         ops = {i.address: i for i in prior.insns(read(parent, 0x10f8), parent)}
         site = parent + 0x848
-        assert ops[site].mnemonic == "call" and prior.target(ops[site]) == a
-        assert ops[site+20].mnemonic == "cmp" and ops[site+20].op_str == "ebp, 0x1a2"
+        if not (ops[site].mnemonic == "call" and prior.target(ops[site]) == a):
+            raise AssertionError()
+        if not (ops[site+20].mnemonic == "cmp" and ops[site+20].op_str == "ebp, 0x1a2"):
+            raise AssertionError()
         callers.append(site)
-    assert fdes[DROP]["end"] == DROP + 842 and fdes[RESERVE]["end"] == RESERVE + 142
+    if not (fdes[DROP]["end"] == DROP + 842 and fdes[RESERVE]["end"] == RESERVE + 142):
+        raise AssertionError()
     drop_ops = {i.address: i for i in prior.insns(read(DROP, 842), DROP)}
     for pc, op in [(0x5630008, "eax, 0xef"), (0x563003b, "eax, 0x15f"), (0x5630047, "eax, 0x19")]:
-        assert drop_ops[pc].mnemonic == "cmp" and drop_ops[pc].op_str == op
-    assert drop_ops[0x5630042].op_str == "eax, 0xffffff10"
-    assert prior.target(drop_ops[0x563004a]) == 0x56301ba
-    assert drop_ops[0x56301bf].mnemonic == "ret"
+        if not (drop_ops[pc].mnemonic == "cmp" and drop_ops[pc].op_str == op):
+            raise AssertionError()
+    if not (drop_ops[0x5630042].op_str == "eax, 0xffffff10"):
+        raise AssertionError()
+    if not (prior.target(drop_ops[0x563004a]) == 0x56301ba):
+        raise AssertionError()
+    if not (drop_ops[0x56301bf].mnemonic == "ret"):
+        raise AssertionError()
     print(hex(a), "call sites", [hex(c) for c in callers], "drop", hex(DROP))
     sec = obj.get_section(sym["st_shndx"])
     raw = sec.data()
-    assert sym["st_value"] == 0 and sym["st_size"] == len(raw) == end-a
+    if not (sym["st_value"] == 0 and sym["st_size"] == len(raw) == end-a):
+        raise AssertionError()
     table = obj.get_section_by_name(".gcc_except_table." + sym.name).data()
-    assert len(table) == 28
+    if not (len(table) == 28):
+        raise AssertionError()
     rels = obj.get_section_by_name(".rela"+sec.name)
     syms = obj.get_section(rels["sh_link"])
     fields = []
@@ -89,19 +102,26 @@ def run(out):
     for r, dest in zip(rels.iter_relocations(), targets, strict=True):
         name = syms.get_symbol(r["r_info_sym"]).name
         kind = 9 if dest in GOT else 4
-        assert r["r_info_type"] == kind and r["r_addend"] == -4
+        if not (r["r_info_type"] == kind and r["r_addend"] == -4):
+            raise AssertionError()
         if dest == DROP:
-            assert "drop_in_place$LT$rows..Error" in name
-            assert defs[name][1]["st_size"] == 233
+            if not ("drop_in_place$LT$rows..Error" in name):
+                raise AssertionError()
+            if not (defs[name][1]["st_size"] == 233):
+                raise AssertionError()
         elif dest in GOT:
-            assert GOT[dest][0] in name
+            if not (GOT[dest][0] in name):
+                raise AssertionError()
         elif dest == RESERVE:
-            assert "do_reserve_and_handle" in name
+            if not ("do_reserve_and_handle" in name):
+                raise AssertionError()
         else:
-            assert name == "_Unwind_Resume"
+            if not (name == "_Unwind_Resume"):
+                raise AssertionError()
         field = dict(offset=r["r_offset"], width=4, kind=kind, addend=-4, symbol=name, destination=dest)
         if dest in GOT:
-            assert links[dest] == GOT[dest][1]
+            if not (links[dest] == GOT[dest][1]):
+                raise AssertionError()
             field["relative_addend"] = GOT[dest][1]
         fields.append(field)
     native = read(a, end-a)
@@ -121,27 +141,35 @@ def run(out):
         try:
             check(a, raw, fields, table, bad, tmp)
         except AssertionError as e:
-            assert str(e) == reason
+            if not (str(e) == reason):
+                raise AssertionError()
         else:
             raise AssertionError("accepted corruption")
     print("rejected", len(cases), "mutations")
-    assert fields[0]["symbol"] == fields[3]["symbol"]
+    if not (fields[0]["symbol"] == fields[3]["symbol"]):
+        raise AssertionError()
     print("stand-in error drop 233 vs 842, excluded")
     other, control, _ = candidate("control")
     bad = other.get_section(control["st_shndx"]).data()
-    assert len(bad) == len(raw) == control["st_size"]
+    if not (len(bad) == len(raw) == control["st_size"]):
+        raise AssertionError()
     diff = [i for i, (x, y) in enumerate(zip(raw, bad)) if x != y]
-    assert diff == [37, 201]
+    if not (diff == [37, 201]):
+        raise AssertionError()
     for pos in diff:
-        assert struct.unpack_from("<I", native, pos)[0] == 10001
-        assert struct.unpack_from("<I", bad, pos)[0] == 10000
+        if not (struct.unpack_from("<I", native, pos)[0] == 10001):
+            raise AssertionError()
+        if not (struct.unpack_from("<I", bad, pos)[0] == 10000):
+            raise AssertionError()
     for n in (9999, 10000, 10001, 2**64-1):
-        assert (n < 10001) == (n <= 10000)
+        if not ((n < 10001) == (n <= 10000)):
+            raise AssertionError()
         print(n, "target continues", n < 10001, "control continues", n < 10000)
     try:
         check(a, bad, fields, table, native, exception)
     except AssertionError as error:
-        assert str(error) == "instruction"
+        if not (str(error) == "instruction"):
+            raise AssertionError()
     else:
         raise AssertionError("accepted lower limit")
     print("lower limit rejected", [hex(i) for i in diff], sha(bad))
@@ -156,14 +184,16 @@ def run(out):
 
 def main():
     mode, out = sys.argv[1:]
-    assert mode in ("--record", "--register", "--check")
+    if not (mode in ("--record", "--register", "--check")):
+        raise AssertionError()
     raw, doc = run(Path(out))
     record = (json.dumps(doc, indent=2)+"\n").encode()
     if mode == "--record":
         BIN.write_bytes(raw)
         DOC.write_bytes(record)
         return
-    assert BIN.read_bytes() == raw and DOC.read_bytes() == record
+    if not (BIN.read_bytes() == raw and DOC.read_bytes() == record):
+        raise AssertionError()
     pins = {str(DOC): sha(record), str(BIN): sha(raw)}
     reg = load()
     windows = []
@@ -178,12 +208,14 @@ def main():
                  boundary_basis="Complete #115 FDE, two callers, tag and count controls and LSDA, equal-size compiler symbol",
                  relocations=dict(path=str(DOC), pointer=["records", i, "relocations"]))
         hits = [v for v in reg["windows"] if v["target"] == "node115" and v["start"] < end and a < v["end"]]
-        assert hits == [w] or (mode == "--register" and not hits)
+        if not (hits == [w] or (mode == "--register" and not hits)):
+            raise AssertionError()
         windows.append(w)
     if mode == "--register":
         upsert_windows(windows, shard="research/byte-windows/dep-rust-alloc-02.json", evidence=pins)
     else:
-        assert pins.items() <= reg["evidence_sha256"].items()
+        if not (pins.items() <= reg["evidence_sha256"].items()):
+            raise AssertionError()
 
 
 if __name__ == "__main__":
