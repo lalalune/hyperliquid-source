@@ -19,8 +19,10 @@ def compare(code, fields, target):
         return result | {'result':'extent-mismatch'}
     mask = set()
     for f in fields:
-        assert f['kind'] in (2,4,9) and f['addend'] == -4
-        assert 0 <= f['offset'] <= len(code)-4
+        if not (f['kind'] in (2,4,9) and f['addend'] == -4):
+            raise AssertionError()
+        if not (0 <= f['offset'] <= len(code)-4):
+            raise AssertionError()
         mask.update(range(f['offset'],f['offset']+4))
     differences = [i for i,(a,b) in enumerate(zip(code,target)) if a != b]
     outside = [i for i in differences if i not in mask]
@@ -35,16 +37,19 @@ def extract(directory):
         b = B(raw)
         b.packet_object_sha256=sha(raw)
         for symbol in b.functions:
-            assert symbol not in objects, symbol
+            if not (symbol not in objects):
+                raise AssertionError(symbol)
             objects[symbol] = b
     root, = [s for s in objects if s.startswith('_ZN12node115_base6l1_map18L1Map') and '6remove17h' in s]
     def get(symbol):
         b = objects[symbol]
         body, fields = b.functions[symbol]
         section, off = [(sec,off) for name,sec,off in b.symbols if name==symbol][0]
-        assert off == 0 and body == b.data[section]
+        if not (off == 0 and body == b.data[section]):
+            raise AssertionError()
         rels = [dict(offset=p,kind=k,addend=a,symbol=s) for p,k,a,(s,_,_) in b.operands(section)]
-        assert fields == [{k:r[k] for k in ('offset','kind','addend')} for r in rels]
+        if not (fields == [{k:r[k] for k in ('offset','kind','addend')} for r in rels]):
+            raise AssertionError()
         locations=[]
         if '10dying_next' in symbol:
             for p,k,a,(name,sec,value) in b.operands(section):
@@ -52,16 +57,20 @@ def extract(directory):
                 raw=b.data[sec][value:value+24]
                 n,line,col=struct.unpack_from('<QII',raw,8)
                 (off,kind,addend,(label,pathsec,pathoff)),=list(b.operands(sec))
-                assert (off,kind)==(value,1)
+                if not ((off,kind)==(value,1)):
+                    raise AssertionError()
                 pathoff += addend
-                assert 0 <= pathoff <= len(b.data[pathsec])-n
+                if not (0 <= pathoff <= len(b.data[pathsec])-n):
+                    raise AssertionError()
                 path=b.data[pathsec][pathoff:pathoff+n].decode()
-                assert path.startswith('/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/')
+                if not (path.startswith('/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/')):
+                    raise AssertionError()
                 locations.append(dict(offset=p,path=path.split('/library/',1)[1],line=line,column=col))
         return dict(symbol=symbol,code=body.hex(),relocations=rels,source_locations=locations,object_sha256=b.packet_object_sha256)
     parent = get(root)
     children = [r['symbol'].removeprefix('.text.') for r in parent['relocations'] if '10dying_next' in r['symbol']]
-    assert len(children) <= 1
+    if not (len(children) <= 1):
+        raise AssertionError()
     result={'parent':parent} | ({'iterator':get(children[0])} if children else {})
     for role,marker in [('tree','6remove17h'),('search','16binary_search_by'),('collect','9from_iter'),('wrap','9wrap_copy')]:
         matches=[r['symbol'].removeprefix('.text.') for r in parent['relocations'] if marker in r['symbol']]
