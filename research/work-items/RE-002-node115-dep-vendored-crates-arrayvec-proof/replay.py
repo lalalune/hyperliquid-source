@@ -248,7 +248,7 @@ with tempfile.TemporaryDirectory(dir='work') as directory:
     tmp = Path(directory)
     build(Path('src/hl-node/vendor/arrayvec-0.7.9'), tmp)
     cache = Path.home()/'.cargo/registry/cache'
-    archive = next(cache.glob('*/arrayvec-0.7.6.crate'))
+    archive = next(sorted(cache.glob('*/arrayvec-0.7.6.crate')))
     assert sha(archive.read_bytes()) == '7c02d123df017efcdfbd739ef81735b36c5ba83ec3c59c80a9d7ecc718f92e50'
     with tarfile.open(archive) as tar:
         tar.extractall(tmp, filter='data')
