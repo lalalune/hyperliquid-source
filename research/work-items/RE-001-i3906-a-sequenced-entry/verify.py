@@ -64,7 +64,7 @@ class Image:
     def read(self, va, size, name):
         s = self.sections[name]
         pos = va - s["address"]
-        check(0 <= pos and pos + size <= s["size"], "address outside " + name)
+        check(0 <= size and 0 <= pos and pos + size <= s["size"], "address outside " + name)
         i = s["offset"] + pos
         return self.data[i:i + size]
 
