@@ -242,6 +242,8 @@ def compile_obj_pkt(pkt_name, fork_lib, src_rel, extra):
 def mask_body(body, rel_offsets):
     m = bytearray(body)
     for off in rel_offsets:
+        if isinstance(off, bool) or off < 0 or off + 4 > len(m):
+            raise ValueError("mask_body relocation offset out of range")
         m[off:off + 4] = b"\x00\x00\x00\x00"
     return bytes(m)
 
