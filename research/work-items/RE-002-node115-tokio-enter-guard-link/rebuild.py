@@ -65,7 +65,7 @@ def load(args):
     e.report["signal_archive"] = sig
     d = args.target_dir/"x86_64-unknown-linux-gnu/release/deps"
     for number in (0, 1):
-        path, = d.glob(f"parkprobe-*.signal_hook_registry-*-cgu.{number}.rcgu.o.rcgu.o")
+        path, = sorted(d.glob(f"parkprobe-*.signal_hook_registry-*-cgu.{number}.rcgu.o.rcgu.o"))
         e.objects[S[:-1]+str(number)] = db.Object(path.read_bytes())
     for u, i in [(A, 70), (B, 3), (B, 8), (C, 51), (C, 58), (D, 27), (E, 61), (G, 32), (H, 52),
                  (S, 17), ("tokio-12", 5), (F, 94)]:
@@ -126,7 +126,7 @@ def statics(e, args):
     buf = bytearray()
     for name, i, va in group["symbols"]:
         d = args.target_dir/"x86_64-unknown-linux-gnu/release/deps"
-        path, = d.glob("timeguard12-*.tokio-*-cgu."+name[-2:]+".rcgu.o.rcgu.o")
+        path, = sorted(d.glob("timeguard12-*.tokio-*-cgu."+name[-2:]+".rcgu.o.rcgu.o"))
         obj = db.Object(path.read_bytes())
         raw = obj.data(i)
         require(not obj.relocations(i) and va == group["first"]+len(buf), "static geometry")
@@ -153,7 +153,7 @@ def hook(e, args):
                 tar.extractfile(stem+"LICENSE-MIT").read() == (HERE/"SIGNAL-LICENSE-MIT").read_bytes(), "license")
         lib = tar.extractfile(stem+"src/lib.rs").read()
     d = args.target_dir/"x86_64-unknown-linux-gnu/release/deps"
-    path, = d.glob("hookprobe-*.tokio-*-cgu.01.rcgu.o.rcgu.o")
+    path, = sorted(d.glob("hookprobe-*.tokio-*-cgu.01.rcgu.o.rcgu.o"))
     obj = e.objects["hook-01"] = db.Object(path.read_bytes())
     name = b"/home/ubuntu/hl/code_Mainnet/z_vendor/signal-hook-registry/src/lib.rs"
     addr = base.literal(e, name)
