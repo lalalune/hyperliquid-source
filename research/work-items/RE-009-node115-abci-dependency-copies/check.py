@@ -14,6 +14,16 @@ from pathlib import Path
 from capstone import CS_ARCH_X86, CS_MODE_64, Cs
 from elftools.elf.elffile import ELFFile
 
+def _strict_object_pairs_265_0004(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
+
 ROOT = Path(__file__).resolve().parents[3]
 BINARY = ROOT / "artifacts/node/115/hl-node"
 
@@ -95,7 +105,7 @@ def compare(img, copy, source, n):
 def registry():
     out = {}
     for p in sorted(glob.glob(str(ROOT / "research/byte-windows/*.json"))):
-        d = json.load(open(p))
+        d = json.load(open(p), object_pairs_hook=_strict_object_pairs_265_0004)
         for w in d.get("windows", []) if isinstance(d, dict) else d:
             if w.get("target") == "node115":
                 out[w["start"]] = (Path(p).name, w)
