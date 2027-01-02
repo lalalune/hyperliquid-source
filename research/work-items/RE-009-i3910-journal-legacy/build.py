@@ -32,14 +32,14 @@ def run(cmd, **env):
 def external(*names):
     args = []
     for name in names:
-        lib, = DEPS.glob(f"lib{name}-*.rlib")
+        lib, = sorted(DEPS.glob(f"lib{name}-*.rlib"))
         args += ["--extern", f"{name}={lib}"]
     return args
 
 
 def main():
     for name, expected in ARCHIVES.items():
-        archive, = CACHE.glob("*/" + name + ".crate")
+        archive, = sorted(CACHE.glob("*/" + name + ".crate"))
         if sha256(archive.read_bytes()).hexdigest() != expected:
             raise ValueError(archive.name)
         print(archive.name, expected, flush=True)
