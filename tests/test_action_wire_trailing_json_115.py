@@ -22,7 +22,7 @@ class TrailingJson(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.data = TARGET.read_bytes()
-        cls.doc = json.loads((PACKET / "comparison.json").read_text())
+        cls.doc = json.loads((PACKET / "comparison.json").read_text(encoding='utf-8'))
         cls.row, = cls.doc["records"]
         cls.raw = (PACKET / "object.bin").read_bytes()
         cls.placed = (PACKET / "placed.bin").read_bytes()
