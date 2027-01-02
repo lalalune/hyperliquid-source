@@ -33,6 +33,8 @@ def relative(va, data, off):
 
 
 def read(img, va, size):
+    if size <= 0:
+        raise ValueError('read size out of range: %r' % (size,))
     start = img.offset(va)
     require(img.offset(va + size - 1) == start + size - 1, "mapped span")
     return img.blob[start:start + size]
