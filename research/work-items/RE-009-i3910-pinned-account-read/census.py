@@ -44,7 +44,7 @@ def destinations(windows, dynamic):
 
 
 def literal(folder, section):
-    for path in folder.glob('*.rcgu.o'):
+    for path in sorted(folder.glob('*.rcgu.o')):
         with path.open('rb') as f:
             obj = ELFFile(f)
             sec = obj.get_section_by_name(section)
