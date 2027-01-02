@@ -29,7 +29,7 @@ class JournalInnerTstore5464420(unittest.TestCase):
         self.assertEqual((callers, rejected), (1, 929))
 
     def test_identity_and_scope(self):
-        doc = json.loads((PACKET / "evidence.json").read_text())
+        doc = json.loads((PACKET / "evidence.json").read_text(encoding='utf-8'))
         self.assertEqual(doc["target"]["sha256"], "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301")
         t = doc["target"]
         self.assertEqual((t["va_start"], t["va_end"], t["bytes"]), ("0x5464420", "0x54647b7", 919))
@@ -44,23 +44,23 @@ class JournalInnerTstore5464420(unittest.TestCase):
         self.assertEqual(comp["external_crates"], 0)
         self.assertEqual(comp["non_standard_llvm_args"], 0)
         harness = PACKET / "harness"
-        self.assertNotIn("source =", (harness / "Cargo.lock").read_text())
+        self.assertNotIn("source =", (harness / "Cargo.lock").read_text(encoding='utf-8'))
         for src in harness.glob("*/src/*.rs"):
-            self.assertTrue(src.read_text().startswith("#![forbid(unsafe_code)]"))
+            self.assertTrue(src.read_text(encoding='utf-8').startswith("#![forbid(unsafe_code)]"))
 
     def test_lfs_pointer_and_bad_image(self):
         with tempfile.TemporaryDirectory() as td:
             node = Path(td) / "hl-node"
             with patch.dict(os.environ, HL_NODE_115_BIN=str(node), HL_TSTORE_OFFLINE="0"):
-                node.write_text("version https://git-lfs.github.com/spec/v1\noid sha256:0\nsize 105896032\n")
+                node.write_text("version https://git-lfs.github.com/spec/v1\noid sha256:0\nsize 105896032\n", encoding='utf-8')
                 self.assertIsNone(V.resolve_target_binary())
                 node.write_bytes(bytes(4096))
                 with self.assertRaisesRegex(ValueError, "SHA-256"):
                     V.verify(quiet=True)
 
     def test_silent_field_corruption_fails(self):
-        doc = json.loads((PACKET / "evidence.json").read_text())
-        src = bytes.fromhex((PACKET / "body.hex").read_text())
+        doc = json.loads((PACKET / "evidence.json").read_text(encoding='utf-8'))
+        src = bytes.fromhex((PACKET / "body.hex").read_text(encoding='utf-8'))
         relocs = doc["compiled"]["relocations"]
         for row in relocs:
             image = bytearray(V.linked_fields(src))
@@ -78,7 +78,7 @@ class JournalInnerTstore5464420(unittest.TestCase):
             self.assertEqual(overlaps, [])
 
     def test_manifest(self):
-        entries = (PACKET / "MANIFEST.sha256").read_text().splitlines()
+        entries = (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines()
         self.assertEqual(len(entries), 11)
         for row in entries:
             digest, name = row.split("  ", 1)
