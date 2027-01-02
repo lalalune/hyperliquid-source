@@ -12,17 +12,17 @@ PACKET = ROOT / 'research/work-items/RE-009-node115-storage-4of4-dec24-linked-ro
 
 class LinkedRoutes(unittest.TestCase):
     def test_manifest_covers_the_packet(self):
-        rows = [line.split('  ', 1) for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines()]
+        rows = [line.split('  ', 1) for line in (PACKET / 'MANIFEST.sha256').read_text(encoding='utf-8').splitlines()]
         for digest, name in rows:
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
         files = {str(p.relative_to(PACKET)) for p in PACKET.rglob('*') if p.is_file() and '__pycache__' not in p.parts}
         self.assertEqual({name for _, name in rows}, files - {'MANIFEST.sha256'})
 
     def test_lock_file_names_no_registry(self):
-        self.assertNotIn('registry+', (PACKET / 'harness/Cargo.lock').read_text())
+        self.assertNotIn('registry+', (PACKET / 'harness/Cargo.lock').read_text(encoding='utf-8'))
 
     def test_only_the_listed_fields_are_open(self):
-        records = json.loads((PACKET / 'records.json').read_text())
+        records = json.loads((PACKET / 'records.json').read_text(encoding='utf-8'))
         self.assertEqual((len(records), sum(r['bytes'] for r in records)), (11, 7101))
         equal = ('code', 'data', 'table', 'symbol', 'location', 'cell')
         found = [(r['start'], f['offset']) for r in records for f in r['fields'] if f['class'] not in equal]
