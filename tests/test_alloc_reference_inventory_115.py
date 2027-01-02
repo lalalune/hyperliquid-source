@@ -15,7 +15,7 @@ class AllocReferenceInventory(unittest.TestCase):
         self.assertIn("inventory.py: OK", out.stdout)
 
     def test_every_function_is_backed(self):
-        s = json.loads((PACKET / "summary.json").read_text())
+        s = json.loads((PACKET / "summary.json").read_text(encoding='utf-8'))
         self.assertEqual(s["functions"], 1793)
         self.assertEqual(s["one_complete_fde"], 1793)
         self.assertNotIn("unreferenced", s["by_class"])
