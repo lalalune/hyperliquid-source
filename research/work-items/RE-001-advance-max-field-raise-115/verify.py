@@ -180,9 +180,9 @@ def check_frames():
                    "pc=0000000005e82cc0..0000000005e844e1",
                    "pc=0000000005f9daf0..0000000005f9eccd",
                    "pc=0000000005f95b80..0000000005f98c8d"):
-        if needle not in frames:
+        if not re.search(re.escape(needle) + r"(?![0-9a-f])", frames):
             fail("FDE range missing: %s" % needle)
-        if needle not in (PACKET / "frames.txt").read_text():
+        if not re.search(re.escape(needle) + r"(?![0-9a-f])", (PACKET / "frames.txt").read_text()):
             fail("frames.txt missing: %s" % needle)
 
 
