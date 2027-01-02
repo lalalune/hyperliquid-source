@@ -25,7 +25,7 @@ def can_rebuild():
 
 class InfoVaultSummariesSelect115Test(unittest.TestCase):
     def setUp(self):
-        self.doc = json.loads((PACKET / "records.json").read_text())
+        self.doc = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))
 
     def test_committed_bodies_compare_with_target(self):
         proc = run()
@@ -42,7 +42,7 @@ class InfoVaultSummariesSelect115Test(unittest.TestCase):
 
     def test_shard_windows_are_records(self):
         rows = {r["id"]: (r["start"], r["end"], r["component"]) for r in self.doc["records"]}
-        windows = json.loads(SHARD.read_text())["windows"]
+        windows = json.loads(SHARD.read_text(encoding='utf-8'))["windows"]
         self.assertTrue(windows)
         for window in windows:
             self.assertEqual((window["start"], window["end"], window["component"]), rows[window["id"]])
