@@ -37,8 +37,8 @@ class DisplayNameWireDecodeTests(unittest.TestCase):
             profile.generate(profile.BINARY, root / 'a')
             profile.generate(profile.BINARY, root / 'b')
             a, b = root / 'a', root / 'b'
-            names = sorted(p.name for p in a.iterdir())
-            self.assertEqual(names, sorted(p.name for p in b.iterdir()))
+            names = sorted(p.name for p in sorted(a.iterdir()))
+            self.assertEqual(names, sorted(p.name for p in sorted(b.iterdir())))
             for name in names:
                 self.assertEqual((a / name).read_bytes(), (b / name).read_bytes())
             for line in (a / 'MANIFEST.sha256').read_text().splitlines():
