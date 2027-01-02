@@ -32,13 +32,13 @@ def run(cmd):
 
 def build():
     deps = OUT / 'release/deps'
-    jem, = deps.glob('libtikv_jemallocator-*.rlib')
+    jem, = sorted(deps.glob('libtikv_jemallocator-*.rlib'))
     with tempfile.TemporaryDirectory(dir=OUT) as tmp:
         run(['rustc', '+1.95.0', '--edition=2024', '--target', 'x86_64-unknown-linux-gnu',
              '-Copt-level=3', '-Ccodegen-units=16', '-Coverflow-checks=yes', '-Csave-temps',
              '-Clto=thin', '-Cllvm-args=-import-instr-limit=50', f'-Ldependency={deps}',
              '--extern', f'tikv_jemallocator={jem}', '--out-dir', tmp, HERE.relative_to(ROOT) / 'keys.rs'])
-        paths = list(Path(tmp).glob('keys.keys.*.rcgu.o'))
+        paths = list(sorted(Path(tmp).glob('keys.keys.*.rcgu.o')))
         (name, code, fields), = functions(paths, 'spec_from_iter_nested')
         (_, _, refs), = functions(paths, '4keys7collect17h')
         require(len(refs) == 1 and refs[0][1] == name, 'probe does not use this collector')
