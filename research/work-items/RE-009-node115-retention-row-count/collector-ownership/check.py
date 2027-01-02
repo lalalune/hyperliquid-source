@@ -26,7 +26,7 @@ refs = {70: ("8try_fold", None, 0x37c1330), 172: sd, 277: ("_rjem_realloc", 0x64
 
 def extract(path):
     funcs = {}
-    for f in path.glob("probe.probe.*.o"):
+    for f in sorted(path.glob("probe.probe.*.o")):
         obj = Object(f.read_bytes())
         for sec, (label, body, _) in obj.functions.items():
             edges = [(o,k,d,n,pos) for o,k,d,(n,_,pos) in obj.edges(sec)]
