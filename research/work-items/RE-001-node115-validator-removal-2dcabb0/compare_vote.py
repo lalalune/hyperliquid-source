@@ -30,30 +30,38 @@ def compare(root):
     t = c.Target()
     print('node115', c.SHA)
     frames = {r['start']: r for r in fde_extents.eh_frame_records(t.raw)[1]}
-    assert callers(t, {START})[START] == [['0x28cd7a0', '0x28cf3af']]
+    if not (callers(t, {START})[START] == [['0x28cd7a0', '0x28cf3af']]):
+        raise AssertionError()
     for pc, dest in [(0x28cf3bc, 0x2933d10), (0x28cf3c6, 0x2933720)]:
         edge(t, 0x28cd7a0, pc, dest)
-    assert t.read(0x28cf398, 7) == bytes.fromhex('4981c458400000')
+    if not (t.read(0x28cf398, 7) == bytes.fromhex('4981c458400000')):
+        raise AssertionError()
     print('caller', hex(0x28cf380), t.read(0x28cf380, 80).hex())
     elf = c.ELFFile(io.BytesIO(t.raw))
     sec = elf.get_section_by_name('.rela.dyn')
     [r] = [r for r in sec.iter_relocations() if r['r_offset'] == COPY]
-    assert elf.get_section(sec['sh_link']).get_symbol(r['r_info_sym']).name == 'memcpy'
-    assert (r['r_info_type'], r['r_addend']) == (6, 0)
+    if not (elf.get_section(sec['sh_link']).get_symbol(r['r_info_sym']).name == 'memcpy'):
+        raise AssertionError()
+    if not ((r['r_info_type'], r['r_addend']) == (6, 0)):
+        raise AssertionError()
 
     _, miss, _ = load(root/'4')
     print('four units', len(miss[1]), sha(miss[1]))
-    assert len(miss[1]) == 850
+    if not (len(miss[1]) == 850):
+        raise AssertionError()
     obj, fn, models = load(root/'16')
     source = fn[1]
     end = frames[START]['end']
-    assert end == t.fde[START] == START+len(source) == 0x2dcb03b
+    if not (end == t.fde[START] == START+len(source) == 0x2dcb03b):
+        raise AssertionError()
     fields = c.rows_for(fn)
     body = t.read(START, len(source))
     diff = c.byte_progress.compare(source, body, fields)
-    assert diff['relocation_qualified'] and linked(START, body, fields) == CALLEES
+    if not (diff['relocation_qualified'] and linked(START, body, fields) == CALLEES):
+        raise AssertionError()
     counts, errors, _ = c.operand_check(t, obj, fn, START)
-    assert not errors
+    if not (not errors):
+        raise AssertionError()
     symbol = c.demangle([fn[0]])[0]
     print(symbol, sha(source), sha(body), diff)
     print(hex(START), body.hex())
@@ -61,60 +69,76 @@ def compare(root):
     helpers = {}
     placed = bytearray(source)
     for dest, field, (x, kind, sym, add) in zip(CALLEES, fields, fn[2], strict=True):
-        assert add == -4 and kind == (9 if dest == COPY else 4)
+        if not (add == -4 and kind == (9 if dest == COPY else 4)):
+            raise AssertionError()
         name = c.demangle([sym.name])[0]
         print(x, kind, add, name, hex(dest))
         field.update(destination=hex(dest), symbol=name)
-        assert source[x:x+4] == bytes(4)
+        if not (source[x:x+4] == bytes(4)):
+            raise AssertionError()
         struct.pack_into('<i', placed, x, dest+add-(START+x))
         if dest == COPY:
-            assert name == 'memcpy' and source[x-2:x] == b'\xff\x15'
+            if not (name == 'memcpy' and source[x-2:x] == b'\xff\x15'):
+                raise AssertionError()
             continue
-        assert source[x-1] == 0xe8
+        if not (source[x-1] == 0xe8):
+            raise AssertionError()
         [(o, f)] = [(unit, child) for unit, child in models if child[0] == sym.name]
         result = helper(t, o, f, dest)
-        assert result['status'] == 'qualified'
+        if not (result['status'] == 'qualified'):
+            raise AssertionError()
         if dest == 0x26dfbe0:
             result['cie'] = check_cie(t, o, f, frames[dest])
             result['unwind'] = unwind(t, o, f, frames[dest])
         else:
             result['unwind'] = frame(t, o, f, frames[dest])
-        assert result['unwind']['extra_source_nops'] == 0
+        if not (result['unwind']['extra_source_nops'] == 0):
+            raise AssertionError()
         child_fields = c.rows_for(f)
         targets = linked(dest, t.read(dest, len(f[1])), child_fields)
         result['references'] = [hex(x) for x in targets]
         if dest == 0x24ca9c0:
-            assert targets == [0x24e9af0]*5
+            if not (targets == [0x24e9af0]*5):
+                raise AssertionError()
             names = {s.name or o.sections[s['st_shndx']].name.removeprefix('.text.')
                      for _, _, s, _ in f[2]}
             [(unit, cmp_fn)] = [(u, g) for u, g in models if g[0] in names]
-            assert len(names) == 1 and cmp_fn[0] != fn[2][0][2].name
+            if not (len(names) == 1 and cmp_fn[0] != fn[2][0][2].name):
+                raise AssertionError()
             more = helper(t, unit, cmp_fn, 0x24e9af0)
-            assert more['status'] == 'qualified'
-            assert more['source'] == helpers['0x1d6ac70']['source']
+            if not (more['status'] == 'qualified'):
+                raise AssertionError()
+            if not (more['source'] == helpers['0x1d6ac70']['source']):
+                raise AssertionError()
             more['unwind'] = frame(t, unit, cmp_fn, frames[0x24e9af0])
             more['references'] = [hex(x) for x in linked(
                 0x24e9af0, t.read(0x24e9af0, len(cmp_fn[1])), c.rows_for(cmp_fn))]
             result['comparison_helper'] = more
         helpers[hex(dest)] = dict(result, symbol=name)
         print(hex(dest), helpers[hex(dest)])
-    assert placed == body and len(helpers) == 6
-    assert fn[2][4][2].name != fn[2][8][2].name
-    assert helpers['0x2439e00']['source'] == helpers['0x2dff560']['source']
+    if not (placed == body and len(helpers) == 6):
+        raise AssertionError()
+    if not (fn[2][4][2].name != fn[2][8][2].name):
+        raise AssertionError()
+    if not (helpers['0x2439e00']['source'] == helpers['0x2dff560']['source']):
+        raise AssertionError()
 
     def accept(a, code):
         return (c.byte_progress.compare(source, code, fields)['relocation_qualified']
                 and linked(a, code, fields) == CALLEES)
 
     for delta in (-1, 1):
-        assert not accept(START+delta, t.read(START+delta, len(body)))
+        if not (not accept(START+delta, t.read(START+delta, len(body)))):
+            raise AssertionError()
     for i in range(len(body)):
         changed = bytearray(body)
         changed[i] ^= 1
-        assert not accept(START, changed)
+        if not (not accept(START, changed)):
+            raise AssertionError()
     same = t.bylen[len(source)]
-    assert [a for a in same if c.byte_progress.compare(
-        source, t.read(a, len(source)), fields)['relocation_qualified']] == [START]
+    if not ([a for a in same if c.byte_progress.compare(
+        source, t.read(a, len(source)), fields)['relocation_qualified']] == [START]):
+        raise AssertionError()
     print('unique among', len(same), 'equal lengths, rejected both shifts and', len(body), 'flips')
     row = dict(start=START, end=end, rust_symbol=symbol, comparison=diff,
                component='foundation', dependency=None, offset=0, helpers=helpers,
@@ -133,10 +157,12 @@ if __name__ == '__main__':
     parser.add_argument('root', type=Path)
     parser.add_argument('--write', action='store_true')
     args = parser.parse_args()
-    assert __debug__
+    if not (__debug__):
+        raise AssertionError()
     for file, data in compare(args.root).items():
         print(file, sha(data))
         if args.write:
             (HERE/file).write_bytes(data)
         else:
-            assert (HERE/file).read_bytes() == data
+            if not ((HERE/file).read_bytes() == data):
+                raise AssertionError()
