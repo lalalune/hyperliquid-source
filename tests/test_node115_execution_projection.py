@@ -14,7 +14,7 @@ class ExecutionProjectionTests(unittest.TestCase):
         cls.body = bytes.fromhex(cls.record['body_hex'])
 
     def test_exact_scope(self):
-        self.assertEqual(self.record, json.loads((subject.PACKET / 'records.json').read_text()))
+        self.assertEqual(self.record, json.loads((subject.PACKET / 'records.json').read_text(encoding='utf-8')))
         self.assertEqual(len(self.body), 1694)
         self.assertEqual(self.record['native_instructions'], 336)
         self.assertEqual([x['line'] for x in self.record['source_locations']],
