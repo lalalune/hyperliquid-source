@@ -15,7 +15,7 @@ class AllocSysrootProvenance(unittest.TestCase):
         self.assertIn('CHECK OK', out.stdout)
 
     def test_single_toolchain_and_every_location_resolves(self):
-        s = json.loads((PACKET / 'summary.json').read_text())
+        s = json.loads((PACKET / 'summary.json').read_text(encoding='utf-8'))
         self.assertEqual(list(s['rustc_hashes_in_binary']), ['59807616e1fa2540724bfbac14d7976d7e4a3860'])
         self.assertIn('rustc version 1.95.0 (59807616e 2026-04-14)', s['comment_section'])
         self.assertEqual(s['location_status_by_crate']['alloc'], {'panic-site': 418})
@@ -26,7 +26,7 @@ class AllocSysrootProvenance(unittest.TestCase):
         self.assertEqual(s['optimize_for_size_gated_locations']['core/src/slice/sort/stable/quicksort.rs'], 26)
 
     def test_shifted_line_controls_fail(self):
-        s = json.loads((PACKET / 'summary.json').read_text())
+        s = json.loads((PACKET / 'summary.json').read_text(encoding='utf-8'))
         for crate, ctl in s['shifted_line_status_by_crate'].items():
             n = s['rust_library_locations_by_crate'][crate]
             for d in ('-1', '1'):
