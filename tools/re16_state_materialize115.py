@@ -79,6 +79,12 @@ class Image:
         self.relative, self.imports = {}, {}
         for pos in range(rela["offset"], rela["offset"] + rela["size"], 24):
             where, info, addend = struct.unpack_from("<QQq", data, pos)
+            if info & 0xffffffff in (8, 6) and where in self.relative:
+                # One slot, one binding: a second credited relocation for
+                # the same slot would silently overwrite the first, and a
+                # RELATIVE/GLOB_DAT pair for one slot would leave
+                # relative[] and imports[] naming different bindings.
+                raise ValueError(f"duplicate relocation slot: {where:#x}")
             if info & 0xffffffff == 8:
                 self.relative[where] = addend & M64
             elif info & 0xffffffff == 6:  # GLOB_DAT import: a synthetic, distinct target per symbol
