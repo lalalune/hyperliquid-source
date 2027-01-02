@@ -272,16 +272,21 @@ def main():
 
     counter, exit_, ops = model.refresh(
         10, 0, 0, 0, 3, 7, 5, slot98=0x5D40000)
-    assert (counter, exit_) == (12, "return")
-    assert ops == [("producer", "direct"), ("store", 12)]
+    if not ((counter, exit_) == (12, "return")):
+        raise AssertionError()
+    if not (ops == [("producer", "direct"), ("store", 12)]):
+        raise AssertionError()
     counter, exit_, ops = model.refresh(
         10, 1, 1, 1, 3, 7, 5, slot98=model.KNOWN_PRODUCER,
         slot_c8=model.KNOWN_HANDLER, waiter_byte=9)
-    assert counter == (2 - 7) % (1 << 64) and exit_ == "tail_dispatch"
+    if not (counter == (2 - 7) % (1 << 64) and exit_ == "tail_dispatch"):
+        raise AssertionError()
     counter, exit_, ops = model.refresh(
         None, 0, 1, 0, 3, 0, 8, slot_c8=0x5D40010, waiter_byte=9)
-    assert counter is None and exit_ == "handler_call"
-    assert ops[0][2] == "computed_unconsumed"
+    if not (counter is None and exit_ == "handler_call"):
+        raise AssertionError()
+    if not (ops[0][2] == "computed_unconsumed"):
+        raise AssertionError()
     spec = importlib.util.spec_from_file_location(
         "counter_refresh_tests",
         ROOT / "tests/test_counter_refresh_50030_115.py")
