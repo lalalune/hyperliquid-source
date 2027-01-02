@@ -18,10 +18,10 @@ RETS = [0x15B5C10, 0x16B3B50, 0x2B92C00]
 class FuturesNoopWakerTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.rec = json.loads((PACKET / "records.json").read_text())
+        cls.rec = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))
 
     def test_manifest(self):
-        for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
+        for line in (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines():
             want, rel = line.split("  ", 1)
             self.assertEqual(hashlib.sha256((PACKET / rel).read_bytes()).hexdigest(), want, rel)
 
@@ -44,7 +44,7 @@ class FuturesNoopWakerTests(unittest.TestCase):
 
     def test_registered_once(self):
         rows = [w for p in sorted((ROOT / "research/byte-windows").glob("*.json"))
-                for w in json.loads(p.read_text())["windows"] if w["start"] in RETS]
+                for w in json.loads(p.read_text(encoding='utf-8'))["windows"] if w["start"] in RETS]
         self.assertEqual(sorted(w["start"] for w in rows), RETS)
         for w in rows:
             self.assertEqual((w["end"] - w["start"], w["dependency"]), (1, "vendored-crates"))
