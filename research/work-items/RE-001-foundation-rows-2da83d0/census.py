@@ -10,6 +10,13 @@ import capstone
 import elftools
 from elftools.elf.elffile import ELFFile
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent.relative_to(Path.cwd())
 spec = importlib.util.spec_from_file_location(
     'rows', HERE.parent / 'RE-001-node115-l1map-composite-rows/census.py')
@@ -121,7 +128,7 @@ def inspect(build, read, frames, decoder, native=False):
         print('driftsort_main', hex(a), len(src), len(t))
         gaps.append(dict(start=a, symbol=symbol, target_length=len(t), source_length=len(src),
                          source_sha256=sha(src), target_sha256=sha(t)))
-    assert all(g['source_length'] == 267 and g['target_length'] == 259 for g in gaps)
+    assert _strict_all(g['source_length'] == 267 and g['target_length'] == 259 for g in gaps)
     for twin in (0x3cb2780, 0x4dafd10):
         b = read(twin, frames[twin]['end']-twin)
         fields = row['relocations']
