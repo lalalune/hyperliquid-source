@@ -21,7 +21,7 @@ class TrailingStopPlainRustc(unittest.TestCase):
         cls.record, cls.body = cls.items[0]
 
     def test_manifest(self):
-        lines = [line.split("  ", 1) for line in (P / "MANIFEST.sha256").read_text().splitlines()]
+        lines = [line.split("  ", 1) for line in (P / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines()]
         self.assertEqual({n for _, n in lines}, {f.name for f in P.iterdir() if f.is_file()} - {"MANIFEST.sha256"})
         for digest, name in lines:
             self.assertEqual(sha256((P / name).read_bytes()).hexdigest(), digest, name)
@@ -54,7 +54,7 @@ class TrailingStopPlainRustc(unittest.TestCase):
             self.m.verify(self.node, bad, self.body)
 
     def test_registered_windows_keep_the_old_rows(self):
-        shard = json.loads((ROOT / "research/byte-windows/fp-action-wire.json").read_text())
+        shard = json.loads((ROOT / "research/byte-windows/fp-action-wire.json").read_text(encoding='utf-8'))
         old = {0x46D4190: "RE-005-node115-m-action-wire-a/comparison.json",
                0x46D84E0: "RE-010-i3912-action-wire-relocations-wave3/comparison.json"}
         for record, _ in self.items:
