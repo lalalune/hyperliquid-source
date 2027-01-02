@@ -36,9 +36,11 @@ def build(out):
         for sym in obj.get_section_by_name(".symtab").iter_symbols():
             if not sym["st_size"] or (sym.name != "seal" and "9clone_box" not in sym.name):
                 continue
-            assert sym["st_info"]["type"] == "STT_FUNC" and sym.name not in symbols
+            if not (sym["st_info"]["type"] == "STT_FUNC" and sym.name not in symbols):
+                raise AssertionError()
             sec = obj.get_section(sym["st_shndx"])
-            assert not sym["st_value"] and sym["st_size"] == sec.data_size
+            if not (not sym["st_value"] and sym["st_size"] == sec.data_size):
+                raise AssertionError()
             fields = []
             rels = obj.get_section_by_name(".rela" + sec.name)
             if rels:
@@ -55,7 +57,8 @@ def build(out):
 
 def run(out):
     image = prior.NODE.read_bytes()
-    assert sha(image) == prior.SHA
+    if not (sha(image) == prior.SHA):
+        raise AssertionError()
     elf = ELFFile(io.BytesIO(image))
     fdes = {f["start"]: f for f in fde_extents(image)[1]}
 
@@ -73,43 +76,55 @@ def run(out):
     got = {k: v for k, kind, v in struct.iter_unpack("<QQq", dyn.data()) if kind == 8}
     for slot, dest in [(0x64df880, 0x1426dc0), (0x64df4c0, 0x1680cab),
                        (0x64df480, 0x6355830), (0x64df490, 0x141e251)]:
-        assert got[slot] == dest
+        if not (got[slot] == dest):
+            raise AssertionError()
     for sec, slot, name in [(dyn, 0x64df508, "memcpy"), (elf.get_section_by_name(".rela.plt"),
                              prior.target(prior.insns(read(0x63f0a50, 6), 0x63f0a50)[0]), "_Unwind_Resume")]:
         table = elf.get_section(sec["sh_link"])
-        assert [table.get_symbol(r["r_info_sym"]).name for r in sec.iter_relocations()
-                if r["r_offset"] == slot] == [name]
+        if not ([table.get_symbol(r["r_info_sym"]).name for r in sec.iter_relocations()
+                if r["r_offset"] == slot] == [name]):
+            raise AssertionError()
     site, = [i for i in prior.insns(body(0x5bccf90), 0x5bccf90) if i.address == 0x5bcd535]
-    assert site.mnemonic == "call" and prior.target(site) == SEAL
+    if not (site.mnemonic == "call" and prior.target(site) == SEAL):
+        raise AssertionError()
     names = ("Frontier Homestead Dao Tangerine SpuriousDragon Byzantium Constantinople Petersburg "
              "Istanbul MuirGlacier Berlin London ArrowGlacier GrayGlacier Paris Shanghai Cancun Prague "
              "Osaka Bpo1 Bpo2 Bpo3 Bpo4 Bpo5 Amsterdam").split()
     for vt, width, clone, method, lens, ptrs in [
             (0x64be690, 8, REF, 0x5bd4370, 0x940b88, 0x64be870),
             (0x64be970, 1, VALUE, 0x144dcd0, 0x45a5d0, 0x63f5e08)]:
-        assert got[vt+0x28] == vt-32 and got[vt+0x30] == method
+        if not (got[vt+0x28] == vt-32 and got[vt+0x30] == method):
+            raise AssertionError()
         for base, off in [(vt, 0x20), (vt-32, 0x18)]:
-            assert word(base) == 0 and word(base+8) == word(base+16) == width and got[base+off] == clone
-        assert [prior.target(i) for i in prior.insns(body(method), method) if i.mnemonic == "lea"] == [lens, ptrs]
-        assert [read(got[ptrs+8*i], word(lens+8*i)).decode() for i in range(len(names))] == names
+            if not (word(base) == 0 and word(base+8) == word(base+16) == width and got[base+off] == clone):
+                raise AssertionError()
+        if not ([prior.target(i) for i in prior.insns(body(method), method) if i.mnemonic == "lea"] == [lens, ptrs]):
+            raise AssertionError()
+        if not ([read(got[ptrs+8*i], word(lens+8*i)).decode() for i in range(len(names))] == names):
+            raise AssertionError()
         print(hex(vt), width, hex(clone), hex(method), len(names), "fork names")
     symbols = build(out)
     records, blob = [], bytearray()
     for a, (end, label, expected) in CASES.items():
-        assert fdes[a]["end"] == end and fdes[a]["section"] == ".text"
+        if not (fdes[a]["end"] == end and fdes[a]["section"] == ".text"):
+            raise AssertionError()
         key, = [s for s, (b, _, _) in symbols.items() if len(b) == end-a and (s == "seal") == (a == SEAL)]
         raw, fields, table = symbols[key]
         for r, (symbol, dest) in zip(fields, expected, strict=True):
-            assert symbol in r["symbol"] and r["kind"] == (4 if symbol == "_Unwind_Resume" else 9)
-            assert r["addend"] == -4 and raw[r["offset"]:r["offset"]+4] == bytes(4)
+            if not (symbol in r["symbol"] and r["kind"] == (4 if symbol == "_Unwind_Resume" else 9)):
+                raise AssertionError()
+            if not (r["addend"] == -4 and raw[r["offset"]:r["offset"]+4] == bytes(4)):
+                raise AssertionError()
             r["destination"] = dest
         native = body(a)
         lsda = None
         if a == SEAL:
-            assert fdes[a]["lsda"] == 0x3fc9fc and len(table) == 28
+            if not (fdes[a]["lsda"] == 0x3fc9fc and len(table) == 28):
+                raise AssertionError()
             lsda = read(0x3fc9fc, len(table))
         else:
-            assert fdes[a]["lsda"] is None and table is None
+            if not (fdes[a]["lsda"] is None and table is None):
+                raise AssertionError()
         m = check(a, raw, fields, table, native, lsda)
         print(hex(a), hex(end), sha(raw), m)
         for off, reason in [(0, "instruction"), (fields[0]["offset"], "destination"), (None, "extent")]:
@@ -121,7 +136,8 @@ def run(out):
             try:
                 check(a, raw, fields, table, bad, lsda)
             except AssertionError as e:
-                assert str(e) == reason
+                if not (str(e) == reason):
+                    raise AssertionError()
                 print("rejected", reason, off)
             else:
                 raise AssertionError("corruption accepted")
@@ -136,14 +152,16 @@ def run(out):
 
 def main():
     action, directory = sys.argv[1:]
-    assert action in ("--record", "--register", "--check")
+    if not (action in ("--record", "--register", "--check")):
+        raise AssertionError()
     blob, doc = run(Path(directory))
     artifact = (json.dumps(doc, indent=2)+"\n").encode()
     if action == "--record":
         DATA.write_bytes(blob)
         DOC.write_bytes(artifact)
         return
-    assert DATA.read_bytes() == blob and DOC.read_bytes() == artifact
+    if not (DATA.read_bytes() == blob and DOC.read_bytes() == artifact):
+        raise AssertionError()
     pins = {str(DATA): sha(blob), str(DOC): sha(artifact)}
     current = load()
     for i, r in enumerate(doc["records"]):
@@ -159,10 +177,12 @@ def main():
                  relocations=dict(path=str(DOC), pointer=["records", i, "relocations"]))
         hits = [v for v in current["windows"] if v["target"] == "node115" and v["start"] < end and a < v["end"]]
         if action == "--register":
-            assert hits in ([], [w]), hits
+            if not (hits in ([], [w])):
+                raise AssertionError(hits)
             upsert_windows([w], shard="research/byte-windows/dep-vendored-crates-06.json", evidence=pins)
         else:
-            assert hits == [w] and pins.items() <= current["evidence_sha256"].items()
+            if not (hits == [w] and pins.items() <= current["evidence_sha256"].items()):
+                raise AssertionError()
 
 
 if __name__ == "__main__":
