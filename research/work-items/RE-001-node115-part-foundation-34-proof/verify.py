@@ -17,10 +17,13 @@ packet = Path(__file__).resolve().parent
 src = Path("src/node115-daycount-date/src")
 digest = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 sha = lambda b: hashlib.sha256(b).hexdigest()
-assert sha((src/"lib.rs").read_bytes()) == "1c886a59338eba55c204105527505e47f8e6247b7bc86e9e67b77be069567087"
-assert sha((src/"millis.rs").read_bytes()) == "b2efa67080a34d5af67ed0146013e7a8301fe14b5d9c752e1272dd1615ae0dc5"
+if not (sha((src/"lib.rs").read_bytes()) == "1c886a59338eba55c204105527505e47f8e6247b7bc86e9e67b77be069567087"):
+    raise AssertionError()
+if not (sha((src/"millis.rs").read_bytes()) == "b2efa67080a34d5af67ed0146013e7a8301fe14b5d9c752e1272dd1615ae0dc5"):
+    raise AssertionError()
 f = open("artifacts/node/115/hl-node", "rb")
-assert sha(f.read()) == digest
+if not (sha(f.read()) == digest):
+    raise AssertionError()
 print("RE-001 #3906 node115", digest, "capstone", cs.__version__, "elftools", elftools.__version__)
 elf = ELFFile(f)
 dw = elf.get_dwarf_info()
@@ -38,11 +41,14 @@ def read(va, n):
 
 def body(fde, start, size, expected):
     h = frames._parse_entry_at(fde - s.address).header
-    assert (h.initial_location, h.address_range) == (start, size)
+    if not ((h.initial_location, h.address_range) == (start, size)):
+        raise AssertionError()
     data = read(start, size)
-    assert sha(data) == expected
+    if not (sha(data) == expected):
+        raise AssertionError()
     ins = {i.address: i for i in md.disasm(data, start)}
-    assert sum(i.size for i in ins.values()) == size
+    if not (sum(i.size for i in ins.values()) == size):
+        raise AssertionError()
     print(f"FDE {fde:x} [{start:x},{start+size:x}) {size}B {len(ins)}ins", expected)
     return ins
 
@@ -54,12 +60,14 @@ h = body(0xcb7c70, 0x1567a50, 120, "4b8199160c11414316fe829c5e1512b384feb3c4b73b
 
 def rip(i):
     mem = i.operands[-1].mem
-    assert mem.base == cs.x86.X86_REG_RIP
+    if not (mem.base == cs.x86.X86_REG_RIP):
+        raise AssertionError()
     return i.address + i.size + mem.disp
 
 
 slot = rip(a[0x3d4f505])
-assert slot == 0x64dfff0
+if not (slot == 0x64dfff0):
+    raise AssertionError()
 
 
 def check_slot(data):
@@ -72,7 +80,8 @@ rela = elf.get_section_by_name(".rela.dyn").data()
 check_slot(rela)
 entry = bytearray(struct.pack("<QQq", slot, 8, min(d)))
 pos = rela.index(entry)
-assert pos % 24 == 0
+if not (pos % 24 == 0):
+    raise AssertionError()
 entry[16] ^= 1
 try:
     check_slot(entry)
@@ -81,8 +90,10 @@ except ValueError as exc:
 else:
     raise AssertionError("corrupt relocation accepted")
 print(f"slot {slot:x} R_X86_64_RELATIVE -> 1628f50")
-assert a[0x3d4f569].operands[0].imm == min(h)
-assert rip(d[0x1628fb5]) == 0x46bcaa and rip(d[0x162905b]) == 0x46be3b
+if not (a[0x3d4f569].operands[0].imm == min(h)):
+    raise AssertionError()
+if not (rip(d[0x1628fb5]) == 0x46bcaa and rip(d[0x162905b]) == 0x46be3b):
+    raise AssertionError()
 starts = read(0x46bcaa, 401)
 flags = read(0x46be3b, 400)
 for ins in (a, h):
@@ -97,7 +108,8 @@ for ins in (a, h):
             todo.append(i.operands[0].imm)
         if i.mnemonic not in ("ret", "jmp"):
             todo.append(pc + i.size)
-    assert seen == set(ins)
+    if not (seen == set(ins)):
+        raise AssertionError()
 for i in [*a.values(), h[0x1567ab6], h[0x1567aba], h[0x1567ac7]]:
     print(f"{i.address:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}".rstrip())
 
@@ -108,13 +120,15 @@ def imm(pc):
 
 limit = imm(0x3d4f4ce)
 epoch = a[0x3d4f4ff].operands[1].mem.disp
-assert limit == (2**31 - epoch) * 86400000 - 1
+if not (limit == (2**31 - epoch) * 86400000 - 1):
+    raise AssertionError()
 m1, m2, m3 = map(imm, (0x3d4f4a5, 0x3d4f4b9, 0x3d4f4ee))
 for m, div, shift, bound in [(m1, 125, 68, 2**61-1),
                              (m2, 86400, 70, limit//1000),
                              (m3, 84375, 70, limit >> 10)]:
     delta = m * div - (1 << shift)
-    assert delta >= 0 and delta * bound < 1 << shift
+    if not (delta >= 0 and delta * bound < 1 << shift):
+        raise AssertionError()
     print("divisor", div, "excess", delta, "max numerator", bound)
 
 
@@ -133,7 +147,8 @@ def expected(ms, fill):
             ordinal = r - starts[y] + 1
             if year <= 262142:
                 packed = (year << 13) | (ordinal << 4) | flags[y]
-                assert packed & 0x1ff8 < 0x16e1
+                if not (packed & 0x1ff8 < 0x16e1):
+                    raise AssertionError()
                 sub = ((ms - sec*imm(0x3d4f50f)) & 0xffffffff)*imm(0x3d4f519)
                 sod = sec - ((sec*m2) >> 70)*imm(0x3d4f524)
                 struct.pack_into("<H", out, 0, imm(0x3d4f547))
@@ -167,7 +182,8 @@ for ms in sorted(cases):
         counts[branch] += 1
         if ms in edges and fill == 0xa5:
             print(ms, branch, result.hex())
-assert expected(cut-1, 0)[1] == "date" and expected(cut, 0)[1] == "zero"
+if not (expected(cut-1, 0)[1] == "date" and expected(cut, 0)[1] == "zero"):
+    raise AssertionError()
 rust = ["rustc", "+1.95.0"]
 print(subprocess.check_output(rust+["-V"], text=True).strip())
 with tempfile.TemporaryDirectory(dir="work") as td:
@@ -185,15 +201,18 @@ with tempfile.TemporaryDirectory(dir="work") as td:
         subprocess.run(build + [packet/"probe.rs", "-L", tmp, "--extern",
                                 f"millis={unit}", "-o", exe], check=True)
         data = subprocess.check_output([exe], input=inputs)
-        assert len(data) == len(outputs)
+        if not (len(data) == len(outputs)):
+            raise AssertionError()
         return [i//17 for i in range(0, len(data), 17) if data[i:i+17] != outputs[i:i+17]]
 
     source = src/"millis.rs"
     bad = run(source)
     print(len(cases), "inputs x2", counts, "mismatches", len(bad), "output sha256", sha(outputs))
-    assert not bad
+    if not (not bad):
+        raise AssertionError()
     mutant = tmp/"bad.rs"
     mutant.write_text(source.read_text().replace("1_000_000", "1_000_001"))
     bad = run(mutant)
-    assert bad and struct.unpack_from("<Q", inputs, 9*bad[0])[0] == 999
+    if not (bad and struct.unpack_from("<Q", inputs, 9*bad[0])[0] == 999):
+        raise AssertionError()
     print("corrupt nanos multiplier rejected", len(bad), "mismatches first ms=999")
