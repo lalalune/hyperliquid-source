@@ -51,7 +51,7 @@ def provenance(native):
 
 
 def main():
-    parser = ArgumentParser(description=__doc__)
+    parser = ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--record",action="store_true",help="refresh this packet's records.json")
     parser.add_argument("--native",type=Path,help="directory created by native.sh")
     args = parser.parse_args()
