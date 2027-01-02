@@ -67,7 +67,9 @@ def place(raw, start, fields, expected):
         opcode = b"\xe8" if kind == 4 else b"\xff\x15"
         require(raw[offset - len(opcode):offset] == opcode, "call opcode")
         require(raw[offset:offset + 4] == bytes(4), "nonzero compiler field")
-        struct.pack_into("<i", placed, offset, destination + addend - (start + offset))
+        disp = destination + addend - (start + offset)
+        require(-0x80000000 <= disp <= 0x7FFFFFFF, "rel32 displacement out of range")
+        struct.pack_into("<i", placed, offset, disp)
     return bytes(placed)
 
 
