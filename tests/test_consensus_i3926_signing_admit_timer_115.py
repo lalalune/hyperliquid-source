@@ -18,7 +18,7 @@ class TestConsensusI3926SigningAdmitTimer115(unittest.TestCase):
         manifest = PACKET / "MANIFEST.sha256"
         self.assertTrue(manifest.is_file(), "Missing MANIFEST.sha256")
         entries = 0
-        for line in manifest.read_text().splitlines():
+        for line in manifest.read_text(encoding='utf-8').splitlines():
             line = line.strip()
             if not line:
                 continue
@@ -50,7 +50,7 @@ class TestConsensusI3926SigningAdmitTimer115(unittest.TestCase):
         self.assertIn("'overlap_rejected': True", proc.stdout)
 
     def test_records_schema_and_bounds(self) -> None:
-        doc = json.loads((PACKET / "records.json").read_text())
+        doc = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))
         self.assertEqual(doc["component"], "consensus")
         self.assertEqual(
             doc["target_sha256"],
