@@ -474,7 +474,7 @@ def load_compiler(path):
 
 
 def main():
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument('--compiler', type=Path, default=HERE / 'compiler.json')
     parser.add_argument('--registry', action='store_true')
     parser.add_argument('--write', action='store_true')
