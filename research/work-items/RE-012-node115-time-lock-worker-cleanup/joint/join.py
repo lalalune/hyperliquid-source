@@ -22,7 +22,7 @@ class Units:
         self.deps = folder / 'target/release/deps'
 
     def glob(self, pattern):
-        return [f for f in self.deps.glob('app-*.rcgu.o')
+        return [f for f in sorted(self.deps.glob('app-*.rcgu.o'))
                 if any(p in f.name for p in ['.app.', '.base-', '.std-'])]
 
 
