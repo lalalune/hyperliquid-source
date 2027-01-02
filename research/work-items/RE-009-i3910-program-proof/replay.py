@@ -98,7 +98,7 @@ def proposals(reports, info):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(allow_abbrev=False, description=__doc__)
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--export", type=Path, help="write derived reports to a fresh directory")
     group.add_argument("--proposals", action="store_true", help="print one replacement plus three data proposals")
