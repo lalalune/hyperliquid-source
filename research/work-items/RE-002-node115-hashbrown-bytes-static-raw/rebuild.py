@@ -93,8 +93,8 @@ def analyze(args):
     negative = (prior / "rejections.json").read_bytes()
     require(digest(negative) == REJECTED, "Wave 20 rejections")
     previous = {r[0]: r for r in json.loads(negative)["rows"]}
-    path, = (args.target / "x86_64-unknown-linux-gnu/release/deps").glob(
-        HARNESS+"-*.bytes-*.bytes.*-cgu.1.rcgu.o.rcgu.o")
+    path, = sorted((args.target / "x86_64-unknown-linux-gnu/release/deps").glob(
+        HARNESS+"-*.bytes-*.bytes.*-cgu.1.rcgu.o.rcgu.o"))
     code, source = compiler(path)
     image = (ROOT / "artifacts/node/115/hl-node").read_bytes()
     require(digest(image) == TARGET, "target")
