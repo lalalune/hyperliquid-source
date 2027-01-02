@@ -45,6 +45,8 @@ def main():
     for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
         if line.strip():
             digest, path = line.split(None, 1)
+            if path.strip() in manifest:
+                check(f"manifest duplicate {path.strip()}", False)
             manifest[path.strip()] = digest
     for path, digest in manifest.items():
         target = PACKET / path if not path.startswith("tools/") and not path.startswith("tests/") else ROOT / path
