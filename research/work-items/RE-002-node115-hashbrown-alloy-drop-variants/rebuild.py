@@ -71,7 +71,7 @@ def require(ok, message):
 
 def compiler(build, expected):
     member, name, starts = METHODS[expected]
-    path, = (build/HARNESS).glob("**/deps/"+member)
+    path, = sorted((build/HARNESS).glob("**/deps/"+member))
     obj = ELFFile(BytesIO(path.read_bytes()))
     table = obj.get_section_by_name(".symtab")
     t, = table.get_symbol_by_name(name)
