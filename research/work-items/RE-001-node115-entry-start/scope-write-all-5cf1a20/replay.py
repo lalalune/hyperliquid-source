@@ -32,7 +32,8 @@ def check_table(sec, o, addr):
 pointer = section(obj,"drop_in_place$LT$std..io..error..Error")
 wrapper = section(obj,"7dispose")
 value = section(alternate,"7dispose")
-assert wrapper.name == value.name and len(wrapper.data()) == 15
+if not (wrapper.name == value.name and len(wrapper.data()) == 15):
+    raise AssertionError()
 print("unmatched",wrapper.name,wrapper.data().hex())
 for sec,o,a,delta,lsda in [(pointer,obj,0x5cee460,3,0x403d18),(value,alternate,0x5cf1a20,0,0x404048)]:
     expected = h["body"](a,a+206+delta,"w20-unattributed-b")
@@ -49,7 +50,8 @@ def references(sec):
         sym = symbols.get_symbol(r["r_info_sym"])
         idx = sym["st_shndx"]
         sub = obj.get_section(idx) if isinstance(idx,int) else None
-        assert sym["st_value"]==0
+        if not (sym["st_value"]==0):
+            raise AssertionError()
         yield r["r_offset"],r["r_info_type"],sym.name or sub.name,r["r_addend"],sub
 
 roles = baseline["roles"].copy()
@@ -60,24 +62,30 @@ for name,a,n,other,lsda in [(".text.string",0x5cf3090,243,208,0x4042ec),
     sec = obj.get_section_by_name(name)
     raw = sec.data()
     previous = baseline["obj"].get_section_by_name(name)
-    assert raw == previous.data()
+    if not (raw == previous.data()):
+        raise AssertionError()
     negative = alternate.get_section_by_name(name).data()
     print(name,raw.hex(),"unmatched alternate",len(negative),negative.hex())
-    assert len(negative)==other!=n
+    if not (len(negative)==other!=n):
+        raise AssertionError()
     placed = bytearray(raw)
     for (pos,k,sym,add,sub),prior,(kind,tag,dst) in zip(references(sec),baseline["refs"](previous),roles,strict=True):
         print(pos,k,sym,add,hex(dst))
-        assert (pos,k,add)==(prior[0],kind,-4) and tag in sym
+        if not ((pos,k,add)==(prior[0],kind,-4) and tag in sym):
+            raise AssertionError()
         if k==2:
             (off,t,child,bias,data), = references(sub)
-            assert (off,t,bias)==(0,1,0)
+            if not ((off,t,bias)==(0,1,0)):
+                raise AssertionError()
             addr,size = (0x43870c,73) if dst==0x64c6440 else (0x94d44a,28)
             print(child,sub.data().hex(),data.data()[:size].hex())
             controls(sub.data(),window(dst,24))
             controls(data.data()[:size],window(addr,size))
             if size==73:
-                assert prior[4].data()!=sub.data()
-                assert struct.unpack("<QQII",sub.data())==(0,73,1881,36)
+                if not (prior[4].data()!=sub.data()):
+                    raise AssertionError()
+                if not (struct.unpack("<QQII",sub.data())==(0,73,1881,36)):
+                    raise AssertionError()
         struct.pack_into("<i",placed,pos,dst-a-pos+add)
     controls(placed,window(a,n))
     check_table(sec,obj,lsda)
@@ -86,5 +94,6 @@ for name,a,n,other,lsda in [(".text.string",0x5cf3090,243,208,0x4042ec),
 with tempfile.TemporaryDirectory() as tmp:
     exe = Path(tmp)/"fixture"
     subprocess.run(["rustc","--edition=2021","-O","--test",root/"adapter.rs","-o",exe],check=True)
-    assert "1 passed; 0 failed" in subprocess.check_output([exe],text=True)
+    if not ("1 passed; 0 failed" in subprocess.check_output([exe],text=True)):
+        raise AssertionError()
     print("64 replacement, retry, unwind and count cases passed")
