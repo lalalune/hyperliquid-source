@@ -35,7 +35,7 @@ def extract(folder):
     symbol, = [s for s in im.elf.get_section_by_name(".symtab").iter_symbols()
                if "ValidatorL1VoteAction$GT$9serialize" in s.name and s["st_size"] == SIZE]
     name = ".text." + symbol.name
-    path, = [p for p in release.glob("deps/shared-*.shared.*.rcgu.o")
+    path, = [p for p in sorted(release.glob("deps/shared-*.shared.*.rcgu.o"))
              if (name + "\0").encode() in p.read_bytes()]
     with path.open("rb") as fp:
         obj = ELFFile(fp)
