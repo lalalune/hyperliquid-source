@@ -89,7 +89,7 @@ def build(stage):
         require(proc.returncode == 0, proc.stderr)
         matches = []
         defs = {}
-        for path in (out/'target/release/deps').glob('risk_margin_table_serde-*.rcgu.o'):
+        for path in sorted((out/'target/release/deps').glob('risk_margin_table_serde-*.rcgu.o')):
             data = path.read_bytes()
             if not data.startswith(b'\x7fELF'):
                 continue
