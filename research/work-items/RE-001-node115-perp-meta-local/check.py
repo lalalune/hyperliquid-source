@@ -24,14 +24,19 @@ def inspect(node, image, root):
     functions = [f for f in h.functions(files, "8PerpMeta") if len(f.body) == SIZE and "9serialize" in f.name]
     fn, = [f for f in functions if "StructMapConfig" in f.name]
     other, = [f for f in functions if "StructMapConfig" not in f.name]
-    assert other.body == fn.body and "collect_seq" in fn.fields[4]["symbol"]
-    assert "PerpAssetInfo" in fn.fields[0]["symbol"]
-    assert [r["start"] for r in h.census(node, fn)] == [A]
+    if not (other.body == fn.body and "collect_seq" in fn.fields[4]["symbol"]):
+        raise AssertionError()
+    if not ("PerpAssetInfo" in fn.fields[0]["symbol"]):
+        raise AssertionError()
+    if not ([r["start"] for r in h.census(node, fn)] == [A]):
+        raise AssertionError()
     with (ITEMS/"RE-001-node115-fde-residual-ledger-s3/residual.tsv").open() as src:
         row, = [r for r in csv.reader(src, delimiter="\t") if r[0] == hex(A)]
-        assert row[1:4] == [hex(A+SIZE), str(SIZE), ""] and not row[-1]
+        if not (row[1:4] == [hex(A+SIZE), str(SIZE), ""] and not row[-1]):
+            raise AssertionError()
     target = image.frame(A)
-    assert target["range"] == SIZE and target["lsda"] is None
+    if not (target["range"] == SIZE and target["lsda"] is None):
+        raise AssertionError()
     frames = []
     for path in files:
         obj = unwind.Object(path.read_bytes())
@@ -39,46 +44,63 @@ def inspect(node, image, root):
             if fn.name in names:
                 frames.append(obj.frame(section, offset))
     frame, = frames
-    assert unwind.cause(frame, target) == "equal"
-    assert unwind.cause(dict(frame, range=SIZE-1), target) == "range"
+    if not (unwind.cause(frame, target) == "equal"):
+        raise AssertionError()
+    if not (unwind.cause(dict(frame, range=SIZE-1), target) == "range"):
+        raise AssertionError()
     cs = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
     edges = []
     for start, site, dst in [(PARENT, 0x448143f, A), (0x414d3e0, 0x414d4a4, 0x44a5a70),
                              (0x4173730, 0x41737d8, 0x3d50540), (0x4173730, 0x41738ab, 0x41c4830)]:
         code = node.read(start, image.frame(start)["range"])
         ops = {i.address:i for i in cs.disasm(code, start)}
-        assert ops[site].mnemonic == "call" and ops[site].op_str == hex(dst)
+        if not (ops[site].mnemonic == "call" and ops[site].op_str == hex(dst)):
+            raise AssertionError()
         edges.append(dict(parent=start, site=site, destination=dst, call=ops[site].bytes.hex()))
-    assert node.read(0x4481427, 7) == bytes.fromhex("c70431")+b"meta"
-    assert node.read(0x4173909, 4) == bytes.fromhex("488d4848")
-    assert node.read(0x7bbef3, 26) == b"marginTableIdToMarginTable"
-    assert node.read(0x7bbf0d, 15) == b"collateralToken"
-    assert node.read(0x7bbf1c, 19) == b"collateralTokenName"
+    if not (node.read(0x4481427, 7) == bytes.fromhex("c70431")+b"meta"):
+        raise AssertionError()
+    if not (node.read(0x4173909, 4) == bytes.fromhex("488d4848")):
+        raise AssertionError()
+    if not (node.read(0x7bbef3, 26) == b"marginTableIdToMarginTable"):
+        raise AssertionError()
+    if not (node.read(0x7bbf0d, 15) == b"collateralToken"):
+        raise AssertionError()
+    if not (node.read(0x7bbf1c, 19) == b"collateralTokenName"):
+        raise AssertionError()
     raw = node.read(A, SIZE)
     record = h.match(node, A, fn)
-    assert record["consistent"] and record["comparison"]["equal_non_relocation_bytes"] == 975
+    if not (record["consistent"] and record["comparison"]["equal_non_relocation_bytes"] == 975):
+        raise AssertionError()
     dests = [0x414d3e0, 0x3d51450, 0x7bbef3, 0x7bbef3, 0x4173730, 0x7bbf0d, 0x41c6610,
              0x3d51450, 0x7bbf1c, 0x41c6610, 0x41c6610] + [0x43bd910]*7
     placed = bytearray(fn.body)
     for field, binding, dest in zip(fn.fields, record["bindings"], dests, strict=True):
         pos = field["offset"]
         add = field["addend"]
-        assert field["kind"] in (2, 4) and add == (6 if pos == 334 else -4)
-        assert dest+add+4 == int(binding["node"], 16)
+        if not (field["kind"] in (2, 4) and add == (6 if pos == 334 else -4)):
+            raise AssertionError()
+        if not (dest+add+4 == int(binding["node"], 16)):
+            raise AssertionError()
         if field["kind"] == 4:
-            assert image.frame(dest)["range"] > 0
+            if not (image.frame(dest)["range"] > 0):
+                raise AssertionError()
         else:
-            assert binding["literal"]
+            if not (binding["literal"]):
+                raise AssertionError()
         struct.pack_into("<i", placed, pos, dest+add-A-pos)
-    assert placed == raw
+    if not (placed == raw):
+        raise AssertionError()
     for i in range(SIZE):
         bad = bytearray(raw)
         bad[i] ^= 1
-        assert bad != placed
+        if not (bad != placed):
+            raise AssertionError()
     prior = (ITEMS/"RE-004-node115-perp-asset-writers/bodies.bin").read_bytes()[:SIZE]
-    assert h.sha(prior) == "b85d127b8f020bcde901fd798c4ce8e97cf85ae00b41829643eb50a58706df6c"
+    if not (h.sha(prior) == "b85d127b8f020bcde901fd798c4ce8e97cf85ae00b41829643eb50a58706df6c"):
+        raise AssertionError()
     diff = [i for i in range(SIZE) if fn.body[i] != prior[i]]
-    assert diff == [284, 285] and prior[284:286] == b"\x01\x75" and fn.body[284:286] == b"\x00\x74"
+    if not (diff == [284, 285] and prior[284:286] == b"\x01\x75" and fn.body[284:286] == b"\x00\x74"):
+        raise AssertionError()
     record.update(source_offset=0, target_hex=raw.hex(), other_config_symbol=other.name,
                   prior_differences=diff, edges=edges, caller_hex=node.read(0x448140f, 53).hex(),
                   fde=target["fde"], cie=frame["cie"].hex(), cfa=frame["cfa"].hex())
@@ -86,13 +108,15 @@ def inspect(node, image, root):
 
 
 def register(doc, body, report):
-    assert HERE.parent == ITEMS
+    if not (HERE.parent == ITEMS):
+        raise AssertionError()
     key = "node115-perp-meta-local-3c408d0"
     src, ev = str(HERE/"bodies.bin"), str(HERE/"comparison.json")
     r, = doc["records"]
     for w in load()["windows"]:
         if w["target"] == "node115" and w["start"] < r["end"] and w["end"] > A:
-            assert w["id"] == key
+            if not (w["id"] == key):
+                raise AssertionError()
     window = dict(id=key, component="assets", target="node115",
                   start=A, end=r["end"], evidence=ev, label="PerpMeta MessagePack with margin table sequence",
                   boundary_basis="Complete FDE, meta caller, STT_FUNC and matching unwind",
@@ -105,18 +129,22 @@ def register(doc, body, report):
 
 
 if __name__ == "__main__":
-    assert __debug__ and sys.argv[3:] in ([], ["--write"], ["--register"])
+    if not (__debug__ and sys.argv[3:] in ([], ["--write"], ["--register"])):
+        raise AssertionError()
     left, right = map(Path, sys.argv[1:3])
-    assert left.resolve() != right.resolve()
+    if not (left.resolve() != right.resolve()):
+        raise AssertionError()
     node = h.Node()
     image = unwind.Image(node.data, unwind.TARGET_NAMES)
     body, doc = inspect(node, image, left)
-    assert (body, doc) == inspect(node, image, right)
+    if not ((body, doc) == inspect(node, image, right)):
+        raise AssertionError()
     report = h.dump(doc)
     for name, content in [("bodies.bin", body), ("comparison.json", report)]:
         if sys.argv[3:] == ["--write"]:
             (HERE/name).write_bytes(content)
-        assert (HERE/name).read_bytes() == content
+        if not ((HERE/name).read_bytes() == content):
+            raise AssertionError()
         print(name, h.sha(content))
     print("Linux x86-64 #115", h.SHA256)
     print(hex(A), hex(A+SIZE), doc["records"][0]["comparison"])
