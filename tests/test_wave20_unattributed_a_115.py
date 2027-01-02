@@ -33,7 +33,7 @@ def packet_files():
         out = subprocess.run(['git', 'ls-files', '-z', '--', str(PACKET)], cwd=ROOT,
                              capture_output=True, check=True).stdout
     except (OSError, subprocess.CalledProcessError):
-        return [p for p in PACKET.rglob('*') if p.is_file() and '__pycache__' not in p.parts]
+        return [p for p in sorted(PACKET.rglob('*')) if p.is_file() and '__pycache__' not in p.parts]
     return [ROOT / rel for rel in out.decode().split('\0') if rel]
 
 
