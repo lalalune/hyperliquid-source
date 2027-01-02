@@ -27,7 +27,7 @@ bp, require, rep = output.bp, output.require, output.rep
 
 def extract(directory):
     result = {}
-    for path in directory.glob('probe.*.o'):
+    for path in sorted(directory.glob('probe.*.o')):
         if not path.name.startswith(('probe.probe.', 'probe.wrapper.')):
             continue
         with path.open('rb') as stream:
