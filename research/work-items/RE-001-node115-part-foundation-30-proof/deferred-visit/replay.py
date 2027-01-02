@@ -13,11 +13,14 @@ def load():
     caller, _ = pair.load()
     for pc in (0x636829d, 0x63689ee):
         show(caller[pc])
-        assert dest(caller[pc]) == 0x6361170
+        if not (dest(caller[pc]) == 0x6361170):
+            raise AssertionError()
     with TARGET.open("rb") as f:
         elf = ELFFile(f)
-        assert imported(elf, 0x63f17b0) == "pthread_mutex_trylock"
-        assert imported(elf, 0x63f0b70) == "pthread_mutex_unlock"
+        if not (imported(elf, 0x63f17b0) == "pthread_mutex_trylock"):
+            raise AssertionError()
+        if not (imported(elf, 0x63f0b70) == "pthread_mutex_unlock"):
+            raise AssertionError()
         code = {}
         for record in [(0x387094, 0x6361170, 310), (0x38efb0, 0x63b0510, 12),
                        (0x391a1c, 0x63c1c40, 30)]:
@@ -39,7 +42,8 @@ def project(code, pc, mem, event):
 
     def addr(op):
         m = op.mem
-        assert not m.index
+        if not (not m.index):
+            raise AssertionError()
         return regs[i.reg_name(m.base)] + m.disp
 
     def get(op):
@@ -74,7 +78,8 @@ def project(code, pc, mem, event):
                 put(args[0], addr(args[1]) if op == "lea" else get(args[1]))
         elif op in ("add", "sub", "xor"):
             if op == "xor":
-                assert key(args[0]) == key(args[1])
+                if not (key(args[0]) == key(args[1])):
+                    raise AssertionError()
                 result = 0
             else:
                 result = get(args[0]) + (1 if op == "add" else -1)*get(args[1])
@@ -101,7 +106,8 @@ def project(code, pc, mem, event):
             else:
                 regs["rax"] = event(target, regs, mem)
                 if op == "jmp":
-                    assert regs["rsp"] == 0x800000
+                    if not (regs["rsp"] == 0x800000):
+                        raise AssertionError()
                     return
         else:
             raise ValueError(i.address, op)
@@ -124,9 +130,11 @@ def trace(code, status, last, count, a, b, millis):
             0x635fb50: ("Decay", [42, 0, 0x115c0, 524, 0x75d8, 1]),
             0x63c0430: ("Shard", [42, 0x2998]),
         }[target]
-        assert [r[n] for n in "rdi rsi rdx rcx r8 r9".split()[:len(expected)]] == expected
+        if not ([r[n] for n in "rdi rsi rdx rcx r8 r9".split()[:len(expected)]] == expected):
+            raise AssertionError()
         if label == "Decay":
-            assert m[r["rsp"]] == 0
+            if not (m[r["rsp"]] == 0):
+                raise AssertionError()
         if label:
             log.append(f"{label}({state()})")
         return status
@@ -151,7 +159,8 @@ def compare(code, inputs, run, mutations, path):
     for pc, opcode in mutations:
         i = code[pc]
         changed = next(MD.disasm(bytes.fromhex(opcode)+i.bytes[len(bytes.fromhex(opcode)):], pc))
-        assert changed.size == i.size
+        if not (changed.size == i.size):
+            raise AssertionError()
         altered = {**code, pc: changed}
         witness = next(row for row in inputs if run(altered, *row) != run(code, *row))
         print("rejected", hex(pc), changed.bytes.hex(), witness)
