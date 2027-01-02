@@ -27,7 +27,7 @@ class AgentJsonSerializePartial115Tests(unittest.TestCase):
         self.assertEqual(json.loads(out.strip().splitlines()[-1]), EXPECTED)
 
     def test_records_are_partial(self):
-        records = json.loads((PACKET / "records.json").read_text())
+        records = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))
         self.assertEqual(records["status"], "partial")
         self.assertEqual(records["comparison"], EXPECTED)
         spans = tuple((f["fde"]["start"], f["fde"]["end"]) for f in records["functions"].values())
@@ -146,7 +146,7 @@ class AgentJsonSerializePartial115Tests(unittest.TestCase):
 
     def test_manifest_binds_packet(self):
         import hashlib
-        for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
+        for line in (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines():
             digest, name = line.split("  ", 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
 
