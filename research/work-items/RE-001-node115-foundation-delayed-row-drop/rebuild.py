@@ -15,7 +15,7 @@ from compare import census, digest, bindings, reference, unwind
 
 def compare(t, dirs):
     objects, negative = d.load(dirs[:3], 'vector.vector.*.rcgu.o')
-    ext = [census.Obj(p) for p in dirs[3].glob('vector.vector.*.rcgu.o')]
+    ext = [census.Obj(p) for p in sorted(dirs[3].glob('vector.vector.*.rcgu.o'))]
     frames = {r['start']: r for r in d.eh_frame_records(t.raw)[1] if r['start'] in d.EDGES}
     a = d.PAIR
     assert d.rebuild.Target().plt_import(d.RESUME) == '_Unwind_Resume'
