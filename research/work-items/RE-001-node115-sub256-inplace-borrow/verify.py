@@ -42,7 +42,7 @@ def check_manifest(text, whitelist=WHITELIST):
 def check_readme_counts(record, readme):
     marker = '<!-- counts-from-records -->'
     end = '<!-- end-counts -->'
-    subject.demand(readme.count(marker) == readme.count(end) == 1, 'README counts markers')
+    subject.demand(readme.count(marker) == readme.count(end) == 1 and readme.index(marker) < readme.index(end), 'README counts markers')
     table = readme.split(marker)[1].split(end)[0].strip()
     expected = '| Metric | Count |\n| --- | ---: |\n' + subject.readme_counts(record)
     subject.demand(table == expected, 'README counts differ from JSON')
