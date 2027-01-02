@@ -253,6 +253,8 @@ def compare_window(target: bytes, source: bytes, relocs: list[dict]) -> tuple[in
     assert len(target) == len(source)
     mask: set[int] = set()
     for r in relocs:
+        if r["offset"] < 0 or r["width"] < 0:
+            raise ValueError('negative relocation offset/width')
         for k in range(r["offset"], r["offset"] + r["width"]):
             mask.add(k)
     raw_eq = sum(1 for a, b in zip(target, source) if a == b)
