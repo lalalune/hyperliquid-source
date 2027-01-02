@@ -69,10 +69,10 @@ def verdicts(starts):
     """start -> {(digest, packet)} of the rows with the result equal in the tables of the unwind packets."""
     listed = {Path(row[0]).parent.name for row in COMPONENT_TSV_LEDGERS}
     out = collections.defaultdict(set)
-    for folder in ITEMS.iterdir():
+    for folder in sorted(ITEMS.iterdir()):
         if 'unwind' not in folder.name and 'build-variants' not in folder.name and folder.name not in listed:
             continue
-        for path in folder.rglob('*.tsv'):
+        for path in sorted(folder.rglob('*.tsv')):
             head, *lines = path.read_text(errors='replace').splitlines() or ['']
             names = head.split('\t')
             if not {'start', 'result', 'record'} <= set(names):
