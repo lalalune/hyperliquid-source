@@ -29,7 +29,7 @@ for start, data in [(0x446968e, at(im, 0x446968e, 7)), (a, t)]:
 
 def extract(folder):
     def read(pattern):
-        path, = folder.glob(pattern)
+        path, = sorted(folder.glob(pattern))
         return Object(path.read_bytes())
     obj = read("main.main.*.o")
     core = read("main.core-*.o")
