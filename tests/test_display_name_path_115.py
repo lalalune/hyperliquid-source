@@ -260,7 +260,7 @@ class ExactTypeControls(unittest.TestCase):
         from pathlib import Path as _P
         with _tf.TemporaryDirectory() as _td:
             _p = _P(_td) / 'o.tsv'; evidence.write_tsv(_p, ['a'], [['b']])
-            self.assertEqual(_p.read_text(), 'a\nb\n')
+            self.assertEqual(_p.read_text(encoding='utf-8'), 'a\nb\n')
             class _SubPath(_P):
                 pass
             for fn, args in ((evidence.verify_digest, (Blob(b'x'),)),
