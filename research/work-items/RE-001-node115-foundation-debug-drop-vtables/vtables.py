@@ -71,7 +71,8 @@ def ours():
                 if (words[1:3] == key and set(slots) == set([0, 24]) and slots[0][0] == R_RELATIVE
                         and "drop_in_place" in funcs.get(drop, "") and words[0] == 0 and words[3] == 0):
                     hits.append(dict(vtable=read(va, 32), va=va, method=funcs[fn], drop=funcs[drop], type=name))
-        assert len(hits) == 1, (key, len(hits))
+        if not (len(hits) == 1):
+            raise AssertionError((key, len(hits)))
         out[key] = hits[0]
     return out
 
