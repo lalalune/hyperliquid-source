@@ -50,7 +50,7 @@ def sources(p,args):
         p.rows[v] = dict(r,alternate_id=r["id"])
         originals[r["id"]] = dict(versions=w["candidate_versions"],symbol=w["symbol"])
     names = ("hl_w20_vd_lib","hl_w20_vd_bin","core-","alloc-")
-    paths = [f for f in args.deps.glob("hl_w20_vd_bin*-*.rcgu.o")
+    paths = [f for f in sorted(args.deps.glob("hl_w20_vd_bin*-*.rcgu.o"))
              if f.name.split(".")[1].startswith(names) and f.read_bytes()[:4]==b"\x7fELF"]
     p.symbols,_ = T["objects"](paths)
     compiled = {}
