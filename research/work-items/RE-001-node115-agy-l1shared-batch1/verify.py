@@ -127,6 +127,8 @@ def parse_elf(buf: bytes):
 
 
 def read_va(buf: bytes, sections: dict, va: int, size: int) -> bytes:
+    if not isinstance(size, int) or isinstance(size, bool) or size < 0:
+        raise ValueError("read_va size must be a non-negative integer")
     for s in sections.values():
         if s["addr"] and s["type"] != 8 and s["addr"] <= va and va + size <= s["addr"] + s["size"]:
             o = s["offset"] + (va - s["addr"])
