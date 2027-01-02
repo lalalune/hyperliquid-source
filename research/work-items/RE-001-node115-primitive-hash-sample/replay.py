@@ -36,7 +36,7 @@ FILL_FIELDS = [
 
 
 def symbols(out, pattern):
-    for path in (out / "obj").glob(pattern):
+    for path in sorted((out / "obj").glob(pattern)):
         obj = ELFFile(io.BytesIO(path.read_bytes()))
         for s in obj.get_section_by_name(".symtab").iter_symbols():
             if s["st_info"]["type"] == "STT_FUNC" and s["st_size"]:
