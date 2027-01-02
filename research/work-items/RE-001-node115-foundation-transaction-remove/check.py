@@ -5,6 +5,13 @@ import runpy
 import sys
 import struct
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent.relative_to(Path.cwd())
 vector = runpy.run_path(str(HERE.parent / "RE-001-node115-foundation-vector-insert/check.py"))
 # The two existing extractors import unrelated modules under this name.
@@ -51,7 +58,7 @@ def extract(directory, control=False, tree=False):
 
     name, = [s for s in objects if s.startswith("_RNvMs_") and "5L1Map" in s and "6remove" in s]
     code, fields, names = function(name)
-    assert all(role in sym for role, sym in zip(ROLES, names, strict=True))
+    assert _strict_all(role in sym for role, sym in zip(ROLES, names, strict=True))
     assert "6remove" in names[0]
     if control:
         assert len(code) == 466 and fields[5]["kind"] == 4
@@ -218,8 +225,8 @@ def check(t, root, tree):
         upsert_windows([row], shard="research/byte-windows/fp-foundation.json", evidence=pins)
     else:
         assert overlaps == [row]
-        assert all(path.read_bytes() == value for path, value in files.items())
-        assert all(registry["evidence_sha256"][k] == v for k, v in pins.items())
+        assert _strict_all(path.read_bytes() == value for path, value in files.items())
+        assert _strict_all(registry["evidence_sha256"][k] == v for k, v in pins.items())
 
 
 if __name__ == "__main__":
