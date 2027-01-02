@@ -366,6 +366,8 @@ def _parse_int(v) -> int:
     if isinstance(v, int):
         return v
     if isinstance(v, str):
+        if "_" in v:
+            raise AssertionError(f"Cannot parse integer from {v!r}")
         return int(v, 16) if v.startswith(("0x", "0X")) else int(v)
     raise AssertionError(f"Cannot parse integer from {v!r}")
 
