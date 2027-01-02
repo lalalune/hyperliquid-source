@@ -30,7 +30,8 @@ ODO = 'Serialize for OutcomeDeployOperation'
 class Image:
     def __init__(self):
         self.data = NODE.read_bytes()
-        assert hashlib.sha256(self.data).hexdigest() == SHA, 'wrong target'
+        if not (hashlib.sha256(self.data).hexdigest() == SHA):
+            raise AssertionError('wrong target')
         self.ends = {r['start']: r['end'] for r in eh_frame_records(self.data)[1]}
         self.starts = sorted(self.ends)
         self.text = next(s for s in sections(self.data) if s['name'] == '.text')
@@ -154,7 +155,8 @@ def main():
     problems = check(found, stored)
     for p in problems:
         print('FAIL', p)
-    assert not problems, f'{len(problems)} problems'
+    if not (not problems):
+        raise AssertionError(f'{len(problems)} problems')
     controls = {}
     shifted = derive(image, registry, [COPIES[0] + 16] + COPIES[1:])
     controls['start shifted by 16'] = check(shifted, stored)
@@ -164,7 +166,8 @@ def main():
     claim['copies'][0]['tuple_writers'][0]['form'] = 'register'
     controls['register form claimed for 0x50cd9b0'] = check(found, claim)
     for name, p in controls.items():
-        assert p, f'control not rejected: {name}'
+        if not (p):
+            raise AssertionError(f'control not rejected: {name}')
         print(f'control rejected: {name} ({p[0]})')
     for row in found['copies']:
         print(row['start'], row['size'], 'O-arm', [o['writer'] for o in row['o_arm']],
