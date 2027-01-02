@@ -14,6 +14,7 @@ def need(v,m):
 def sha(d):return hashlib.sha256(d).hexdigest()
 def dump(x):return json.dumps(x,indent=2,sort_keys=True)+'\n'
 def check_pins(read):
+ need(SPEC['anchors'],'no semantic anchors')
  for v in SPEC['anchors']:need(read(v['va'],len(bytes.fromhex(v['raw'])))==bytes.fromhex(v['raw']),'semantic anchor')
 def collect(d,native=False):
  need(sha(d)==SPEC['target_sha256'],'wrong capture');ss=sections(d)
