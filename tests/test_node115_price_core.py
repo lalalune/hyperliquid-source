@@ -6,13 +6,13 @@ spec=importlib.util.spec_from_file_location('price115_native',P/'native.py');nat
 class Price115(unittest.TestCase):
  @classmethod
  def setUpClass(cls):
-  cls.image=native.Image();cls.record=json.loads((P/'FREEZE.json').read_text())
+  cls.image=native.Image();cls.record=json.loads((P/'FREEZE.json').read_text(encoding='utf-8'))
   if hashlib.sha256(cls.image.blob).hexdigest()!=cls.record['target_sha256']:raise ValueError('wrong115 target')
  def test_pre_rust_smoke_is_native(self):
-  for line in (P/'target-smoke.tsv').read_text().splitlines():
+  for line in (P/'target-smoke.tsv').read_text(encoding='utf-8').splitlines():
    f=line.split('\t');actual,_=native.evaluate(self.image,*map(int,f[:4]));self.assertEqual(actual,'\t'.join(f[4:]))
  def test_four_actual_instruction_corruptions(self):
-  controls=json.loads((P/'native-controls.json').read_text());self.assertEqual(len(controls),4)
+  controls=json.loads((P/'native-controls.json').read_text(encoding='utf-8'));self.assertEqual(len(controls),4)
   for row in controls:
    actual,_=native.evaluate(self.image,*row['inputs'],patch={int(row['va'],16):int(row['after_byte'],16)})
    self.assertEqual(actual,row['after']);self.assertNotEqual(actual,row['before'])
@@ -33,7 +33,7 @@ class Price115(unittest.TestCase):
   self.assertIn('freeze refuses existing Rust component',result.stderr)
   self.assertEqual((P/'frozen').exists(),before)
  def test_owner_and_rip_constants_remain_bound(self):
-  audit=json.loads((P/'audit.json').read_text());owner=json.loads((P/'owner.json').read_text())
+  audit=json.loads((P/'audit.json').read_text(encoding='utf-8'));owner=json.loads((P/'owner.json').read_text(encoding='utf-8'))
   lo,hi=self.image.view.fde(int(owner['start'],16));self.assertEqual((hi-lo,owner['instructions']),(617,147));self.assertEqual(hashlib.sha256(self.image.view.read(lo,hi-lo)).hexdigest(),owner['sha256'])
   for row in audit['selected_rip_constants']:
    self.assertEqual(self.image.view.read(int(row['target'],16),row['size']).hex(),row['data_hex'])
