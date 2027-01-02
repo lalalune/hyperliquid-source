@@ -38,7 +38,7 @@ def model(t1, t2, idx, mask, z):
     for lane in range(64):
         if mask >> lane & 1:
             v = idx[lane]
-            out.append(t2[v & 0x3F] if v & 0x80 else t1[v & 0x3F])
+            out.append(t2[v & 0x3F] if v & 0x40 else t1[v & 0x3F])
         elif z: out.append(0)
         else: out.append(idx[lane])
     return pack_bytes(out)
@@ -86,9 +86,9 @@ class MaskedReg512Src2Above15DestSrc1Low(unittest.TestCase):
             m = machine(mod, k={2: ALL}, zmm={2: pack_bytes(IDX), 3: pack_bytes(T1), 17: pack_bytes(T2)})
             m.step(dec(mod, [98,178,101,74,117,209]))
             lanes = [(m.zmm[2] >> (8 * i)) & 0xFF for i in range(64)]
-            # idx 0->T1[0], 63->T1[63], 64->T1[0] bit6 ignored, 127->T1[63],
-            # 128->T2[0], 191->T2[63], 192->T2[0], 255->T2[63]
-            self.assertEqual(lanes[:11], [T1[0], T1[1], T1[63], T1[0], T1[1], T1[63], T2[0], T2[1], T2[63], T2[0], T2[63]])
+            # idx mod 128: 0->T1[0], 63->T1[63], 64->T2[0] bit6 selects table2,
+            # 127->T2[63], 128->T1[0] bit7 ignored, 191->T1[63], 192->T2[0], 255->T2[63]
+            self.assertEqual(lanes[:11], [T1[0], T1[1], T1[63], T2[0], T2[1], T2[63], T1[0], T1[1], T1[63], T2[0], T2[63]])
             m = machine(mod, k={2: 0}, zmm={2: pack_bytes(IDX), 3: pack_bytes(T1), 17: pack_bytes(T2)})
             m.step(dec(mod, [98,178,101,74,117,209])); self.assertEqual(m.zmm[2], pack_bytes(IDX))
             m = machine(mod, k={2: 0}, zmm={2: pack_bytes(IDX), 3: pack_bytes(T1), 17: pack_bytes(T2)})
