@@ -33,6 +33,7 @@ def digest(data):
 
 
 def dest(data, base, offset):
+    check(0 <= offset <= len(data) - 4, 'field extent')
     return base + offset + 4 + struct.unpack_from('<i', data, offset)[0]
 
 
