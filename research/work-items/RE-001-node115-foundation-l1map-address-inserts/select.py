@@ -9,6 +9,15 @@ Nothing that is built here is executed except the Rust unit tests of rows.rs.
 import hashlib, importlib.util, json, shutil, subprocess, sys
 from pathlib import Path
 
+
+def _rmtree_strict(path):
+    """rmtree that tolerates a missing path but surfaces real deletion errors."""
+    try:
+        shutil.rmtree(path)
+    except FileNotFoundError:
+        pass
+
+
 HERE = Path(__file__).resolve().parent.relative_to(Path.cwd())
 spec = importlib.util.spec_from_file_location('census', 'research/work-items/RE-008-alt-state-decoders/census.py')
 census = importlib.util.module_from_spec(spec)
@@ -29,7 +38,7 @@ def run(cmd):
 
 
 def build(out, cfg):
-    shutil.rmtree(out, ignore_errors=True)
+    _rmtree_strict(out)
     out.mkdir(parents=True)
     rust = ['rustc', '+1.95.0', '--edition=2024', '--target=x86_64-unknown-linux-gnu', '-Copt-level=3',
             '-Coverflow-checks=on', '-Ccodegen-units=16', '--out-dir', out, '-Csymbol-mangling-version=v0',
