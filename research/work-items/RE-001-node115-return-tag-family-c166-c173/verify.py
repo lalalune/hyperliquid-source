@@ -23,6 +23,7 @@ def objdump_bytes():
     for line in OBJ.read_text().splitlines():
         match = pattern.match(line)
         if match:
+            assert int(match.group(1), 16) not in rows, 'duplicate objdump address'
             rows[int(match.group(1), 16)] = bytes.fromhex(match.group(2))
     return rows
 
