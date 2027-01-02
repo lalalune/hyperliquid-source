@@ -13,7 +13,7 @@ SHARD = "research/byte-windows/agy-consensus-b2.json"
 
 class AgyConsensusBatch2Test(unittest.TestCase):
     def test_manifest(self):
-        lines = (PACKET / "MANIFEST.sha256").read_text().splitlines()
+        lines = (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines()
         self.assertGreaterEqual(len(lines), 6)
         for line in lines:
             want, rel = line.split("  ", 1)
@@ -28,12 +28,12 @@ class AgyConsensusBatch2Test(unittest.TestCase):
         self.assertIn("PASS check: 2 windows (1235 B)", run.stdout)
 
     def test_registered_and_pinned(self):
-        reg = json.loads((ROOT / "research/byte-windows.json").read_text())
+        reg = json.loads((ROOT / "research/byte-windows.json").read_text(encoding='utf-8'))
         self.assertIn(SHARD, reg["shards"])
         for fname in ("bodies.bin", "records.json"):
             rel = f"research/work-items/{PACKET.name}/{fname}"
             self.assertEqual(reg["evidence_sha256"][rel], hashlib.sha256((PACKET / fname).read_bytes()).hexdigest())
-        shard_windows = json.loads((ROOT / SHARD).read_text())["windows"]
+        shard_windows = json.loads((ROOT / SHARD).read_text(encoding='utf-8'))["windows"]
         self.assertEqual(len(shard_windows), 2)
         self.assertEqual([w["start"] for w in shard_windows], [0x59664C0, 0x5A8BEC0])
         for w in shard_windows:
