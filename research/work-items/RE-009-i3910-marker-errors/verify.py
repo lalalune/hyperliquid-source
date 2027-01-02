@@ -138,7 +138,7 @@ def score(n, owners, answer, placed, proof):
 
 
 def main():
-    p = argparse.ArgumentParser(description=__doc__)
+    p = argparse.ArgumentParser(allow_abbrev=False, description=__doc__)
     p.add_argument("--record", action="store_true")
     args = p.parse_args()
     capture = json.loads((HERE/"compiler.json").read_text())
