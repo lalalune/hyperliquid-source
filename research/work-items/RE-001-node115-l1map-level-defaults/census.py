@@ -70,7 +70,8 @@ def build(unit):
         subprocess.run(cmd + ['-o', path], check=True)
         objects.append(path.read_bytes())
         print('object', sha(objects[-1]))
-    assert objects[0] == objects[1]
+    if not (objects[0] == objects[1]):
+        raise AssertionError()
     return ELFFile(io.BytesIO(objects[0]))
 
 
@@ -80,7 +81,8 @@ def extract(obj, method, vote):
     idx = sym['st_shndx']
     sec = obj.get_section(idx)
     code = sec.data()
-    assert sym['st_value'] == 0 and sym['st_size'] == len(code)
+    if not (sym['st_value'] == 0 and sym['st_size'] == len(code)):
+        raise AssertionError()
     fields = []
     roles = ['12insert_entry', '10insert_mut', '.rodata.', '.data.rel.ro.', 'expect_failed']
     kinds = [4, 4, 2, 2, 9]
@@ -91,18 +93,22 @@ def extract(obj, method, vote):
         s = symbols.get_symbol(r['r_info_sym'])
         name = s.name or obj.get_section(s['st_shndx']).name
         k, off = r['r_info_type'], r['r_offset']
-        assert roles[len(fields)] in name and r['r_addend'] == -4
+        if not (roles[len(fields)] in name and r['r_addend'] == -4):
+            raise AssertionError()
         if k == 4:
             print('helper', name, 'source length', obj.get_section(s['st_shndx']).data_size)
         if roles[len(fields)] == '.rodata.':
-            assert obj.get_section(s['st_shndx']).data() == b'Out of bounds access'
+            if not (obj.get_section(s['st_shndx']).data() == b'Out of bounds access'):
+                raise AssertionError()
         fields.append(dict(offset=off, kind=k, width=4, addend=-4))
-    assert [f['kind'] for f in fields] == kinds
+    if not ([f['kind'] for f in fields] == kinds):
+        raise AssertionError()
     frame = obj.get_section_by_name('.eh_frame').data()
     loc, = [r['r_offset'] for r in obj.get_section_by_name('.rela.eh_frame').iter_relocations()
             if symbols.get_symbol(r['r_info_sym'])['st_shndx'] == idx]
     fde = record(frame, loc - 8)
-    assert struct.unpack_from('<I', fde, 12)[0] == len(code)
+    if not (struct.unpack_from('<I', fde, 12)[0] == len(code)):
+        raise AssertionError()
     cie = record(frame, loc - 4 - struct.unpack_from('<I', fde, 4)[0])
     return code, fields, fde, cie, sym.name
 
@@ -135,7 +141,8 @@ def main():
     sys.path.insert(0, 'tools')
     from fde_extents import eh_frame_records
     image = Path('artifacts/node/115/hl-node').read_bytes()
-    assert sha(image) == SHA
+    if not (sha(image) == SHA):
+        raise AssertionError()
     print(HERE, 'Linux x86-64 node #115', SHA)
     print(sys.version.split()[0], 'capstone', capstone.__version__, 'pyelftools', elftools.__version__)
     print(subprocess.check_output(['rustc', '+1.95.0', '-Vv'], text=True).strip())
@@ -156,34 +163,46 @@ def main():
     imports = [r for r in elf.get_section_by_name('.rela.dyn').iter_relocations()
                if r['r_offset'] == 0x64df508]
     imp, = imports
-    assert imp['r_info_type'] == 6 and imp['r_addend'] == 0
-    assert elf.get_section_by_name('.dynsym').get_symbol(imp['r_info_sym']).name == 'memcpy'
+    if not (imp['r_info_type'] == 6 and imp['r_addend'] == 0):
+        raise AssertionError()
+    if not (elf.get_section_by_name('.dynsym').get_symbol(imp['r_info_sym']).name == 'memcpy'):
+        raise AssertionError()
     objects = {unit: build(unit) for unit in ['roots', 'vote']}
     decoder = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
     blob, offsets, records = b'', {}, []
     for a, (end, method, dests, calls) in TARGETS.items():
         frame = by_start[a]
-        assert frame['end'] == end and frame['lsda'] is None
-        assert text['sh_addr'] <= a < end <= text['sh_addr'] + text.data_size
+        if not (frame['end'] == end and frame['lsda'] is None):
+            raise AssertionError()
+        if not (text['sh_addr'] <= a < end <= text['sh_addr'] + text.data_size):
+            raise AssertionError()
         target = read(a, end-a)
         print(hex(a), hex(end), method, 'FDE', hex(frame['fde']), 'LSDA absent')
         unit = 'vote' if a == VOTE else 'roots'
         code, fields, fde, cie, symbol = extract(objects[unit], method, a == VOTE)
         if a == VOTE:
-            assert read(0x5378a45, 1) == b'\xe8'
-            assert destination(read(0x5378a45, 5), 0x5378a45, 1) == 0x4dcc0a0
+            if not (read(0x5378a45, 1) == b'\xe8'):
+                raise AssertionError()
+            if not (destination(read(0x5378a45, 5), 0x5378a45, 1) == 0x4dcc0a0):
+                raise AssertionError()
             print('previous call 0x5378a45 -> 0x4dcc0a0, GLOB_DAT 0x64df508 memcpy')
         # Only CIE distance and initial PC are link-dependent in these zR FDEs.
-        assert read(frame['cie'], len(cie)) == cie
+        if not (read(frame['cie'], len(cie)) == cie):
+            raise AssertionError()
         tf = read(frame['fde'], len(fde))
-        assert tf[:4] == fde[:4] and tf[12:] == fde[12:]
-        assert compare(a, target, code, fields, dests)
-        assert not compare(a, target[:-1], code, fields, dests)
-        assert not compare(a, target+b'\x00', code, fields, dests)
+        if not (tf[:4] == fde[:4] and tf[12:] == fde[12:]):
+            raise AssertionError()
+        if not (compare(a, target, code, fields, dests)):
+            raise AssertionError()
+        if not (not compare(a, target[:-1], code, fields, dests)):
+            raise AssertionError()
+        if not (not compare(a, target+b'\x00', code, fields, dests)):
+            raise AssertionError()
         for i in range(len(target)):
             bad = bytearray(target)
             bad[i] ^= 1
-            assert not compare(a, bad, code, fields, dests)
+            if not (not compare(a, bad, code, fields, dests)):
+                raise AssertionError()
         raw = sum(x == y for x, y in zip(target, code))
         print('raw', raw, '/', len(code), 'outside fields equal', len(code)-4*len(fields),
               'CIE + FDE program equal, rejected short, long and', len(code), 'single-byte mutations')
@@ -191,22 +210,29 @@ def main():
             parent, = [f for f in frames if f['start'] <= call < f['end']]
             start = parent['start']
             inst = list(decoder.disasm(read(start, call+5-start), start))[-1]
-            assert inst.address == call and inst.mnemonic == 'call' and inst.bytes[0] == 0xe8
-            assert destination(inst.bytes, call, 1) == a
+            if not (inst.address == call and inst.mnemonic == 'call' and inst.bytes[0] == 0xe8):
+                raise AssertionError()
+            if not (destination(inst.bytes, call, 1) == a):
+                raise AssertionError()
             print('caller', hex(start), 'site', hex(call), inst.bytes.hex())
         for f, d in zip(fields, dests):
             print('+%#x kind %d -> %#x' % (f['offset'], f['kind'], d),
                   'target length ' + str(by_start[d]['end']-d) if f['kind'] == 4 else '-')
-        assert read(dests[-3], 20) == b'Out of bounds access'
+        if not (read(dests[-3], 20) == b'Out of bounds access'):
+            raise AssertionError()
         loc = dests[-2]
-        assert struct.unpack('<QII', read(loc+8, 16)) == (24, 64, 17)
-        assert read(reloc[loc], 24) == b'base/src/l1_map/entry.rs'
-        assert reloc[dests[-1]] == 0x1680bd0 and 0x1680bd0 in by_start
+        if not (struct.unpack('<QII', read(loc+8, 16)) == (24, 64, 17)):
+            raise AssertionError()
+        if not (read(reloc[loc], 24) == b'base/src/l1_map/entry.rs'):
+            raise AssertionError()
+        if not (reloc[dests[-1]] == 0x1680bd0 and 0x1680bd0 in by_start):
+            raise AssertionError()
         key = (unit, method)
         if key not in offsets:
             offsets[key] = len(blob)
             blob += code
-        assert blob[offsets[key]:offsets[key]+len(code)] == code
+        if not (blob[offsets[key]:offsets[key]+len(code)] == code):
+            raise AssertionError()
         records.append(dict(start=a, end=end, method=method, symbol=symbol, raw_equal=raw,
                             source_offset=offsets[key], source_body_sha256=sha(code),
                             target_body_sha256=sha(target), relocations=fields, destinations=dests,
@@ -215,7 +241,8 @@ def main():
     for name, data in [('census.json', doc.encode()), ('bodies.bin', blob)]:
         if '--write' in sys.argv:
             (HERE / name).write_bytes(data)
-        assert (HERE / name).read_bytes() == data
+        if not ((HERE / name).read_bytes() == data):
+            raise AssertionError()
         print(name, sha(data))
 
 
