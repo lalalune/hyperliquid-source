@@ -59,6 +59,8 @@ def parse(obj):
     secs = sections(obj)
     content = [b'' if s['type'] == 8 else obj[s['offset']:s['offset']+s['size']] for s in secs]
     by = {s['name']: c for s, c in zip(secs, content)}
+    if len(by) != len(secs):
+        raise ValueError('duplicate section name')
     names = by['.strtab']
     syms = []
     for n, info, _, idx, value, size in struct.iter_unpack('<IBBHQQ', by['.symtab']):
