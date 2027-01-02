@@ -22,11 +22,11 @@ class AddressSetIdentity115Tests(unittest.TestCase):
                          [["set1", 968, 916, 916], ["set2", 968, 916, 916], ["set3", 968, 916, 916]])
 
     def test_registry_rows(self):
-        reg = json.loads((ROOT / "research/byte-windows.json").read_text())
+        reg = json.loads((ROOT / "research/byte-windows.json").read_text(encoding='utf-8'))
         rows = [w for w in reg["windows"] if w["id"].startswith("node115-i3914-l1-shared-address-set-")]
         self.assertEqual(sorted((w["start"], w["end"]) for w in rows),
                          [(0x46e7ff0, 0x46e83b8), (0x46e83c0, 0x46e8788), (0x46e87c0, 0x46e8b88)])
-        records = json.loads((PACKET / "records.json").read_text())
+        records = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))
         base = PACKET.relative_to(ROOT).as_posix()
         for name in ("records.json", "body.bin"):
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(),
