@@ -7,6 +7,13 @@ import sys
 
 import capstone
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, 'tools')
 sys.path.insert(0, 'research/work-items/RE-001-node115-foundation-json-time')
@@ -167,7 +174,7 @@ def unwind(t, f, obj, fn):
             print('FDE sizes', size, target_size)
             print(hex(va), "object", raw[offset:offset+size].hex(), "target", t.read(va,target_size).hex())
         capture = t.read(va, size)
-        assert all(x == y or n in fields for n, (x, y) in enumerate(
+        assert _strict_all(x == y or n in fields for n, (x, y) in enumerate(
             zip(capture, raw[offset:offset+size], strict=True)))
     assert t.rel[0x64efa28] == 0x5cad7b0
     return table.hex()
