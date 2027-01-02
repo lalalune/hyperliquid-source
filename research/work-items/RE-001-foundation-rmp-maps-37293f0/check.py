@@ -108,9 +108,9 @@ def objects(paths):
 
 
 def compare(t, target, frames, base):
-    local = objects((base/'model').glob('maps.maps.*.rcgu.o'))
-    stream = objects((base/'x86_64-unknown-linux-gnu/release/deps').glob('row_reads-*.row_reads.*.rcgu.o'))
-    ctrl = objects((base/'control').glob('maps.maps.*.rcgu.o'))[2]
+    local = objects(sorted((base/'model').glob('maps.maps.*.rcgu.o')))
+    stream = objects(sorted((base/'x86_64-unknown-linux-gnu/release/deps').glob('row_reads-*.row_reads.*.rcgu.o')))
+    ctrl = objects(sorted((base/'control').glob('maps.maps.*.rcgu.o')))[2]
     assert len(ctrl[EVM][1][1]) == 1348 and ctrl[PERP][1][1] == local[2][PERP][1][1]
     print('no EVM append', len(ctrl[EVM][1][1]), digest(ctrl[EVM][1][1]))
     pool, windows = bytearray(), []
