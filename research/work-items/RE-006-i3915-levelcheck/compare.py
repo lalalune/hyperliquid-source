@@ -220,7 +220,7 @@ def alternatives(out, target):
             path = Path(tmp) / 'level.rs'
             path.write_text(text)
             subprocess.run(LIB + ['--emit=obj', '-Adead_code', '--out-dir', tmp, path], check=True)
-            o, _, sec = symbol([uw.Object(f.read_bytes()) for f in Path(tmp).glob('*.o')], SIGNATURE)
+            o, _, sec = symbol([uw.Object(f.read_bytes()) for f in sorted(Path(tmp).glob('*.o'))], SIGNATURE)
             data = o.section(sec)
             entry = dict(variant=name, length=len(data), sha256=digest(data))
             if len(data) == len(target):
