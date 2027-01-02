@@ -144,7 +144,7 @@ def main():
     frames = []
     for suffix in ["a", "b"]:
         folder = ROOT / ("work/worker44/replay-"+suffix)
-        objects = [prior.extract(p) for p in folder.glob("*.rcgu.o")]
+        objects = [prior.extract(p) for p in sorted(folder.glob("*.rcgu.o"))]
         objects = [x for x in objects if x]
         assert len(objects) == 1 and objects[0][0] == source
         prior.compare(va(ELFFile(io.BytesIO(target)), prior.START, 411),
