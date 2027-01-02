@@ -160,7 +160,7 @@ with tempfile.TemporaryDirectory(dir="work") as folder:
                     "--manifest-path", str(p / "Cargo.toml"), "--offline", "--locked", "--release",
                     "--quiet", "--", "-Clinker=true"], check=True, env=dict(os.environ, RUSTFLAGS="-Csave-temps",
                     CARGO_INCREMENTAL="0", CARGO_TARGET_DIR=str((p / "target").resolve())))
-    for obj in (p / "target" / triple / "release/deps").glob("abci_rmp_w9-*.abci_rmp_w9*.rcgu.o"):
+    for obj in sorted((p / "target" / triple / "release/deps").glob("abci_rmp_w9-*.abci_rmp_w9*.rcgu.o")):
         if obj.read_bytes()[:4] != b"\x7fELF":
             continue
         for k, (body, fields) in extract(obj, "S499|S519").items():
