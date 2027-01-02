@@ -89,7 +89,7 @@ for addr in [0x4e36bd9, 0x4e36be5, 0x4e36bef, 0x5cda924, 0x5cda92b,
 
 
 def check_fill(insn):
-    if (insn.mnemonic, insn.op_str) != ("jae", "0x5cda9c5"):
+    if insn.address != 0x5cda974 or (insn.mnemonic, insn.op_str) != ("jae", "0x5cda9c5"):
         raise ValueError("exact-fill edge changed")
 
 
