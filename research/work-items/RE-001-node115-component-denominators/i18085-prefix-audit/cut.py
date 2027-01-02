@@ -7,7 +7,8 @@ import capstone
 from fde_extents import fde_extents
 
 data = Path('artifacts/node/115/hl-node').read_bytes()
-assert sha256(data).hexdigest() == 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
+if not (sha256(data).hexdigest() == 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'):
+    raise AssertionError()
 fdes = {f['start']:f for f in fde_extents(data)[1]}
 rows = json.loads(Path('research/catalogue/byte-coverage.json').read_bytes())['windows']
 md = capstone.Cs(capstone.CS_ARCH_X86,capstone.CS_MODE_64)
@@ -16,17 +17,23 @@ for s in (0x2888ab0,0x445c3e0):
     frame = fdes[s]
     end = frame['end']
     w, = [w for w in rows if w['start']==s]
-    assert w['end']==end==s+34 and w['relocation_qualified']
+    if not (w['end']==end==s+34 and w['relocation_qualified']):
+        raise AssertionError()
     body = data[s-4096:end-4096]
-    assert sha256(body).hexdigest()==w['target_body_sha256']
+    if not (sha256(body).hexdigest()==w['target_body_sha256']):
+        raise AssertionError()
     ins = list(md.disasm(body,s))
     print(w['id'],hex(frame['fde']),hex(s),hex(end))
     for i in ins:
         print(hex(i.address),i.bytes.hex(),i.mnemonic,i.op_str or '-')
-    assert [i.address-s for i in ins]==[0,4,6,12,14,16,17,24,29]
-    assert ins[-1].address+ins[-1].size==end
-    assert all(ins[k].mnemonic=='jne' and ins[k].operands[0].imm==s+17 for k in (1,3))
-    assert ins[-1].operands[0].imm in fdes
+    if not ([i.address-s for i in ins]==[0,4,6,12,14,16,17,24,29]):
+        raise AssertionError()
+    if not (ins[-1].address+ins[-1].size==end):
+        raise AssertionError()
+    if not (all(ins[k].mnemonic=='jne' and ins[k].operands[0].imm==s+17 for k in (1,3))):
+        raise AssertionError()
+    if not (ins[-1].operands[0].imm in fdes):
+        raise AssertionError()
     def measure(start,n):
         # Supply only the fields consumed by module_code. These are probes, not candidates.
         probe = dict(target='node115',component='action-wire',start=start,
@@ -37,12 +44,16 @@ for s in (0x2888ab0,0x445c3e0):
         try:
             result = measure(s+offset,n)
         except ValueError as exc:
-            assert 'overlaps a registered window' in str(exc) and hex(s) in str(exc)
+            if not ('overlaps a registered window' in str(exc) and hex(s) in str(exc)):
+                raise AssertionError()
             result = str(exc)
         print(offset,n,result)
         if offset==0:
-            assert result==[(hex(s),n,True)]
+            if not (result==[(hex(s),n,True)]):
+                raise AssertionError()
         elif offset==6 and n==28:
-            assert result==[(hex(s),6,False),(hex(s+6),28,True)]
+            if not (result==[(hex(s),6,False),(hex(s+6),28,True)]):
+                raise AssertionError()
         else:
-            assert isinstance(result,str)
+            if not (isinstance(result,str)):
+                raise AssertionError()
