@@ -42,7 +42,7 @@ def function(obj, entry):
 def extract(folder, role):
     pattern, symbol = PRODUCER[role]
     hits = []
-    for file in folder.glob("**/release/deps/" + pattern):
+    for file in sorted(folder.glob("**/release/deps/" + pattern)):
         data = file.read_bytes()
         if not data.startswith(b"\x7fELF"):
             continue
