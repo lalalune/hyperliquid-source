@@ -58,6 +58,8 @@ def fde_parts(sec, at):
     """(program, augmentation data offset, augmentation length, augmentation) of the FDE record at `at`."""
     n, cie = struct.unpack_from('<II', sec, at)
     c = at + 4 - cie
+    cie_end = c + 4 + struct.unpack_from('<I', sec, c)[0] if 0 <= c else -1
+    need(0 <= c + 9 < cie_end <= len(sec) and 0 in sec[c + 9:cie_end], 'CIE augmentation')
     aug = sec[c + 9:sec.index(0, c + 9)].decode()
     ln, i = uleb(sec, at + 16)
     return sec[i + ln:at + 4 + n].rstrip(b'\0'), i, ln, aug
