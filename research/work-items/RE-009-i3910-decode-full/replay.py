@@ -71,7 +71,7 @@ def check_visitor(raw, meta, main, rows, built):
 
 
 def main():
-    cli = argparse.ArgumentParser(description=__doc__)
+    cli = argparse.ArgumentParser(allow_abbrev=False, description=__doc__)
     cli.add_argument("--built", type=Path)
     cli.add_argument("--write", action="store_true")
     args = cli.parse_args()
