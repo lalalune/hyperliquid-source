@@ -24,7 +24,8 @@ def digest(data):
 class Proof:
     def __init__(self, registry):
         self.data = (ROOT / 'artifacts/node/115/hl-node').read_bytes()
-        assert digest(self.data) == SHA, 'target identity'
+        if not (digest(self.data) == SHA):
+            raise AssertionError('target identity')
         self.text = next(s for s in sections(self.data) if s['name'] == '.text')
         _, fdes, _ = fde_extents(self.data)
         self.fdes = {(f['start'], f['end']) for f in fdes if f['section'] == '.text'}
@@ -115,25 +116,31 @@ def controls(proof):
                              ('relocations', []), ('id', 'new-owner')]:
             changed = copy.deepcopy(row)
             changed[field] = value
-            assert not proof.repeated(document, changed, bodies), field
+            if not (not proof.repeated(document, changed, bodies)):
+                raise AssertionError(field)
             count += 1
         changed = dict(document, target_sha256='0' * 64)
-        assert not proof.repeated(changed, row, bodies)
+        if not (not proof.repeated(changed, row, bodies)):
+            raise AssertionError()
         bad = bytearray(bodies)
         bad[row['source_offset']] ^= 1
-        assert not proof.repeated(document, row, bytes(bad))
+        if not (not proof.repeated(document, row, bytes(bad))):
+            raise AssertionError()
         key = row['start'], row['end']
         owner = proof.owned.pop(key)
-        assert not proof.repeated(document, row, bodies)
+        if not (not proof.repeated(document, row, bodies)):
+            raise AssertionError()
         proof.owned[key] = dict(owner, target_body_sha256='0' * 64)
-        assert not proof.repeated(document, row, bodies)
+        if not (not proof.repeated(document, row, bodies)):
+            raise AssertionError()
         proof.owned[key] = owner
         data = proof.data
         off = proof.text['offset'] + row['start'] - proof.text['address']
         damaged = bytearray(data)
         damaged[off] ^= 1
         proof.data = bytes(damaged)
-        assert not proof.repeated(document, row, bodies)
+        if not (not proof.repeated(document, row, bodies)):
+            raise AssertionError()
         proof.data = data
         count += 5
     return count
@@ -149,11 +156,13 @@ def main():
              if w['target'] == 'node115' and not w['id'].startswith(mod.WINDOW_PREFIX)]
     merged, starts = mod._build_merged(other + intervals)
     for rec in proof.records.values():
-        assert not mod._overlaps(merged, starts, rec['start'], rec['end'])
+        if not (not mod._overlaps(merged, starts, rec['start'], rec['end'])):
+            raise AssertionError()
     # A new competing registry claim remains an overlap even with identical bytes.
     for _, row, _, _ in proof.accepted:
         merged_bad, starts_bad = mod._build_merged(other + intervals + [(row['start'], row['end'])])
-        assert mod._overlaps(merged_bad, starts_bad, row['start'], row['end'])
+        if not (mod._overlaps(merged_bad, starts_bad, row['start'], row['end'])):
+            raise AssertionError()
     print(json.dumps({'target_sha256': SHA, 'duplicates': [
         {'path': p, 'start': hex(r['start']), 'end': hex(r['end']), 'source_body_sha256': r['source_body_sha256']}
         for p, r, _, _ in proof.accepted], 'mutation_controls_rejected': controls(proof),
