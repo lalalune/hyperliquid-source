@@ -21,7 +21,7 @@ class TestAgyInfoApiBatch2Node115(unittest.TestCase):
     def test_manifest_and_pins(self):
         manifest = PACKET / "MANIFEST.sha256"
         listed = set()
-        for line in manifest.read_text().splitlines():
+        for line in manifest.read_text(encoding='utf-8').splitlines():
             digest, rel = line.split("  ", 1)
             listed.add(rel)
             self.assertEqual(hashlib.sha256((PACKET / rel).read_bytes()).hexdigest(), digest, rel)
@@ -32,7 +32,7 @@ class TestAgyInfoApiBatch2Node115(unittest.TestCase):
         }
         self.assertEqual(listed, expected)
 
-        reg = json.loads((ROOT / "research/byte-windows.json").read_text())
+        reg = json.loads((ROOT / "research/byte-windows.json").read_text(encoding='utf-8'))
         self.assertIn("research/byte-windows/agy-infoapi-batch2.json", reg["shards"])
         for name in ("bodies.bin", "records.json"):
             key = f"research/work-items/RE-012-node115-agy-infoapi-batch2/{name}"
