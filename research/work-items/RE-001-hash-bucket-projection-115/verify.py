@@ -102,6 +102,8 @@ def main():
         cwd=ROOT, capture_output=True, text=True, check=True,
     ).stdout
     m = re.search(r"direct calls: (.*)", census)
+    if not m:
+        fail("census output missing direct calls line")
     calls = [] if m.group(1) == "(none)" else m.group(1).split()
     m = re.search(r"tail jumps: (.*)", census)
     tails = [] if m.group(1) == "(none)" else m.group(1).split()
