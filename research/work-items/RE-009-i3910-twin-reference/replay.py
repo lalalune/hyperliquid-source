@@ -10,7 +10,7 @@ import sys
 sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent
 TARGET = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
-parser = argparse.ArgumentParser(description=__doc__)
+parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
 parser.add_argument('--root', type=Path, default=HERE.parents[2])
 parser.add_argument('--objects', type=Path, help='scratch folder populated by build.sh')
 parser.add_argument('--record', action='store_true', help='generate records from a fresh object directory')
