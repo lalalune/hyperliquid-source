@@ -10,12 +10,12 @@ PKT = ROOT / "research/work-items/RE-004-i3908-assets-json-struct-readers-wave2b
 
 class TestAssetsJsonStructReadersWave2b115(unittest.TestCase):
     def test_manifest_and_zero_registry(self) -> None:
-        manifest = (PKT / "MANIFEST.sha256").read_text().splitlines()
+        manifest = (PKT / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines()
         self.assertGreaterEqual(len(manifest), 12)
         for line in manifest:
             digest, rel = line.split("  ", 1)
             self.assertEqual(hashlib.sha256((PKT / rel).read_bytes()).hexdigest(), digest, rel)
-        lock = (PKT / "Cargo.lock").read_text()
+        lock = (PKT / "Cargo.lock").read_text(encoding='utf-8')
         self.assertNotIn("crates.io", lock)
         self.assertNotIn("registry+", lock)
 
