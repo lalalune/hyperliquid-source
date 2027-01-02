@@ -81,6 +81,7 @@ def digest(b):
 
 
 def destination(target, start, i):
+    check(0 <= i <= len(target) - 4, 'field extent')
     return start + i + 4 + struct.unpack_from('<i', target, i)[0]
 
 
