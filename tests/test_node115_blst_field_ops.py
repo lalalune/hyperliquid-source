@@ -188,7 +188,7 @@ class EvidenceTests(unittest.TestCase):
                 self.assertEqual((Path(tmp) / name).read_bytes(), (PACKET / name).read_bytes(), name)
         self.assertEqual(measure['cases'], measure['cases_matched'])
         self.assertEqual(measure['negative_controls'], measure['negative_detected'])
-        stored = json.loads((PACKET / 'measure.json').read_text())
+        stored = json.loads((PACKET / 'measure.json').read_text(encoding='utf-8'))
         self.assertGreaterEqual(stored['cases'], 10000)
         self.assertGreaterEqual(stored['negative_controls'], 30)
 
