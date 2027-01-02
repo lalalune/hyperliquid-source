@@ -179,7 +179,7 @@ def verify(t, model, targets, pools, bodies):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--export", type=Path, help="write regenerated outputs to a fresh directory")
     parser.add_argument("--proposals", type=Path, help="private file of prior-preserving candidate rows")
     args = parser.parse_args()
