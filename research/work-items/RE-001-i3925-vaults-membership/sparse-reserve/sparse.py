@@ -2,7 +2,8 @@
 import random, struct, subprocess, hashlib
 import risk_position_update115 as cpu
 
-assert __debug__
+if not (__debug__):
+    raise AssertionError()
 image = cpu.load_image(expected='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301')
 ledger, rows, table = [cpu.HEAP_BASE+x for x in (0,4096,28000)]
 
@@ -13,13 +14,15 @@ def lanes(vm):
              0x3edb759:('660f64043e',0,0)}
     step = vm.step
     for va,(raw,_,_) in sites.items():
-        assert vm.read_code(va,len(raw)//2)==bytes.fromhex(raw)
+        if not (vm.read_code(va,len(raw)//2)==bytes.fromhex(raw)):
+            raise AssertionError()
         vm.cache[va]=va
     def run(row):
         if not isinstance(row,int):
             return step(row)
         raw,x,off=sites[row]
-        assert vm.xmm[x]==0
+        if not (vm.xmm[x]==0):
+            raise AssertionError()
         data=vm.memory.bytes_at(vm.regs[cpu.RSI]+vm.regs[cpu.RDI]+off,16)
         vm.xmm[x]=int.from_bytes(bytes(255 if b>=128 else 0 for b in data),'little')
         return row+len(raw)//2
@@ -68,7 +71,8 @@ def analyze(inputs,patches=None):
         vm.run(0x3edb5d0,{cpu.RDI:ledger+120,cpu.RSI:1,cpu.RDX:rows,cpu.RCX:n,cpu.R8:1})
         yield mem.bytes_at(ledger,152)+mem.bytes_at(table,len(data)-end)
     if not patches:
-        assert {0x3edb642,0x3edb7d1,0x3edb924,0x3edb977,0x3edb9ba,0x3edb87b}<=vm.seen
+        if not ({0x3edb642,0x3edb7d1,0x3edb924,0x3edb977,0x3edb9ba,0x3edb87b}<=vm.seen):
+            raise AssertionError()
 
 if __name__=='__main__':
     inputs=list(fixtures())
@@ -76,9 +80,12 @@ if __name__=='__main__':
     actual=subprocess.check_output(['work/vrprobe'],input=b''.join(inputs))
     for name,data in [('inputs',b''.join(inputs)),('static',b''.join(expected)),('Rust',actual)]:
         print(name,len(inputs),len(data),hashlib.sha256(data).hexdigest())
-    assert actual==b''.join(expected)
+    if not (actual==b''.join(expected)):
+        raise AssertionError()
     for va in (0x3edb7d4,0x3edb903):
-        assert cpu.Machine(image).read_code(va,1)==bytes([57])
+        if not (cpu.Machine(image).read_code(va,1)==bytes([57])):
+            raise AssertionError()
         diff=sum(a!=b for a,b in zip(expected,analyze(inputs,{va:58}),strict=True))
-        assert diff
+        if not (diff):
+            raise AssertionError()
         print(hex(va),'57 -> 58',diff,'changed')
