@@ -69,7 +69,9 @@ class Image:
 
     def get(self, va, size):
         off = self.off(va, size)
-        return self.data[off:off + size]
+        raw = self.data[off:off + size]
+        require(len(raw) == size, f'truncated VA bytes {hex(va)}')
+        return raw
 
     def relocs(self):
         sec, = [s for s in self.sections if s['name'] == '.rela.dyn']
