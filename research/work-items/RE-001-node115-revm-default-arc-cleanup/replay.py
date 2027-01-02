@@ -9,6 +9,13 @@ from pathlib import Path
 
 from elftools.elf.elffile import ELFFile
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent.relative_to(Path.cwd())
 sys.path.insert(0, str(HERE.parent / "RE-001-node115-genesis-account-cleanup"))
 from rebuild import check, prior, sha, fde_extents, load, upsert_windows
@@ -97,7 +104,7 @@ def run(out):
     with (HERE.parent / "RE-001-node115-fde-residual-ledger-s3/residual.tsv").open() as f:
         ledger = {int(r["start_va"], 16): int(r["end_va"], 16)
                   for r in csv.DictReader(f, delimiter="\t") if not r["same_neighbour_attribution_inference"]}
-    assert all(ledger[a] == CASES[a][1] for a in LABELS)
+    assert _strict_all(ledger[a] == CASES[a][1] for a in LABELS)
     subprocess.run(["bash", HERE / "build.sh", out], check=True)
     objs = [ELFFile(io.BytesIO(path.read_bytes())) for path in
             (out / "obj").glob("default_arc.default_arc.*.rcgu.o")]
