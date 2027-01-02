@@ -14,7 +14,7 @@ def allocator(out):
     subprocess.run(['cargo', '+1.95.0', 'build', '-j', '4', '--offline', '--frozen',
                     '--release', '--manifest-path', app/'Cargo.toml', '--target-dir', out,
                     '-p', 'tikv-jemallocator'], check=True)
-    lib, = (out/'release/deps').glob('libtikv_jemallocator-*.rlib')
+    lib, = sorted((out/'release/deps').glob('libtikv_jemallocator-*.rlib'))
     return lib
 
 
