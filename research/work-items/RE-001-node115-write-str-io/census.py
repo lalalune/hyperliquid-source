@@ -124,6 +124,7 @@ def build_delta(records, bodies_sha, census_sha):
     path = "research/work-items/" + HERE.name + "/"
     ev, src = path+"census.json", path+"bodies.bin"
     windows = []
+    require(all(len(s) == 64 and all(c in '0123456789abcdef' for c in s) for s in (bodies_sha, census_sha)), "evidence digests")
     require([r["start"] for r in records] == list(CASES), "twins")
     for i, r in enumerate(records):
         a = r["start"]
