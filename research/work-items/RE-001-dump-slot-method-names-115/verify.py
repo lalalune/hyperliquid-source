@@ -33,6 +33,15 @@ import sys
 import tempfile
 from pathlib import Path
 
+def _strict_object_pairs_273_0240(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent.parent
 BIN = ROOT / "work" / "hl-node-115.bin"
@@ -121,7 +130,7 @@ def main():
     data = BIN.read_bytes()
 
     # 1. artifact digest vs provenance.
-    prov = json.loads((ROOT / "provenance" / "artifacts.json").read_text())
+    prov = json.loads((ROOT / "provenance" / "artifacts.json").read_text(), object_pairs_hook=_strict_object_pairs_273_0240)
     node = next(f for f in prov["files"]
                 if f["path"] == "artifacts/node/115/hl-node")
     digest = node["sha256"]
