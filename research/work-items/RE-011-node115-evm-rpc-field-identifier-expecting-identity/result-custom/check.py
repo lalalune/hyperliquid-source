@@ -61,7 +61,7 @@ def build(t):
     actual = run(t/"probe").encode()
     assert actual == literal+b"\n" and actual != literal[:-1]+b"!\n"
     print("8 outcomes, 3 ownership/suffix cases, corrupted literal rejected", actual)
-    obj, = (o for o in t.glob("probe*result*.o") if "9from_text" in run("nm","--defined-only",o))
+    obj, = (o for o in sorted(t.glob("probe*result*.o")) if "9from_text" in run("nm","--defined-only",o))
     off,size,_,sym = next(r.split() for r in run("nm","-S",obj).splitlines() if "9from_text" in r)
     run("objcopy","--dump-section",f".text.{sym}={t/'part'}",obj,t/"copy")
     raw = (t/"part").read_bytes()
