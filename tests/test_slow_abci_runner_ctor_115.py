@@ -38,7 +38,7 @@ class SlowAbciRunnerCtor(unittest.TestCase):
         self.assertFalse(r["cfi_equal"])
 
     def test_not_registered(self):
-        for f in (ROOT / "research/byte-windows").glob("*.json"):
+        for f in sorted((ROOT / "research/byte-windows").glob("*.json")):
             for w in json.loads(f.read_text()).get("windows", []):
                 if w.get("target") == "node115":
                     self.assertFalse(w["start"] <= 0x5649680 < w["end"] and "slow-abci-runner-ctor" in json.dumps(w), f.name)
