@@ -77,7 +77,7 @@ def extract(target, binary):
     return row,source
 
 def main():
-    p=argparse.ArgumentParser(); p.add_argument('--build',action='store_true'); p.add_argument('--generate',action='store_true'); a=p.parse_args()
+    p=argparse.ArgumentParser(allow_abbrev=False); p.add_argument('--build',action='store_true'); p.add_argument('--generate',action='store_true'); a=p.parse_args()
     target=v.Image(ROOT/'artifacts/node/115/hl-node',target=True)
     print('validated leaf callers:', verify_callers(target,json.loads((HERE/'callers.json').read_text())))
     if a.build:
