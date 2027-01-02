@@ -5,6 +5,13 @@ from capstone import Cs, CS_ARCH_X86, CS_MODE_64
 from buckets import inv, read, SHA, T, A
 
 
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
+
 def refine(graph):
     # Split a shape whenever one of its direct branch targets splits. Keep
     # external data, indirect slots and all address-taking instructions exact.
@@ -107,7 +114,7 @@ def audit(img,ends,shape,strict,groups,rows):
                 assert i.operands[0].imm==j.operands[0].imm
                 field=i.imm_offset
             allowable.update(range(off+field,off+field+4))
-        assert all(i in allowable or v==y[i] for i,v in enumerate(x))
+        assert _strict_all(i in allowable or v==y[i] for i,v in enumerate(x))
     result=[['left','right','shape','strict_left','strict_right','distinct_direct_targets']]
     for (a,b),pairs in sorted(trace.items()):
         verify_bytes(a,b)
