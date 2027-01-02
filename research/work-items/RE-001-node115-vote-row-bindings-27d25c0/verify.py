@@ -59,12 +59,17 @@ def check_cie(t, o, f, frame):
     addr = frame['cie']
     dst = t.read(addr, len(src))
     k, sym, add = o.relocs[sec][start+19]
-    assert (k, sym.name, add) == (2, 'DW.ref.rust_eh_personality', 0)
-    assert src[:19] == dst[:19] and src[23:] == dst[23:]
-    assert addr+19+i32(dst, 19) == 0x64efa28 and t.rel[0x64efa28] == 0x5cad7b0
+    if not ((k, sym.name, add) == (2, 'DW.ref.rust_eh_personality', 0)):
+        raise AssertionError()
+    if not (src[:19] == dst[:19] and src[23:] == dst[23:]):
+        raise AssertionError()
+    if not (addr+19+i32(dst, 19) == 0x64efa28 and t.rel[0x64efa28] == 0x5cad7b0):
+        raise AssertionError()
     a = frame['fde']
-    assert a+8+i32(t.read(a, 21), 8) == frame['start']
-    assert a+17+i32(t.read(a, 21), 17) == frame['lsda']
+    if not (a+8+i32(t.read(a, 21), 8) == frame['start']):
+        raise AssertionError()
+    if not (a+17+i32(t.read(a, 21), 17) == frame['lsda']):
+        raise AssertionError()
     return dst.hex()
 
 
@@ -88,11 +93,14 @@ def key_path(t):
         (0x1a62250, 0x1a638cd, 0x641d080, b'struct UserAndNonce with 2 elements'),
         (0x1b5f110, 0x1b602ba, 0x641f8b0, b'struct UniqueKeyState with 2 elements'),
     ]:
-        assert a <= site < t.fde[a] and lea(t, site) == desc
-        assert t.read(t.rel[desc], len(label)) == label
+        if not (a <= site < t.fde[a] and lea(t, site) == desc):
+            raise AssertionError()
+        if not (t.read(t.rel[desc], len(label)) == label):
+            raise AssertionError()
         print(hex(a), hex(site), hex(desc), hex(t.rel[desc]), label)
     for site, tag in [(0x1a63c5f, b'u'), (0x1a63c68, b'n'), (0x1b6068c, b'vts'), (0x1b60755, b'qst')]:
-        assert t.read(lea(t, site), len(tag)) == tag
+        if not (t.read(lea(t, site), len(tag)) == tag):
+            raise AssertionError()
         print(hex(site), hex(lea(t, site)), tag)
 
 
@@ -126,14 +134,19 @@ def value_path(t):
         (0x1c2af04, 0x641f830, b'struct ValueState with 2 elements'),
         (0x17db5f0, 0x641cec0, b'tuple struct Time with 1 element'),
     ]:
-        assert lea(t, site) == desc and t.read(t.rel[desc], len(label)) == label
+        if not (lea(t, site) == desc and t.read(t.rel[desc], len(label)) == label):
+            raise AssertionError()
         print(hex(site), hex(desc), hex(t.rel[desc]), label)
-    assert t.read(lea(t, 0x27c8ae9), 7) == b'NoVoter'
+    if not (t.read(lea(t, 0x27c8ae9), 7) == b'NoVoter'):
+        raise AssertionError()
     for site in (0x17bf4f5, 0x17bf7a4):
-        assert t.read(site, 9) == bytes.fromhex('48c744245014000000')
+        if not (t.read(site, 9) == bytes.fromhex('48c744245014000000')):
+            raise AssertionError()
         print(hex(site), 'mov [rsp+0x50], 20')
-    assert lea(t, 0x17f9224) == 0x64366f0 and t.rel[0x64366f0+24] == 0x26a1990
-    assert lea(t, 0x26a19ac) == 0x43e1d1 and b'hex string or byte' in t.read(0x43e1d1, 48)
+    if not (lea(t, 0x17f9224) == 0x64366f0 and t.rel[0x64366f0+24] == 0x26a1990):
+        raise AssertionError()
+    if not (lea(t, 0x26a19ac) == 0x43e1d1 and b'hex string or byte' in t.read(0x43e1d1, 48)):
+        raise AssertionError()
     print('NoVoter at', hex(lea(t, 0x27c8ae9)), 'hex/bytes method', hex(t.rel[0x64366f0+24]))
 
 
@@ -172,41 +185,51 @@ def compare(t, a, o, f, public, helpers, data):
     dest = destinations(a, raw, f[2])
     rows = []
     for (x, k, sym, add), dst in zip(f[2], dest, strict=True):
-        assert k in (2, 4, 9) and add == -4
+        if not (k in (2, 4, 9) and add == -4):
+            raise AssertionError()
         field = dict(offset=x, kind=k, disp=i32(raw, x), destination=hex(dst))
         if k == 2:
             owner, symbol = (o, sym) if o.referent(sym, 0) else data[sym.name]
             sec, pos, _ = owner.referent(symbol, 0)
             if dst == 0x642e2b8:
                 src = owner.bytes(sec)[pos:pos+24]
-                assert src[16:] == t.read(dst+16, 8) == struct.pack('<II', 1096, 17)
-                assert t.read(t.rel[dst], 64).endswith(b'serde_core/src/de/value.rs')
+                if not (src[16:] == t.read(dst+16, 8) == struct.pack('<II', 1096, 17)):
+                    raise AssertionError()
+                if not (t.read(t.rel[dst], 64).endswith(b'serde_core/src/de/value.rs')):
+                    raise AssertionError()
                 kind, path, delta = owner.relocs[sec][pos]
-                assert kind == 1
+                if not (kind == 1):
+                    raise AssertionError()
                 parent, file = (owner, path) if owner.referent(path, 0) else data[path.name]
                 i, j, _ = parent.referent(file, delta)
                 length = int.from_bytes(src[8:16], 'little')
-                assert parent.bytes(i)[j:j+length].endswith(b'serde_core-1.0.229/src/de/value.rs')
+                if not (parent.bytes(i)[j:j+length].endswith(b'serde_core-1.0.229/src/de/value.rs')):
+                    raise AssertionError()
                 field['location'] = 'value.rs:1096:17'
             else:
                 literal = LITERALS[dst]
-                assert t.read(dst, len(literal)) == literal == owner.bytes(sec)[pos:pos+len(literal)]
+                if not (t.read(dst, len(literal)) == literal == owner.bytes(sec)[pos:pos+len(literal)]):
+                    raise AssertionError()
                 field['literal'] = literal.decode()
         elif dst == RESUME:
-            assert k == 4 and sym.name == '_Unwind_Resume'
+            if not (k == 4 and sym.name == '_Unwind_Resume'):
+                raise AssertionError()
             field['symbol'] = sym.name
         elif dst in FIXED:
-            assert k == 9 and t.rel[dst] == FIXED[dst] and FIXED[dst] in t.fde
+            if not (k == 9 and t.rel[dst] == FIXED[dst] and FIXED[dst] in t.fde):
+                raise AssertionError()
             suffix = {0x64df480: '_rjem_malloc', 0x64df498: 'handle_error',
                       0x64df4a0: '_rjem_sdallocx', 0x64df4c0: 'panic_in_cleanup',
                       0x64df520: 'panic_const_add_overflow'}
-            assert sym.name.endswith(suffix[dst])
+            if not (sym.name.endswith(suffix[dst])):
+                raise AssertionError()
             field.update(symbol=sym.name, pointee=hex(t.rel[dst]))
         else:
             if k == 9:
                 dst = t.rel[dst]
                 field['pointee'] = hex(dst)
-            assert dst in t.fde
+            if not (dst in t.fde):
+                raise AssertionError()
             owner, fn = resolve(o, sym, public)
             key = hex(dst) + '/' + fn[0]
             if key not in helpers:
@@ -223,9 +246,11 @@ def run(deps):
     key_path(t)
     value_path(t)
     old = json.loads((BASE / 'census.json').read_bytes())
-    assert old['target_sha256'] == c.SHA
+    if not (old['target_sha256'] == c.SHA):
+        raise AssertionError()
     selected = [w for w in old['windows'] if LO <= w['start'] < HI]
-    assert len(selected) == 56
+    if not (len(selected) == 56):
+        raise AssertionError()
     frames = {f['start']: f for f in fde_extents.eh_frame_records(t.raw)[1]}
     refs = callers(t, {w['start'] for w in selected})
     index = defaultdict(list)
@@ -242,45 +267,59 @@ def run(deps):
             if f[0] not in exported:
                 continue
             if f[0] in public:
-                assert public[f[0]][1][1] == f[1]
+                if not (public[f[0]][1][1] == f[1]):
+                    raise AssertionError()
             public[f[0]] = (obj, f)
     helpers, records = {}, {}
     totals = Counter()
     for w in selected:
         a, end = w['start'], w['end']
-        assert frames[a]['end'] == end == t.fde[a] and refs[a]
+        if not (frames[a]['end'] == end == t.fde[a] and refs[a]):
+            raise AssertionError()
         code = t.read(a, end-a)
-        assert sha(code) == w['target_body_sha256']
+        if not (sha(code) == w['target_body_sha256']):
+            raise AssertionError()
         variants = []
         checks = []
         for obj, f in sorted(index[w['body_sha256']], key=lambda pair: pair[1][0]):
             name = c.demangle([f[0]])[0]
-            assert '::Rows<' in name and len(f[1]) == end-a
+            if not ('::Rows<' in name and len(f[1]) == end-a):
+                raise AssertionError()
             rel = c.rows_for(f)
-            assert [{k: r[k] for k in ('offset', 'type', 'addend')} for r in rel] == w['relocations']
+            if not ([{k: r[k] for k in ('offset', 'type', 'addend')} for r in rel] == w['relocations']):
+                raise AssertionError()
             result = c.byte_progress.compare(f[1], code, rel)
-            assert result['relocation_qualified'] and result['raw_equal_bytes'] == w['raw_equal_bytes']
-            assert not c.operand_check(t, obj, f, a)[1]
+            if not (result['relocation_qualified'] and result['raw_equal_bytes'] == w['raw_equal_bytes']):
+                raise AssertionError()
+            if not (not c.operand_check(t, obj, f, a)[1]):
+                raise AssertionError()
             eh = unwind(t, obj, f, frames[a])
             eh['cie_hex'] = check_cie(t, obj, f, frames[a])
             fields = compare(t, a, obj, f, public, helpers, data)
             good = [r['offset'] for r in fields if 'helper' in r and helpers[r['helper']]['status'] == 'qualified']
             variants.append(dict(symbol=name, prior=name.startswith(w['symbol']), fields=fields, equal_sites=good))
-        assert sum(v['prior'] for v in variants) == 1, hex(a)
-        assert all(e['lsda_hex'] == eh['lsda_hex'] and e['cfi_hex'] == eh['cfi_hex'] for e in checks)
+        if not (sum(v['prior'] for v in variants) == 1):
+            raise AssertionError(hex(a))
+        if not (all(e['lsda_hex'] == eh['lsda_hex'] and e['cfi_hex'] == eh['cfi_hex'] for e in checks)):
+            raise AssertionError()
         for delta in (-1, 1):
-            assert not c.byte_progress.compare(f[1], t.read(a+delta, end-a), rel)['relocation_qualified']
+            if not (not c.byte_progress.compare(f[1], t.read(a+delta, end-a), rel)['relocation_qualified']):
+                raise AssertionError()
         flip = bytearray(code)
         flip[0] ^= 1
-        assert not c.byte_progress.compare(f[1], flip, rel)['relocation_qualified']
+        if not (not c.byte_progress.compare(f[1], flip, rel)['relocation_qualified']):
+            raise AssertionError()
         for j, r in enumerate(rel):
             flip = bytearray(code)
             flip[r['offset']] ^= 1
-            assert c.byte_progress.compare(f[1], flip, rel)['relocation_qualified']
-            assert destinations(a, flip, f[2])[j] != int(fields[j]['destination'], 16)
+            if not (c.byte_progress.compare(f[1], flip, rel)['relocation_qualified']):
+                raise AssertionError()
+            if not (destinations(a, flip, f[2])[j] != int(fields[j]['destination'], 16)):
+                raise AssertionError()
         # The LSDA recorded by unwind comes from the object's own relocated section.
         table = bytes.fromhex(eh['lsda_hex'])
-        assert table and table != t.read(frames[a]['lsda']+1, len(table))
+        if not (table and table != t.read(frames[a]['lsda']+1, len(table))):
+            raise AssertionError()
         totals.update(bytes=len(code), raw=result['raw_equal_bytes'], outside=result['equal_non_relocation_bytes'],
                       fields=len(rel), lsda=len(table), candidates=len(variants), calls=len(refs[a]))
         records[hex(a)] = dict(end=hex(end), target=sha(code), source=sha(f[1]), callers=refs[a],
@@ -292,20 +331,25 @@ def run(deps):
         vs = records[start]['variants']
         [prior] = [v for v in vs if v['prior']]
         [nonce] = [v for v in vs if 'Rows<alt_state_decode::UserNonce,' in v['symbol']]
-        assert 'Rows<alt_state_decode::Hash32,' in prior['symbol']
-        assert set(prior['equal_sites']) < set(nonce['equal_sites'])
+        if not ('Rows<alt_state_decode::Hash32,' in prior['symbol']):
+            raise AssertionError()
+        if not (set(prior['equal_sites']) < set(nonce['equal_sites'])):
+            raise AssertionError()
         gains = set(nonce['equal_sites']) - set(prior['equal_sites'])
-        assert {int(r['destination'], 16) for r in nonce['fields'] if r['offset'] in gains} == expected
+        if not ({int(r['destination'], 16) for r in nonce['fields'] if r['offset'] in gains} == expected):
+            raise AssertionError()
         for variant in (prior, nonce):
             [builder] = [helpers[r['helper']] for r in variant['fields'] if r['destination'] == '0x2da0390']
-            assert builder['status'] == 'length'
+            if not (builder['status'] == 'length'):
+                raise AssertionError()
         print(start, 'UserNonce gains', *map(hex, sorted(expected)), 'builder still open')
     for start in ('0x27dc4a0', '0x2803180'):
         vs = records[start]['variants']
         [timed] = [v for v in vs if 'NoVoter, alt_state_decode::Time>' in v['symbol']]
         for v in vs:
             [cleanup] = [helpers[r['helper']] for r in v['fields'] if r['destination'] == '0x277a9b0']
-            assert (cleanup['status'] == 'qualified') == (v == timed)
+            if not ((cleanup['status'] == 'qualified') == (v == timed)):
+                raise AssertionError()
         print(start, 'only Time model matches pair cleanup 0x277a9b0')
     print('totals', dict(totals), 'distinct sources', len({r['source'] for r in records.values()}))
     print('unique helper address/symbol pairs', dict(Counter(h['status'] for h in helpers.values())))
@@ -318,11 +362,13 @@ if __name__ == '__main__':
     parser.add_argument('deps', type=Path)
     parser.add_argument('--write', action='store_true')
     args = parser.parse_args()
-    assert __debug__
+    if not (__debug__):
+        raise AssertionError()
     data = (json.dumps(run(args.deps), sort_keys=True, separators=(',', ':'))+'\n').encode()
     print('comparison.json', sha(data))
     output = HERE / 'comparison.json'
     if args.write:
         output.write_bytes(data)
     else:
-        assert output.read_bytes() == data
+        if not (output.read_bytes() == data):
+            raise AssertionError()
