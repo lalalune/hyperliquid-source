@@ -37,41 +37,56 @@ def locate(img):
 def compare(src, repeat, target):
     pc = locate(src)
     a, b = src.body(pc), target.body(VA)
-    assert locate(repeat) == pc and src.functions[pc] == repeat.functions[pc]
-    assert len(a) == len(b) == END-VA == src.functions[pc][1] and repeat.body(pc) == a
+    if not (locate(repeat) == pc and src.functions[pc] == repeat.functions[pc]):
+        raise AssertionError()
+    if not (len(a) == len(b) == END-VA == src.functions[pc][1] and repeat.body(pc) == a):
+        raise AssertionError()
     for img, start in ((src, pc), (repeat, pc), (target, VA)):
         text = arc.ELFFile(arc.BytesIO(img.data)).get_section_by_name(".text")
-        assert text["sh_addr"] <= start < start+len(a) <= text["sh_addr"]+text["sh_size"]
+        if not (text["sh_addr"] <= start < start+len(a) <= text["sh_addr"]+text["sh_size"]):
+            raise AssertionError()
     cfi, lsda = arc.unwind(target, VA)
-    assert arc.unwind(src, pc) == arc.unwind(repeat, pc) == (cfi, lsda)
+    if not (arc.unwind(src, pc) == arc.unwind(repeat, pc) == (cfi, lsda)):
+        raise AssertionError()
     print(hex(VA), hex(END), hex(pc), src.functions[pc][0], arc.digest(a), arc.digest(b))
     print("FDE", hex(target.frames[VA]["fde"]), "CFI", cfi.hex(),
           "LSDA", hex(target.frames[VA]["lsda"]), lsda.hex())
     for img in (src, repeat):
-        assert {k-pc for k in img.fields if pc <= k < pc+len(a)} == set(FIELDS)
+        if not ({k-pc for k in img.fields if pc <= k < pc+len(a)} == set(FIELDS)):
+            raise AssertionError()
     mask, rels, bindings, seen = set(), [], [], {}
     for off, (tag, dest, ref) in FIELDS.items():
         kind, name, sym, add = src.fields[pc+off]
-        assert src.fields[pc+off] == repeat.fields[pc+off]
+        if not (src.fields[pc+off] == repeat.fields[pc+off]):
+            raise AssertionError()
         value = arc.destination(a, pc, off)
-        assert arc.destination(b, VA, off) == dest and seen.setdefault(dest, value) == value
+        if not (arc.destination(b, VA, off) == dest and seen.setdefault(dest, value) == value):
+            raise AssertionError()
         left, right = value, dest
         if off in (50, 64):
-            assert kind == 2 and add == (12 if off == 50 else -4) and value == sym+add+4
-            assert a[off-3:off] == bytes.fromhex("0f1005")
+            if not (kind == 2 and add == (12 if off == 50 else -4) and value == sym+add+4):
+                raise AssertionError()
+            if not (a[off-3:off] == bytes.fromhex("0f1005")):
+                raise AssertionError()
         elif ref is not None:
-            assert kind == 9 and add == -4 and src.slots[value] == repeat.slots[value] == sym
-            assert target.slots[dest] == ref
+            if not (kind == 9 and add == -4 and src.slots[value] == repeat.slots[value] == sym):
+                raise AssertionError()
+            if not (target.slots[dest] == ref):
+                raise AssertionError()
             left, right = sym, ref
         elif tag == "_Unwind_Resume":
-            assert kind == 4 and add == -4
+            if not (kind == 4 and add == -4):
+                raise AssertionError()
             for img, addr in ((src, value), (target, dest)):
                 j = img.read(addr, 6)
-                assert j[:2] == b"\xff\x25" and img.plt[arc.destination(j, addr, 2)] == tag
+                if not (j[:2] == b"\xff\x25" and img.plt[arc.destination(j, addr, 2)] == tag):
+                    raise AssertionError()
         else:
-            assert kind == 4 and a[off-1] == 0xe8 and value == sym+add+4
+            if not (kind == 4 and a[off-1] == 0xe8 and value == sym+add+4):
+                raise AssertionError()
             name = name or src.functions[value][0]
-        assert tag in name
+        if not (tag in name):
+            raise AssertionError()
         if kind != 2 and tag != "_Unwind_Resume" and dest not in [r["target"] for r in bindings]:
             x, y = src.body(left), target.body(right)
             print("helper", hex(left), hex(right), len(x), len(y))
@@ -83,11 +98,14 @@ def compare(src, repeat, target):
         rels.append(dict(offset=off, width=4, kind=kind, addend=add))
         bindings.append(dict(symbol=name, source=value, target=dest, relative_addend=ref))
         mask.update(range(off, off+4))
-    assert len(set(seen.values())) == len(seen) and len(mask) == 4*len(FIELDS)
+    if not (len(set(seen.values())) == len(seen) and len(mask) == 4*len(FIELDS)):
+        raise AssertionError()
     base = seen[0x457d20]
-    assert seen[0x457d30] == base+16
+    if not (seen[0x457d30] == base+16):
+        raise AssertionError()
     data = target.read(0x457d20, 32)
-    assert data == src.read(base, 32) == repeat.read(base, 32) == b"\x01"+bytes(31)
+    if not (data == src.read(base, 32) == repeat.read(base, 32) == b"\x01"+bytes(31)):
+        raise AssertionError()
     print("constant", hex(base), "0x457d20", data.hex())
 
     def accepts(body, constant):
@@ -95,15 +113,18 @@ def compare(src, repeat, target):
                 and all(x == a[i] for i, x in enumerate(body) if i not in mask)
                 and all(arc.destination(body, VA, off) == item[1] for off, item in FIELDS.items()))
 
-    assert accepts(b, data) and not accepts(b[1:], data) and not accepts(b+b"\0", data)
+    if not (accepts(b, data) and not accepts(b[1:], data) and not accepts(b+b"\0", data)):
+        raise AssertionError()
     for i in range(len(b)):
         bad = bytearray(b)
         bad[i] ^= 1
-        assert not accepts(bad, data)
+        if not (not accepts(bad, data)):
+            raise AssertionError()
     for i in range(len(data)):
         bad = bytearray(data)
         bad[i] ^= 1
-        assert not accepts(b, bad)
+        if not (not accepts(b, bad)):
+            raise AssertionError()
     raw = sum(x == y for x, y in zip(a, b))
     print("raw", raw, "of", len(a), "outside", len(a)-len(mask), "rejected body/data flips", len(a), len(data))
     return a, dict(start=VA, end=END, target_body_sha256=arc.digest(b), source_body_sha256=arc.digest(a),
@@ -115,20 +136,23 @@ def main():
     if not __debug__ or sys.argv[1:] not in ([], ["--register"]):
         raise SystemExit("Use check.py [--register] with assertions enabled")
     target = arc.Image(arc.prior.target_data())
-    assert arc.digest(target.data) == arc.SHA
+    if not (arc.digest(target.data) == arc.SHA):
+        raise AssertionError()
     print("RE-001 #3906 node #115", arc.SHA, "pyelftools", arc.elftools.__version__)
     print(subprocess.check_output(["rustc", "+1.95.0", "-V"], text=True).strip())
     caller = 0x5a5cd10
     b = target.body(caller)
     for off in (0x26, 0x3c, 0x70, 0x8d):
-        assert b[off] == 0xe8 and arc.destination(b, caller, off+1) == VA
+        if not (b[off] == 0xe8 and arc.destination(b, caller, off+1) == VA):
+            raise AssertionError()
         print("direct", hex(caller+off), b[off:off+5].hex(), hex(VA))
     subprocess.run(["bash", str(HERE / "build.sh")], check=True)
     arc.OUT = Path("work/re001-out-capture")
     src, repeat = map(arc.Build, ("first", "repeat"))
     elf = arc.ELFFile(arc.BytesIO((arc.OUT / "plain").read_bytes()))
     size, = [s["st_size"] for s in elf.get_section_by_name(".symtab").iter_symbols() if TAG in s.name]
-    assert size == 667
+    if not (size == 667):
+        raise AssertionError()
     print("without force-import-all", size)
     for mode in ("first", "repeat"):
         lines = (arc.OUT / mode / "diagnostics.log").read_text().splitlines()
@@ -150,13 +174,16 @@ def main():
                 and w["start"] < row["end"] and w["end"] > VA]
     pins = {str(k): arc.digest(v) for k, v in files.items()}
     if "--register" in sys.argv:
-        assert overlaps in ([], [row]), [w["id"] for w in overlaps]
+        if not (overlaps in ([], [row])):
+            raise AssertionError([w["id"] for w in overlaps])
         for path, data in files.items():
             path.write_bytes(data)
         arc.upsert_windows([row], shard=arc.SHARD, evidence=pins)
     else:
-        assert overlaps == [row] and all(path.read_bytes() == data for path, data in files.items())
-        assert all(registry["evidence_sha256"][k] == v for k, v in pins.items())
+        if not (overlaps == [row] and all(path.read_bytes() == data for path, data in files.items())):
+            raise AssertionError()
+        if not (all(registry["evidence_sha256"][k] == v for k, v in pins.items())):
+            raise AssertionError()
     print("one rust-core FDE", len(a), "raw", rec["raw_equal_bytes"], "outside", rec["unmasked_equal_bytes"])
 
 
