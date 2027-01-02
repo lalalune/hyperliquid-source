@@ -36,6 +36,7 @@ def load():
 
 
 def rows(target, records):
+    assert len({r['start'] for _, r in records}) == len(records), 'duplicate poll start'
     out = [HEADER]
     for packet, rec in records:
         start = rec["start"]
