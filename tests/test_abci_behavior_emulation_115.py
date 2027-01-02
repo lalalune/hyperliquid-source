@@ -16,7 +16,7 @@ class AbciBehaviorEmulation115Test(unittest.TestCase):
         mf = PKT / "MANIFEST.sha256"
         self.assertTrue(mf.is_file())
         checked = 0
-        for line in mf.read_text().splitlines():
+        for line in mf.read_text(encoding='utf-8').splitlines():
             if not line.strip():
                 continue
             digest, rel = line.split(None, 1)
@@ -66,7 +66,7 @@ class AbciBehaviorEmulation115Test(unittest.TestCase):
         self.assertNotEqual(orig_wm[3], mut_wm[3], "prune window mutation did not alter cutoff")
 
         # Control 3: tamper vectors.tsv drift detection
-        committed = (PKT / "vectors.tsv").read_text()
+        committed = (PKT / "vectors.tsv").read_text(encoding='utf-8')
         self.assertNotEqual(committed, committed.replace("keep=100", "keep=101"))
 
     def test_offline_rust_differential_suite(self) -> None:
