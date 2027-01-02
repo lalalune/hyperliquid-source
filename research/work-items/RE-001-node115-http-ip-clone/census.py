@@ -29,7 +29,7 @@ def section(obj, i):
 
 def capture(path):
     found = []
-    for file in path.glob("ext.ext.*.rcgu.o"):
+    for file in sorted(path.glob("ext.ext.*.rcgu.o")):
         obj = Object(file.read_bytes())
         for name, typ, sec, value, size in obj.syms:
             if typ != 2 or "http..extensions..AnyClone$GT$9clone_box" not in name:
