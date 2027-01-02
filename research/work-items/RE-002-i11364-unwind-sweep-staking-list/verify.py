@@ -58,7 +58,9 @@ def copied(start, path):
 
 def compiled():
     path = HERE / 'compiled.jsonl'
-    return {r['start']: r for r in map(json.loads, path.read_text().splitlines())} if path.is_file() else {}
+    rows = [json.loads(line) for line in path.read_text().splitlines()] if path.is_file() else []
+    assert len({r['start'] for r in rows}) == len(rows), 'duplicate compiled start'
+    return {r['start']: r for r in rows}
 
 
 def digest_of(row, built, given):
