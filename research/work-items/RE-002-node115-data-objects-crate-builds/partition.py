@@ -19,9 +19,9 @@ class Keep:
 
     @staticmethod
     def rmtree(source):
-        target = out / 'o' / str(len(list((out / 'o').iterdir())))
+        target = out / 'o' / str(len(list(sorted((out / 'o').iterdir()))))
         target.mkdir()
-        for name in source.glob('driver.*rcgu.o'):
+        for name in sorted(source.glob('driver.*rcgu.o')):
             name.rename(target / name.name)
         shutil.rmtree(source)
 
