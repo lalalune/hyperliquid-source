@@ -15,7 +15,7 @@ def probe(root, crate):
     release = root / "release"
     elf = u.Image((release / crate).read_bytes())
     # Use only objects produced for this executable, even in a shared Cargo cache.
-    binary, = [p for p in (release / "deps").glob(crate + "-*") if p.samefile(release / crate)]
+    binary, = [p for p in sorted((release / "deps").glob(crate + "-*")) if p.samefile(release / crate)]
     prefixes = [crate + "."] + (["const_oid-"] if crate == "libs34" else [])
     objects = [u.Object(p.read_bytes()) for prefix in prefixes
                for p in sorted(binary.parent.glob(binary.name + "." + prefix + "*rcgu.o"))]
