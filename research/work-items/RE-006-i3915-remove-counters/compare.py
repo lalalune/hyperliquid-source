@@ -73,7 +73,7 @@ def build(options, units=2):
                        env=dict(os.environ, CARGO_PROFILE_RELEASE_CODEGEN_UNITS=str(units),
                                 RUSTFLAGS="-Cllvm-args=-inline-threshold=80 "+options))
         found = {}
-        for path in Path(tmp).glob("release/deps/book_removals-*.book_removals.*rcgu.o"):
+        for path in sorted(Path(tmp).glob("release/deps/book_removals-*.book_removals.*rcgu.o")):
             elf = ELFFile(io.BytesIO(path.read_bytes()))
             symbols = elf.get_section_by_name(".symtab")
             for sym in symbols.iter_symbols():
