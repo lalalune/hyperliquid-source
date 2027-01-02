@@ -6,6 +6,13 @@ from pathlib import Path
 import struct
 import sys
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 P = Path(__file__).resolve().parent
 sys.path.insert(0, "research/work-items/RE-008-staking-proposal-key")
 import verify as key
@@ -85,7 +92,7 @@ def stack_paths(native, compiled, labels):
     assert direct.keys() <= {p for p, _ in seen}
     assert len({p for p, _ in seen}) == 1374
     seq = sorted(direct.keys() - mask.keys())
-    assert all(ops[p].bytes == other[p].bytes for p in seq)
+    assert _strict_all(ops[p].bytes == other[p].bytes for p in seq)
     diff = [p for p, (x, y) in enumerate(zip(native, compiled, strict=True)) if x != y]
     assert diff == sorted(p+ops[p].disp_offset for p in mask)
     print("unchanged sequence slots", list(map(hex, seq)))
@@ -295,7 +302,7 @@ def run(t, folder):
     print(hex(a), key.sha(b), stats["raw_equal_bytes"], stats["equal_non_relocation_bytes"])
     children = helpers(t, functions, o, fn, destinations)
     assert len(children) == 31 and sum(r["qualified"] for r in children) == 25
-    assert all(not r.get("bad_operands") for r in children)
+    assert _strict_all(not r.get("bad_operands") for r in children)
     assert {r["target"] for r in children if not r["qualified"]} == {
         0x16815e0, 0x30273d0, 0x2f90a40, 0x1681da0, 0x1681e40, 0x1680cab}
     print("helpers", len(children), sum(r["qualified"] for r in children))
