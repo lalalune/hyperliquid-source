@@ -101,6 +101,8 @@ def shard(census):
     out = []
     for i, w in enumerate(census["windows"]):
         n = w["end"] - w["start"]
+        if n < 0:
+            raise ValueError('inverted window')
         out.append(dict(
             id=w["id"], label=w["label"], component=w["component"], target="node115",
             start=w["start"], end=w["end"], target_body_sha256=w["target_body_sha256"],
