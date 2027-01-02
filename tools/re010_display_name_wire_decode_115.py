@@ -222,7 +222,7 @@ def generate(binary, out):
         win_rows.append((name, hex(start), hex(end), len(raw), raw.hex()))
     write_tsv(out / 'windows.tsv', ['name', 'start_va', 'end_va', 'bytes', 'hex'], win_rows)
     manifest = []
-    for path in sorted(p for p in out.iterdir() if p.is_file() and p.name != 'MANIFEST.sha256'):
+    for path in sorted(p for p in sorted(out.iterdir()) if p.is_file() and p.name != 'MANIFEST.sha256'):
         manifest.append(f'{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.name}')
     (out / 'MANIFEST.sha256').write_text('\n'.join(manifest) + '\n')
     return summary
