@@ -68,7 +68,7 @@ def build(out, harness=None):
     deps = out / "release" / "deps"
     global LINKED
     LINKED = (out / "release" / "chain_spec_get").read_bytes()
-    return sorted(p for p in deps.glob("chain_spec_get-*.chain_spec_get.*.rcgu.o") if "no-opt" not in p.name)
+    return sorted(p for p in sorted(deps.glob("chain_spec_get-*.chain_spec_get.*.rcgu.o")) if "no-opt" not in p.name)
 
 
 def collect(paths):
