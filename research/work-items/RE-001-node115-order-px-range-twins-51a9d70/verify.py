@@ -252,7 +252,7 @@ def parse_obj_twin(obj_path: Path, needle: str, expected_size: int):
     shstr = buf[shdrs[e_shstrndx]["offset"]:shdrs[e_shstrndx]["offset"] + shdrs[e_shstrndx]["size"]]
     for sh in shdrs:
         end = shstr.index(b"\x00", sh["name_off"])
-        sh["name"] = shstr[sh["name_off"]:end].decode("utf-8", "replace")
+        sh["name"] = shstr[sh["name_off"]:end].decode("utf-8")
 
     symtab = next((s for s in shdrs if s["type"] == 2), None)
     if symtab is None:
@@ -266,7 +266,7 @@ def parse_obj_twin(obj_path: Path, needle: str, expected_size: int):
         so = symtab["offset"] + idx * symtab["entsize"]
         st_name, st_info, _other, st_shndx, st_value, st_size = struct.unpack_from("<IBBHQQ", buf, so)
         end = strbytes.index(b"\x00", st_name)
-        name = strbytes[st_name:end].decode("utf-8", "replace")
+        name = strbytes[st_name:end].decode("utf-8")
         syms.append((name, st_info & 0xF, st_shndx, st_value, st_size))
 
     for sh in shdrs:
