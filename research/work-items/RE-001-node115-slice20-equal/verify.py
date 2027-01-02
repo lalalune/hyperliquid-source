@@ -45,6 +45,8 @@ def verify(packet=None, root=None):
                 continue
         if p.name != '__pycache__':
             names.add(p.name)
+    if (packet / 'MANIFEST.sha256').is_symlink():
+        raise ValueError('manifest must not be a symlink')
     if names != PACKET_FILES or any(not (packet / name).is_file() for name in PACKET_FILES):
         raise ValueError('packet file whitelist mismatch')
     entries = {}
