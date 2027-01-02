@@ -14,7 +14,7 @@ import capstone
 
 sys.dont_write_bytecode = True
 path = Path(__file__).resolve().parent
-ap = ArgumentParser(description=__doc__)
+ap = ArgumentParser(description=__doc__, allow_abbrev=False)
 ap.add_argument("--root", type=Path, default=Path.cwd())
 ap.add_argument("--historical", action="store_true", help="verify rows and source pins from local git")
 ap.add_argument("--deps", type=Path, help="re-extract the 120 original post-LTO compiler objects")
