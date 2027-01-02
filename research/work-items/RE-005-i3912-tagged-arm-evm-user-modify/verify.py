@@ -37,6 +37,8 @@ def arm_calls(node, sec) -> list[str]:
     """Direct calls from Action::serialize that land on this function."""
     frames = B.load_node()[2]
     body = B.target_body(node, sec, ARM, frames[ARM]["end"])
+    if len(body) < 5:
+        raise ValueError('arm body truncated: %d bytes' % len(body))
     out = []
     for i in range(len(body) - 4):
         if body[i] == 0xE8 and ARM + i + 5 + struct.unpack_from("<i", body, i + 1)[0] == START:
