@@ -38,8 +38,8 @@ class EnumVariantMatchersTest(unittest.TestCase):
         return tool.variant_table(self.img.variants(row[4], row[5]), tool.ALIAS_POSITIONS[label])
 
     def test_evidence_files_regenerate_byte_identically(self):
-        names = sorted(p.name for p in Path(self.tmp.name).iterdir())
-        committed = sorted(p.name for p in EVIDENCE.iterdir() if p.name not in ('README.md', 'MANIFEST.sha256'))
+        names = sorted(p.name for p in sorted(Path(self.tmp.name).iterdir()))
+        committed = sorted(p.name for p in sorted(EVIDENCE.iterdir()) if p.name not in ('README.md', 'MANIFEST.sha256'))
         self.assertEqual(names, committed)
         for name in names:
             self.assertEqual((Path(self.tmp.name) / name).read_bytes(), (EVIDENCE / name).read_bytes(), name)
@@ -47,7 +47,7 @@ class EnumVariantMatchersTest(unittest.TestCase):
     def test_manifest_matches_packet_files(self):
         rows = [line.split('  ', 1) for line in (EVIDENCE / 'MANIFEST.sha256').read_text().splitlines()]
         listed = {name: digest for digest, name in rows}
-        on_disk = sorted(p.name for p in EVIDENCE.iterdir() if p.name != 'MANIFEST.sha256')
+        on_disk = sorted(p.name for p in sorted(EVIDENCE.iterdir()) if p.name != 'MANIFEST.sha256')
         self.assertEqual(sorted(listed), on_disk)
         for name, digest in listed.items():
             self.assertEqual(hashlib.sha256((EVIDENCE / name).read_bytes()).hexdigest(), digest, name)
