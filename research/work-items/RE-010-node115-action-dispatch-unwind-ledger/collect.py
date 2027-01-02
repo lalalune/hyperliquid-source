@@ -107,7 +107,7 @@ def collect(packets):
         # ledger keeps comparing objects the old command compiled.
         key_file = WORK / 'objs' / (packet + '.key')
         key = '\0'.join([script, *flags])
-        if objs.exists() and any(objs.iterdir()) and key_file.exists() \
+        if objs.exists() and any(sorted(objs.iterdir())) and key_file.exists() \
                 and key_file.read_text() == key:
             continue
         shutil.rmtree(objs, ignore_errors=True)
@@ -121,7 +121,7 @@ def collect(packets):
         n = 0
         listed = (keep / 'dirs.txt').read_text().split() if (keep / 'dirs.txt').exists() else []
         dirs = [keep] + [Path(x) for x in listed]
-        found = sorted({p for d in dirs if d.exists() for p in d.rglob('*.o')})
+        found = sorted({p for d in dirs if d.exists() for p in sorted(d.rglob('*.o'))})
         for path in found:
             blob = path.read_bytes()
             if blob[:4] == bytes.fromhex('7f454c46') and blob[16] == 1:
