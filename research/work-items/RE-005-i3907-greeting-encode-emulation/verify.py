@@ -318,6 +318,8 @@ WIDTHS = (0, 1, 0xFA, 0xFB, 0xFFFF, 0x10000, 0xFFFFFFFF, 1 << 32, M, 0x012345678
 
 def signature(idx):
     """Wire bytes of one signature: eight u64 limbs over every varint width, then the recovery byte."""
+    if not 0 <= idx <= 0xE4:
+        raise ValueError("signature index out of range: %r" % (idx,))
     limbs = [WIDTHS[(idx + k) % len(WIDTHS)] ^ (idx << 8 if k == 7 else 0) for k in range(8)]
     limbs[1] = idx
     return b"".join(varint(x) for x in limbs) + bytes([(0x1B + idx) & 0xFF])
