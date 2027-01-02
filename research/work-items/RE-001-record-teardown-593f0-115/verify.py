@@ -117,6 +117,8 @@ def main():
     frames = subprocess.run(["readelf", "--debug-dump=frames", str(BIN)],
                             capture_output=True, text=True, check=True).stdout
     for line in (PACKET / "frames.txt").read_text().splitlines():
+        if not line.strip():
+            fail("blank FDE line in frames.txt")
         if line not in frames:
             fail(f"FDE line missing from readelf output: {line}")
     site_text = (PACKET / "caller_sites.txt").read_text()
