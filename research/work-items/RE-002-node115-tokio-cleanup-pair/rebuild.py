@@ -32,14 +32,14 @@ def compile_inputs(build):
     with TemporaryDirectory() as tmp:
         root = Path(tmp)
         linked, _, _ = q.compile_units(build, root)
-        obj, = [f for f in (root / "worker").glob("watch.sched.*.rcgu.o") if p.sections(f)]
+        obj, = [f for f in sorted((root / "worker").glob("watch.sched.*.rcgu.o")) if p.sections(f)]
         direct = q.extract(obj)
         orders = {"rustc16": order(obj), "linked_o3": order(root / "module.o")}
     with TemporaryDirectory() as tmp:
         root = Path(tmp)
         deps = q.w.inputs(build, root / "deps")
         q.w.compile_worker(deps, root / "worker", 12)
-        obj, = [f for f in (root / "worker").glob("watch.sched.*.rcgu.o") if p.sections(f)]
+        obj, = [f for f in sorted((root / "worker").glob("watch.sched.*.rcgu.o")) if p.sections(f)]
         alternate = q.extract(obj)
         orders["rustc12"] = order(obj)
     names = [s for s, (d, _) in direct.items() if len(d) == 94]
