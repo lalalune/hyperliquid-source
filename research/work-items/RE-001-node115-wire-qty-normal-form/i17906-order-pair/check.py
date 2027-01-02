@@ -15,7 +15,8 @@ if not __debug__:
 
 im = Image('node')
 data = wire.TARGET.read_bytes()
-assert hashlib.sha256(data).hexdigest() == wire.SHA
+if not (hashlib.sha256(data).hexdigest() == wire.SHA):
+    raise AssertionError()
 print('RE-001 node115', wire.SHA)
 params = wire.parameters(data)
 
@@ -23,9 +24,11 @@ params = wire.parameters(data)
 def body(start, digest):
     f = im.index[start]
     delta, size = unpack_from('<iI', im.get('.eh_frame', f+8, 8))
-    assert f+8+delta == start
+    if not (f+8+delta == start):
+        raise AssertionError()
     b = im.get('.text', start, size)
-    assert hashlib.sha256(b).hexdigest() == digest
+    if not (hashlib.sha256(b).hexdigest() == digest):
+        raise AssertionError()
     print('VA FDE size sha256', hex(start), hex(f), size, digest)
     return b
 
@@ -35,11 +38,15 @@ order = body(start, '0817ce2bb47d90bd3d5161cd974fe135bd95b2007fddb9a21d69b3e8ab6
 qty = body(wire.START, wire.BODY_SHA)
 print('order loads and calls', order[:70].hex())
 print('quantity sign branch', qty[11:20].hex())
-assert qty[11:16] == bytes.fromhex('4885f60f88')
-assert wire.START+20+unpack_from('<i', qty, 16)[0] == 0x41c5b3c
+if not (qty[11:16] == bytes.fromhex('4885f60f88')):
+    raise AssertionError()
+if not (wire.START+20+unpack_from('<i', qty, 16)[0] == 0x41c5b3c):
+    raise AssertionError()
 for off in (49, 62):
-    assert order[off] == 0xe8
-    assert start+off+5+unpack_from('<i', order, off+1)[0] == wire.START
+    if not (order[off] == 0xe8):
+        raise AssertionError()
+    if not (start+off+5+unpack_from('<i', order, off+1)[0] == wire.START):
+        raise AssertionError()
 
 limit = 1 << 63
 values = {0, limit-1, limit-2}
@@ -55,7 +62,8 @@ values = sorted(values)
 
 def decimal(n):
     c, s = wire.limb_relation(n, params)
-    assert c * 10**(8-s) == n and (not s or c % 10)
+    if not (c * 10**(8-s) == n and (not s or c % 10)):
+        raise AssertionError()
     digits = str(c).zfill(s+1)
     return digits[:-s]+'.'+digits[-s:] if s else digits
 
@@ -77,13 +85,15 @@ rows = out.splitlines()
 def check(case, row):
     p, s, flag = case
     if max(p, s) >= limit:
-        assert row == 'overflow'
+        if not (row == 'overflow'):
+            raise AssertionError()
         return
     expected = dict(a=7, b=True, p=texts[p], s=texts[s], r=False,
                     t={'limit': {'tif': 'Gtc'}})
     if flag:
         expected['c'] = '0x00112233445566778899aabbccddeeff'
-    assert row == json.dumps(expected, indent=2).replace('\n', ''), (case, row)
+    if not (row == json.dumps(expected, indent=2).replace('\n', '')):
+        raise AssertionError((case, row))
 
 
 for i, (case, row) in enumerate(zip(cases, rows, strict=True)):
