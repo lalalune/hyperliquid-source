@@ -718,7 +718,8 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
     wins = restore(staking_restore(registry["windows"]))
 
     # Pure ELF .dynsym / .rela.dyn GOT inversion for `bcmp`
-    assert len(glob_dat.get("bcmp", [])) == 1, f"Expected 1 GLOB_DAT bcmp slot, got {glob_dat.get('bcmp')}"
+    if not (len(glob_dat.get("bcmp", [])) == 1):
+        raise AssertionError(f"Expected 1 GLOB_DAT bcmp slot, got {glob_dat.get('bcmp')}")
     elf_got_bcmp = glob_dat["bcmp"][0]
 
     json_cache: dict[str, dict] = {}
@@ -809,7 +810,8 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
     got_sdallocx = next(iter(role_witnesses["got_sdallocx"])) if len(role_witnesses.get("got_sdallocx", ())) == 1 else None
     got_from_utf8_lossy = next(iter(role_witnesses["got_from_utf8_lossy"])) if len(role_witnesses.get("got_from_utf8_lossy", ())) == 1 else None
     plt_unwind_resume = next(iter(role_witnesses["plt_unwind_resume"])) if len(role_witnesses.get("plt_unwind_resume", ())) == 1 else None
-    assert got_sdallocx is not None and got_from_utf8_lossy is not None and plt_unwind_resume is not None
+    if not (got_sdallocx is not None and got_from_utf8_lossy is not None and plt_unwind_resume is not None):
+        raise AssertionError()
 
     serde_err_map: dict[tuple[str, str, int], int] = {}
     for (u_fmt, reg), cands in sorted(serde_err_candidates.items()):
@@ -980,7 +982,8 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
         preds = plan["preds"]
 
         tbytes = blob[text["offset"] + s - text["address"] : text["offset"] + e - text["address"]]
-        assert sha256_bytes(tbytes) == orig["target_body_sha256"]
+        if not (sha256_bytes(tbytes) == orig["target_body_sha256"]):
+            raise AssertionError()
 
         # Verify every frozen prediction against target (ZERO mismatches allowed — honest fail-closed!)
         verified_preds: dict[int, tuple[int, str]] = {}
@@ -1027,15 +1030,19 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
         placed_bytes = bytes(placed)
         cmp_before = bp.compare(src, tbytes, rels)
         cmp_after = bp.compare(placed_bytes, tbytes, surviving_rels)
-        assert cmp_before["relocation_qualified"], f"Baseline not relocation_qualified for {wid}"
-        assert cmp_after["relocation_qualified"], f"Placed failed relocation_qualified for {wid}"
-        assert cmp_after["raw_equal_bytes"] >= cmp_before["raw_equal_bytes"]
+        if not (cmp_before["relocation_qualified"]):
+            raise AssertionError(f"Baseline not relocation_qualified for {wid}")
+        if not (cmp_after["relocation_qualified"]):
+            raise AssertionError(f"Placed failed relocation_qualified for {wid}")
+        if not (cmp_after["raw_equal_bytes"] >= cmp_before["raw_equal_bytes"]):
+            raise AssertionError()
 
         # Negative Control A: zeroing reversibility -> must match exact original source bytes
         reverted = bytearray(placed_bytes)
         for pe in placed_entries:
             reverted[pe["offset"] : pe["offset"] + 4] = b"\x00\x00\x00\x00"
-        assert bytes(reverted) == src, f"Reversibility failed for {wid}"
+        if not (bytes(reverted) == src):
+            raise AssertionError(f"Reversibility failed for {wid}")
         stats["ctrl_reversibility_ok"] += 1
 
         # Negative Control B: +8B shift on every placed relocation must fail
@@ -1044,13 +1051,15 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
             old_d = struct.unpack_from("<i", shifted, pe["offset"])[0]
             struct.pack_into("<i", shifted, pe["offset"], old_d + 8)
             c_sh = bp.compare(bytes(shifted), tbytes, surviving_rels)
-            assert not c_sh["relocation_qualified"], f"+8 shift unexpectedly passed on {wid}@{pe['offset']}"
+            if not (not c_sh["relocation_qualified"]):
+                raise AssertionError(f"+8 shift unexpectedly passed on {wid}@{pe['offset']}")
             stats["ctrl_shift8_rejected"] += 1
             if pe["basis"] == "rodata_jtable":
                 shifted4 = bytearray(placed_bytes)
                 struct.pack_into("<i", shifted4, pe["offset"], old_d + 4)
                 c_sh4 = bp.compare(bytes(shifted4), tbytes, surviving_rels)
-                assert not c_sh4["relocation_qualified"], f"+4 JT shift passed on {wid}@{pe['offset']}"
+                if not (not c_sh4["relocation_qualified"]):
+                    raise AssertionError(f"+4 JT shift passed on {wid}@{pe['offset']}")
                 stats["ctrl_jt_shift4_rejected"] += 1
 
         # Negative Control C: 1-bit flip on a non-relocation byte must fail
@@ -1061,7 +1070,8 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
         flipped = bytearray(placed_bytes)
         flipped[flip_off] ^= 0x01
         c_fl = bp.compare(bytes(flipped), tbytes, surviving_rels)
-        assert not c_fl["relocation_qualified"], f"1-bit flip passed on {wid}"
+        if not (not c_fl["relocation_qualified"]):
+            raise AssertionError(f"1-bit flip passed on {wid}")
         rej_off = len(rejected_buf)
         rejected_buf.extend(flipped)
         stats["ctrl_bitflip_rejected"] += 1
