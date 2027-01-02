@@ -31,7 +31,8 @@ EDGES = [(0x5a35f50, 0x5a36408, 0x50dee20), (0x50dee20, 0x50def62, 0x51ae3a0),
 
 def run(out):
     image = prior.NODE.read_bytes()
-    assert sha(image) == prior.SHA == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+    if not (sha(image) == prior.SHA == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"):
+        raise AssertionError()
     print("Linux AMD64 node #115", prior.SHA)
     elf = ELFFile(io.BytesIO(image))
     fdes = {f["start"]: f for f in fde_extents(image)[1]}
@@ -43,13 +44,16 @@ def run(out):
 
     with open("research/work-items/RE-001-node115-fde-residual-ledger-s3/residual.tsv") as ledger:
         row, = [r for r in csv.DictReader(ledger, delimiter="\t") if int(r["start_va"], 16) == START]
-        assert not row["same_neighbour_attribution_inference"] and int(row["end_va"], 16) == END
+        if not (not row["same_neighbour_attribution_inference"] and int(row["end_va"], 16) == END):
+            raise AssertionError()
     fde = fdes[START]
-    assert fde["end"] == END and fde["section"] == ".text" and not fde["lsda"]
+    if not (fde["end"] == END and fde["section"] == ".text" and not fde["lsda"]):
+        raise AssertionError()
     native = read(START, END-START)
     for parent, site, dest in EDGES:
         ins, = [i for i in prior.insns(read(parent, fdes[parent]["end"]-parent), parent) if i.address == site]
-        assert ins.mnemonic == "call" and prior.target(ins) == dest
+        if not (ins.mnemonic == "call" and prior.target(ins) == dest):
+            raise AssertionError()
 
     subprocess.run(["bash", HERE / "build.sh", out], check=True)
     defs = {}
@@ -62,64 +66,81 @@ def run(out):
     def section(obj, ref):
         if ref["st_shndx"] == "SHN_UNDEF":
             _, obj, ref = defs[ref.name]
-        assert ref["st_value"] == 0
+        if not (ref["st_value"] == 0):
+            raise AssertionError()
         return obj, obj.get_section(ref["st_shndx"])
 
     name, = [s for s in defs if "VisorTimeLock$GT$9serialize" in s]
     path, obj, sym = defs[name]
-    assert sym["st_info"]["type"] == "STT_FUNC" and sym["st_size"] == END-START
+    if not (sym["st_info"]["type"] == "STT_FUNC" and sym["st_size"] == END-START):
+        raise AssertionError()
     _, sec = section(obj, sym)
     raw = sec.data()
-    assert len(raw) == END-START and obj.get_section_by_name(".gcc_except_table."+name) is None
+    if not (len(raw) == END-START and obj.get_section_by_name(".gcc_except_table."+name) is None):
+        raise AssertionError()
     rel = obj.get_section_by_name(".rela"+sec.name)
     fields, helpers = [], {}
     for r, dest in zip(rel.iter_relocations(), DEST, strict=True):
         ref = obj.get_section(rel["sh_link"]).get_symbol(r["r_info_sym"])
         k, off = r["r_info_type"], r["r_offset"]
-        assert r["r_addend"] == -4 and raw[off:off+4] == bytes(4)
+        if not (r["r_addend"] == -4 and raw[off:off+4] == bytes(4)):
+            raise AssertionError()
         owner, data = section(obj, ref)
         symbol = ref.name or data.name
         field = dict(offset=off, width=4, kind=k, addend=-4, destination=dest, symbol=symbol)
         if dest in TEXT:
-            assert k == 2 and data.data() == read(dest, len(TEXT[dest])) == TEXT[dest]
+            if not (k == 2 and data.data() == read(dest, len(TEXT[dest])) == TEXT[dest]):
+                raise AssertionError()
             field.update(literal=TEXT[dest].decode())
         elif dest in LOC:
-            assert k == 2 and dyn[dest] == 0x449ad3
+            if not (k == 2 and dyn[dest] == 0x449ad3):
+                raise AssertionError()
             zero, length, line, col = struct.unpack("<QQII", data.data())
-            assert zero == 0 and (line, col) == LOC[dest]
-            assert struct.unpack("<QII", read(dest+8, 16)) == (59, line, col)
+            if not (zero == 0 and (line, col) == LOC[dest]):
+                raise AssertionError()
+            if not (struct.unpack("<QII", read(dest+8, 16)) == (59, line, col)):
+                raise AssertionError()
             refs = owner.get_section_by_name(".rela"+data.name)
             site, = refs.iter_relocations()
-            assert (site["r_offset"], site["r_info_type"], site["r_addend"]) == (0, 1, 0)
+            if not ((site["r_offset"], site["r_info_type"], site["r_addend"]) == (0, 1, 0)):
+                raise AssertionError()
             file_ref = owner.get_section(refs["sh_link"]).get_symbol(site["r_info_sym"])
             if file_ref["st_shndx"] == "SHN_UNDEF":
                 _, owner, file_ref = defs[file_ref.name]
             offset = file_ref["st_value"]
             source = owner.get_section(file_ref["st_shndx"])
-            assert source.data()[offset:offset+length].endswith(b"serde_json-1.0.154/src/ser.rs")
-            assert read(dyn[dest], 59).endswith(b"serde_json/src/ser.rs")
+            if not (source.data()[offset:offset+length].endswith(b"serde_json-1.0.154/src/ser.rs")):
+                raise AssertionError()
+            if not (read(dyn[dest], 59).endswith(b"serde_json/src/ser.rs")):
+                raise AssertionError()
             field.update(line=line, column=col, path_va=dyn[dest])
         else:
             a = GOT.get(dest, dest)
             if dest in GOT:
-                assert k == 9 and dyn[dest] == a
+                if not (k == 9 and dyn[dest] == a):
+                    raise AssertionError()
                 field.update(pointee=a)
             else:
-                assert k == 4
-            assert CALL[a] in symbol
+                if not (k == 4):
+                    raise AssertionError()
+            if not (CALL[a] in symbol):
+                raise AssertionError()
             if a not in helpers:
                 code = data.data()
                 target = read(a, fdes[a]["end"]-a)
                 h = dict(start=a, name=CALL[a], source_size=len(code), target_size=len(target),
                          source_sha256=sha(code), target_sha256=sha(target))
                 if a == TIME:
-                    assert (len(code), len(target)) == (306, 316)
+                    if not ((len(code), len(target)) == (306, 316)):
+                        raise AssertionError()
                 else:
                     rr = owner.get_section_by_name(".rela"+data.name)
                     slots = [q["r_offset"] for q in rr.iter_relocations()]
-                    assert all(q["r_info_type"] in (2, 4, 9) for q in rr.iter_relocations())
+                    if not (all(q["r_info_type"] in (2, 4, 9) for q in rr.iter_relocations())):
+                        raise AssertionError()
                     mask = {o+i for o in slots for i in range(4)}
-                    assert all(i in mask or x == y for i, (x, y) in enumerate(zip(code, target, strict=True)))
+                    if not (all(i in mask or x == y for i, (x, y) in enumerate(zip(code, target, strict=True)))):
+                        raise AssertionError()
                     h.update(offsets=slots, fixed=len(code)-len(mask))
                 helpers[a] = h
                 print(hex(a), CALL[a], len(code), len(target), h.get("fixed", "extent mismatch"))
@@ -128,7 +149,8 @@ def run(out):
     metrics = check(START, raw, fields, b"", native, b"")
     cfi = dict(frames(prior.NODE, {(START, END)}))[START, END]
     local = frames(path, {(0, len(raw))})
-    assert len(cfi) > 1 and local and all(rows == cfi for _, rows in local)
+    if not (len(cfi) > 1 and local and all(rows == cfi for _, rows in local)):
+        raise AssertionError()
     print(hex(START), len(raw), metrics["raw_equal_bytes"], "raw", metrics["equal_non_relocation_bytes"],
           "fixed", len(cfi)-1, "CFI rows")
     for i in range(len(native)+1):
@@ -140,7 +162,8 @@ def run(out):
         try:
             check(START, raw, fields, b"", bad, b"")
         except AssertionError as e:
-            assert str(e) in ("instruction", "destination", "extent")
+            if not (str(e) in ("instruction", "destination", "extent")):
+                raise AssertionError()
         else:
             raise AssertionError("accepted negative")
     print("621 negatives rejected, no helper credit")
@@ -151,14 +174,16 @@ def run(out):
 
 def main():
     mode, out = sys.argv[1:]
-    assert mode in ("--record", "--register", "--check")
+    if not (mode in ("--record", "--register", "--check")):
+        raise AssertionError()
     raw, doc = run(Path(out))
     record = (json.dumps(doc, indent=2)+"\n").encode()
     if mode == "--record":
         BIN.write_bytes(raw)
         DOC.write_bytes(record)
         return
-    assert BIN.read_bytes() == raw and DOC.read_bytes() == record
+    if not (BIN.read_bytes() == raw and DOC.read_bytes() == record):
+        raise AssertionError()
     pins = {str(DOC): sha(record), str(BIN): sha(raw)}
     w = dict(id="node115-time-lock-json-51ae690", component="node-runtime", target="node115",
              start=START, end=END, target_body_sha256=doc["target_body_sha256"],
@@ -170,10 +195,12 @@ def main():
     reg = load()
     hits = [v for v in reg["windows"] if v["target"] == "node115" and v["start"] < END and START < v["end"]]
     if mode == "--register":
-        assert not hits or hits == [w]
+        if not (not hits or hits == [w]):
+            raise AssertionError()
         upsert_windows([w], shard="research/byte-windows/fp-node-runtime.json", evidence=pins)
     else:
-        assert hits == [w] and pins.items() <= reg["evidence_sha256"].items()
+        if not (hits == [w] and pins.items() <= reg["evidence_sha256"].items()):
+            raise AssertionError()
 
 
 if __name__ == "__main__":
