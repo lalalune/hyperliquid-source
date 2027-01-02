@@ -31,7 +31,7 @@ FREE, RESUME, PANIC = 0x64df4a0, 0x63f0a50, 0x64df4c0
 
 def build(opt, tests=False):
     deps = Path(sys.argv[1])
-    jem, = deps.glob("libtikv_jemallocator-*.rlib")
+    jem, = sorted(deps.glob("libtikv_jemallocator-*.rlib"))
     cmd = ["rustc", "+1.95.0", "--edition=2021", "--crate-name=app", "-Coverflow-checks=yes",
            f"-Copt-level={opt}", "-Ccodegen-units=8", "-Cllvm-args=-threads=1",
            "-L", f"dependency={deps}", "--extern", f"tikv_jemallocator={jem}", "main.rs"]
