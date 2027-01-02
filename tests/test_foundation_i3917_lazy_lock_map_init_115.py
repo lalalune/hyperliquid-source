@@ -20,14 +20,14 @@ class LazyLockMapInit(unittest.TestCase):
             spec.loader.exec_module(module)
             if (ROOT / "artifacts/node/115/hl-node").exists():
                 module.main([])
-            rows = module.rows_for_registry(json.loads((PACKET / "records.json").read_text()))
+            rows = module.rows_for_registry(json.loads((PACKET / "records.json").read_text(encoding='utf-8')))
         finally:
             sys.path[:] = saved
             for name, old in others.items():
                 sys.modules.pop(name, None)
                 if old is not None:
                     sys.modules[name] = old
-        listed = {w["id"]: w for w in json.loads((ROOT / "research/byte-windows/bridge-p01.json").read_text())["windows"]}
+        listed = {w["id"]: w for w in json.loads((ROOT / "research/byte-windows/bridge-p01.json").read_text(encoding='utf-8'))["windows"]}
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0]["start"], 0x154D2A0)
         self.assertEqual(packet_rows(ROOT, [listed[rows[0]["id"]]], PACKET.name), rows)
