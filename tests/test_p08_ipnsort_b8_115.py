@@ -28,7 +28,7 @@ class IpnsortB8(unittest.TestCase):
         spec = importlib.util.spec_from_file_location('p08_ipnsort_b8_register', ITEM/'register.py')
         register = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(register)
-        shard = json.loads((ROOT/register.SHARD).read_text())
+        shard = json.loads((ROOT/register.SHARD).read_text(encoding='utf-8'))
         # Each shard row as this packet registered it; a rust-core relocation wave may have filled its fields since.
         rows = [unfilled(w, DEPENDENCY_WAVES) for w in shard['windows']]
         if rows == shard['windows']:
@@ -43,20 +43,20 @@ class IpnsortB8(unittest.TestCase):
         prefix = register.ITEM+'/'
         for w in rows[len(mine):]:
             self.assertFalse(w['evidence'].startswith(prefix) or w['source']['path'].startswith(prefix), w['id'])
-        reg = json.loads((ROOT/'research/byte-windows.json').read_text())
+        reg = json.loads((ROOT/'research/byte-windows.json').read_text(encoding='utf-8'))
         self.assertIn(register.SHARD, reg['shards'])
         for name in ('records.json', 'bodies.bin'):
             self.assertEqual(reg['evidence_sha256'].get(register.ITEM+'/'+name),
                              hashlib.sha256((ITEM/name).read_bytes()).hexdigest(), name)
 
     def test_operands(self):
-        record = json.loads((ITEM/'records.json').read_text())['records'][0]
+        record = json.loads((ITEM/'records.json').read_text(encoding='utf-8'))['records'][0]
         self.assertEqual((record['start'], record['end']), (0x5bd0a80, 0x5bd0dd5))
         self.assertEqual([o.get('destination') or o.get('imported') for o in record['operands']],
                          ['memcmp', 'memcmp', '0x5bd1040', 'memcmp'])
 
     def test_manifest(self):
-        for line in (ITEM/'MANIFEST.sha256').read_text().splitlines():
+        for line in (ITEM/'MANIFEST.sha256').read_text(encoding='utf-8').splitlines():
             digest, name = line.split(None, 1)
             self.assertEqual(hashlib.sha256((ITEM/name).read_bytes()).hexdigest(), digest, name)
 
