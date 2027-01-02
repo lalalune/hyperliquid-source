@@ -33,6 +33,7 @@ def sha(data):
 
 
 def dest(body, start, offset):
+    check(0 <= offset <= len(body) - 4, 'field extent')
     return start + offset + 4 + struct.unpack_from('<i', body, offset)[0]
 
 
