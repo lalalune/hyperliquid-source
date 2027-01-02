@@ -580,7 +580,7 @@ def run_forward_predict(n_data: bytes, n_secs: dict):
         str(p)
         for od in obj_dirs
         if od.exists()
-        for p in od.rglob("*.o")
+        for p in sorted(od.rglob("*.o"))
         if p.is_file() and p.stat().st_size > 256 and "build-script-" not in p.name and "/build/" not in p.as_posix()
     )
 
@@ -889,7 +889,7 @@ def run_forward_predict(n_data: bytes, n_secs: dict):
         bp = ROOT / base
         if not bp.exists():
             continue
-        for p in bp.rglob("*"):
+        for p in sorted(bp.rglob("*")):
             if not p.is_file():
                 continue
             ps = p.as_posix()
@@ -913,7 +913,7 @@ def run_forward_predict(n_data: bytes, n_secs: dict):
                 "work/rela-v5/vaults",
             ]
             if (ROOT / base).exists()
-            for p in (ROOT / base).rglob("*.rlib")
+            for p in sorted((ROOT / base).rglob("*.rlib"))
         )
     )
     if w4_elfs or w4_rlib_dirs:
