@@ -22,8 +22,9 @@ index.FIELDS.update({
 
 
 def locate(img):
-    pc, = [p for p, (name, _) in img.functions.items() if "drop_in_place$LT$lib..Parent$GT$" in name]
-    return pc
+    hits = [p for p, (name, _) in img.functions.items() if "drop_in_place$LT$lib..Parent$GT$" in name]
+    require(len(hits) == 1, 'expected one Parent drop symbol')
+    return hits[0]
 
 
 def main():
