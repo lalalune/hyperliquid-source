@@ -240,13 +240,13 @@ def check_sign(body, signed):
 
 def unsigned_control(target, directory, signed):
     deps = directory / 'x86_64-unknown-linux-gnu/release/deps'
-    fn, = [f for path in deps.glob('row_reads-*.row_reads.*.rcgu.o')
+    fn, = [f for path in sorted(deps.glob('row_reads-*.row_reads.*.rcgu.o'))
            for f in census.Obj(path).funcs if select(f[0])]
     assert fn[1] == signed
     name = fn[2][3][2].name
     label, = census.demangle([name])
     assert 'NonZero<u64>' in label
-    num, = [f for path in deps.glob('row_reads-*.alt_state_decode-*.rcgu.o')
+    num, = [f for path in sorted(deps.glob('row_reads-*.alt_state_decode-*.rcgu.o'))
             for f in census.Obj(path).funcs if f[0] == name]
     assert len(num[1]) == 862 and len(target.body(0x33ed210)) == 865
     check_sign(num[1], False)
