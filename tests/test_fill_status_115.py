@@ -13,7 +13,7 @@ SHARD = ROOT / "research/byte-windows/assets-p02.json"
 
 class FillStatusTest(unittest.TestCase):
     def test_manifest_covers_the_packet(self):
-        rows = [line.split(None, 1) for line in (PACKET / "MANIFEST.sha256").read_text().splitlines()]
+        rows = [line.split(None, 1) for line in (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines()]
         for digest, name in rows:
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
         files = {str(p.relative_to(PACKET)) for p in PACKET.rglob("*") if p.is_file() and "__pycache__" not in p.parts}
@@ -29,8 +29,8 @@ class FillStatusTest(unittest.TestCase):
         self.assertIn("PASS: 2 FDEs, 1499 B compared, 1409 raw-equal, 112 relocation bytes, 0 other differences", run.stdout)
 
     def test_registered_windows(self):
-        records = json.loads((PACKET / "records.json").read_text())["records"]
-        shard = json.loads(SHARD.read_text())["windows"]
+        records = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))["records"]
+        shard = json.loads(SHARD.read_text(encoding='utf-8'))["windows"]
         self.assertEqual([r["start"] for r in records], [0x5A22910, 0x5A22C10])
         for r in records:
             w, = [w for w in shard if w["start"] < r["end"] and w["end"] > r["start"]]
