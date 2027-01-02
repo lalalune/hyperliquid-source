@@ -15,7 +15,7 @@ class BookAsset(unittest.TestCase):
         cls.image = asset.load()
 
     def test_replay(self):
-        self.assertEqual(asset.report(self.image) + "\n", (PACKET / "asset.log").read_text())
+        self.assertEqual(asset.report(self.image) + "\n", (PACKET / "asset.log").read_text(encoding='utf-8'))
 
     def test_controls(self):
         image = self.image
