@@ -99,6 +99,8 @@ tags = [0, 1, 0, 1, 2]
 
 
 def predicate(op, left, right):
+    if not (0 <= left < 2**64 and 0 <= right < 2**64):
+        raise ValueError("predicate operands must be u64")
     carry, zero = left - right < 0, left == right
     return {"seta": not (carry or zero), "setb": carry, "jne": not zero,
             "je": zero, "ja": not (carry or zero), "jb": carry}[op]
