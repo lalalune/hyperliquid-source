@@ -23,11 +23,11 @@ class AbstractionKindPretty(unittest.TestCase):
         finally:
             os.chdir(cwd)
             sys.path[:] = path
-        document, bodies = json.loads((PACKET / 'comparison.json').read_text()), (PACKET / 'bodies.bin').read_bytes()
+        document, bodies = json.loads((PACKET / 'comparison.json').read_text(encoding='utf-8')), (PACKET / 'bodies.bin').read_bytes()
         out = StringIO()
         with redirect_stdout(out):
             check(document, bodies)
-        self.assertEqual(out.getvalue(), (PACKET / 'offline.log').read_text())
+        self.assertEqual(out.getvalue(), (PACKET / 'offline.log').read_text(encoding='utf-8'))
 
         def fails(changed, blob=bodies):
             with redirect_stdout(StringIO()), self.assertRaises((AssertionError, ValueError, KeyError)):
