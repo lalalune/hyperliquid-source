@@ -52,6 +52,8 @@ def sha(data):
 
 
 def read(image, addr, size):
+    if size <= 0:
+        raise ValueError('read size must be positive: %r' % (size,))
     s, = [s for s in image.secs.values() if s['flags'] & 2 and s['type'] != 8 and
           s['address'] <= addr and addr + size <= s['address'] + s['size']]
     off = s['offset'] + addr - s['address']
