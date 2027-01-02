@@ -42,7 +42,7 @@ class TestStorageI3910ReferenceFixesWave2115(unittest.TestCase):
             self.assertEqual(hashlib.sha256(f.read_bytes()).hexdigest(), digest, f"sha256 mismatch for {rel}")
 
         # Verify no __pycache__ or absolute host paths leaked into tracked text files
-        for p in PACKET.rglob("*"):
+        for p in sorted(PACKET.rglob("*")):
             self.assertNotIn("__pycache__", p.parts)
             if p.is_file() and p.suffix in (".md", ".py", ".json", ".toml", ".rs", ".log", ".sh"):
                 txt = p.read_text(errors="replace")
