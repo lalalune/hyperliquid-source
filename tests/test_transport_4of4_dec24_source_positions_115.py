@@ -24,7 +24,7 @@ class SourcePositions(unittest.TestCase):
         listed = [line.split('  ', 1) for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines()]
         for digest, name in listed:
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
-        files = {str(p.relative_to(PACKET)) for p in PACKET.rglob('*') if p.is_file() and '__pycache__' not in p.parts}
+        files = {str(p.relative_to(PACKET)) for p in sorted(PACKET.rglob('*')) if p.is_file() and '__pycache__' not in p.parts}
         self.assertEqual({name for _, name in listed}, files - {'MANIFEST.sha256'})
 
     def test_the_positions_are_those_the_closure_lists(self):
