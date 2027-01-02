@@ -345,6 +345,40 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x5F == 0x42 and window[pos + 1] == 0x7D and window[pos + 2] & 0x78 == 0x48 and window[pos + 2] & 7 and window[pos + 3] == 0x4E and window[pos + 4] >> 6 == 3:
+        # AVX512F vrsqrt14ps (EVEX.512.66.0F38.W0
+        # 4E /r, GNU as verified), masked
+        # register-source, dest zmm16-31,
+        # src zmm0-15: dest in reg extended
+        # by inverted EVEX.R (+8 when clear)
+        # and inverted EVEX.R' (clear, +16),
+        # src in r/m low bits extended by
+        # inverted EVEX.B (+8 when clear)
+        # with EVEX.X set (no +16), unary so
+        # EVEX.vvvv=1111 reserved and V' set
+        # (P1 exactly 0x7D: W=0, U=1, pp=01),
+        # m-mmmm=10 (0F38), EVEX.512
+        # (L'L=10), b=0, writemask aaa=k1-k7,
+        # z zeroing, mod==3 (size 6): packed
+        # float32 approximate reciprocal
+        # square root (16 lanes); set mask
+        # bit takes approx 1/sqrt(src), clear
+        # keeps old dest lane, or zero {z}.
+        # Dest 0-15, src above 15, memory,
+        # aaa=0, b set, L'L!=10,
+        # W/U/pp/mm/vvvv/V'/opcode mismatch,
+        # legacy/REX fall through.
+        # cc packs aaa | z << 3; width 64.
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        aaa = window[pos + 2] & 7
+        z = window[pos + 2] >> 7
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        cc = aaa | z << 3
+        return finish("vrsqrt14ps", ("x", reg | evex_r | 16), ("x", rm | evex_b), 64, cc=cc)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -727,7 +761,7 @@ class Machine:
         self.real = frozenset()
         self.slots = {}
         self.regs = [0] * 16
-        self.xmm = [POISON | POISON << 64] * 16
+        self.xmm = [POISON | POISON << 64] * 32
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.steps = 0
@@ -821,7 +855,7 @@ class Machine:
             self.regs[reg] = POISON
         if not self.keep_rdx:
             self.regs[RDX] = POISON
-        self.xmm = [POISON | POISON << 64] * 16
+        self.xmm = [POISON | POISON << 64] * 32
 
     def run(self, entry, args, stack=()):
         self.regs = [POISON] * 16
@@ -1422,6 +1456,63 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vrsqrt14ps":
+            # AVX512F packed float32 approximate
+            # reciprocal square root
+            # (EVEX.512.66.0F38.W0 4E /r), masked
+            # register-source, dest zmm16-31, src
+            # zmm0-15 (cc packs aaa | z << 3,
+            # width 64, b=0, EVEX.512). Each of
+            # 16 float32 lanes: set mask bit takes
+            # approximate 1/sqrt(src lane),
+            # modelled by correctly rounded
+            # float32 1/sqrt (inside 2^-14
+            # relative-error bound): +0 -> +inf,
+            # -0 -> -inf, +inf -> +0, negative
+            # (incl -inf) -> QNaN indefinite
+            # 0xFFC00000, NaN source quieted.
+            # Clear keeps old dest lane, or zero
+            # with {z}. Mask/src/old dest read
+            # before write, widen to 32, low128
+            # synced.
+            if not hasattr(self, "k"):
+                self.k = [0] * 8
+            if not hasattr(self, "zmm"):
+                self.zmm = [0] * 32
+            if len(self.zmm) < 32:
+                self.zmm += [0] * (32 - len(self.zmm))
+            if len(self.xmm) < 32:
+                self.xmm += [0] * (32 - len(self.xmm))
+            def _full(idx):
+                return ((self.zmm[idx] & ~((1 << 128) - 1)) | (self.xmm[idx] & ((1 << 128) - 1))) & ((1 << 512) - 1)
+            src = _full(row.b[1])
+            old = _full(row.a[1])
+            mask = self.k[row.cc & 7]
+            result = 0
+            for lane in range(16):
+                if mask >> lane & 1:
+                    bits = (src >> (32 * lane)) & 0xFFFFFFFF
+                    sign = bits >> 31
+                    exp = (bits >> 23) & 0xFF
+                    frac = bits & 0x7FFFFF
+                    if exp == 0xFF and frac:
+                        lane_val = bits | 0x00400000
+                    elif sign and (exp or frac):
+                        lane_val = 0xFFC00000
+                    elif exp == 0xFF:
+                        lane_val = 0
+                    elif exp == 0 and frac == 0:
+                        lane_val = (sign << 31) | 0x7F800000
+                    else:
+                        val = struct.unpack("<f", struct.pack("<I", bits))[0]
+                        lane_val = struct.unpack("<I", struct.pack("<f", val ** -0.5))[0]
+                elif row.cc >> 3 & 1:
+                    lane_val = 0
+                else:
+                    lane_val = (old >> (32 * lane)) & 0xFFFFFFFF
+                result |= lane_val << (32 * lane)
+            self.zmm[row.a[1]] = result
+            self.xmm[row.a[1]] = result & ((1 << 128) - 1)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
