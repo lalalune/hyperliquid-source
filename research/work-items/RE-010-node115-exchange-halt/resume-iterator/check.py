@@ -34,7 +34,7 @@ subprocess.run(cmd.split(), check=True, cwd=root)
 # The needle suffix has addend -3. Keep each complete relocation
 # expression before grouping the symbolic references.
 entries = []
-for obj in (root/"target/release/deps").glob("*coll_lib-*.o"):
+for obj in sorted((root/"target/release/deps").glob("*coll_lib-*.o")):
     for line in run("objdump", "-h", obj).splitlines():
         if ".text." in line and "6FnOnce9call_once17h" in line:
             row = line.split()
