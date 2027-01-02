@@ -56,7 +56,7 @@ def require(ok, reason):
 
 def compiler(build, harness):
     objname, name = METHODS[harness]
-    path, = (build/harness).glob("**/deps/"+objname)
+    path, = sorted((build/harness).glob("**/deps/"+objname))
     raw = path.read_bytes()
     elf = ELFFile(BytesIO(raw))
     table = elf.get_section_by_name(".symtab")
