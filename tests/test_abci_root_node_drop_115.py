@@ -18,7 +18,7 @@ class AbciRootNodeDrop115(unittest.TestCase):
                          "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301")
         text = [s for s in elf_index.sections(node) if s["name"] == ".text"][0]
         blob = (PACKET / "bodies.bin").read_bytes()
-        data = json.loads((PACKET / "compiled.json").read_text())
+        data = json.loads((PACKET / "compiled.json").read_text(encoding='utf-8'))
         recs = data["records"]
         self.assertEqual([(r["start"], r["end"]) for r in recs], [(0x41C70D0, 0x41C720C), (0x3D95590, 0x3D956CC)])
         windows = byte_progress.load_registry(REPO)["windows"]
