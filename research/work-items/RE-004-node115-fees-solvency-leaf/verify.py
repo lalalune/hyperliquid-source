@@ -56,6 +56,7 @@ def library(path):
 
 def fde_parts(sec, at):
     """(program, augmentation data offset, augmentation length, augmentation) of the FDE record at `at`."""
+    need(0 <= at <= len(sec) - 8, 'fde offset')
     n, cie = struct.unpack_from('<II', sec, at)
     c = at + 4 - cie
     aug = sec[c + 9:sec.index(0, c + 9)].decode()
