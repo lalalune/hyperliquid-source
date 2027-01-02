@@ -65,7 +65,7 @@ def run(out):
     assert 0x5bdaa40 + struct.unpack("<i", read(0x5bdaa3c, 4))[0] == 0x64bee70
     subprocess.run(["bash", HERE / "build.sh", out], check=True)
     objs = [ELFFile(io.BytesIO(path.read_bytes())) for path in
-            (out / "obj").glob("raw_rpc.raw_rpc.*.rcgu.o")]
+            sorted((out / "obj").glob("raw_rpc.raw_rpc.*.rcgu.o"))]
     matched = {}
     for a, (hint, end, lsda, size, destinations) in CASES.items():
         assert fdes[a]["end"] == end and fdes[a]["lsda"] == lsda
