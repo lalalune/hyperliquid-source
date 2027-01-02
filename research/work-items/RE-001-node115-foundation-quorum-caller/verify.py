@@ -45,6 +45,7 @@ def check(image, start, source, fields, links):
     require(comparison["relocation_qualified"], "code difference")
     for link in links:
         pos = link["offset"]
+        require(0 <= pos and pos + 4 <= len(target), "link offset")
         dest = start + pos + 4 + struct.unpack_from("<i", target, pos)[0]
         require(dest == link["target"], "redirected operand")
     return comparison
