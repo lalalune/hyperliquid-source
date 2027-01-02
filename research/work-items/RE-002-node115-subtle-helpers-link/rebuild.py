@@ -78,7 +78,7 @@ def compile_units(e, args):
                     read("LICENSE") == (HERE/(name+"-LICENSE")).read_bytes(), "upstream notice")
             commit = json.loads(read(".cargo_vcs_info.json"))["git"]["sha1"]
             e.report["archives"][stem] = dict(sha256=digest(raw), commit=commit)
-        path, = args.subtle_dir.glob("lib"+unit+"-*.rlib")
+        path, = sorted(args.subtle_dir.glob("lib"+unit+"-*.rlib"))
         choices = []
         for member in subprocess.check_output(["ar", "t", path], text=True).splitlines():
             if not member.endswith(".o"):
