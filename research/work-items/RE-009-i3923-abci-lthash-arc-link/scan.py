@@ -61,7 +61,7 @@ def configure(p, commands):
     libs = "db-target/release/deps"
     externs = {}
     for name in ("alloy_primitives", "base64", "rmp_serde", "serde"):
-        lib, = (p/libs).glob("lib"+name+"-*.rlib")
+        lib, = sorted((p/libs).glob("lib"+name+"-*.rlib"))
         externs[name] = name+"="+libs+"/"+lib.name
         commands[-1].extend(["--extern", externs[name]])
     for name in ("rows.rs", "rowerror.rs"):
@@ -160,7 +160,7 @@ def compare(p, node, t, source, commands):
     imports = {r["r_offset"]: dyn.get_symbol(r["r_info_sym"]).name for r in rels
                if r["r_info_type"] == 6 and not r["r_addend"]}
     relative = {r["r_offset"]: r["r_addend"] for r in rels if r["r_info_type"] == 8}
-    funcs = h.functions([*p.glob("linked.linked*.rcgu.o"), *p.glob("linked.rows18*.rcgu.o")],
+    funcs = h.functions([*sorted(p.glob("linked.linked*.rcgu.o")), *sorted(p.glob("linked.rows18*.rcgu.o"))],
                         "", strict=False)
 
     # The std::io::Error drops have one name but distinct CGU bodies.
