@@ -23,7 +23,8 @@ def build(work, out, control=False, source=None):
         impl = impl.replace('"total"', '"Total"')
     frame = (FRAME / 'frame.rs').read_text().replace('../../../src/', str(ROOT / 'src') + '/')
     marker = '    include!(env!("PRODUCTION_LOGS"));'
-    assert frame.count(marker) == frame.count('black_box((\n') == 1
+    if not (frame.count(marker) == frame.count('black_box((\n') == 1):
+        raise AssertionError()
     frame = frame.replace(marker, marker + '\nuse source_base::l1_map::{L1Map, Iter};\n' + fields + impl)
     frame = frame.replace('black_box((\n', 'black_box((\n            write::<DelayReport> as Writer<DelayReport>,\n')
     (out / 'driver.rs').write_text(frame)
