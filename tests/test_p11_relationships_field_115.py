@@ -22,14 +22,14 @@ class P11RelationshipsField(unittest.TestCase):
 
     def test_registered_windows_point_here(self):
         rel = str(HERE.relative_to(ROOT))
-        mine = [w for w in json.loads(SHARD.read_text())['windows'] if w['source']['path'].startswith(rel)]
-        records = json.loads((HERE / 'comparison.json').read_text())['records']
+        mine = [w for w in json.loads(SHARD.read_text(encoding='utf-8'))['windows'] if w['source']['path'].startswith(rel)]
+        records = json.loads((HERE / 'comparison.json').read_text(encoding='utf-8'))['records']
         self.assertEqual(sorted(w['start'] for w in mine), [r['start'] for r in records])
         for w in mine:
             self.assertEqual(w['dependency'], 'vendored-crates')
 
     def test_pins(self):
-        reg = json.loads((ROOT / 'research/byte-windows.json').read_text())
+        reg = json.loads((ROOT / 'research/byte-windows.json').read_text(encoding='utf-8'))
         for name in ('bodies.bin', 'comparison.json'):
             path = HERE / name
             self.assertEqual(reg['evidence_sha256'][str(path.relative_to(ROOT))], sha256(path.read_bytes()).hexdigest())
