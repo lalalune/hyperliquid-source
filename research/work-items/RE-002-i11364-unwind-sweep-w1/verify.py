@@ -66,6 +66,8 @@ def later_variant_rows(ledger=None):
     out = {}
     for line in (BV / "results.tsv").read_text().splitlines()[1:]:
         p = line.split("\t")
+        if int(p[0], 16) in out:
+            raise ValueError(f'duplicate build-variants row {p[0]}')
         out[int(p[0], 16)] = (bulk.get(int(p[0], 16), "-"), p[3], p[4])
     return out
 
