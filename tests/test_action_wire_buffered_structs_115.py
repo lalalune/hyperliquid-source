@@ -31,13 +31,13 @@ class BufferedStructs(unittest.TestCase):
             with redirect_stdout(out):
                 check(document, bodies)
             return out.getvalue()
-        return packet, run, json.loads((packet / 'comparison.json').read_text()), (packet / 'bodies.bin').read_bytes()
+        return packet, run, json.loads((packet / 'comparison.json').read_text(encoding='utf-8')), (packet / 'bodies.bin').read_bytes()
 
     def test_replay_and_corruptions(self):
         for name in PACKETS:
             with self.subTest(name):
                 packet, run, document, bodies = self.load(name)
-                self.assertEqual(run(document, bodies), (packet / 'offline.log').read_text())
+                self.assertEqual(run(document, bodies), (packet / 'offline.log').read_text(encoding='utf-8'))
                 with self.assertRaises(Exception):
                     run(document, bytes([bodies[0] ^ 1]) + bodies[1:])
                 for change in ('strings', 'lsda'):
