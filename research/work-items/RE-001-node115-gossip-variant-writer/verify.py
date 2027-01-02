@@ -120,7 +120,11 @@ def dynamic_symbol(image, info):
     start = strings['offset'] + name
     end = image.data.find(b'\0', start, strings['offset'] + strings['size'])
     require(end >= start, 'unterminated dynamic symbol')
-    return {'name': image.data[start:end].decode('ascii'), 'symbol_index': index,
+    try:
+        symbol_name = image.data[start:end].decode('ascii')
+    except UnicodeDecodeError:
+        raise ValueError('dynamic symbol name')
+    return {'name': symbol_name, 'symbol_index': index,
             'symbol_file_offset': hex(off), 'name_file_offset': hex(start),
             'info': flags, 'other': other, 'section_index': shndx,
             'value': hex(value), 'size': size}
