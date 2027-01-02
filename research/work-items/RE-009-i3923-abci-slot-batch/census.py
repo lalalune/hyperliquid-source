@@ -80,7 +80,7 @@ def compare(path, node, t):
         require(0 <= i <= text.data_size-size, "linked text")
         return text.data()[i:i+size]
 
-    funcs = h.functions(path.glob("linked.linked*.rcgu.o"), "", strict=False)
+    funcs = h.functions(sorted(path.glob("linked.linked*.rcgu.o")), "", strict=False)
     rows, failed, addr, code, objects = {}, {}, {}, {}, {}
     for va, label in [(CALLER, "remove_batch"), (SCAN, "4scan17h"), (BATCH, "5batch17h"),
                       (KEY, "8slot_key17h"), (CONCAT, "6concat17h"), (PARTS, "builders..Parts"),
