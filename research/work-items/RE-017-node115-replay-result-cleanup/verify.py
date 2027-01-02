@@ -10,8 +10,17 @@ sys.path.insert(0, str(Path("tools").resolve()))
 from elf_index import sections
 from fde_extents import eh_frame_records
 
+def _strict_object_pairs_271_0239(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
 HERE = Path(__file__).resolve().parent
-expected = json.loads((HERE / "local-verification.json").read_text())
+expected = json.loads((HERE / "local-verification.json").read_text(), object_pairs_hook=_strict_object_pairs_271_0239)
 data = Path("artifacts/node/115/hl-node").read_bytes()
 if hashlib.sha256(data).hexdigest() != expected["target_sha256"]:
     raise ValueError("target digest mismatch")
@@ -59,7 +68,7 @@ else:
     raise RuntimeError("Displacement control failed.")
 print(f"Verified {len(body)} bytes, {expected['instruction_rows']} function rows and replay cleanup call {site:#x}.")
 
-pins = json.loads((HERE / "worker-pins.json").read_text())
+pins = json.loads((HERE / "worker-pins.json").read_text(), object_pairs_hook=_strict_object_pairs_271_0239)
 for address, raw in pins.items():
     code = bytes.fromhex(raw)
     if read(int(address, 16), len(code)) != code:
