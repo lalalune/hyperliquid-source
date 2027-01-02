@@ -18,7 +18,7 @@ class AbciThirdWriterFieldCopies115(unittest.TestCase):
         self.assertEqual(hashlib.sha256(node).hexdigest(),
                          "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301")
         text = [s for s in elf_index.sections(node) if s["name"] == ".text"][0]
-        data = json.loads((PACKET / "compiled.json").read_text())
+        data = json.loads((PACKET / "compiled.json").read_text(encoding='utf-8'))
         recs = data["records"]
         self.assertEqual((len(recs), sum(r["end"] - r["start"] for r in recs)), (29, 4419))
         windows = dict((w["id"], w) for w in byte_progress.load_registry(REPO)["windows"])
