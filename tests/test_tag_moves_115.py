@@ -19,7 +19,7 @@ class TagMoves115(unittest.TestCase):
         cls.m = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(cls.m)
         cls.t, cls.types = cls.m.Target(), cls.m.owners()
-        cls.rows = list(csv.DictReader((PACKET / 'tag-moves.tsv').read_text().splitlines(), delimiter='\t'))
+        cls.rows = list(csv.DictReader((PACKET / 'tag-moves.tsv').read_text(encoding='utf-8').splitlines(), delimiter='\t'))
 
     def test_rows_against_target_and_registry(self):
         self.assertEqual((len(self.rows), sum(int(r['end_va'], 16) - int(r['start_va'], 16) for r in self.rows)), (232, 848481))
@@ -56,7 +56,7 @@ class TagMoves115(unittest.TestCase):
         self.assertEqual(self.t.texts(0x292d570), [])
 
     def test_manifest(self):
-        digests = dict(reversed(line.split(maxsplit=1)) for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines())
+        digests = dict(reversed(line.split(maxsplit=1)) for line in (PACKET / 'MANIFEST.sha256').read_text(encoding='utf-8').splitlines())
         for name in ('tag_moves.py', 'tag-moves.tsv', 'moved-windows.tsv'):
             self.assertEqual(digests[name], hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), name)
 
