@@ -37,12 +37,14 @@ def read(im,a,n):
 
 def decode(body,a):
     ins = list(md.disasm(body,a))
-    assert sum(x.size for x in ins)==len(body)
+    if not (sum(x.size for x in ins)==len(body)):
+        raise AssertionError()
     return {x.address:x for x in ins}
 
 
 def slot(x):
-    assert 'rip' in x.op_str and x.disp_size==4
+    if not ('rip' in x.op_str and x.disp_size==4):
+        raise AssertionError()
     return x.address+x.size+x.disp
 
 
@@ -71,7 +73,8 @@ def path(ins,start,goal):
 
 def routes(im,rel):
     expected = {**{a:SLOT for a in WRAPPERS|set(DISPATCH)},ROOT:PROCESS,PROCESS:COLLECT,COLLECT:FOLD}
-    assert {k:x for k,x in rel.items() if x in expected.values() or x==ROOT}=={SLOT:ROOT}
+    if not ({k:x for k,x in rel.items() if x in expected.values() or x==ROOT}=={SLOT:ROOT}):
+        raise AssertionError()
     text_va,text = im.text_bytes()
     calls = {}
     for m in re.finditer(rb'(?=[\xe8\xe9]|\xff[\x15\x25])',text[:-4]):
@@ -88,47 +91,62 @@ def routes(im,rel):
         body = read(im,a,b-a)
         ins = decode(body,a)
         x = ins[site]
-        assert a not in calls and expected[a]==dest and x.mnemonic=='call'
-        assert (x.operands[0].imm if direct else slot(x))==dest
+        if not (a not in calls and expected[a]==dest and x.mnemonic=='call'):
+            raise AssertionError()
+        if not ((x.operands[0].imm if direct else slot(x))==dest):
+            raise AssertionError()
         y = ins[site+x.size]
         if not direct:
             offset = '' if a in WRAPPERS else ' + 0xf0'
-            assert y.mnemonic=='cmp' and y.op_str==f'dword ptr [rsp{offset}], 1'
-            assert ins[y.address+y.size].mnemonic=='jne'
+            if not (y.mnemonic=='cmp' and y.op_str==f'dword ptr [rsp{offset}], 1'):
+                raise AssertionError()
+            if not (ins[y.address+y.size].mnemonic=='jne'):
+                raise AssertionError()
         rec = dict(start=a,end=b,sha256=v.digest(body),site=site,operand=dest,
                    sequence=read(im,site,16).hex())
         calls[a] = rec
         if a not in DISPATCH:
             continue
         parent,table,goal = DISPATCH[a]
-        assert goal==site
+        if not (goal==site):
+            raise AssertionError()
         pend = im.exact_fde(parent)[1]
         pbody = read(im,parent,pend-parent)
         upstream = [x.address for x in decode(pbody,parent).values()
                     if x.mnemonic=='call' and x.op_str==hex(a)]
-        assert len(upstream)==1
+        if not (len(upstream)==1):
+            raise AssertionError()
         leas = [x for x in ins.values() if x.mnemonic=='lea' and 'rip' in x.op_str and slot(x)==table]
         seq = list(ins.values())
-        assert len(leas)==2
+        if not (len(leas)==2):
+            raise AssertionError()
         for lea in leas:
             k = seq.index(lea)
-            assert seq[k-1].op_str=='eax, byte ptr [r10]'
-            assert [x.mnemonic for x in seq[k-1:k+4]]==['movzx','lea','movsxd','add','jmp']
-            assert [x.op_str for x in seq[k+1:k+4]]==['rax, dword ptr [rcx + rax*4]','rax, rcx','rax']
+            if not (seq[k-1].op_str=='eax, byte ptr [r10]'):
+                raise AssertionError()
+            if not ([x.mnemonic for x in seq[k-1:k+4]]==['movzx','lea','movsxd','add','jmp']):
+                raise AssertionError()
+            if not ([x.op_str for x in seq[k+1:k+4]]==['rax, dword ptr [rcx + rax*4]','rax, rcx','rax']):
+                raise AssertionError()
         raw = read(im,table,72)
         targets = [table+x for x in struct.unpack('<18i',raw)]
-        assert set(targets)<=ins.keys()
+        if not (set(targets)<=ins.keys()):
+            raise AssertionError()
         paths = [path(ins,t,site) for t in targets]
-        assert [i for i,p in enumerate(paths) if p]==[15] and len(paths[15])==58
+        if not ([i for i,p in enumerate(paths) if p]==[15] and len(paths[15])==58):
+            raise AssertionError()
         slots = [slot(ins[j]) for j in paths[15] if ins[j].mnemonic=='call']
-        assert slots==[0x64e7c60,0x64e69b8,SLOT]
-        assert [rel[x] for x in slots]==[0x446aef0,0x421a8b0,ROOT]
+        if not (slots==[0x64e7c60,0x64e69b8,SLOT]):
+            raise AssertionError()
+        if not ([rel[x] for x in slots]==[0x446aef0,0x421a8b0,ROOT]):
+            raise AssertionError()
         rec.update(parent=parent,parent_end=pend,parent_sha256=v.digest(pbody),upstream=upstream,
                    table=table,entries=raw.hex(),table_leas=[x.address for x in leas],arms=targets,
                    reach=list(map(len,paths)),path=paths[15],slots=slots,
                    instructions=[bytes(ins[j].bytes).hex() for j in paths[15]])
         print('arm 15',hex(parent),hex(a),b-a,hex(table),hex(targets[15]),len(paths[15]),hex(site))
-    assert calls.keys()==expected.keys()
+    if not (calls.keys()==expected.keys()):
+        raise AssertionError()
     print('incoming',len(calls),'slot',hex(SLOT),hex(rel[SLOT]))
     return list(calls.values())
 
@@ -138,36 +156,45 @@ def unwind(im,objects,rel):
     elf,sym = [(e,s) for e in (ELFFile(io.BytesIO(o)) for o in objects)
                for s in e.get_section_by_name('.symtab').iter_symbols()
                if s['st_info']['type']=='STT_FUNC' and 'try_process' in s.name][0]
-    assert sym['st_size']==339 and sym['st_value']==0
+    if not (sym['st_size']==339 and sym['st_value']==0):
+        raise AssertionError()
     tab = elf.get_section_by_name('.symtab')
     data = elf.get_section_by_name('.eh_frame').data()
     fields = {}
     for r in elf.get_section_by_name('.rela.eh_frame').iter_relocations():
         s = tab.get_symbol(r['r_info_sym'])
-        assert (r['r_info_type'],r['r_addend'])==(2,0)
+        if not ((r['r_info_type'],r['r_addend'])==(2,0)):
+            raise AssertionError()
         fields[r['r_offset']] = s.name or elf.get_section(s['st_shndx']).name
     start, = [i-8 for i,n in fields.items() if n=='.text.'+sym.name]
     size,back,pc,length = struct.unpack_from('<4I',data,start)
-    assert (size,pc,length)==(72,0,339)
+    if not ((size,pc,length)==(72,0,339)):
+        raise AssertionError()
     base = start+4-back
-    assert fields[base+19]=='DW.ref.rust_eh_personality'
-    assert fields[start+17]=='.gcc_except_table.'+sym.name
+    if not (fields[base+19]=='DW.ref.rust_eh_personality'):
+        raise AssertionError()
+    if not (fields[start+17]=='.gcc_except_table.'+sym.name):
+        raise AssertionError()
     lsda = elf.get_section_by_name(fields[start+17]).data()
-    assert len(lsda)==32 and lsda==read(im,row['lsda'],32)
+    if not (len(lsda)==32 and lsda==read(im,row['lsda'],32)):
+        raise AssertionError()
     cie,fde = row['cie'],row['fde']
     c,f = bytearray(data[base:base+32]),bytearray(data[start:start+76])
     result = dict(row,lsda_bytes=lsda.hex(),object_cie=c.hex(),object_fde=f.hex())
-    assert rel[0x64efa28]==0x5cad7b0
+    if not (rel[0x64efa28]==0x5cad7b0):
+        raise AssertionError()
     struct.pack_into('<i',c,19,0x64efa28-cie-19)
     struct.pack_into('<Ii',f,4,fde+4-cie,PROCESS-fde-8)
     struct.pack_into('<i',f,17,row['lsda']-fde-17)
-    assert c==read(im,cie,32) and f==read(im,fde,76)
+    if not (c==read(im,cie,32) and f==read(im,fde,76)):
+        raise AssertionError()
     print('placed CIE FDE and raw LSDA',hex(cie),hex(fde),hex(row['lsda']))
     return dict(result,placed_cie=c.hex(),placed_fde=f.hex())
 
 
 def main(left,right):
-    assert left.resolve()!=right.resolve()
+    if not (left.resolve()!=right.resolve()):
+        raise AssertionError()
     im = v.load_image(expected=v.TARGET)
     rel = im.relative()
     print(v.TARGET)
@@ -189,7 +216,8 @@ def main(left,right):
         def files(root):
             return [p.read_bytes() for p in sorted((root/sub).glob('names.*.o'))]
         data = files(left)
-        assert len(data)==4 and data==files(right)
+        if not (len(data)==4 and data==files(right)):
+            raise AssertionError()
         return data
 
     objs = objects()
@@ -198,7 +226,8 @@ def main(left,right):
         raw,ops = v.function(objs,marker)
         base_raw = raw
         if a==0x3d5bad0:
-            assert len(ops)==1 and ops[0][0]==46
+            if not (len(ops)==1 and ops[0][0]==46):
+                raise AssertionError()
             raw,ops = v.function(objects('reuse'),marker)
         b = im.exact_fde(a)[1]
         linked = read(im,a,b-a)
@@ -209,7 +238,8 @@ def main(left,right):
         if a==0x3d5bad0:
             record.update(single_user=base_raw.hex(),build='reuse')
             count = sum(x==y for x,y in zip(base_raw,linked,strict=True))
-            assert count==35
+            if not (count==35):
+                raise AssertionError()
             print('single-use cleanup raw',count,len(base_raw))
         records.append(record)
         refs = {}
@@ -220,24 +250,31 @@ def main(left,right):
                 refs[x.address-a+x.imm_offset] = x.operands[0].imm
         record['references'] = refs
         if a not in fields:
-            assert (len(raw),len(linked))=={ROOT:(1301,1295),COLLECT:(418,414),FOLD:(607,331)}[a]
+            if not ((len(raw),len(linked))=={ROOT:(1301,1295),COLLECT:(418,414),FOLD:(607,331)}[a]):
+                raise AssertionError()
             marker = {ROOT:'try_process',COLLECT:'try_fold',FOLD:'InPlaceDrop'}[a]
-            assert sum(marker in o[3] for o in ops)==1
-            assert {ROOT:PROCESS,COLLECT:FOLD,FOLD:0x3d5bad0}[a] in refs.values()
+            if not (sum(marker in o[3] for o in ops)==1):
+                raise AssertionError()
+            if not ({ROOT:PROCESS,COLLECT:FOLD,FOLD:0x3d5bad0}[a] in refs.values()):
+                raise AssertionError()
             record['comparison'] = 'extent'
             print('extent mismatch',hex(a),len(raw),len(linked))
             continue
-        assert refs=={i:f[2] for i,f in fields[a].items()}
+        if not (refs=={i:f[2] for i,f in fields[a].items()}):
+            raise AssertionError()
         v.BODIES[a] = a,b,marker,fields[a]
         bindings,masks,metrics = v.bind(a,raw,ops,linked,im,rel)
         controls = v.controls(a,raw,ops,linked,im,rel)
         for bad in (raw[:-1],raw+b'\0'):
-            assert v.rejected(a,bad,ops,linked,im,rel)=='extent'
+            if not (v.rejected(a,bad,ops,linked,im,rel)=='extent'):
+                raise AssertionError()
         placed = bytearray(raw)
         for i,dest in refs.items():
-            assert raw[i:i+4]==bytes(4)
+            if not (raw[i:i+4]==bytes(4)):
+                raise AssertionError()
             struct.pack_into('<i',placed,i,dest-a-i-4)
-        assert placed==linked
+        if not (placed==linked):
+            raise AssertionError()
         print('qualified',hex(a),len(raw),metrics['raw_equal_bytes'],
               metrics['equal_non_relocation_bytes'],controls)
         record.update(comparison=metrics,bindings=bindings,relocations=masks,
@@ -254,12 +291,15 @@ def main(left,right):
         r = next(row for row in records if row['start']==a)
         ins = decode(bytes.fromhex(r['target']),a)
         x = ins[site]
-        assert x.mnemonic=='cmp' and x.operands[1].imm==imm and ins[site+x.size].mnemonic==branch
+        if not (x.mnemonic=='cmp' and x.operands[1].imm==imm and ins[site+x.size].mnemonic==branch):
+            raise AssertionError()
         alt,ops = v.function(objects(f'edge{limit}'),markers[a])
         raw = bytes.fromhex(r['body'])
         diff = [i for i,(u,w) in enumerate(zip(raw,alt,strict=True)) if u!=w]
-        assert diff=={15:[74,464],400:[105,414],9:[519],2:[529],10:[56]}[limit]
-        assert all(raw[i]==alt[i]+1 for i in diff)
+        if not (diff=={15:[74,464],400:[105,414],9:[519],2:[529],10:[56]}[limit]):
+            raise AssertionError()
+        if not (all(raw[i]==alt[i]+1 for i in diff)):
+            raise AssertionError()
         print('limit',limit,hex(site),branch,'probe changes',diff)
         edges.append(dict(limit=limit,site=site,imm=imm,branch=branch,
                           alternative=v.digest(alt),changes=[[i,raw[i],alt[i]] for i in diff]))
@@ -280,14 +320,16 @@ def main(left,right):
         f = HERE/name
         if '--write' in sys.argv:
             f.write_bytes(data)
-        assert f.read_bytes()==data
+        if not (f.read_bytes()==data):
+            raise AssertionError()
         print(name,v.digest(data))
 
 
 if __name__=='__main__':
     main(*map(Path,sys.argv[1:3]))
     if '--register' in sys.argv:
-        assert HERE==Path(PACKET).resolve()
+        if not (HERE==Path(PACKET).resolve()):
+            raise AssertionError()
         sys.path.insert(0,str(BASE/'RE-006-node115-orderbook-fde-rebuild'))
         import register as reg
         reg.PACKET,reg.PREFIX = PACKET,PREFIX
