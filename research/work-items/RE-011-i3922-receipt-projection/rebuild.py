@@ -98,7 +98,7 @@ def build(control, t=None, envelope=None):
     if not logs and envelope is not None:
         flags += ["-Ccodegen-units=1"] if envelope == 0x29e3f40 else ["--cfg", "inline_payloads"]
     for name in ("alloy_rpc_types_eth" if logs else "jsonrpsee_types" if envelope is None else "alloy_consensus", "tikv_jemallocator"):
-        lib, = deps.glob(f"lib{name}-*.rlib")
+        lib, = sorted(deps.glob(f"lib{name}-*.rlib"))
         flags.extend(["--extern", f"{name}={lib}"])
     with tempfile.TemporaryDirectory(dir=ROOT/"work") as tmp:
         path = Path(tmp)
