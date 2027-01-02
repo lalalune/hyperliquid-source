@@ -40,7 +40,9 @@ def native_rows(text,join_lock=False):
   if match:
    address=int(match[1],16);raw=bytes.fromhex(match[2])
    if join_lock and rows and rows[-1][1]==b'\xf0' and rows[-1][0]+1==address:rows[-1]=(rows[-1][0],b'\xf0'+raw)
-   else:rows.append((address,raw))
+   else:
+    if rows and address<=rows[-1][0]:raise ValueError('native rows not increasing')
+    rows.append((address,raw))
  return rows
 
 def imports(im):
