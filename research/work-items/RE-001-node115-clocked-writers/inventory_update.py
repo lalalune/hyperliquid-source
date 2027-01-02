@@ -7,6 +7,13 @@ import json
 from pathlib import Path
 import sys
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE=Path(__file__).resolve().parent
 sys.path.insert(0,'research/work-items/RE-001-node115-error-object-tables')
 import scopes
@@ -63,7 +70,7 @@ def generate():
     for a,pc,parent in [(0x25ed1c0,0x25ed5c4,0x2e098e0),(0x25eeb10,0x25eef17,0x2e1a120)]:
         assert (pc,'branch_slot',0x14c38a0,0x64e0018) in edges[a]
         assert inc[a]=={parent} and 'consensus' in paths[parent] and a not in rows
-    assert all(ends[a]<=b for a,b in zip(sorted(rows),sorted(rows)[1:]))
+    assert _strict_all(ends[a]<=b for a,b in zip(sorted(rows),sorted(rows)[1:]))
     members=[header]
     ledger=['source\tsite\tkind\tdestination\tslot\towner\tcomparison']
     result=dict(supplemental_serde_core=hex(shared),snapshot=inv.BASE,target=inv.SHA,components={},outside_fde=outside)
