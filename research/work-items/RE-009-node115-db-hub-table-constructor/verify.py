@@ -108,7 +108,7 @@ def rebuild(base):
     for src, dst in (("base.rs", "base_crate/src/lib.rs"), ("lib.rs", "dbt/src/lib.rs"), ("main.rs", "app/src/main.rs")):
         (ws / dst).write_text("#![forbid(unsafe_code)]\n" + (HERE / "model" / src).read_text())
     deps = ws / "target/release/deps"
-    for o in glob.glob(str(deps / "app-*.o")):
+    for o in sorted(glob.glob(str(deps / "app-*.o"))):
         os.unlink(o)
     env = dict(os.environ, CARGO_TARGET_DIR=str(ws / "target"), RUSTFLAGS="-C save-temps")
     subprocess.run(["cargo", "+1.95.0", "build", "--offline", "--release", "--manifest-path", str(ws / "Cargo.toml")], env=env, check=True, capture_output=True)
