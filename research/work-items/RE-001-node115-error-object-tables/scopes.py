@@ -5,6 +5,13 @@ from collections import Counter
 from tables import HERE, Path, hashlib, json, sys
 import inventory as inv
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 inv.BASE='83107a56f1742b32e30729f5522b424c4bab6e9c'
 
 
@@ -78,7 +85,7 @@ def reconcile():
         a=r['start']
         assert 'abci' in entries[a] and ends[a]==r['end']
         assert inc[a]=={src for src,pc in r['callers']}
-        assert all((pc,'call',a,0) in edges[src] for src,pc in r['callers'])
+        assert _strict_all((pc,'call',a,0) in edges[src] for src,pc in r['callers'])
         for off,name,dest,adapter in r['bindings']:
             dst=int(dest,16)
             if adapter:
