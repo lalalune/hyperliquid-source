@@ -63,7 +63,7 @@ def main():
             if len(parts) == 2:
                 listed[parts[1]] = parts[0]
     packet_files = sorted(
-        f for f in os.listdir(HERE)
+        f for f in sorted(os.listdir(HERE))
         if os.path.isfile(os.path.join(HERE, f)) and f != "MANIFEST.sha256"
         and "__pycache__" not in f)
     check(set(listed) == set(packet_files),
@@ -80,14 +80,14 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         r = run([sys.executable, os.path.join(HERE, "export_excerpts.py"), tmp])
         check(r.returncode == 0, "export_excerpts.py runs", r.stderr[-500:])
-        for name in os.listdir(tmp):
+        for name in sorted(os.listdir(tmp)):
             committed = open(os.path.join(HERE, name), "rb").read()
             check(open(os.path.join(tmp, name), "rb").read() == committed,
                   "excerpt byte-identical: %s" % name)
 
     # 4. records regeneration
     with tempfile.TemporaryDirectory() as tmp:
-        for name in os.listdir(HERE):
+        for name in sorted(os.listdir(HERE)):
             if name.endswith((".py", ".txt", ".tsv", ".json")):
                 shutil.copy(os.path.join(HERE, name), os.path.join(tmp, name))
         r = run([sys.executable, os.path.join(tmp, "gen_records.py")], cwd=tmp)
