@@ -29,22 +29,28 @@ PLAN = {
 
 def jump_table(t, a, obj, sec, sym, dst, ops):
     i, start, _ = obj.referent(sym, 0)
-    assert start == 0 and obj.bytes(i) == bytes(72)
-    assert sorted(obj.relocs[i]) == list(range(0, 72, 4))
+    if not (start == 0 and obj.bytes(i) == bytes(72)):
+        raise AssertionError()
+    if not (sorted(obj.relocs[i]) == list(range(0, 72, 4))):
+        raise AssertionError()
     labels = []
     for x, (k, branch, add) in sorted(obj.relocs[i].items()):
-        assert k == 2 and branch['st_shndx'] == sec
+        if not (k == 2 and branch['st_shndx'] == sec):
+            raise AssertionError()
         dest = a + branch['st_value'] + add - x
-        assert dest in ops
+        if not (dest in ops):
+            raise AssertionError()
         labels.append(dest)
     placed = struct.pack('<18i', *(v-dst for v in labels))
-    assert placed == t.read(dst, 72)
+    if not (placed == t.read(dst, 72)):
+        raise AssertionError()
     return labels
 
 
 def objects(folder):
     paths = sorted(folder.glob('proposal_key.proposal_key.*.rcgu.o'))
-    assert paths
+    if not (paths):
+        raise AssertionError()
     return {f[0]: (o, f) for o in map(key.state.Obj, paths) for f in o.funcs}
 
 
@@ -56,85 +62,118 @@ def reader(funcs, text):
 
 
 def signed(t, funcs, name):
-    assert '7Address' in name and '8visit_i8' in name
+    if not ('7Address' in name and '8visit_i8' in name):
+        raise AssertionError()
     visit, method, vtable = 0x41e08c0, 0x4229310, 0x6483518
     obj, (_, body, fields, _, _) = funcs[name]
-    assert len(body) == t.fde[visit]-visit == 114
-    assert key.visitors.matches(body, t.read(visit, 114), key.masks(fields, body))
-    assert [key.visitors.rel(t, visit+x) for x, *_ in fields] == [
-        vtable, 0x64dfed0, 0x452a050, 0x44f07a, 0x3046740]
-    assert t.rel[0x64dfed0] == 0x5c4f380 and t.rel[vtable+24] == method
+    if not (len(body) == t.fde[visit]-visit == 114):
+        raise AssertionError()
+    if not (key.visitors.matches(body, t.read(visit, 114), key.masks(fields, body))):
+        raise AssertionError()
+    if not ([key.visitors.rel(t, visit+x) for x, *_ in fields] == [
+        vtable, 0x64dfed0, 0x452a050, 0x44f07a, 0x3046740]):
+        raise AssertionError()
+    if not (t.rel[0x64dfed0] == 0x5c4f380 and t.rel[vtable+24] == method):
+        raise AssertionError()
     i, p, _ = obj.referent(fields[0][2], 0)
-    assert p == 0 and obj.bytes(i) == t.read(vtable, 32) == struct.pack('<4Q', 0, 0, 1, 0)
+    if not (p == 0 and obj.bytes(i) == t.read(vtable, 32) == struct.pack('<4Q', 0, 0, 1, 0)):
+        raise AssertionError()
     kind, fmt, add = obj.relocs[i][24]
-    assert (kind, add) == (1, 0) and '8Expected3fmt' in fmt.name
+    if not ((kind, add) == (1, 0) and '8Expected3fmt' in fmt.name):
+        raise AssertionError()
     owner, (_, code, rels, _, _) = funcs[fmt.name]
-    assert len(code) == t.fde[method]-method == 25
-    assert key.visitors.matches(code, t.read(method, 25), key.masks(rels, code))
+    if not (len(code) == t.fde[method]-method == 25):
+        raise AssertionError()
+    if not (key.visitors.matches(code, t.read(method, 25), key.masks(rels, code))):
+        raise AssertionError()
     (x, k, text, z), = rels
-    assert (x, k, z) == (14, 2, -4) and key.visitors.rel(t, method+x) == 0x4658cd
+    if not ((x, k, z) == (14, 2, -4) and key.visitors.rel(t, method+x) == 0x4658cd):
+        raise AssertionError()
     j, p, _ = owner.referent(text, 0)
-    assert owner.bytes(j)[p:p+20] == t.read(0x4658cd, 20) == b'tuple struct Address'
+    if not (owner.bytes(j)[p:p+20] == t.read(0x4658cd, 20) == b'tuple struct Address'):
+        raise AssertionError()
     print('signed visitor', hex(visit), hex(vtable), hex(method), key.sha(body), key.sha(code))
 
 
 def measure(t, a, funcs, offset):
     n, length, stores, expected, table = PLAN[a]
-    assert t.fde[a] == a+n
+    if not (t.fde[a] == a+n):
+        raise AssertionError()
     native = t.read(a, n)
     ops = key.tracker.instructions(t, a)
-    assert [i.address+i.size-4-a for i in ops.values() if i.mnemonic == 'call' or 'rip' in i.op_str] == expected
-    assert b'_ExtStru' in native[:40] and b'ct' in native[:48]
+    if not ([i.address+i.size-4-a for i in ops.values() if i.mnemonic == 'call' or 'rip' in i.op_str] == expected):
+        raise AssertionError()
+    if not (b'_ExtStru' in native[:40] and b'ct' in native[:48]):
+        raise AssertionError()
     for pos in stores:
-        assert native[pos:pos+9] == bytes.fromhex('48c7442450' if a == DEPLOYER else '48c7442440')+struct.pack('<I', length)
+        if not (native[pos:pos+9] == bytes.fromhex('48c7442450' if a == DEPLOYER else '48c7442440')+struct.pack('<I', length)):
+            raise AssertionError()
     targets = [0x32e36c0, 0x64622f0, 0x64622f0, table, 0x3fbbb50]
     if a == DEPLOYER:
         targets[-1:] = [0x64622f0, 0x41e08c0]
     witnesses = []
     for caller, pc, size, literal, text in CALLERS[a]:
         ins = key.tracker.instructions(t, caller)
-        assert ins[pc].bytes[0] == 0xe8 and key.visitors.rel(t, pc+1) == a
-        assert ins[size].mnemonic == 'mov' and int(ins[size].op_str.split(', ')[1], 0) == len(text)
-        assert ins[size].op_str.startswith('ecx, ') and len(text) != 10
-        assert ins[pc-7].op_str.startswith('rdx, [rip') and key.visitors.rel(t, pc-4) == literal
-        assert t.read(literal, len(text)) == text.encode()
+        if not (ins[pc].bytes[0] == 0xe8 and key.visitors.rel(t, pc+1) == a):
+            raise AssertionError()
+        if not (ins[size].mnemonic == 'mov' and int(ins[size].op_str.split(', ')[1], 0) == len(text)):
+            raise AssertionError()
+        if not (ins[size].op_str.startswith('ecx, ') and len(text) != 10):
+            raise AssertionError()
+        if not (ins[pc-7].op_str.startswith('rdx, [rip') and key.visitors.rel(t, pc-4) == literal):
+            raise AssertionError()
+        if not (t.read(literal, len(text)) == text.encode()):
+            raise AssertionError()
         obj, (name, body, fields, section, start) = reader(funcs, text)
-        assert len(body) == n and start == 0 and [x for x, *_ in fields] == expected
+        if not (len(body) == n and start == 0 and [x for x, *_ in fields] == expected):
+            raise AssertionError()
         rows = key.masks(fields, body)
         placed = bytearray(body)
         for row, (x, k, s, add), dest in zip(rows, fields, targets, strict=True):
-            assert key.visitors.rel(t, a+x) == dest
+            if not (key.visitors.rel(t, a+x) == dest):
+                raise AssertionError()
             if k == 4:
                 if dest == 0x41e08c0:
                     signed(t, funcs, s.name)
                 else:
-                    assert 'deserialize_check_len' in s.name
+                    if not ('deserialize_check_len' in s.name):
+                        raise AssertionError()
             elif dest == table:
-                assert k == 2
+                if not (k == 2):
+                    raise AssertionError()
                 labels = jump_table(t, a, obj, section, s, dest, ops)
             else:
-                assert k == 2
+                if not (k == 2):
+                    raise AssertionError()
                 key.data(t, a, obj, section, s, dest, ops)
             struct.pack_into('<i', placed, x, dest+add-a-x)
-        assert placed == native
+        if not (placed == native):
+            raise AssertionError()
         frame = key.unwind(t, a, obj, section)
         witnesses.append(dict(caller=caller, end=t.fde[caller], site=pc, literal=literal,
                               key=text, symbol=name, body_sha256=key.sha(body)))
         print(hex(caller), hex(pc), ins[pc].bytes.hex(), hex(literal), text, key.sha(body))
-    assert len({w['body_sha256'] for w in witnesses}) == 1
-    assert len({w['symbol'] for w in witnesses}) == len(witnesses)
+    if not (len({w['body_sha256'] for w in witnesses}) == 1):
+        raise AssertionError()
+    if not (len({w['symbol'] for w in witnesses}) == len(witnesses)):
+        raise AssertionError()
     stats = byte_progress.compare(body, native, rows)
-    assert stats['relocation_qualified']
+    if not (stats['relocation_qualified']):
+        raise AssertionError()
     for shift in (-1, 1):
-        assert not key.visitors.matches(body, t.read(a+shift, n), rows)
-    assert not key.visitors.matches(body[:-1], native, rows)
+        if not (not key.visitors.matches(body, t.read(a+shift, n), rows)):
+            raise AssertionError()
+    if not (not key.visitors.matches(body[:-1], native, rows)):
+        raise AssertionError()
     for i in range(len(rows)):
-        assert not key.visitors.matches(body, native, rows[:i]+rows[i+1:])
+        if not (not key.visitors.matches(body, native, rows[:i]+rows[i+1:])):
+            raise AssertionError()
     masked = {x+j for x in expected for j in range(4)}
     for i in range(n):
         bad = placed.copy()
         bad[i] ^= 1
-        assert bad != native and key.visitors.matches(body, bad, rows) == (i in masked)
+        if not (bad != native and key.visitors.matches(body, bad, rows) == (i in masked)):
+            raise AssertionError()
     print(hex(a), n, stats['raw_equal_bytes'], stats['equal_non_relocation_bytes'], frame['fde'])
     return body, dict(start=a, end=a+n, component='foundation', dependency='vendored-crates',
                       symbol='rmp-serde deserialize_newtype_struct, '+str(length)+' bytes, '+
@@ -157,19 +196,26 @@ def run(t, folder):
             n = len(body)
             if a == H256:
                 prior = HERE.parent / 'RE-008-staking-proposal-key/bodies.bin'
-                assert prior.read_bytes()[:n] == body
+                if not (prior.read_bytes()[:n] == body):
+                    raise AssertionError()
             else:
                 prior = HERE.parent / 'RE-010-dex-deployer-edges/bodies.bin'
-                assert prior.read_bytes()[17:17+n] == t.read(a, n)
-                assert key.sha(t.read(a, n)) == row['placed_sha256']
+                if not (prior.read_bytes()[17:17+n] == t.read(a, n)):
+                    raise AssertionError()
+                if not (key.sha(t.read(a, n)) == row['placed_sha256']):
+                    raise AssertionError()
             row.pop('offset')
             controls.append(row)
     # Different names can retain the same width. A nested wrapper is a separate case.
     wrapped = reader(funcs, 'ShortDeployer')[1][1]
-    assert len(wrapped) == 989 and t.fde[0x2f59670]-0x2f59670 == 1008
-    assert t.read(0x373f6a5, 1) == b"\xe8" and key.visitors.rel(t, 0x373f6a1) == 0x7c86b3
-    assert key.visitors.rel(t, 0x373f6a6) == 0x2f59670
-    assert t.read(0x7c86b3, 15) == b'OutcomeDeployer'
+    if not (len(wrapped) == 989 and t.fde[0x2f59670]-0x2f59670 == 1008):
+        raise AssertionError()
+    if not (t.read(0x373f6a5, 1) == b"\xe8" and key.visitors.rel(t, 0x373f6a1) == 0x7c86b3):
+        raise AssertionError()
+    if not (key.visitors.rel(t, 0x373f6a6) == 0x2f59670):
+        raise AssertionError()
+    if not (t.read(0x7c86b3, 15) == b'OutcomeDeployer'):
+        raise AssertionError()
     print('nested miss', len(wrapped), 1008, key.sha(wrapped))
     children = []
     for index, dst in [(0, 0x32e36c0), (4, 0x3fbbb50)]:
@@ -189,13 +235,16 @@ if __name__ == '__main__':
     parser.add_argument('dirs', nargs=2, type=Path)
     parser.add_argument('--write', action='store_true')
     args = parser.parse_args()
-    assert __debug__ and not args.dirs[0].samefile(args.dirs[1])
+    if not (__debug__ and not args.dirs[0].samefile(args.dirs[1])):
+        raise AssertionError()
     t = key.state.Target()
     print('node115', key.state.SHA)
     body, doc = run(t, args.dirs[0])
-    assert (body, doc) == run(t, args.dirs[1])
+    if not ((body, doc) == run(t, args.dirs[1])):
+        raise AssertionError()
     for name, blob in [('bodies.bin', body), ('census.json', json.dumps(doc, indent=2).encode()+b'\n')]:
         if args.write:
             (HERE / name).write_bytes(blob)
-        assert (HERE / name).read_bytes() == blob
+        if not ((HERE / name).read_bytes() == blob):
+            raise AssertionError()
         print(name, key.sha(blob))
