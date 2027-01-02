@@ -12,7 +12,9 @@ def uleb(b,pos,signed=False):
     while True:
         require(pos<len(b) and shift<64,'invalid LEB128')
         byte=b[pos];pos+=1;value|=(byte&127)<<shift;shift+=7
-        if byte<128:break
+        if byte<128:
+            require(byte or shift==7,'non-canonical LEB128')
+            break
     if signed and byte&64:value-=1<<shift
     return value,pos
 def structural(b):
