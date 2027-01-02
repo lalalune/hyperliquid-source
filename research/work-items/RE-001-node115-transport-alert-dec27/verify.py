@@ -67,6 +67,7 @@ class Image:
 
     def op(self, pc, code):
         raw = bytes.fromhex(code)
+        require(raw, 'empty instruction pattern')
         self.owner(pc, len(raw))
         require(self.get(pc, len(raw)) == raw, f"instruction {pc:#x}")
 
