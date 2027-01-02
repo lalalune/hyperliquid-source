@@ -64,6 +64,9 @@ def extract(path):
 
 def destinations(image, va, model):
     code = image.read(va, len(model['body']) // 2, '.text')
+    for f in model['fields']:
+        if f['offset'] < 0 or f['offset'] + 4 > len(code):
+            raise ValueError('field offset out of range')
     return [va + f['offset'] + 4 + struct.unpack_from('<i', code, f['offset'])[0] for f in model['fields']]
 
 
