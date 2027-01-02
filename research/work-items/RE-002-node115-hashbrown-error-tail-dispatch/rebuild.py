@@ -55,7 +55,7 @@ def build(target):
     base = target / "x86_64-unknown-linux-gnu/release/deps"
     units = {}
     for key, (pattern, pin) in OBJECTS.items():
-        path, = base.glob(f"thinlto_sv1-*.{pattern}.rcgu.o.rcgu.o")
+        path, = sorted(base.glob(f"thinlto_sv1-*.{pattern}.rcgu.o.rcgu.o"))
         units[key] = (path.name, *compiler(path, pin))
 
     def extract(key, match):
