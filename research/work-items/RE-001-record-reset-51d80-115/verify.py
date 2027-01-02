@@ -104,6 +104,7 @@ def parse_excerpt(text):
         if not mnemonic and instructions and address == instructions[-1][0] + len(instructions[-1][1]):
             instructions[-1] = (instructions[-1][0], instructions[-1][1] + raw)
         else:
+            assert address not in {a for a, _ in instructions}, 'duplicate excerpt address'
             instructions.append((address, raw))
     return instructions
 
