@@ -97,7 +97,7 @@ class TestStorageConstHexReferenceFixes115(unittest.TestCase):
             txt = (PACKET / rel).read_text(encoding="utf-8")
             self.assertIn("#![forbid(unsafe_code)]", txt, f"missing forbid(unsafe_code) in {rel}")
 
-        for p in PACKET.rglob("*"):
+        for p in sorted(PACKET.rglob("*")):
             self.assertNotIn("__pycache__", p.parts, f"__pycache__ committed: {p}")
             if p.is_file() and p.suffix in {".py", ".rs", ".toml", ".lock", ".md", ".json", ".log", ".sha256"}:
                 content = p.read_text(encoding="utf-8")
