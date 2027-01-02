@@ -181,7 +181,7 @@ def compare(stage, mod, prepared, view, write):
 
 
 def main():
-    p = argparse.ArgumentParser()
+    p = argparse.ArgumentParser(allow_abbrev=False)
     p.add_argument("--write", action="store_true")
     p.add_argument("--proposals", type=Path, help="existing directory for three disjoint proposals")
     args = p.parse_args()
