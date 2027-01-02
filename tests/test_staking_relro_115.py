@@ -20,7 +20,7 @@ def load():
 
 class StakingRelro115(unittest.TestCase):
     def test_manifest(self):
-        for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines():
+        for line in (PACKET / 'MANIFEST.sha256').read_text(encoding='utf-8').splitlines():
             digest, name = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PACKET / name.strip()).read_bytes()).hexdigest(), digest, name)
 
@@ -30,13 +30,13 @@ class StakingRelro115(unittest.TestCase):
         self.assertEqual((rows, size), (119, 3056))
 
     def test_registry_rows(self):
-        index = json.loads((ROOT / 'research/data-windows.json').read_text())
-        doc = json.loads((PACKET / 'records.json').read_text())
+        index = json.loads((ROOT / 'research/data-windows.json').read_text(encoding='utf-8'))
+        doc = json.loads((PACKET / 'records.json').read_text(encoding='utf-8'))
         shards = [p for p in index['shards'] if p.endswith('-staking-relro.json')]
-        rows = [w for p in shards for w in json.loads((ROOT / p).read_text())['data_windows']]
+        rows = [w for p in shards for w in json.loads((ROOT / p).read_text(encoding='utf-8'))['data_windows']]
         # Another packet may have registered the same extent first; every section is still registered exactly once.
         extents = [(w['address'], w['size']) for p in index['shards']
-                   for w in json.loads((ROOT / p).read_text()).get('data_windows', [])] + [
+                   for w in json.loads((ROOT / p).read_text(encoding='utf-8')).get('data_windows', [])] + [
                        (w['address'], w['size']) for w in index.get('data_windows', [])]
         wanted = {(int(s['va'], 16), s['size']) for s in doc['sections']}
         self.assertEqual(len(wanted), len(doc['sections']))
