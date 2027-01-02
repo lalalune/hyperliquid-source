@@ -29,7 +29,7 @@ def pack_words(vals):
     out = 0
     for i, v in enumerate(vals): out |= (v & 0xFFFF) << (16 * i)
     return out
-IDX = [0, 1, 31, 0x80, 0x81, 0x9F, 5, 0x85, 0x60, 0xE0, 16, 0x90, 2, 0x82, 30, 0x9E, 7, 0x87, 15, 0x8F, 3, 0x83, 20, 0x94, 10, 0x8A, 25, 0x99, 0xFF, 0x7F, 12, 0x8C]
+IDX = [0, 1, 31, 0x20, 0x21, 0x3F, 5, 0x25, 0x40, 0x60, 16, 0x30, 2, 0x22, 30, 0x3E, 7, 0x27, 15, 0x2F, 3, 0x23, 20, 0x34, 10, 0x2A, 25, 0x39, 0xFF, 0x1F, 12, 0x2C]
 A = [0xA000 + i for i in range(32)]
 A2 = [0xC100 + 3 * i for i in range(32)]
 B = [0xB000 + i for i in range(32)]
@@ -38,7 +38,7 @@ def model(idx, a, b, mask, z):
     for lane in range(32):
         if mask >> lane & 1:
             w = idx[lane]
-            out.append((b if w & 0x80 else a)[w & 31])
+            out.append((b if w & 0x20 else a)[w & 31])
         elif z: out.append(0)
         else: out.append(idx[lane])
     return pack_words(out)
@@ -86,9 +86,15 @@ class MaskedReg512Src2Above15DestSrc1Low(unittest.TestCase):
             m = machine(mod, k={2: ALL}, zmm={2: pack_words(IDX), 3: pack_words(A), 17: pack_words(B)})
             m.step(dec(mod, [98,178,229,74,117,209]))
             lanes = [(m.zmm[2] >> (16 * i)) & 0xFFFF for i in range(32)]
-            # bit7 selects table, low5 word; bits6-5 ignored (0x60 -> A[0], 0xE0 -> B[0], 0xFF -> B[31], 0x7F -> A[31])
+            # bit5 selects table, low5 word; bits15-6 ignored (0x40 -> A[0], 0x60 -> B[0], 0xFF -> B[31], 0x1F -> A[31])
             self.assertEqual(lanes[:12], [0xA000, 0xA001, 0xA01F, 0xB000, 0xB001, 0xB01F, 0xA005, 0xB005, 0xA000, 0xB000, 0xA010, 0xB010])
             self.assertEqual(lanes[28], 0xB01F); self.assertEqual(lanes[29], 0xA01F)
+            # ignored-bits anchor: bits15-6 never select the table; bit5 alone does
+            idx2 = [0x40, 0x60, 0x80, 0xA0, 0xFFFF, 0xFFDF, 0x7F, 0x1F] + [0] * 24
+            m = machine(mod, k={2: ALL}, zmm={2: pack_words(idx2), 3: pack_words(A), 17: pack_words(B)})
+            m.step(dec(mod, [98,178,229,74,117,209]))
+            lanes2 = [(m.zmm[2] >> (16 * i)) & 0xFFFF for i in range(32)]
+            self.assertEqual(lanes2[:8], [0xA000, 0xB000, 0xA000, 0xB000, 0xB01F, 0xA01F, 0xB01F, 0xA01F])
             m = machine(mod, k={2: 0}, zmm={2: pack_words(IDX), 3: pack_words(A), 17: pack_words(B)})
             m.step(dec(mod, [98,178,229,74,117,209])); self.assertEqual(m.zmm[2], pack_words(IDX))
             m = machine(mod, k={2: 0}, zmm={2: pack_words(IDX), 3: pack_words(A), 17: pack_words(B)})
