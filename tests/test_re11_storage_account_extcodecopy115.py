@@ -339,7 +339,7 @@ class Packet(unittest.TestCase):
             digest, name = line.split("  ", 1)
             names.add(name)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
-        self.assertEqual(names, {p.name for p in PACKET.iterdir() if p.name != "MANIFEST.sha256"})
+        self.assertEqual(names, {p.name for p in sorted(PACKET.iterdir()) if p.name != "MANIFEST.sha256"})
 
     def test_summary_and_sampled_rows(self):
         summary = json.loads((PACKET / "summary.json").read_text())
