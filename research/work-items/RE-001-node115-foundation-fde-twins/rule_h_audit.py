@@ -18,7 +18,8 @@ from byte_progress import load_registry  # noqa: E402
 
 PACKET = Path(__file__).resolve().parent
 B = (ROOT / 'artifacts/node/115/hl-node').read_bytes()
-assert hashlib.sha256(B).hexdigest() == 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
+if not (hashlib.sha256(B).hexdigest() == 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'):
+    raise AssertionError()
 PC_RELATIVE = (2, 4, 9, 41, 42)
 ID_RE = re.compile(r'node115-fde-(?:dep)?twin-[0-9a-f]+')
 
