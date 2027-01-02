@@ -8,6 +8,13 @@ from pathlib import Path
 import capstone as cs
 from elftools.elf.elffile import ELFFile
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 if not __debug__:
     raise SystemExit("assertions required")
 packet = Path(__file__).resolve().parent
@@ -47,7 +54,7 @@ with target.open("rb") as f:
         assert sum(i.size for i in ins) == size
         local = {i.address for i in ins}
         jumps = [i for i in ins if i.group(cs.CS_GRP_JUMP) and i.operands[0].type == cs.CS_OP_IMM]
-        assert all(i.operands[0].imm in local for i in jumps)
+        assert _strict_all(i.operands[0].imm in local for i in jumps)
         print(f"FDE {fde:x} {start:x}..{end:x} bytes={size} ins={len(ins)} direct-jumps={len(jumps)}")
         ops.update((i.address, i) for i in ins)
 
