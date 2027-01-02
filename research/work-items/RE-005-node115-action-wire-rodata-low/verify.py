@@ -62,6 +62,8 @@ class Node:
 def zeroed(body, fields):
     b = bytearray(body)
     for off, kind, _ in fields:
+        if isinstance(off, bool) or isinstance(kind, bool):
+            raise ValueError('field offset/kind must be int, not bool: %r' % ((off, kind),))
         w = 8 if kind == 1 else 4
         require(0 <= off and off + w <= len(b), "field outside the function")
         b[off:off + w] = bytes(w)
