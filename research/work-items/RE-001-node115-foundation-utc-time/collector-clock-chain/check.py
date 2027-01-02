@@ -5,7 +5,8 @@ import runpy
 import subprocess
 import tempfile
 
-assert __debug__
+if not (__debug__):
+    raise AssertionError()
 here = Path(__file__).resolve().parent
 p = here.parent / 'collector-clock'
 lib = runpy.run_path(str(p / 'check.py'))
@@ -26,7 +27,8 @@ def data_slots(path, symbol):
     for row in block.split('\n\n')[0].splitlines()[1:]:
         print(row)
         off, kind, name = row.split()
-        assert kind == 'R_X86_64_64'
+        if not (kind == 'R_X86_64_64'):
+            raise AssertionError()
         result[int(off,16)] = name
     return result
 
@@ -45,31 +47,42 @@ def build():
                                 'fmt..Debug','PadAdapter','4core3fmt5write','8DurationNt')):
                             found[name] = body,lib['operands'](obj,name),path
         wrapper, clock, fmt = [select(found,s) for s in ('7utc_now17h','3Utc3now17h','15SystemTimeErrorNt')]
-        assert wrapper[2][0][3] == clock[0]
+        if not (wrapper[2][0][3] == clock[0]):
+            raise AssertionError()
         vt = clock[2][4]
-        assert vt[4] == image[0x6403540:0x6403560]
-        assert data_slots(clock[3],vt[3]) == {24:fmt[0]}
-        assert fmt[2][0][4] == image[0x46c5e9:0x46c5f8] == b'SystemTimeError'
+        if not (vt[4] == image[0x6403540:0x6403560]):
+            raise AssertionError()
+        if not (data_slots(clock[3],vt[3]) == {24:fmt[0]}):
+            raise AssertionError()
+        if not (fmt[2][0][4] == image[0x46c5e9:0x46c5f8] == b'SystemTimeError'):
+            raise AssertionError()
         cb = fmt[2][2][3]
-        assert cb == fmt[2][5][3]
+        if not (cb == fmt[2][5][3]):
+            raise AssertionError()
         callback = (cb,*found[cb])
         duration = callback[2][0][3]
         core, = t.glob('probe.core-*.o')
         methods = data_slots(core,fmt[2][4][3])
-        assert sorted(methods) == [24,32,40]
+        if not (sorted(methods) == [24,32,40]):
+            raise AssertionError()
         pads = [(name,*found[name]) for name in methods.values()]
         for item, token in zip(pads,('write_str','write_char','write_fmt')):
-            assert 'PadAdapter' in item[0] and token in item[0]
-        assert pads[2][2][0][3] == fmt[2][4][3]
-        assert pads[2][2][0][4] == image[0x64058f8:0x6405928]
-        assert pads[0][2][0][4] == pads[1][2][0][4] == image[0x45a128:0x45a12c] == b'    '
+            if not ('PadAdapter' in item[0] and token in item[0]):
+                raise AssertionError()
+        if not (pads[2][2][0][3] == fmt[2][4][3]):
+            raise AssertionError()
+        if not (pads[2][2][0][4] == image[0x64058f8:0x6405928]):
+            raise AssertionError()
+        if not (pads[0][2][0][4] == pads[1][2][0][4] == image[0x45a128:0x45a12c] == b'    '):
+            raise AssertionError()
         write = pads[2][2][1][3]
         items = [wrapper,clock,fmt,callback,*pads,(write,*found[write]),(duration,*found[duration])]
         return [(*item[:3],None) for item in items]
 
 
 items = build()
-assert items == build()
+if not (items == build()):
+    raise AssertionError()
 plans = []
 for packet in (p,here.parent/'collector-clock-error'):
     for record in json.loads((packet/'records.json').read_text())['bodies']:
@@ -86,7 +99,8 @@ for i,(pc,item,fields) in enumerate(zip(ends,items,plans,strict=True)):
     for ref,field in zip(item[2],fields):
         if i==8 and ref[1]==2:
             data,va = ref[4],field[3]
-            assert data and data == image[va:va+len(data)]
+            if not (data and data == image[va:va+len(data)]):
+                raise AssertionError()
             print(hex(va),data.hex())
     pairs.append((lib['compare'](item,pc,ends[pc],fields,dependency),item[1]))
 lib['save'](here,pairs)
