@@ -90,7 +90,7 @@ record = dict(id='node115-staking-voter-search-4552770', target='node115',
               memcmp_slot=slot, gotpcrel_offsets=fields, caller=caller, call_hex=call.hex(),
               wrong_slot_differences=differences(wrong), builds=2)
 outputs = {'placed.hex': placed.hex()+'\n', 'object.hex': raw.hex()+'\n',
-           'body.json': json.dumps(record, indent=2)+'\n'}
+           'body.json': json.dumps(record, indent=2, sort_keys=True)+'\n'}
 for name, data in outputs.items():
     if sys.argv[1:] == ['--write']:
         (here/name).write_text(data)
