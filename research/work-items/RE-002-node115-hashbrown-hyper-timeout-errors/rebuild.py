@@ -54,8 +54,8 @@ def compiler(path, pin):
 def read(target, unit):
     objects, members = {}, {}
     for cgu, pin in OBJECTS.items():
-        path, = (target / "x86_64-unknown-linux-gnu/release/deps").glob(
-            HARNESS+"-*.hyper-*.hyper.*-cgu."+str(cgu)+".rcgu.o.rcgu.o")
+        path, = sorted((target / "x86_64-unknown-linux-gnu/release/deps").glob(
+            HARNESS+"-*.hyper-*.hyper.*-cgu."+str(cgu)+".rcgu.o.rcgu.o"))
         members[cgu] = path.name
         objects[cgu] = compiler(path, pin)
     elf, syms, rel = objects[unit]
