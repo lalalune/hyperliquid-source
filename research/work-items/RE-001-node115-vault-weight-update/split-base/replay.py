@@ -42,11 +42,13 @@ class Rows(Base):
 
     def change(self,credit):
         _,ctx,key,n = self.log[-1]
-        assert ctx == s.LEDGER
+        if not (ctx == s.LEDGER):
+            raise AssertionError()
         i = s.KEYS.index(key)
         value,overflow,member = helpers['evaluate'](credit,self.rows.get(i,0),n,i in self.rows)
         self.rows[i] = value
-        assert member == 1
+        if not (member == 1):
+            raise AssertionError()
         self.members.add(i)
         if overflow:
             self.events.append(('C' if credit else 'D')+str(i))
@@ -78,5 +80,6 @@ for token in ['second ', 'error ', 'C7,', 'C3,', '0:1', 'C3]']:
 builds([' '.join(map(str,row))+'\n' for row in rows], expected)
 for i in (0,7,3):
     changed = sum(good.sample(row,i)!=out for row,out in zip(rows,expected,strict=True))
-    assert changed
+    if not (changed):
+        raise AssertionError()
     print('omit membership',i,changed)
