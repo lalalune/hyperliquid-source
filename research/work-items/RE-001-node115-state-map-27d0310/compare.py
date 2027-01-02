@@ -115,7 +115,7 @@ def run(args):
                unique_bodies=len({w['body_sha256'] for w in rows}), windows=rows)
     print('total', len(pool), 'raw', doc['raw_equal_bytes'], 'pool sha256', sha(pool))
     print('CFI, LSDA, opcode changes and redirected operand controls passed')
-    for name, data in [('bodies.bin', pool), ('census.json', (json.dumps(doc, indent=2)+'\n').encode())]:
+    for name, data in [('bodies.bin', pool), ('census.json', (json.dumps(doc, indent=2, sort_keys=True)+'\n').encode())]:
         if args.write:
             (HERE / name).write_bytes(data)
         else:
