@@ -36,7 +36,7 @@ ORDER = [ALLOC, ALIGNED, COPY, ALLOC, 0x455280, ALLOC, COPY, 0x455570, TABLE,
 
 
 def extract(folder):
-    path, = [p for p in folder.glob('probe.probe.*.rcgu.o')
+    path, = [p for p in sorted(folder.glob('probe.probe.*.rcgu.o'))
              if any('5probe5start17h' in n and sec and k == 2
                     for n, sec, _, _, k in v.Object(p).symbols)]
     o = v.Object(path)
