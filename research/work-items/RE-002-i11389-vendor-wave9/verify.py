@@ -406,6 +406,8 @@ def run_source_controls(elf_path: Path, cargo_home: Path, shared_target_dir: Pat
 
 
 def canonical_relocs(rels: list[dict[str, Any]]) -> list[tuple[int, int, int, int, str]]:
+    if any(int(r["offset"]) < 0 or int(r["width"]) <= 0 for r in rels):
+        raise ValueError('relocation offset/width out of range')
     return [
         (int(r["offset"]), int(r["width"]), int(r["kind"]), int(r["addend"]), str(r.get("relaxation", "")))
         for r in rels
