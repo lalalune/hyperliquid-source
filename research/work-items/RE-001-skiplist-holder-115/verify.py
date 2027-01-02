@@ -174,6 +174,8 @@ def parse_excerpt(text):
             continue
         m = CONT_RE.match(line)
         if m and ins:
+            if int(m.group(1), 16) != ins[-1][0] + len(ins[-1][1]):
+                fail("continuation line at %s does not follow previous instruction" % m.group(1))
             raw = m.group(2).replace(" ", "")
             ins[-1][1] += bytes.fromhex(raw)
             continue
