@@ -46,7 +46,7 @@ def dependencies(out, project):
              cwd=project, env=env, check=True)
     deps = target / TARGET / 'release/deps'
     for pattern in ('*.dylib', '*.so'):
-        for macro in (target / 'release/deps').glob(pattern):
+        for macro in sorted((target / 'release/deps').glob(pattern)):
             shutil.copy(macro, deps)
     return deps
 
