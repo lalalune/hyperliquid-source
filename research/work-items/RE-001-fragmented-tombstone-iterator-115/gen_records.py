@@ -240,7 +240,7 @@ def main():
     segs = load_segments(data)
     rel = load_relocs(data)
     fdes = load_fdes()
-    cat = json.load(open(os.path.join(ROOT, "research/byte-windows.json")))
+    cat = json.load(open(os.path.join(ROOT, "research/byte-windows.json"), encoding="utf-8"))
     by_start = {}
     for w in cat["windows"]:
         by_start.setdefault(w["start"], []).append(w)
@@ -324,7 +324,7 @@ def main():
         callers[hex(t)] = rows
 
     # callers.tsv: target, site, kind, containing FDE, role.
-    with open(os.path.join(HERE, "callers.tsv"), "w") as fh:
+    with open(os.path.join(HERE, "callers.tsv"), "w", encoding="utf-8") as fh:
         fh.write("target\tsite\tkind\tcontaining_fde\trole\n")
         for t in census_mod.TARGETS:
             for row in callers[hex(t)]:
@@ -334,7 +334,7 @@ def main():
                     row["role"]))
 
     # vtables.tsv
-    with open(os.path.join(HERE, "vtables.tsv"), "w") as fh:
+    with open(os.path.join(HERE, "vtables.tsv"), "w", encoding="utf-8") as fh:
         fh.write("vtable\tstored_pointer\ttypeinfo_name\tslot_offset\ttarget\n")
         for key, vt in vtables.items():
             for s in vt["slots"]:
@@ -343,7 +343,7 @@ def main():
                     s["offset"], s["target"]))
 
     # relocations.txt
-    with open(os.path.join(HERE, "relocations.txt"), "w") as fh:
+    with open(os.path.join(HERE, "relocations.txt"), "w", encoding="utf-8") as fh:
         fh.write("No R_X86_64_RELATIVE entry in .rela.dyn has an addend equal to any packet window start, except the vtable slots that reference the windows (see below) and the GOT slots.\n")
         fh.write("The FragmentedRangeTombstoneIterator vtable (base 0x64ccae0, stored 0x64ccaf0) has 24 slots, stored+0x00..+0xb8; the MemTableIterator vtable (base 0x64cc638, stored 0x64cc648) has 24 slots; the BytewiseComparatorImpl vtable (base 0x64d7028, stored 0x64d7038) has 29 slots, stored+0x00..+0xe0; the ReverseBytewiseComparatorImpl vtable (base 0x64d7148, stored 0x64d7158) has 29 slots. Typeinfo names and every slot target are in vtables.tsv and records.json.\n")
         fh.write("Comparator GOT slots (R_X86_64_RELATIVE): 0x64ecfa8 -> 0x5d48400 (the builtin CompareTimestamp, returns 0), 0x64ecfb0 -> 0x5d48410 (the CompareWithoutTimestamp fast-path thunk). The neighbouring GOT slot 0x64ecfa0 -> 0x5d44c70 (catalogue: FSRandomAccessFileWrapper::Read) is unrelated to the comparator dispatch; it is not referenced by any family function.\n")
@@ -351,7 +351,7 @@ def main():
         fh.write("No other relocation in the packet points at a window: the iterator is 0xc8 bytes, the fragment 0x30 bytes, the key cache is an inline std::string at +0xa8, and the seq/key arrays are heap ranges reached through the list pointer at +0x68 (no relocation).\n")
 
     records = build_records(calls, tails, hits, slots, callers, vtables, slot_owners, by_start)
-    with open(os.path.join(HERE, "records.json"), "w") as fh:
+    with open(os.path.join(HERE, "records.json"), "w", encoding="utf-8") as fh:
         json.dump(records, fh, indent=1, sort_keys=True)
         fh.write("\n")
     print("wrote records.json, callers.tsv, relocations.txt, vtables.tsv")
