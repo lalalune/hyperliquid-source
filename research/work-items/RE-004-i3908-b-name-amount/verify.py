@@ -21,6 +21,8 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 def read(data, va, n):
+    if n < 0:
+        raise ValueError('negative length')
     for s in sections(data):
         if s['address'] <= va and va + n <= s['address'] + s['size']:
             off = s['offset'] + va - s['address']
