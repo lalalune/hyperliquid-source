@@ -20,7 +20,7 @@ from rebuild import sha
 
 def manifest():
     listed = dict(reversed(line.split('  ')) for line in (HERE / 'MANIFEST.sha256').read_text().splitlines())
-    files = {p.name for p in HERE.iterdir() if p.is_file() and p.name != 'MANIFEST.sha256'}
+    files = {p.name for p in sorted(HERE.iterdir()) if p.is_file() and p.name != 'MANIFEST.sha256'}
     unwind.require(files == set(listed), f'manifest names: {sorted(files ^ set(listed))}')
     for name, digest in listed.items():
         unwind.require(sha((HERE / name).read_bytes()) == digest, f'{name}: digest')
