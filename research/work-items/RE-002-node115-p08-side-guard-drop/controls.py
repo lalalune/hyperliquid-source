@@ -34,7 +34,8 @@ def main():
     rebuild.rows.MINIMUM = 1  # the failing variants are shorter than the rows packet's 150-byte floor
     target = rebuild.insert.Target()
     node = target.body(START)
-    assert len(node) == END-START
+    if not (len(node) == END-START):
+        raise AssertionError()
     for name, flags in VARIANTS:
         directory = base/name
         build(directory, flags)
