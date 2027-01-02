@@ -15,7 +15,8 @@ if not __debug__:
 packet = Path(__file__).resolve().parent
 digest = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 image = Path(TARGET).read_bytes()
-assert hashlib.sha256(image).hexdigest() == digest
+if not (hashlib.sha256(image).hexdigest() == digest):
+    raise AssertionError()
 print("RE-001 #3906 #115", digest, "Python", sys.version.split()[0], "capstone", capstone.__version__)
 sections = {s["name"]: s for s in parse_sections(image)}
 frame = sections[".eh_frame"]
@@ -26,15 +27,18 @@ decoder = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
 decoder.detail = True
 ins = {}
 for start, end in [(0x5a06600, 0x5a07eb6), (0x5483f50, 0x5484663)]:
-    assert [f["end"] for f in fdes if f["entry"] == start] == [end]
-    assert text["va"] <= start < end <= text["va"] + text["size"]
+    if not ([f["end"] for f in fdes if f["entry"] == start] == [end]):
+        raise AssertionError()
+    if not (text["va"] <= start < end <= text["va"] + text["size"]):
+        raise AssertionError()
     offset = text["offset"] + start - text["va"]
     body = image[offset:offset + end - start]
     print("FDE", hex(start), hex(end), hashlib.sha256(body).hexdigest())
     stop = 0x5a067b2 if start == 0x5a06600 else 0x548424a
     for i in decoder.disasm(body[:stop-start], start):
         ins[i.address] = i
-    assert i.address + i.size == stop
+    if not (i.address + i.size == stop):
+        raise AssertionError()
 
 ranges = [(0x5a06788, 0x5a067b2), (0x5483f50, 0x548417d), (0x5484231, 0x548424a)]
 rows = []
@@ -43,9 +47,11 @@ for lo, hi in ranges:
         i = ins[lo]
         rows.append(f"{lo:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}".rstrip())
         lo += i.size
-    assert lo == hi
+    if not (lo == hi):
+        raise AssertionError()
 listing = "\n".join(rows) + "\n"
-assert listing == (packet / "disassembly.txt").read_text()
+if not (listing == (packet / "disassembly.txt").read_text()):
+    raise AssertionError()
 for site, mnemonic, target in [
     (0x5a067ad, "call", 0x5483f50), (0x5483fac, "jmp", 0x5483fd3),
     (0x548400b, "je", 0x5484024), (0x5484014, "jne", 0x5484024),
@@ -54,7 +60,8 @@ for site, mnemonic, target in [
     (0x548423f, "ja", 0x548410c), (0x5484245, "jmp", 0x5484113),
     (0x5484177, "jbe", 0x548452e),
 ]:
-    assert ins[site].mnemonic == mnemonic and ins[site].operands[0].imm == target
+    if not (ins[site].mnemonic == mnemonic and ins[site].operands[0].imm == target):
+        raise AssertionError()
 print(len(rows), "instructions checked including wrapper call and both division arms")
 
 
@@ -117,5 +124,6 @@ for year, ordinal, sec, nano, divisor in itertools.product(
         expected.append(f"{max(old,q)} {int(q > old)}")
 out = subprocess.run([work / "probe"], input="".join(inputs), text=True, capture_output=True, check=True)
 for case, result, want in zip(inputs, out.stdout.splitlines(), expected, strict=True):
-    assert result == want, (case, result, want)
+    if not (result == want):
+        raise AssertionError((case, result, want))
 print(len(inputs), "static arithmetic vs Rust bucket and flag comparisons passed")
