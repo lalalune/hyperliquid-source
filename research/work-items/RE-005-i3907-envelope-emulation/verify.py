@@ -465,7 +465,9 @@ def octets(seed, n):
 
 
 def keyset(seed, n):
-    return [bytes([seed & 0xFF, i]) + octets(seed + i, 18) for i in range(n)]
+    if not 0 <= seed <= 0xFF or not 0 <= n <= 256:
+        raise ValueError("keyset seed/count out of range: %r %r" % (seed, n))
+    return [bytes([seed, i]) + octets(seed + i, 18) for i in range(n)]
 
 
 def date(y, ordinal):
