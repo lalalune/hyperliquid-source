@@ -27,7 +27,7 @@ for start,stop in [(0x5911890,0x5911b27),(0x5911b30,0x5911dc7)]:
  for i in md.disasm(data[start-base:stop-base],start):
   if i.mnemonic=='call' and i.operands[0].type==2 and i.operands[0].imm==a: callers.append({'site':hex(i.address),'bytes':i.bytes.hex(),'target':hex(a)})
 windows=[]
-for q in [Path('research/byte-windows.json'),*Path('research/byte-windows').glob('*.json')]:
+for q in [Path('research/byte-windows.json'),*sorted(Path('research/byte-windows').glob('*.json'))]:
  j=json.loads(q.read_text())
  for w in j.get('windows',[]):
   s=w.get('start',0);s=int(s,0) if isinstance(s,str) else s
