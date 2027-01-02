@@ -78,7 +78,7 @@ orders = [(off, sym.name) for off, _, _, sym in a.relocations(o, s) if 'Order$u2
 print('local Order references', orders)
 assert orders
 a.objects = [a.ELFFile(a.io.BytesIO(p.read_bytes())) for p in
-             Path(sys.argv[2]).glob('target/x86_64-unknown-linux-gnu/release/deps/alt*.alt*rcgu.o')]
+             sorted(Path(sys.argv[2]).glob('target/x86_64-unknown-linux-gnu/release/deps/alt*.alt*rcgu.o'))]
 bad = a.function('8childrex17')[1].data()
 assert len(bad) == len(code)
 diff = [i for i, pair in enumerate(zip(code, bad)) if pair[0] != pair[1]]
