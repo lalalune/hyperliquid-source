@@ -49,7 +49,8 @@ def windows(root=Path(".")):
         profile, symbol = f["symbol"].split(":", 1)
         key, value = describe(names[symbol])
         code = blob[f["source_offset"]:f["source_offset"] + f["length"]]
-        assert hashlib.sha256(code).hexdigest() == r["source_body_sha256"]
+        if not (hashlib.sha256(code).hexdigest() == r["source_body_sha256"]):
+            raise AssertionError()
         label = ("alloc (rustc 1.95.0 sysroot) Vec<&K>::extend_desugared over the keys of a foundation L1Map "
                  "(map(|(k, _)| k)), stand-in key %s and value %s (48-byte rows), %d codegen units (0x%x)" % (key, value, UNITS[profile], r["start"]))
         out.append({"id": "node115-alloc-l1map-key-extend-%x" % r["start"], "label": label,
@@ -80,8 +81,10 @@ def main():
         reg["evidence_sha256"].update(digests)
         Path("research/byte-windows.json").write_text(json.dumps(reg, separators=(",", ":"), ensure_ascii=False) + "\n")
     reg = json.loads(Path("research/byte-windows.json").read_text())
-    assert unchanged(SHARD, shard.encode()), "shard is stale"
-    assert SHARD in reg["shards"] and all(reg["evidence_sha256"].get(k) == v for k, v in digests.items())
+    if not (unchanged(SHARD, shard.encode())):
+        raise AssertionError("shard is stale")
+    if not (SHARD in reg["shards"] and all(reg["evidence_sha256"].get(k) == v for k, v in digests.items())):
+        raise AssertionError()
     print("windows", len(json.loads(shard)["windows"]), "bytes", sum(w["end"] - w["start"] for w in json.loads(shard)["windows"]), "shard ok")
 
 
