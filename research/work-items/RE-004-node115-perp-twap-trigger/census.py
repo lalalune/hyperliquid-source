@@ -214,7 +214,7 @@ def analyze(directory):
     check(image.exact_fde(VA) == (VA, END), "target FDE")
     frame, = [r for r in eh_frame_records(image.blob, image.sections)[1] if r["start"] == VA]
     objects = [ELFFile(io.BytesIO(p.read_bytes())) for p in
-               directory.glob("view_probe*perp_view*rcgu.o.rcgu.o")]
+               sorted(directory.glob("view_probe*perp_view*rcgu.o.rcgu.o"))]
     obj, = [o for o in objects if o.get_section_by_name(".text.trigger")]
     section = obj.get_section_by_name(".text.trigger")
     body = section.data()
