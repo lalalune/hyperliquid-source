@@ -1,9 +1,19 @@
 """Register the two Unvalidated<Token> Content-serializer windows from records.json in fp-action-wire.json and pin evidence digests."""
 import hashlib, json
+
+def _strict_object_pairs_265_0004(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
 D = "research/work-items/RE-005-node115-unvalidated-token-content"
 P = "research/byte-windows/fp-action-wire.json"
-d = json.load(open(P)); W = d["windows"]
-recs = json.load(open(D + "/records.json"))["records"]
+d = json.load(open(P), object_pairs_hook=_strict_object_pairs_265_0004); W = d["windows"]
+recs = json.load(open(D + "/records.json"), object_pairs_hook=_strict_object_pairs_265_0004)["records"]
 for i, r in enumerate(recs):
     w = dict(id="node115-aw-unvalidated-token-content-%x" % r["start"],
              label="<Unvalidated<Token> as Serialize>::serialize::<serde ContentSerializer<E>> (Content::U64 -> NewtypeStruct Token -> NewtypeStruct Unvalidated; value by reference) (0x%x)" % r["start"],
@@ -20,7 +30,7 @@ W.sort(key=lambda x: x["start"])
 raw = open(P).read()
 NL = chr(10)
 open(P, "w").write(json.dumps(d, indent=1, ensure_ascii=False) + NL if raw.startswith("{" + NL) else json.dumps(d, separators=(",", ":"), ensure_ascii=False) + NL)
-M = "research/byte-windows.json"; m = json.load(open(M))
+M = "research/byte-windows.json"; m = json.load(open(M), object_pairs_hook=_strict_object_pairs_265_0004)
 h = lambda p: hashlib.sha256(open(p, "rb").read()).hexdigest()
 for f in ("bodies.bin", "records.json"):
     m["evidence_sha256"][D + "/" + f] = h(D + "/" + f)
