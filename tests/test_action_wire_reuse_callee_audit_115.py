@@ -21,10 +21,10 @@ class ReuseCalleeAudit(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.audit = load()
-        cls.table = json.loads((PACKET / "table.json").read_text())
+        cls.table = json.loads((PACKET / "table.json").read_text(encoding='utf-8'))
 
     def test_manifest(self):
-        for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
+        for line in (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines():
             digest, name = line.split("  ", 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
 
@@ -42,12 +42,12 @@ class ReuseCalleeAudit(unittest.TestCase):
     def test_no_failing_copy_registered_from_re010_bodies(self):
         bad = self.audit.failing()
         self.assertTrue(bad)
-        shard = json.loads(self.audit.SHARD.read_text())["windows"]
+        shard = json.loads(self.audit.SHARD.read_text(encoding='utf-8'))["windows"]
         held = [w["id"] for w in shard if w["start"] in bad and self.audit.source_packet(w)]
         self.assertEqual(held, [])
 
     def test_reuse_label_follows_compiled_function(self):
-        shard = json.loads(self.audit.SHARD.read_text())["windows"]
+        shard = json.loads(self.audit.SHARD.read_text(encoding='utf-8'))["windows"]
         for packet in self.audit.PACKETS:
             records = self.audit.load(packet, current=True)
             canon = self.audit.canonical_of(records)
@@ -60,7 +60,7 @@ class ReuseCalleeAudit(unittest.TestCase):
     @unittest.skipUnless(NODE.exists(), "target binary not present")
     def test_table_recomputes_from_target(self):
         doc = self.audit.table(self.audit.Image(NODE.read_bytes()))
-        self.assertEqual(json.dumps(doc, indent=1) + "\n", (PACKET / "table.json").read_text())
+        self.assertEqual(json.dumps(doc, indent=1) + "\n", (PACKET / "table.json").read_text(encoding='utf-8'))
 
 
 if __name__ == "__main__":
