@@ -109,7 +109,8 @@ def harness_relocs(objs, symbol):
 
 def main():
     blob = V.TARGET_BIN.read_bytes()
-    assert V.sha256_bytes(blob) == V.TARGET_SHA256
+    if not (V.sha256_bytes(blob) == V.TARGET_SHA256):
+        raise AssertionError()
     fde = V.load_fde_map()
     secs = V.sections(blob)
 
@@ -141,12 +142,14 @@ def main():
                        bodies[n["body_offset"]:n["body_offset"] + n["size"]]
                        for r, n in zip(records, recs))
             print("build %s: every rebuilt body equal to committed bodies.bin: %s" % (tag, same))
-            assert same
+            if not (same):
+                raise AssertionError()
             if tag == "a":
                 defined = object_index(objs)
                 resolved = {n["start"]: harness_relocs(objs, n["symbol"]) for n in recs if n["start"] in REGISTERED}
             builds.append(bodies)
-    assert builds[0] == builds[1]
+    if not (builds[0] == builds[1]):
+        raise AssertionError()
     print("double build: bodies byte-identical: True")
 
     out, fails = [], 0
@@ -155,8 +158,9 @@ def main():
             continue
         va = rec["start"]
         rels = resolved[va]
-        assert [(r["offset"], r["kind"], r["addend"]) for r in rels] == \
-               [(r["offset"], r["kind"], r["addend"]) for r in rec["relocations"]], hex(va)
+        if not ([(r["offset"], r["kind"], r["addend"]) for r in rels] == \
+               [(r["offset"], r["kind"], r["addend"]) for r in rec["relocations"]]):
+            raise AssertionError(hex(va))
         tbody = blob[file_off(va):file_off(va) + rec["size"]]
         seen, rows = {}, []
         for r in rels:
