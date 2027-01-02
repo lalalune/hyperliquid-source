@@ -16,7 +16,7 @@ assert json.loads(index.with_suffix(".json").read_text())["binary_sha256"] == TA
 with index.with_suffix(".tsv").open() as f:
     ends = {int(r["start_va"], 16): int(r["end_va"], 16)
             for r in csv.DictReader(f, delimiter="\t")}
-native = {w["start"]: w for p in Path("research/byte-windows").glob("dep-native-*.json")
+native = {w["start"]: w for p in sorted(Path("research/byte-windows").glob("dep-native-*.json"))
           for w in json.loads(p.read_text())["windows"]}
 slots = {
     0x64c9690: (0x5e4b620, "DBImpl20DisableFileDeletions"),
