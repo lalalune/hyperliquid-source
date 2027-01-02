@@ -339,7 +339,7 @@ import unittest as _ut
 def _load_require():
     # Extract require() by AST: importing the verifier may run it
     # against the materialised hl-node artifact.
-    src = (_Path(__file__).resolve().parents[1] / "tools" / "abci_greeting_115.py").read_text()
+    src = (_Path(__file__).resolve().parents[1] / "tools" / "abci_greeting_115.py").read_text(encoding='utf-8')
     tree = _ast.parse(src)
     nodes = [n for n in tree.body
              if isinstance(n, _ast.FunctionDef) and n.name == "require"]
