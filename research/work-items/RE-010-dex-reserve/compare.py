@@ -54,7 +54,7 @@ BODIES = {
 
 def objects(out):
     funcs = r.definitions(out)
-    for file in out.glob('caps.alloc-*.rcgu.o'):
+    for file in sorted(out.glob('caps.alloc-*.rcgu.o')):
         obj = e.ELFFile(io.BytesIO(file.read_bytes()))
         for sym in obj.get_section_by_name('.symtab').iter_symbols():
             if sym['st_info']['type'] == 'STT_FUNC' and sym['st_size']:
@@ -254,7 +254,7 @@ def differences(a, b, path=()):
 
 def linked(base, lower, deps, node, frames, relative, prior, original):
     from iter import MATCH
-    jem, = deps[0].glob('libtikv_jemallocator-*.rlib')
+    jem, = sorted(deps[0].glob('libtikv_jemallocator-*.rlib'))
     flags = ['rustc','+1.95.0','--edition=2024','-Awarnings','-Copt-level=3',
              '-Coverflow-checks=yes','-Ccodegen-units=7','-Csave-temps','-Clto=thin',
              '-Cllvm-args=-import-instr-limit=85','--emit=link']
