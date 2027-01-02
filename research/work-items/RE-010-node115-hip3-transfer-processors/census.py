@@ -42,7 +42,7 @@ FIELDS = [
 
 
 def build(deps, recording, control=False):
-    lib, = deps.glob("libtikv_jemallocator-*.rlib")
+    lib, = sorted(deps.glob("libtikv_jemallocator-*.rlib"))
     with tempfile.TemporaryDirectory(dir=ROOT / "work") as folder:
         src = (HERE / "transfer.rs").read_text()
         if control:
@@ -52,7 +52,7 @@ def build(deps, recording, control=False):
         Path(folder, "transfer.rs").write_text(src)
         subprocess.run(["rustc", "+1.95.0", *FLAGS, *cfg, "--extern", f"tikv_jemallocator={lib}",
                         f"-Ldependency={deps}", "transfer.rs"], cwd=folder, check=True)
-        objects = [p.read_bytes() for p in Path(folder).glob("transfer.transfer.*.rcgu.o")]
+        objects = [p.read_bytes() for p in sorted(Path(folder).glob("transfer.transfer.*.rcgu.o"))]
     data, = [b for b in objects if ELFFile(io.BytesIO(b)).get_section_by_name(".text.transfer")]
     elf = ELFFile(io.BytesIO(data))
     rela = elf.get_section_by_name(".rela.text.transfer")
