@@ -9,7 +9,7 @@ import sys
 
 sys.dont_write_bytecode = True
 here = Path(__file__).resolve().parent
-parser = ArgumentParser(description=__doc__)
+parser = ArgumentParser(description=__doc__, allow_abbrev=False)
 parser.add_argument('--root', type=Path, default=here.parents[2])
 root = parser.parse_args().root.resolve()
 sys.path.insert(0, str(root/'tools'))
