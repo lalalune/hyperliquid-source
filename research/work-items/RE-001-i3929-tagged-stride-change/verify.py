@@ -62,6 +62,7 @@ shift = sec[".text"]["offset"] - sec[".text"]["address"]
 
 
 def data(s):
+    check(s in ends, "unknown function start")
     return elf[s+shift:ends[s]+shift]
 
 
