@@ -13,11 +13,11 @@ checks.TAIL = "-abci-list-data.json"
 
 class AbciListData(checks.DataObjectsRerun):
     def test_objects_do_not_overlap_and_left_addresses_stay_open(self):
-        records = json.loads((checks.PACKET / "records.json").read_text())["records"]
+        records = json.loads((checks.PACKET / "records.json").read_text(encoding='utf-8'))["records"]
         spans = sorted((r["address"], r["address"] + r["size"]) for r in records)
         self.assertEqual(len(spans), 98)
         self.assertTrue(all(a[1] <= b[0] for a, b in zip(spans, spans[1:])))
-        left = [int(line.split("\t")[0], 16) for line in (checks.PACKET / "left.tsv").read_text().splitlines()[1:]]
+        left = [int(line.split("\t")[0], 16) for line in (checks.PACKET / "left.tsv").read_text(encoding='utf-8').splitlines()[1:]]
         self.assertEqual(len(set(left)), 117)
         self.assertFalse(any(a <= x < b for x in left for a, b in spans))
 
