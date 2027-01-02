@@ -33,7 +33,7 @@ class CallFrameStaticTests(unittest.TestCase):
         expected = re21.ROOT / 'research/work-items/RE-021-callframe-input-115'
         names = {'windows.tsv', 'edges.tsv', 'relocations.tsv', 'functions.tsv',
                  'literals.tsv', 'exceptions.tsv', 'sources.tsv', 'bodies.json', 'lineage.json', 'summary.json'}
-        self.assertEqual({p.name for p in self.generated.iterdir()}, names)
+        self.assertEqual({p.name for p in sorted(self.generated.iterdir())}, names)
         for name in sorted(names):
             with self.subTest(name=name):
                 self.assertEqual((self.generated / name).read_bytes(), (expected / name).read_bytes())
