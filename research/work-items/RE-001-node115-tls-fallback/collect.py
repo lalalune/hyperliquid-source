@@ -240,6 +240,7 @@ class Image:
     def symbol(self,index):
         sym=next(s for s in self.sections if s['name']=='.dynsym')
         strings=next(s for s in self.sections if s['name']=='.dynstr')
+        if index<0 or index*24+4>sym['size']: raise ValueError('Bad symbol index')
         name=struct.unpack_from('<I',self.data,sym['offset']+index*24)[0]
         if name>=strings['size']:
             raise ValueError('Bad symbol name offset')
