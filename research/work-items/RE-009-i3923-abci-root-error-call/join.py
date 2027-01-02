@@ -161,7 +161,7 @@ def inspect(out, t, node, source, threshold):
 
 
 def main():
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(allow_abbrev=False)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--record", action="store_true")
     args = ap.parse_args()
