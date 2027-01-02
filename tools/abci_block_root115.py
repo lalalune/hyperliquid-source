@@ -937,7 +937,7 @@ def extract(data):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(allow_abbrev=False, description=__doc__)
     parser.add_argument('--out', required=True, type=Path)
     args = parser.parse_args(argv)
     data = TARGET.read_bytes()
