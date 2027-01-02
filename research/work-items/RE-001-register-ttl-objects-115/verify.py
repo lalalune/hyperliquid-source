@@ -108,10 +108,10 @@ SEGMENTS = load_segments()
 
 
 def vaddr_to_offset(addr):
-    for vaddr, offset, filesz in SEGMENTS:
-        if vaddr <= addr < vaddr + filesz:
-            return offset + (addr - vaddr)
-    fail("address 0x%x not in any LOAD segment" % addr)
+    hits = [offset + (addr - vaddr) for vaddr, offset, filesz in SEGMENTS if vaddr <= addr < vaddr + filesz]
+    if len(hits) != 1:
+        fail("address 0x%x in %d LOAD segments" % (addr, len(hits)))
+    return hits[0]
 
 
 def fail(msg):
