@@ -642,7 +642,8 @@ def run_placement(root: Path, reg_path: Path):
         sz = e - s
         prior_src = read_window_source(root, w)
         prior_rels = resolve_relocs(root, w.get("relocations"))
-        assert sha256_bytes(prior_src) == w["source"]["body_sha256"]
+        if not (sha256_bytes(prior_src) == w["source"]["body_sha256"]):
+            raise AssertionError()
 
         # PHASE 2: Freeze predictions BEFORE reading target vaults .text bytes
         preds = predict_window_relocations(w, prior_src, prior_rels, oracles)
@@ -651,7 +652,8 @@ def run_placement(root: Path, reg_path: Path):
 
         # PHASE 3: Read target vaults .text bytes ONLY to verify & record comparison
         tbytes = blob[toff + s - tva : toff + e - tva]
-        assert sha256_bytes(tbytes) == w["target_body_sha256"]
+        if not (sha256_bytes(tbytes) == w["target_body_sha256"]):
+            raise AssertionError()
         prior_cmp = bp.compare(prior_src, tbytes, prior_rels)
 
         cand = bytearray(prior_src)
@@ -685,25 +687,30 @@ def run_placement(root: Path, reg_path: Path):
 
         placed_bytes = bytes(cand)
         new_cmp = bp.compare(placed_bytes, tbytes, remaining_rels)
-        assert new_cmp["relocation_qualified"], f"Placement broke qualification on {wid}"
-        assert new_cmp["equal_non_relocation_bytes"] == sz - new_cmp["relocation_bytes"]
+        if not (new_cmp["relocation_qualified"]):
+            raise AssertionError(f"Placement broke qualification on {wid}")
+        if not (new_cmp["equal_non_relocation_bytes"] == sz - new_cmp["relocation_bytes"]):
+            raise AssertionError()
 
         # Reversibility check: zeroing placed slots must recover exact prior source SHA-256
         rev = bytearray(placed_bytes)
         for sl in placed_slots:
             rev[sl["offset"] : sl["offset"] + 4] = b"\x00\x00\x00\x00"
-        assert sha256_bytes(bytes(rev)) == w["source"]["body_sha256"], f"Reversibility failed on {wid}"
+        if not (sha256_bytes(bytes(rev)) == w["source"]["body_sha256"]):
+            raise AssertionError(f"Reversibility failed on {wid}")
 
         # +8-byte shift negative controls
         for sl in placed_slots:
             so = sl["offset"]
             shifted = struct.pack("<i", (sl["destination_va"] + 8) - (s + so + 4))
-            assert shifted != tbytes[so : so + 4], f"+8 shift matched on {wid} off={so}"
+            if not (shifted != tbytes[so : so + 4]):
+                raise AssertionError(f"+8 shift matched on {wid} off={so}")
 
         # 1-bit flip negative control on first placed slot
         corrupt = bytearray(placed_bytes)
         corrupt[placed_slots[0]["offset"]] ^= 0x01
-        assert not bp.compare(bytes(corrupt), tbytes, remaining_rels)["relocation_qualified"]
+        if not (not bp.compare(bytes(corrupt), tbytes, remaining_rels)["relocation_qualified"]):
+            raise AssertionError()
 
         poff = len(placed_buf)
         placed_buf.extend(placed_bytes)
@@ -711,7 +718,8 @@ def run_placement(root: Path, reg_path: Path):
         total_raw_gain += gain
         is_full = len(remaining_rels) == 0
         if is_full:
-            assert placed_bytes == tbytes
+            if not (placed_bytes == tbytes):
+                raise AssertionError()
             full_raw_count += 1
 
         rec_idx = len(records)
@@ -820,9 +828,12 @@ def main() -> None:
         (PACKET_DIR / "comparison.json").write_bytes(comp_bytes)
 
     if args.check:
-        assert (PACKET_DIR / "placed.bin").read_bytes() == placed, "placed.bin mismatch"
-        assert (PACKET_DIR / "rejected.bin").read_bytes() == rejected, "rejected.bin mismatch"
-        assert (PACKET_DIR / "comparison.json").read_bytes() == comp_bytes, "comparison.json mismatch"
+        if not ((PACKET_DIR / "placed.bin").read_bytes() == placed):
+            raise AssertionError("placed.bin mismatch")
+        if not ((PACKET_DIR / "rejected.bin").read_bytes() == rejected):
+            raise AssertionError("rejected.bin mismatch")
+        if not ((PACKET_DIR / "comparison.json").read_bytes() == comp_bytes):
+            raise AssertionError("comparison.json mismatch")
 
     if args.delta_out:
         args.delta_out.parent.mkdir(parents=True, exist_ok=True)
