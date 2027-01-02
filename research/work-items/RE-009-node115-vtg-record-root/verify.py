@@ -223,11 +223,14 @@ def static_records(st):
         descriptors["%#x" % at] = {"role": role, "drop": "%#x" % words[0], "size": "%#x" % words[1],
                                    "align": words[2], "visit": "%#x" % words[3], "create": "%#x" % words[4]}
     for slot, target in SLOTS.items():
-        assert st.rel[slot] == target, hex(slot)
-    assert st.import_name(V.MEMCPY_SLOT) == "memcpy"
+        if not (st.rel[slot] == target):
+            raise AssertionError(hex(slot))
+    if not (st.import_name(V.MEMCPY_SLOT) == "memcpy"):
+        raise AssertionError()
     for va, expected in INSTRUCTIONS:
         got = st.text_at(va)
-        assert got == expected, (hex(va), got, expected)
+        if not (got == expected):
+            raise AssertionError((hex(va), got, expected))
     expected_desc = {
         0x64A61D8: (0x18, 8, 0x141B610, 0x141B600), 0x64A6250: (0, 1, 0x14CEAC0, 0x14CEAA0),
         0x64A6278: (0x20, 8, 0x4DA1BA0, 0x4D9DB00), 0x649CAB0: (0, 1, 0x4D3F7F0, 0x1419DF0),
@@ -237,15 +240,19 @@ def static_records(st):
     }
     for at, (size, align, visit, create) in expected_desc.items():
         row = descriptors["%#x" % at]
-        assert (int(row["size"], 16), row["align"], int(row["visit"], 16), int(row["create"], 16)) == \
-            (size, align, visit, create), hex(at)
+        if not ((int(row["size"], 16), row["align"], int(row["visit"], 16), int(row["create"], 16)) == \
+            (size, align, visit, create)):
+            raise AssertionError(hex(at))
     # 0x4d3f7f0 is the whole function: no byte written for a zero-sized key.
-    assert st.body(0x4D3F7F0) == (0x4D3F7FC, bytes.fromhex("31c0483b060f90c0c0e002c3"))
+    if not (st.body(0x4D3F7F0) == (0x4D3F7FC, bytes.fromhex("31c0483b060f90c0c0e002c3"))):
+        raise AssertionError()
     # The three leaf constructors are one body; the hasher starts from the BLAKE3 IV.
     shapes = {st.normalized(start) for start in LEAF_CREATES}
-    assert len(shapes) == 1
+    if not (len(shapes) == 1):
+        raise AssertionError()
     iv = bytes(st.img.blob[st.img.offset(0x457AE0):st.img.offset(0x457AE0) + 32])
-    assert iv == struct.pack("<8I", *R.BASE.IV)
+    if not (iv == struct.pack("<8I", *R.BASE.IV)):
+        raise AssertionError()
     return {"functions": functions, "descriptors": descriptors,
             "leaf_constructors": {"addresses": ["%#x" % a for a in LEAF_CREATES],
                                   "normalized_instructions": len(next(iter(shapes)))},
@@ -263,9 +270,11 @@ def traversal_layouts(st):
     out = {}
     for visitor, iterator in ((0x4DA1BA0, V.RECORDS_ITER), (0x4DA3220, V.SET32_ITER), (0x4DA1F60, V.SET20_ITER)):
         row = rows["%#x" % visitor]
-        assert int(row["tree_iterator"], 16) == iterator
+        if not (int(row["tree_iterator"], 16) == iterator):
+            raise AssertionError()
         layout = {k: int(v, 16) if isinstance(v, str) else v for k, v in row["layout"].items()}
-        assert E.iterator_layout(st.img, iterator) == layout, hex(iterator)
+        if not (E.iterator_layout(st.img, iterator) == layout):
+            raise AssertionError(hex(iterator))
         out[visitor] = (layout, {k: int(v, 16) for k, v in row["slots"].items()})
     return out
 
@@ -282,20 +291,24 @@ INNERS = (V.EMPTY_RING, V.EMPTY_TREE)
 
 
 def expect_ok(col, result, kept, label):
-    assert result == V.OK, (label, result)
-    assert not col.leaks(kept), (label, col.leaks(kept))
+    if not (result == V.OK):
+        raise AssertionError((label, result))
+    if not (not col.leaks(kept)):
+        raise AssertionError((label, col.leaks(kept)))
 
 
 def handover_and_replay(col, layouts):
     layout, fit = layouts[0x4DA1BA0]
-    assert (fit["value_offset"], fit["value_size"], fit["key_size"]) == (0, V.RECORD_SIZE, 0)
+    if not ((fit["value_offset"], fit["value_size"], fit["key_size"]) == (0, V.RECORD_SIZE, 0)):
+        raise AssertionError()
     runs = 0
     for count in R.COUNTS:
         variants = []
         for head in sorted({0, count // 2, count}):
             words, fill = V.ring_records(count, head, INNERS)
             slots = T.native_indices(count + 1, head, count)
-            assert slots == T.visit_indices(count + 1, head, count)
+            if not (slots == T.visit_indices(count + 1, head, count)):
+                raise AssertionError()
             variants.append((words, fill, [V.RING + V.RECORD_SIZE * s for s in slots], None))
         if count:
             words, fill, tree = V.tree_records(SHAPES[count], layout, INNERS)
@@ -305,13 +318,18 @@ def handover_and_replay(col, layouts):
             variants.append((V.EMPTY_TREE, [], [], None))
         for words, fill, values, keys in variants:
             got = col.handover(words, fill)
-            assert [p for p, _ in got["values"]] == values
-            assert [p for p, _ in got["keys"]] == (values if keys is None else keys)
-            assert {d for _, d in got["keys"]} <= {0x649CAB0} and {d for _, d in got["values"]} <= {0x649CAD8}
-            assert [(d, n) for _, d, n in got["extra"]] == [(0x649A6F0, count)]
+            if not ([p for p, _ in got["values"]] == values):
+                raise AssertionError()
+            if not ([p for p, _ in got["keys"]] == (values if keys is None else keys)):
+                raise AssertionError()
+            if not ({d for _, d in got["keys"]} <= {0x649CAB0} and {d for _, d in got["values"]} <= {0x649CAD8}):
+                raise AssertionError()
+            if not ([(d, n) for _, d, n in got["extra"]] == [(0x649A6F0, count)]):
+                raise AssertionError()
             result, tree, kept = col.replay(got)
             expect_ok(col, result, kept, ("replay", count))
-            assert tree == R.records_tree(count), count
+            if not (tree == R.records_tree(count)):
+                raise AssertionError(count)
             runs += 1
     return runs
 
@@ -331,7 +349,8 @@ def full_slot(col, layouts):
             for words, fill in arms:
                 result, tree, kept = col.slot32(name, words, fill)
                 expect_ok(col, result, kept, ("slot32", name, count))
-                assert tree == R.slot32_tree(name, count), (name, count)
+                if not (tree == R.slot32_tree(name, count)):
+                    raise AssertionError((name, count))
                 runs += 1
     return runs
 
@@ -363,7 +382,8 @@ def value_runs(col, layouts):
             w20, f20 = set_image(keys20, 1, arms[1], layouts)
             result, tree, kept = col.value(w32, w20, f32 + f20)
             expect_ok(col, result, kept, ("value", n32, n20, arms))
-            assert tree == R.value_tree(keys32, keys20), (n32, n20, arms)
+            if not (tree == R.value_tree(keys32, keys20)):
+                raise AssertionError((n32, n20, arms))
             runs += 1
     return runs
 
@@ -372,7 +392,8 @@ def expect_stop(fn, why):
     try:
         fn()
     except E.Stop as stop:
-        assert str(stop) == why, (str(stop), why)
+        if not (str(stop) == why):
+            raise AssertionError((str(stop), why))
         return True
     raise AssertionError("expected stop: " + why)
 
@@ -410,7 +431,8 @@ def controls(col):
         "u64 visit on leaf, 0 children": [4, 0],
         "map value on leaf, 3 children": [1, 3],
     }
-    assert codes == expected, codes
+    if not (codes == expected):
+        raise AssertionError(codes)
     out["result_codes"] = codes
     return out
 
@@ -420,13 +442,16 @@ def mutation_controls(st):
     for label, (patch, kind) in MUTATIONS.items():
         for va, value in patch.items():
             original = st.img.blob[st.img.offset(va)]
-            assert original == {0x532E652: 1, 0x532E647: 0x86}[va], hex(va)
+            if not (original == {0x532E652: 1, 0x532E647: 0x86}[va]):
+                raise AssertionError(hex(va))
         col = V.Collector(st.img, patch)
         words, fill = V.ring_records(2, 1, INNERS)
         if kind == "tree":
             result, tree, _ = col.replay(col.handover(words, fill))
-            assert result == V.OK and tree != R.records_tree(2)
-            assert tree[1][0][1] == R.q(2) * 2
+            if not (result == V.OK and tree != R.records_tree(2)):
+                raise AssertionError()
+            if not (tree[1][0][1] == R.q(2) * 2):
+                raise AssertionError()
             out[label] = "option leaf LE64(2) x2; subtree differs from the oracle"
         else:
             expect_stop(lambda: col.replay(col.handover(words, fill)), "P create (0x47194f0)")
@@ -436,9 +461,11 @@ def mutation_controls(st):
 
 def build():
     for path, pin in PINS.items():
-        assert sha((ROOT / path).read_bytes()) == pin, path
+        if not (sha((ROOT / path).read_bytes()) == pin):
+            raise AssertionError(path)
     st = Static()
-    assert sha(st.img.blob) == SHA256
+    if not (sha(st.img.blob) == SHA256):
+        raise AssertionError()
     records = {"target": {"path": "artifacts/node/115/hl-node", "sha256": SHA256}, "pins": PINS}
     records.update(static_records(st))
     layouts = traversal_layouts(st)
@@ -451,7 +478,8 @@ def build():
         "mutations": mutation_controls(st),
         "interpreted_steps": col.m.steps,
     }
-    assert R.BASE.self_test() == 6
+    if not (R.BASE.self_test() == 6):
+        raise AssertionError()
     return records, R.oracle_lines()
 
 
@@ -462,8 +490,10 @@ def main():
     if "--write" in sys.argv:
         (HERE / "records.json").write_text(rec_text)
         (HERE / "oracle.tsv").write_text(oracle_text)
-    assert (HERE / "records.json").read_text() == rec_text, "records.json differs"
-    assert (HERE / "oracle.tsv").read_text() == oracle_text, "oracle.tsv differs"
+    if not ((HERE / "records.json").read_text() == rec_text):
+        raise AssertionError("records.json differs")
+    if not ((HERE / "oracle.tsv").read_text() == oracle_text):
+        raise AssertionError("oracle.tsv differs")
     emu = records["emulation"]
     print("PASS: node #115 SHA-256", SHA256)
     print("PASS: %d functions, %d descriptors, %d slots, %d instructions" % (
