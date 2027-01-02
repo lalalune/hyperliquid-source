@@ -343,13 +343,13 @@ class ExtractionTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             other=Path(d)/'again'
             re21.extract(self.data,other)
-            first={p.name:p.read_bytes() for p in self.out.iterdir()}
-            second={p.name:p.read_bytes() for p in other.iterdir()}
+            first={p.name:p.read_bytes() for p in sorted(self.out.iterdir())}
+            second={p.name:p.read_bytes() for p in sorted(other.iterdir())}
             self.assertEqual(first,second)
 
     def test_no_internal_build_paths_in_generated_files(self):
         forbidden=tuple(b'/' + part + b'/' for part in (b'home',b'mnt',b'srv',b'tmp',b'root',b'opt'))
-        for p in self.out.iterdir():
+        for p in sorted(self.out.iterdir()):
             data=p.read_bytes()
             for prefix in forbidden:
                 with self.subTest(file=p.name,prefix=prefix):
