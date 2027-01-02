@@ -77,7 +77,8 @@ def rebuilt():
     V.SYMBOL_PART = SYMBOL_PART
     V.EXPECTED = {SIZE: [START]}
     found = V.rebuild()
-    assert len(found) == 1, [(s, len(b)) for s, b, r in found]
+    if not (len(found) == 1):
+        raise AssertionError([(s, len(b)) for s, b, r in found])
     return found[0]
 
 
@@ -93,7 +94,8 @@ def main():
     if args.write:
         sym, body, relocs = built
         hits = V.masked_hits(data, body, relocs)
-        assert hits == [START], [hex(h) for h in hits]
+        if not (hits == [START]):
+            raise AssertionError([hex(h) for h in hits])
         res, dests, rod, neg = V.check(data, START, body, relocs)
         rec = {"id": "node115-abi-encode-b32-string-u64-%x" % START, "start": START, "end": START + SIZE,
                "start_va": hex(START), "size": SIZE, "symbol": sym, "body_offset": 0,
@@ -110,15 +112,20 @@ def main():
     blob = (HERE / "bodies.bin").read_bytes()
     for rec in doc["records"]:
         body = blob[rec["body_offset"]:rec["body_offset"] + rec["size"]]
-        assert V.sha(body) == rec["body_sha256"] == rec["source_body_sha256"]
+        if not (V.sha(body) == rec["body_sha256"] == rec["source_body_sha256"]):
+            raise AssertionError()
         if built:
-            assert body == built[1] and rec["relocations"] == built[2], "rebuild differs from committed body"
+            if not (body == built[1] and rec["relocations"] == built[2]):
+                raise AssertionError("rebuild differs from committed body")
         res, dests, rod, neg = V.check(data, rec["start"], body, rec["relocations"])
-        assert [hex(d) for d in dests] == rec["target_relocation_destinations"]
+        if not ([hex(d) for d in dests] == rec["target_relocation_destinations"]):
+            raise AssertionError()
         table = destination_table(data, rec["relocations"], dests)
-        assert table == rec["destination_table"] and neg == rec["negative_controls"]
+        if not (table == rec["destination_table"] and neg == rec["negative_controls"]):
+            raise AssertionError()
         hits = [hex(h) for h in V.masked_hits(data, body, rec["relocations"])]
-        assert hits == rec["masked_occurrences_in_text"] == [hex(START)]
+        if not (hits == rec["masked_occurrences_in_text"] == [hex(START)]):
+            raise AssertionError()
         print(rec["start_va"], rec["size"], "B", {k: res[k] for k in ("raw_equal_bytes", "relocation_bytes",
               "raw_equal", "relocation_qualified")}, "relocs", len(rec["relocations"]))
         print("   negative controls", neg)
