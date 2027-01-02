@@ -44,10 +44,10 @@ def build(out):
                         "--manifest-path", manifest, "--target-dir", target, "-j4", "-p", dep], check=True)
         deps = target / "release/deps"
         crate = dep.replace("-", "_")
-        lib, = deps.glob(f"lib{crate}-*.rlib")
+        lib, = sorted(deps.glob(f"lib{crate}-*.rlib"))
         cmd += ["-L", f"dependency={deps}", "--extern", f"{crate}={lib}"]
     subprocess.run(cmd + [HERE / "render.rs"], check=True)
-    path, = out.glob("render.render.*.rcgu.o")
+    path, = sorted(out.glob("render.render.*.rcgu.o"))
     return ELFFile(io.BytesIO(path.read_bytes()))
 
 
@@ -114,7 +114,7 @@ def run(out):
                 if t["st_shndx"] == "SHN_UNDEF":
                     assert d == 0x45ac3c
                     others = [ELFFile(io.BytesIO(p.read_bytes()))
-                              for p in out.glob("render.alloy_sol_types-*.rcgu.o")]
+                              for p in sorted(out.glob("render.alloy_sol_types-*.rcgu.o"))]
                     (source, t), = [(other, sym) for other in others
                                     for sym in other.get_section_by_name(".symtab").iter_symbols()
                                     if sym.name == name and sym["st_shndx"] != "SHN_UNDEF"]
