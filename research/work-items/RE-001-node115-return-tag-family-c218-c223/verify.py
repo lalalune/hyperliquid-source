@@ -10,6 +10,7 @@ def rows():
  for line in (P/'excerpts.objdump.txt').read_text().splitlines():
   m=p.match(line)
   if m:out[int(m.group(1),16)]=bytes.fromhex(m.group(2))
+ assert out, 'empty excerpt'
  return out
 def main():
  d=(ROOT/'artifacts/node/115/hl-node').read_bytes();assert hashlib.sha256(d).hexdigest()==TARGET
