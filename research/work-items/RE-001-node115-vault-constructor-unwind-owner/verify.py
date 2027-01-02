@@ -60,6 +60,7 @@ def check_facts(image, relocations, packet, decoder):
             require(image.get(sections[".dynstr"]["address"] + name_offset, len(expected)) == expected, fact["label"])
             continue
         if kind == "literal":
+            require(fact["ascii"], fact["label"])
             require(image.get(address, len(fact["ascii"])) == fact["ascii"].encode("ascii"), fact["label"])
             continue
         if kind == "relocation":
