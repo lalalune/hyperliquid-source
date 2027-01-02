@@ -15,7 +15,8 @@ MAP, NEXT, GUARD = 0x247cc70, 0x2441cc0, 0x2433140
 DROP, FREE, RESUME = 0x24389b0, 0x635de30, 0x63f0a50
 BASE, STACK = 0x20000000, 0x70000008
 MASK = 2**64-1
-assert slots[0x64df4a0] == FREE
+if not (slots[0x64df4a0] == FREE):
+    raise AssertionError()
 
 
 def operand(i, op):
@@ -26,7 +27,8 @@ def operand(i, op):
         if r.startswith('e'):
             r = 'r'+r[1:]
         return r.rstrip('dw')
-    assert op.type == CS_OP_MEM
+    if not (op.type == CS_OP_MEM):
+        raise AssertionError()
     m = op.mem
     return i.reg_name(m.base), i.reg_name(m.index), m.scale, m.disp
 
@@ -64,7 +66,8 @@ def walk(memory, failure, program):
         if isinstance(o, str):
             return reg[o]
         ptr = address(o)
-        assert ptr in mem, hex(ptr)
+        if not (ptr in mem):
+            raise AssertionError(hex(ptr))
         return mem[ptr]
 
     def write(o, val):
@@ -82,7 +85,8 @@ def walk(memory, failure, program):
             continue
         if op == 'ret':
             if not calls:
-                assert reg['rsp'] == STACK and failure is None
+                if not (reg['rsp'] == STACK and failure is None):
+                    raise AssertionError()
                 return events
             pc = calls.pop()
             reg['rsp'] += 8
@@ -96,19 +100,23 @@ def walk(memory, failure, program):
                 pc = callee
                 continue
             if callee == RESUME:
-                assert reg['rdi'] == 0xdead and ordinal > failure and not calls
+                if not (reg['rdi'] == 0xdead and ordinal > failure and not calls):
+                    raise AssertionError()
                 return events
-            assert callee != 0x1680c10, 'unexpected panic call at '+hex(at)
+            if not (callee != 0x1680c10):
+                raise AssertionError('unexpected panic call at '+hex(at))
             if callee == FREE:
                 events.append(('release', reg['rdi'], reg['rsi'], reg['rdx']))
                 node = reg['rdi']
                 for offset in (0, 844, 846, *range(848,944,8)):
                     mem.pop(node+offset, None)
             else:
-                assert callee == DROP
+                if not (callee == DROP):
+                    raise AssertionError()
                 events.append(('guard' if calls else 'normal', reg['rdi']))
                 if ordinal == failure:
-                    assert at == 0x247ccfe
+                    if not (at == 0x247ccfe):
+                        raise AssertionError()
                     pc = 0x247cd20  # LSDA route checked by unwind-ownership
                 ordinal += 1
             for volatile in ('rax','rcx','rdx','rdi','rsi','r8'):
@@ -124,12 +132,14 @@ def walk(memory, failure, program):
         elif op in ('mov','movzx'):
             write(a, read(args[1]))
         elif op == 'movups':
-            assert read(args[1]) == 0
+            if not (read(args[1]) == 0):
+                raise AssertionError()
             mem[address(a)] = mem[address(a)+8] = 0
         elif op == 'lea':
             write(a, address(args[1]))
         elif op in ('xor','xorps'):
-            assert a == args[1]
+            if not (a == args[1]):
+                raise AssertionError()
             write(a, 0)
             equal = True
             below = False
@@ -197,7 +207,8 @@ def verify(levels, failure=None, program=code):
                 expected[j] = ('guard', event[1])
             rows += 1
     actual = walk(mem, failure, program)
-    assert actual == expected
+    if not (actual == expected):
+        raise AssertionError()
     return actual
 
 
@@ -224,7 +235,8 @@ for va, j, replacement in [(0x2441d23,3,0x50),(0x2441ed0,4,0x4e),(0x2441dba,1,0x
     data = bytearray(old.bytes)
     data[j] = replacement
     modified, = lib['md'].disasm(bytes(data), va)
-    assert data != old.bytes and modified.size == old.size
+    if not (data != old.bytes and modified.size == old.size):
+        raise AssertionError()
     try:
         verify((1,5,5), 4, {**code, va:decode(modified)})
     except AssertionError as error:
