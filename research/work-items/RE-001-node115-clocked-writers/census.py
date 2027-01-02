@@ -169,10 +169,10 @@ def run(root):
     edges,inc,loc,paths,_,slots,_,_,indirect,shape,strict=inv.graph(img,ends,{})
     assert {a for a in ends if shape[a]==shape[0x4e3dda0]}==set(KEYS)
     assert len({strict[a] for a in KEYS})==7
-    objs=objects((root/'body').glob('*.o'))
-    ctrl=objects((root/'target/release/deps').glob('hl-*.node-*.o'))
+    objs=objects(sorted((root/'body').glob('*.o')))
+    ctrl=objects(sorted((root/'target/release/deps').glob('hl-*.node-*.o')))
     children={}
-    for p in (root/'body').glob('*.o'):
+    for p in sorted((root/'body').glob('*.o')):
         elf=ELFFile(io.BytesIO(p.read_bytes()))
         for sym in elf.get_section_by_name('.symtab').iter_symbols():
             if sym['st_size'] and '7records3put17h' in sym.name and sym['st_info']['type']=='STT_FUNC':
