@@ -51,7 +51,7 @@ def objects(p,args):
     for folder,prefix in ((args.enc,"hl_w20_rsa_"),(args.sv,"thinlto_sv1-")):
         units = ("hl_w20_rsa_bin","hl_w20_rsa_psbin","hl_w20_rsa_vecbin","hl_w20_rsa_ps2bin",
                  "hl_w20_rsa_lib","rmp","rmp_serde","alloc","thinlto_sv1","core")
-        paths = [f for f in folder.glob(prefix+"*.rcgu.o") if f.name.split(".")[1].split("-")[0] in units
+        paths = [f for f in sorted(folder.glob(prefix+"*.rcgu.o")) if f.name.split(".")[1].split("-")[0] in units
                  and f.read_bytes()[:4]==b"\x7fELF"]
         require(paths,"compiled units "+prefix)
         syms,_ = T["objects"](paths)
