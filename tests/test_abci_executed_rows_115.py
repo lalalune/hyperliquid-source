@@ -23,7 +23,7 @@ class AbciExecutedRows115(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.node = (REPO / "artifacts/node/115/hl-node").read_bytes()
-        cls.data = json.loads((PACKET / "compiled.json").read_text())
+        cls.data = json.loads((PACKET / "compiled.json").read_text(encoding='utf-8'))
         cls.blob = (PACKET / "bodies.bin").read_bytes()
         cls.text, = [s for s in elf_index.sections(cls.node) if s["name"] == ".text"]
         cls.windows = byte_progress.load_registry(REPO)["windows"]
