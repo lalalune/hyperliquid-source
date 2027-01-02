@@ -94,7 +94,7 @@ def collect(args):
 
     release = root/"target/release"
     exe = vt.Image(release/"hl_h2_queue_probe")
-    rows = vt.objects((release/"deps").glob("hl_h2_queue_probe-*.rcgu.o"), classify)
+    rows = vt.objects(sorted((release/"deps").glob("hl_h2_queue_probe-*.rcgu.o")), classify)
     (obj, code), = [(o, c) for o, c in rows if o["family"] == "pop" and len(c) == 314]
     v, = [v for v, names in exe.names.items() if obj["symbol"] in names]
     linked = exe.body(v)
