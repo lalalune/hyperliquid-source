@@ -14,7 +14,7 @@ def sections(data):
  need(size==64 and off+n*size<=len(data) and strings<n,'section-table bounds')
  rows=[struct.unpack_from('<IIQQQQIIQQ',data,off+i*size) for i in range(n)];names=rows[strings];text=data[names[4]:names[4]+names[5]];result={}
  for r in rows:
-  end=text.index(0,r[0]);name=text[r[0]:end].decode();result[name]={'type':r[1],'flags':r[2],'va':r[3],'offset':r[4],'size':r[5]}
+  end=text.index(0,r[0]);name=text[r[0]:end].decode();need(name not in result,'duplicate section name');result[name]={'type':r[1],'flags':r[2],'va':r[3],'offset':r[4],'size':r[5]}
  return result
 
 def compare(source,target,relocations):
