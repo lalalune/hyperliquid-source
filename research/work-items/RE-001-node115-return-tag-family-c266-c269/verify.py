@@ -18,6 +18,8 @@ def main():
     if hashlib.sha256(TARGET.read_bytes()).hexdigest() != SHA: die("target digest mismatch")
     rec = json.loads((PACKET/"records.json").read_text())
     if rec["sha256"] != SHA or len(rec["families"]) != 4: die("record mismatch")
+    rng = sorted((int(f["start"],16), int(f["end"],16)) for f in rec["families"])
+    if any(rng[i][1] > rng[i+1][0] for i in range(len(rng)-1)): die("overlapping families")
     for f in rec["families"]:
         start, end = int(f["start"],16), int(f["end"],16)
         call, ret = int(f["call"],16), int(f["ret"],16)
