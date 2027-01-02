@@ -7,7 +7,7 @@ from pathlib import Path
 import subprocess
 from types import SimpleNamespace
 
-ap=argparse.ArgumentParser(description=__doc__)
+ap=argparse.ArgumentParser(allow_abbrev=False, description=__doc__)
 ap.add_argument('out', type=Path)
 ap.add_argument('--control', choices=['neg_cold_message','neg_return','neg_split','neg_inline_new'])
 args=ap.parse_args()
