@@ -12,6 +12,15 @@ from Crypto.Hash import keccak
 
 from first_conversion import require, run
 
+def _strict_object_pairs_270_0238(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
 PREFILTER = "1db811d9c1eb259eb0e1b910c7ab73657ccc1c2c"
 LOOKUP = "3fd7579c86b20d2673078b9536c57b28c31f375c"
 
@@ -51,7 +60,7 @@ def fixtures(scratch, inputs, fixture):
     fingerprints = [keccak.new(digest_bits=256, data=raw).digest() for _, raw in objects]
     keys = ["0x" + value.hex() for value in fingerprints]
     wire = save("wire-omitted.bin", original[:30] + bytes([2]) + b"".join(fingerprints) + original[31:])
-    archive = json.loads((scratch / template["archive"]["path"]).read_bytes())
+    archive = json.loads((scratch / template["archive"]["path"]).read_bytes(), object_pairs_hook=_strict_object_pairs_270_0238)
     archive["abci_block"]["signed_action_bundles"] = [[keys[1], {"signed_actions": []}]]
     base = {key: template[key] for key in (
         "height", "ordered_pair", "checkpoint_rmp", "reference_h", "reference_h_plus_one",
@@ -79,7 +88,7 @@ def fixtures(scratch, inputs, fixture):
             and report["selected_wire_header"]["height"] == 43
             and report["selected_root_comparison"]["selected_checks_pass"], "wrong conversion outcome")
 
-    different_archive = json.loads(json.dumps(archive))
+    different_archive = json.loads(json.dumps(archive), object_pairs_hook=_strict_object_pairs_270_0238)
     different_archive["abci_block"]["signed_action_bundles"][0][0] = keys[0]
     mismatched = measure("other-archive-keys", store, archive=save_json("other-archive.jsonl", different_archive))
     require(not mismatched["archive_matches"] and mismatched["selected_root_comparison"]["selected_checks_pass"],
