@@ -247,7 +247,7 @@ def propose(path, prev, exported, omit):
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__)
+    ap = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     ap.add_argument("--export", type=Path)
     ap.add_argument("--propose", type=Path)
     ap.add_argument("--pilot-only", type=Path)
