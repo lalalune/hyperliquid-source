@@ -96,7 +96,7 @@ def demangle(names):
 
 
 def build(target):
-    require(not target.exists() or not any(target.iterdir()), 'target must be a new or empty directory')
+    require(not target.exists() or not any(sorted(target.iterdir())), 'target must be a new or empty directory')
     target.mkdir(parents=True, exist_ok=True)
     for name in ('probe.rs', 'l1_map.rs'):
         (target / name).write_bytes((HERE / name).read_bytes())
