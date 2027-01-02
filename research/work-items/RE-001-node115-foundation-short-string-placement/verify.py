@@ -88,6 +88,8 @@ def place(obj, meta, target, links):
 
 def place_frame(frame, frame_va, cie_va):
     # DWARF32 backward CIE distance and signed PC-relative initial location.
+    if len(frame) < 12:
+        raise ValueError('truncated FDE frame')
     result = bytearray(frame)
     struct.pack_into("<Ii", result, 4, frame_va + 4 - cie_va, PC - (frame_va + 8))
     return bytes(result)
