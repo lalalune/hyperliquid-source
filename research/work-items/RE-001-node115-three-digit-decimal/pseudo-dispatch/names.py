@@ -25,23 +25,29 @@ def walk(pc, prefix, length, loaded=None):
     if pc == 0x1798a16:
         return
     if pc in terminals:
-        assert len(prefix) == length
+        if not (len(prefix) == length):
+            raise AssertionError()
         print(hex(pc), prefix, terminals[pc])
         output.write(bytes([length, terminals[pc]]) + prefix)
         return
     i = ins[pc]
     if i.mnemonic == 'movzx':
-        assert i.op_str.startswith('eax, byte ptr [rsi + ')
+        if not (i.op_str.startswith('eax, byte ptr [rsi + ')):
+            raise AssertionError()
         loaded = i.operands[1].mem.disp
         i = ins[pc + i.size]
-    assert i.mnemonic == 'cmp'
+    if not (i.mnemonic == 'cmp'):
+        raise AssertionError()
     if i.op_str.startswith('byte ptr [rsi + '):
         loaded = i.operands[0].mem.disp
     else:
-        assert i.op_str.startswith('eax, ')
-    assert loaded == len(prefix)
+        if not (i.op_str.startswith('eax, ')):
+            raise AssertionError()
+    if not (loaded == len(prefix)):
+        raise AssertionError()
     j = ins[i.address + i.size]
-    assert j.mnemonic in ('je', 'jne')
+    if not (j.mnemonic in ('je', 'jne')):
+        raise AssertionError()
     yes, no = j.operands[0].imm, j.address + j.size
     if j.mnemonic == 'jne':
         yes, no = no, yes
