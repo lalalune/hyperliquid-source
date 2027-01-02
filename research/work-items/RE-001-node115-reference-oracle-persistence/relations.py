@@ -62,7 +62,8 @@ def max_with_positive_zero(value):
 
 def ratio_retains_state(first, second, tolerance, p):
     """Admitted u64 values, second != 0, provider tag 0x1a2, valid lookup."""
-    assert 0 <= first < 2**64 and 0 < second < 2**64
+    if not (0 <= first < 2**64 and 0 < second < 2**64):
+        raise AssertionError()
     low, high = min(first, second), max(first, second)
     ratio = float(high) / float(low) if low else math.inf
     distance = ratio - 1.0
@@ -71,7 +72,8 @@ def ratio_retains_state(first, second, tolerance, p):
 
 def project_pair(seconds, nanos):
     """Declared raw i64/i32 inputs; no timebase or provider semantics inferred."""
-    assert -(2**63) <= seconds < 2**63 and -(2**31) <= nanos < 2**31
+    if not (-(2**63) <= seconds < 2**63 and -(2**31) <= nanos < 2**31):
+        raise AssertionError()
     adjust = seconds < 0 and nanos > 0
     s = seconds + int(adjust)
     n = nanos - (1_000_000_000 if adjust else 0)
