@@ -47,7 +47,11 @@ def arm_calls(node, sec) -> list[str]:
 def bind(node, sec, rels) -> list[dict]:
     body = B.target_body(node, sec, START, END)
     out = []
+    _seen = set()
     for r in rels:
+        if r["offset"] in _seen:
+            raise ValueError('duplicate relocation offset: %r' % (r["offset"],))
+        _seen.add(r["offset"])
         dest = START + r["offset"] - r["addend"] + struct.unpack_from("<i", body, r["offset"])[0]
         sname, off = B.file_off(sec, dest)
         x = dict(r, target_va=hex(dest), section=sname)
