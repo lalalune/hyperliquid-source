@@ -187,7 +187,7 @@ def pack(folder):
         best[a] = pick
         use |= pick[4]
     (HERE / "objects").mkdir(exist_ok=True)
-    for old in (HERE / "objects").glob("*.xz"):
+    for old in sorted((HERE / "objects").glob("*.xz")):
         old.unlink()
     for name in use:
         (HERE / "objects" / (name + ".o.xz")).write_bytes(lzma.compress(data[name], preset=9 | lzma.PRESET_EXTREME))
