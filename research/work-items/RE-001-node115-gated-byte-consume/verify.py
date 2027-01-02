@@ -21,6 +21,8 @@ def main():
         digest, sep, found = line.partition('  ')
         if not sep or found != name or len(digest) != 64:
             raise ValueError('manifest whitelist')
+        if not name.startswith('../../../') and ('..' in Path(name).parts or Path(name).is_absolute()):
+            raise ValueError('manifest whitelist')
         path = ROOT / name[9:] if name.startswith('../../../') else HERE / name
         if hashlib.sha256(path.read_bytes()).hexdigest() != digest:
             raise ValueError('manifest hash: ' + name)
