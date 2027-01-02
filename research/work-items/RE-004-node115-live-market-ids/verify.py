@@ -103,6 +103,7 @@ def data_check(obj, node, dest, entry, addend, width):
             return 'data operand of another crate, not compared'
     sec = e.get_section(y['st_shndx'])
     at = y['st_value'] + addend + 4
+    need(at >= 0, 'data operand before section start')
     if e.get_section_by_name('.rela' + sec.name):
         return 'record with pointers, not compared'
     ours = sec.data()[at:at + (y['st_size'] or width)]
