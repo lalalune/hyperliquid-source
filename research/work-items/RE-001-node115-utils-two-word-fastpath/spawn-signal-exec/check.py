@@ -28,7 +28,7 @@ def inputs(addresses):
         check(digest(native[a]) == row["target_body_sha256"], "target FDE")
     objects = []
     for d in "ab":
-        obj, = Path("work/audit-exec-"+d).glob("release/deps/audit_cstr-*.std-*.o.rcgu.o")
+        obj, = sorted(Path("work/audit-exec-"+d).glob("release/deps/audit_cstr-*.std-*.o.rcgu.o"))
         objects.append(obj)
     return w, native, objects
 
