@@ -493,7 +493,7 @@ def compare_docs(pinned: dict, rebuilt: dict) -> None:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description=__doc__)
+    ap = argparse.ArgumentParser(allow_abbrev=False, description=__doc__)
     ap.add_argument("--write", action="store_true", help="Build and write records.json + bodies.bin")
     ap.add_argument("--check", action="store_true", help="Rebuild cleanly and verify against pinned records.json + bodies.bin")
     ap.add_argument("--double-build", action="store_true", help="With --check, rebuild in two fresh target dirs and assert identical bodies.bin")
