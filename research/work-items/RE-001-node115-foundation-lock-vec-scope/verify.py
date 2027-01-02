@@ -27,6 +27,8 @@ MD.detail = True
 def uleb(b, p):
     r = s = 0
     while True:
+        if p < 0 or p >= len(b) or s >= 64:
+            raise ValueError("uleb128 overflow")
         c = b[p]
         p += 1
         r |= (c & 0x7f) << s
