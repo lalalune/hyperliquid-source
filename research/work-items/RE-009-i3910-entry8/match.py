@@ -147,7 +147,7 @@ def compare(directory, image, target, fill):
 
 
 def main():
-    cli = argparse.ArgumentParser(description=__doc__)
+    cli = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     cli.add_argument('first', type=Path)
     cli.add_argument('second', type=Path, nargs='?')
     cli.add_argument('--write', action='store_true')
