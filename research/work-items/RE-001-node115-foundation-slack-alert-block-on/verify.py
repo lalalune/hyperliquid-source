@@ -16,7 +16,8 @@ sys.path.insert(0, str(HERE.parent / 'RE-012-node115-state-encoders'))
 import engine  # noqa: E402
 
 data = engine.S.NODE.read_bytes()
-assert hashlib.sha256(data).hexdigest() == 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
+if not (hashlib.sha256(data).hexdigest() == 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'):
+    raise AssertionError()
 image, md, failures = engine.Image(data), Cs(CS_ARCH_X86, CS_MODE_64), []
 starts = sorted(image.ends)
 sec = next(s for s in image.sections if s['name'] == '.text')
