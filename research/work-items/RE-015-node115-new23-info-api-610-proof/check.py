@@ -10,6 +10,16 @@ from capstone import Cs, CS_ARCH_X86, CS_MODE_64, CS_GRP_JUMP
 from capstone.x86 import X86_OP_IMM, X86_REG_RIP
 from elftools.elf.elffile import ELFFile
 
+def _strict_object_pairs_267_0104(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
+
 if not __debug__:
     raise SystemExit("requires assertions")
 target = Path("artifacts/node/115/hl-node")
@@ -124,7 +134,7 @@ got = elf.get_section_by_name(".got")
 anchors = {"_rjem_malloc": 0x6355830, "_rjem_sdallocx": 0x635de30,
            "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed": 0x1680c10,
            "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error": 0x141e264}
-catalogue = json.loads(Path("research/catalogue/byte-coverage.json").read_bytes())
+catalogue = json.loads(Path("research/catalogue/byte-coverage.json").read_bytes(), object_pairs_hook=_strict_object_pairs_267_0104)
 for addr in [*anchors.values(), wrapper, clone]:
     row, = [w for w in catalogue["windows"] if w["start"] == addr and w["target"] == "node115"]
     assert row["raw_equal_bytes"] == len(body(addr))
