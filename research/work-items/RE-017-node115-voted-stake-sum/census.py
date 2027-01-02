@@ -62,6 +62,14 @@ from byte_progress import compare, load_registry  # noqa: E402
 from elf_index import sections  # noqa: E402
 from fde_extents import fde_extents  # noqa: E402
 
+def _strict_object_pairs_268_0134(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
 
 def sha(b):
     return hashlib.sha256(b).hexdigest()
@@ -307,7 +315,7 @@ def generate(deps_dir: Path):
 
 
 def write_delta(delta_path: Path):
-    doc = json.loads((HERE / 'windows.json').read_text(encoding='utf-8'))
+    doc = json.loads((HERE / 'windows.json').read_text(encoding='utf-8'), object_pairs_hook=_strict_object_pairs_268_0134)
     readme_bytes = (HERE / 'README.md').read_bytes()
     bodies_bytes = (HERE / 'bodies.bin').read_bytes()
     win_bytes = (HERE / 'windows.json').read_bytes()
@@ -354,7 +362,7 @@ def rebuild_and_check(doc, bodies):
 
 def verify(doc=None, bodies=None, rebuild=False, quiet=False):
     if doc is None:
-        doc = json.loads((HERE / 'windows.json').read_text(encoding='utf-8'))
+        doc = json.loads((HERE / 'windows.json').read_text(encoding='utf-8'), object_pairs_hook=_strict_object_pairs_268_0134)
     if bodies is None:
         bodies = (HERE / 'bodies.bin').read_bytes()
     if doc['target']['sha256'] != TARGET_SHA256:
