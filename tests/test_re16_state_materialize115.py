@@ -25,8 +25,8 @@ class StateMaterialize115(unittest.TestCase):
             self.assertEqual(summary["cases"], 6000)
             self.assertEqual(summary["body_instructions_executed"], [422, 422])
             self.assertEqual(summary["negative_controls"], {"detected": 20, "total": 20})
-            names = sorted(p.name for p in PACKET.iterdir() if p.suffix in (".tsv", ".json"))
-            self.assertEqual(names, sorted(p.name for p in pathlib.Path(tmp).iterdir()))
+            names = sorted(p.name for p in sorted(PACKET.iterdir()) if p.suffix in (".tsv", ".json"))
+            self.assertEqual(names, sorted(p.name for p in sorted(pathlib.Path(tmp).iterdir())))
             for name in names:
                 self.assertEqual((pathlib.Path(tmp) / name).read_bytes(), (PACKET / name).read_bytes(), name)
 
@@ -36,7 +36,7 @@ class StateMaterialize115(unittest.TestCase):
         for row in rows:
             digest, name = row.split("  ", 1)
             listed[name] = digest
-        self.assertEqual(sorted(listed), sorted(p.name for p in PACKET.iterdir() if p.name != "MANIFEST.sha256"))
+        self.assertEqual(sorted(listed), sorted(p.name for p in sorted(PACKET.iterdir()) if p.name != "MANIFEST.sha256"))
         for name, digest in listed.items():
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
 
