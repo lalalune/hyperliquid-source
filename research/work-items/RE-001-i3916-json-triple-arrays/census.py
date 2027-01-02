@@ -105,7 +105,7 @@ def build(cache):
         check(text.count(anchor) == 1, "pin site")
         pins = (PAIRS_DIR/"pins.rs").read_text() + (HERE/"pins.rs").read_text()
         user.write_text(text.replace(anchor, pins+anchor))
-        for source in crate.rglob("*.rs"):
+        for source in sorted(crate.rglob("*.rs")):
             source.touch()
         result = subprocess.run(CARGO.split()+["--target-dir",cache], cwd=crate, check=True,
                                 env=dict(os.environ, RUSTFLAGS="-Csave-temps"),
@@ -282,7 +282,7 @@ def main():
     data = references(image, frames, rows)
     files = [BASE/"rebuild.py", HERE/"elements.rs", HERE/"pins.rs", PAIRS_DIR/"elements.rs",
              PAIRS_DIR/"pins.rs", HERE.parent/"RE-001-node115-map-choice-drops/census.py"]
-    files += sorted(p for p in HARNESS.rglob("*") if p.is_file() and "target" not in p.parts)
+    files += sorted(p for p in sorted(HARNESS.rglob("*")) if p.is_file() and "target" not in p.parts)
     doc = dict(target_sha256=DIGEST, records=rows, data=data, cargo=CARGO,
                compiler=subprocess.check_output(["rustc","+1.95.0","-Vv"],text=True),
                inputs={str(p.relative_to(ROOT)):sha(p.read_bytes()) for p in files})
