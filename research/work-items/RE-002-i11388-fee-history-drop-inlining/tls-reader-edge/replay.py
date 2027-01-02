@@ -46,7 +46,7 @@ print(subprocess.check_output(["rustc", "-Vv"], text=True).strip())
 root = Path(subprocess.check_output(["rustc", "--print", "target-libdir"], text=True).strip())
 objects = {}
 for lib in ("std", "core"):
-    archive, = root.glob(f"lib{lib}-*.rlib")
+    archive, = sorted(root.glob(f"lib{lib}-*.rlib"))
     member, = [x for x in subprocess.check_output(["ar", "t", archive], text=True).splitlines()
                if x.endswith(".o")]
     raw = subprocess.check_output(["ar", "p", archive, member])
