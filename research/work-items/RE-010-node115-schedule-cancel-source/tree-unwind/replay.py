@@ -16,7 +16,7 @@ print("RE-010 #115", base["digest"], "probe", base["sha"](base["expected"]))
 
 def object_frame(root, name):
     found = []
-    for obj in root.glob("main.main*.o"):
+    for obj in sorted(root.glob("main.main*.o")):
         with obj.open("rb") as f:
             elf = n["ELFFile"](f)
             table = elf.get_section_by_name(".gcc_except_table." + name)
