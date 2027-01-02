@@ -56,7 +56,7 @@ def build(root,negative=False):
     env = dict(os.environ,CARGO_NET_OFFLINE='true',CARGO_BUILD_JOBS='3')
     subprocess.run(['bash',ws/'build.sh',root/'out'],env=env,check=True,stdout=sys.stderr)
     found, writes = [], []
-    for obj in (root/'out/release/deps').glob('db_table_delete-*.db_table_delete*.rcgu.o'):
+    for obj in sorted((root/'out/release/deps').glob('db_table_delete-*.db_table_delete*.rcgu.o')):
         elf = ELFFile(io.BytesIO(obj.read_bytes()))
         for sym in elf.get_section_by_name('.symtab').iter_symbols():
             if sym['st_info']['type']=='STT_FUNC' and 'DBCommon' in sym.name and '5write17h' in sym.name:
