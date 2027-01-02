@@ -50,6 +50,8 @@ def context(im,refs):
                 require(addr==0x64e0ec8,'wait slot')
                 addr = refs[addr]
             require(addr==pcs[pc],'destination')
+            if any(e['pc']==pc for e in evidence):
+                raise ValueError('duplicate call site')
             evidence.append(dict(start=start,pc=pc,target=addr,caller_sha256=digest(data)))
     require(len(evidence)==len(pcs),'missed call')
     for pc,addr,literal in [(0x15a1410,0x468a54,b'downloading new binary'),
