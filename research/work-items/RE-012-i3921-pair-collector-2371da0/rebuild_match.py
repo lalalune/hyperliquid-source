@@ -190,7 +190,7 @@ def merge(table, extra):
 
 
 def compile_functions(spec, target_dir):
-    require(not target_dir.exists() or not any(target_dir.iterdir()), "the build directory must be empty")
+    require(not target_dir.exists() or not any(sorted(target_dir.iterdir())), "the build directory must be empty")
     env = dict(os.environ, CARGO_TARGET_DIR=str(target_dir))
     subprocess.run(spec.build, cwd=spec.packet / "harness", env=env, check=True)
     for path in sorted((target_dir / "release/deps").glob("*.o")):
