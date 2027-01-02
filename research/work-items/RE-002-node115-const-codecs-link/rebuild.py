@@ -58,7 +58,7 @@ def load(args):
     archives(e, args)
     d = args.target_dir/"x86_64-unknown-linux-gnu/release/deps"
     for u in (H, O):
-        path, = d.glob("constmethods-*."+u+"-*.rcgu.o.rcgu.o")
+        path, = sorted(d.glob("constmethods-*."+u+"-*.rcgu.o.rcgu.o"))
         e.objects[u] = db.Object(path.read_bytes())
     cursor = FIRST
     for u, i in JOBS:
