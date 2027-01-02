@@ -12,7 +12,7 @@ if not __debug__:
 
 def replay_object(folder, role, linked, base, target, va, names):
     objects = []
-    for path in folder.glob("tagged_arm_rmp.tagged_arm_rmp.*.rcgu.o"):
+    for path in sorted(folder.glob("tagged_arm_rmp.tagged_arm_rmp.*.rcgu.o")):
         with path.open("rb") as stream:
             obj = ELFFile(stream)
             for sec in obj.iter_sections():
