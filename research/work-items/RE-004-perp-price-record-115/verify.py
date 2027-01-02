@@ -32,7 +32,8 @@ def load(directory):
             elf = ELFFile(stream)
             for section in elf.iter_sections():
                 if section.name.startswith(".text._ZN5price6record17h"):
-                    assert not elf.get_section_by_name(".gcc_except_table." + section.name[6:])
+                    if not (not elf.get_section_by_name(".gcc_except_table." + section.name[6:])):
+                        raise AssertionError()
                     found.append((section.name, *extract(elf, section.name)))
     item, = found
     return item
@@ -40,7 +41,8 @@ def load(directory):
 
 def measure(directory):
     image = (c.ROOT / "artifacts/node/115/hl-node").read_bytes()
-    assert c.sha(image) == c.DIGEST
+    if not (c.sha(image) == c.DIGEST):
+        raise AssertionError()
     print("RE-004 #3908 Linux x86-64 node #115", c.DIGEST)
     sections = {s["name"]: s for s in c.sections(image)}
     fdes = {f["start"]: f for f in c.fde_extents(image)[1] if f["section"] == ".text"}
@@ -55,56 +57,78 @@ def measure(directory):
     ptr = {}
     for pos, kind, dst in struct.iter_unpack("<QQq", read(rela["address"], rela["size"])):
         if pos in SLOTS or pos in LOCATIONS:
-            assert kind == 8 and pos not in ptr
+            if not (kind == 8 and pos not in ptr):
+                raise AssertionError()
             ptr[pos] = dst
     for pos, dst in SLOTS.items():
-        assert ptr[pos] == dst and dst in fdes
+        if not (ptr[pos] == dst and dst in fdes):
+            raise AssertionError()
         print(hex(pos), "->", hex(dst))
-    assert DROP in fdes
+    if not (DROP in fdes):
+        raise AssertionError()
     locations = []
     for pos, coords in LOCATIONS.items():
         raw = read(pos, 24)
         _, length, line, column = struct.unpack("<QQII", raw)
         path = read(ptr[pos], length)
-        assert (line, column) == coords and path == b"l1/src/perp_meta.rs"
+        if not ((line, column) == coords and path == b"l1/src/perp_meta.rs"):
+            raise AssertionError()
         print(hex(pos), path.decode(), line, column)
         locations.append(dict(start=pos, raw=raw.hex(), path_va=ptr[pos], path=path.decode()))
 
     start, begin, stop = 0x3c42130, 0x3c42371, 0x3c423b1
-    assert start < begin < stop <= fdes[start]["end"]
+    if not (start < begin < stop <= fdes[start]["end"]):
+        raise AssertionError()
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
     code = {a: (m, op) for a, _, m, op in md.disasm_lite(read(start, stop-start), start)}
-    assert code[begin] == ("lea", "rdi, [rsp + 0xb0]")
-    assert code[0x3c42379] == ("lea", "rsi, [rsp + 0x130]")
-    assert code[0x3c42381] == ("mov", "rdx, rcx")
-    assert code[0x3c42384] == ("call", hex(VA))
-    assert code[0x3c42389] == ("cmp", "word ptr [rsp + 0xb0], 0x1a2")
-    assert code[0x3c42393] == ("jne", "0x3c42526")
-    assert code[0x3c42399] == ("movups", "xmm0, xmmword ptr [rsp + 0xb8]")
-    assert code[0x3c423a1] == ("movups", "xmmword ptr [r14 + 8], xmm0")
+    if not (code[begin] == ("lea", "rdi, [rsp + 0xb0]")):
+        raise AssertionError()
+    if not (code[0x3c42379] == ("lea", "rsi, [rsp + 0x130]")):
+        raise AssertionError()
+    if not (code[0x3c42381] == ("mov", "rdx, rcx")):
+        raise AssertionError()
+    if not (code[0x3c42384] == ("call", hex(VA))):
+        raise AssertionError()
+    if not (code[0x3c42389] == ("cmp", "word ptr [rsp + 0xb0], 0x1a2")):
+        raise AssertionError()
+    if not (code[0x3c42393] == ("jne", "0x3c42526")):
+        raise AssertionError()
+    if not (code[0x3c42399] == ("movups", "xmm0, xmmword ptr [rsp + 0xb8]")):
+        raise AssertionError()
+    if not (code[0x3c423a1] == ("movups", "xmmword ptr [r14 + 8], xmm0")):
+        raise AssertionError()
     caller = dict(fde=fdes[start], start=begin, raw=read(begin, stop-begin).hex())
     print("0x3c42384 result consumption", caller["raw"])
 
     main, alt = [load(directory / "first" / t) for t in ("0", "6")]
-    assert [main, alt] == [load(directory / "second" / t) for t in ("0", "6")]
-    assert len(alt[1]) == 545
+    if not ([main, alt] == [load(directory / "second" / t) for t in ("0", "6")]):
+        raise AssertionError()
+    if not (len(alt[1]) == 545):
+        raise AssertionError()
     print("Rejected threshold 6:", len(alt[1]), "vs", SIZE)
     section, body, rel, frame, cie = main
     f = fdes[VA]
-    assert len(body) == f["end"] - VA == SIZE
+    if not (len(body) == f["end"] - VA == SIZE):
+        raise AssertionError()
     target = read(VA, SIZE)
-    assert rel[1]["symbol"] == rel[2]["symbol"] and "L1Err" in rel[1]["symbol"]
+    if not (rel[1]["symbol"] == rel[2]["symbol"] and "L1Err" in rel[1]["symbol"]):
+        raise AssertionError()
     placed = c.place(VA, body, rel, FIELDS, target)
     operands(VA, target, FIELDS)
     stats = c.compare(body, target, rel)
-    assert stats["relocation_qualified"] and stats["raw_equal_bytes"] == 516
+    if not (stats["relocation_qualified"] and stats["raw_equal_bytes"] == 516):
+        raise AssertionError()
     linked, common = (c.frame(image, f[k]) for k in ("fde", "cie"))
-    assert f["fde"] + 8 + c.word(linked, 8) == VA and f["fde"] + 4 - c.word(linked, 4) == f["cie"]
-    assert f["lsda"] is None and cie == common and frame[12:] == linked[12:]
-    assert c.word(frame, 12) == SIZE
+    if not (f["fde"] + 8 + c.word(linked, 8) == VA and f["fde"] + 4 - c.word(linked, 4) == f["cie"]):
+        raise AssertionError()
+    if not (f["lsda"] is None and cie == common and frame[12:] == linked[12:]):
+        raise AssertionError()
+    if not (c.word(frame, 12) == SIZE):
+        raise AssertionError()
     peers = [a for a, r in fdes.items() if r["end"] - a == SIZE]
     twins = [a for a in peers if c.compare(body, read(a, SIZE), rel)["relocation_qualified"]]
-    assert twins == [VA]
+    if not (twins == [VA]):
+        raise AssertionError()
     for i in range(SIZE + len(FIELDS)):
         damaged = bytearray(target)
         fields = FIELDS.copy()
@@ -136,5 +160,6 @@ if __name__ == "__main__":
     for filename, data in [("bodies.bin", blob), ("census.json", (json.dumps(doc, indent=2)+"\n").encode())]:
         if sys.argv[2:] == ["--generate"]:
             (HERE / filename).write_bytes(data)
-        assert (HERE / filename).read_bytes() == data
+        if not ((HERE / filename).read_bytes() == data):
+            raise AssertionError()
         print(filename, c.sha(data))
