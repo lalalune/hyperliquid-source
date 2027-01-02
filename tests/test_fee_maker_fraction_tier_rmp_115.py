@@ -11,7 +11,7 @@ PACKET = ROOT / 'research/work-items/RE-004-node115-maker-fraction-tier-rmp'
 
 class FeeMakerFractionTierRmpTests(unittest.TestCase):
     def test_manifest(self):
-        rows = [line.split() for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines() if line.strip()]
+        rows = [line.split() for line in (PACKET / 'MANIFEST.sha256').read_text(encoding='utf-8').splitlines() if line.strip()]
         self.assertGreaterEqual(len(rows), 8)
         for digest, name in rows:
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
