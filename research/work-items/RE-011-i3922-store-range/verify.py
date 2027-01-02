@@ -63,7 +63,7 @@ def build(harness, target, options=OPTIONS):
 def extract(target):
     from elftools.elf.elffile import ELFFile
     polls = []
-    for path in (target / 'release/deps').glob('mybin-*.mybin*.rcgu.o'):
+    for path in sorted((target / 'release/deps').glob('mybin-*.mybin*.rcgu.o')):
         with path.open('rb') as f:
             elf = ELFFile(f)
             for section in elf.iter_sections():
