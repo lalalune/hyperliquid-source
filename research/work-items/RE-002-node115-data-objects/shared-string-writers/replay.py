@@ -85,7 +85,7 @@ def pair(obj, peer, t, groups):
 
 def build(tmp):
     obj, info = prior["compile_object"](tmp, Path(sys.argv[1]))
-    [peer] = [f for f in tmp.glob("glue.glue*.rcgu.o")
+    [peer] = [f for f in sorted(tmp.glob("glue.glue*.rcgu.o"))
               if " U core::fmt::Write::write_fmt" in run("nm", "-C", f)
               and "String as core::fmt::Write>::write_char" in run("nm", "-C", f)]
     info.update(peer=shared["sha"](peer.read_bytes()), peer_relocations=run("readelf", "-Wr", peer))
