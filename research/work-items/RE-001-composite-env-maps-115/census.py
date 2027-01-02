@@ -67,8 +67,8 @@ def main() -> None:
     refs = scan_lea_refs(data, MAPS)
     for addr, want in EXPECTED_LEA.items():
         got = sorted(refs[addr])
-        assert got == sorted(want), (
-            f"lea refs for {addr:#x}: got {[hex(x) for x in got]}, "
+        if not (got == sorted(want)):
+            raise AssertionError(f"lea refs for {addr:#x}: got {[hex(x) for x in got]}, "
             f"want {[hex(x) for x in want]}")
 
     _, frames = eh_frame_records(data)
@@ -78,7 +78,8 @@ def main() -> None:
     def enclosing(addr: int) -> tuple[int, int]:
         i = bisect.bisect_right(starts, addr) - 1
         s, e = fdes[i]
-        assert s <= addr < e, f"no FDE encloses {addr:#x}"
+        if not (s <= addr < e):
+            raise AssertionError(f"no FDE encloses {addr:#x}")
         return s, e
 
     # frames.txt: the functions this packet pins + cited ones.
@@ -93,7 +94,8 @@ def main() -> None:
     ]
     for _, s, e in frame_rows[1:]:
         es, ee = enclosing(int(s, 16))
-        assert (es, ee) == (int(s, 16), int(e, 16)), f"FDE mismatch for {s}"
+        if not ((es, ee) == (int(s, 16), int(e, 16))):
+            raise AssertionError(f"FDE mismatch for {s}")
     (HERE / "frames.txt").write_text(
         "\n".join("\t".join(r) for r in frame_rows) + "\n")
 
@@ -103,7 +105,8 @@ def main() -> None:
     for addr, (base, key, lit, insert) in MAPS.items():
         pack, flags = PACKS[addr]
         s, _ = enclosing(insert)
-        assert s == 0x5FE0760, f"insert {insert:#x} not in the initializer"
+        if not (s == 0x5FE0760):
+            raise AssertionError(f"insert {insert:#x} not in the initializer")
         rows.append(
             f"{addr:#x}\t{base}\t{key}\t{lit:#x}\t{insert:#x}\t"
             f"{atexit[addr]:#x}\t{pack:#x}\t{flags:#x}\t1")
