@@ -33,7 +33,7 @@ def compile_case(out):
     build.__globals__.update(P=out, CASES=probe["CASES"]+[NAME])
     sym, body, refs = build(out)[NAME]
     frames = []
-    for path in out.glob("mapfmt.mapfmt*.rcgu.o"):
+    for path in sorted(out.glob("mapfmt.mapfmt*.rcgu.o")):
         obj = unwind.Object(path.read_bytes())
         for names, section, offset, size in obj.functions():
             if sym in names:
