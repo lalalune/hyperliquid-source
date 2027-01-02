@@ -55,6 +55,7 @@ def endpoint(image, addr):
 
 
 def destination(data, start, pos):
+    assert 0 <= pos <= len(data) - 4, 'destination extent'
     return start + pos + 4 + struct.unpack_from("<i", data, pos)[0]
 
 
