@@ -118,7 +118,7 @@ def semaphore(out, env):
         shutil.copytree(packet / part, root / part)
     text = (root / 'Cargo.toml').read_text()
     (root / 'Cargo.toml').write_text(replace(text, 'path = "main.rs"', 'path = "src/main.rs"'))
-    for path in (root / 'Cargo.toml', root / 'Cargo.lock', *root.rglob('*.rs')):
+    for path in (root / 'Cargo.toml', root / 'Cargo.lock', *sorted(root.rglob('*.rs'))):
         text = path.read_text()
         for old, new in rename:
             text = re.sub(old, new, text)
