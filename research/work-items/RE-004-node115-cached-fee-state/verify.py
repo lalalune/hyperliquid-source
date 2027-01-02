@@ -69,6 +69,7 @@ def validate(body, target, rels):
     result = compare(body, target, rels)
     require(result["relocation_qualified"], "non-relocation difference")
     for off, _, va in BINDINGS:
+        require(0 <= off <= len(target) - 4, "binding extent")
         require(START + off + 4 + struct.unpack_from("<i", target, off)[0] == va,
                 "linked destination changed")
     return result
