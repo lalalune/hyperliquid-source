@@ -54,7 +54,7 @@ for name, (slot, addr, stop) in symbols.items():
     print(name, witness["id"], sha(data))
 
 def section(root):
-    obj, = root.glob("probe.probe.*.rcgu.o")
+    obj, = sorted(root.glob("probe.probe.*.rcgu.o"))
     name = ".text.initial_keys"
     line, = [l.split() for l in run("objdump", "-h", obj).splitlines()
              if l.split()[1:2] == [name]]
