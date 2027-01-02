@@ -18,7 +18,7 @@ ROOT = HERE.parents[2]
 
 def main():
     work = Path(sys.argv[1]).resolve()
-    packet.require(not work.exists() or not any(work.iterdir()), f'{work} must be a new or empty directory')
+    packet.require(not work.exists() or not any(sorted(work.iterdir())), f'{work} must be a new or empty directory')
     image = packet.Image(packet.NODE.read_bytes())
     target = image.body(0x41d5960)
     source = (HERE / 'ext/src/lib.rs').read_text()
