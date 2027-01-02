@@ -45,6 +45,6 @@ def analyze(data,authenticate=True):
 
 def generate(out):
  if out.exists():raise ValueError('output must be new')
- report=analyze(TARGET.read_bytes());out.mkdir(parents=True);(out/'records.json').write_text(json.dumps(report,indent=2)+'\n');(out/'instructions.tsv').write_text(''.join(f"{r['va']}\t{r['raw']}\t{r['mnemonic']}\t{r['operands']}\n" for o in report['owners'] for r in o['instructions']));return report
+ report=analyze(TARGET.read_bytes());out.mkdir(parents=True);(out/'records.json').write_text(json.dumps(report,indent=2)+'\n', encoding="utf-8");(out/'instructions.tsv').write_text(''.join(f"{r['va']}\t{r['raw']}\t{r['mnemonic']}\t{r['operands']}\n" for o in report['owners'] for r in o['instructions']), encoding="utf-8");return report
 if __name__=='__main__':
  p=argparse.ArgumentParser();p.add_argument('--out',type=Path,required=True);a=p.parse_args();r=generate(a.out);print(json.dumps(dict(bytes=sum(x['bytes'] for x in r['owners']),instructions=sum(len(x['instructions']) for x in r['owners']),parameters=r['parameters'],native_behavioral_comparisons=0)))
