@@ -18,6 +18,8 @@ print(digest, "capstone", cs.__version__, "pyelftools", elftools.__version__)
 
 
 def read(section, va, size):
+    if isinstance(va, bool) or isinstance(size, bool) or size <= 0:
+        raise ValueError("read va/size must be positive int, not bool")
     sec = elf.get_section_by_name(section)
     delta = va - sec["sh_addr"]
     assert 0 <= delta <= sec["sh_size"] - size
