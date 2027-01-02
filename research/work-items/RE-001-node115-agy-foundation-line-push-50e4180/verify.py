@@ -51,6 +51,8 @@ def sha256_bytes(data: bytes) -> str:
 def uleb128(buf: bytes, off: int) -> tuple[int, int]:
     val = shift = 0
     while True:
+        if off < 0 or off >= len(buf):
+            raise ValueError("uleb128 offset out of bounds")
         b = buf[off]
         off += 1
         val |= (b & 0x7F) << shift
