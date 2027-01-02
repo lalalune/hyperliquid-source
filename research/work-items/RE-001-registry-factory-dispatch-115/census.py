@@ -213,29 +213,31 @@ def main() -> None:
 
     data = BIN.read_bytes()
     secs = sections(data)
-    assert __import__("hashlib").sha256(data).hexdigest() == DIGEST
+    if not (__import__("hashlib").sha256(data).hexdigest() == DIGEST):
+        raise AssertionError()
 
     refs = scan_lea_refs(
         data, list(EXPECTED_LEA_FULL) + list(EXPECTED_LEA_IN_PACKET))
     for addr, want in EXPECTED_LEA_FULL.items():
-        assert sorted(refs[addr]) == sorted(want), (
-            f"lea refs for {addr:#x}: got {[hex(x) for x in sorted(refs[addr])]}")
+        if not (sorted(refs[addr]) == sorted(want)):
+            raise AssertionError(f"lea refs for {addr:#x}: got {[hex(x) for x in sorted(refs[addr])]}")
     for addr, want in EXPECTED_LEA_IN_PACKET.items():
         got = sorted(s for s in refs[addr] if in_pinned_fdes(s))
-        assert got == sorted(want), (
-            f"in-packet lea refs for {addr:#x}: got {[hex(x) for x in got]}")
+        if not (got == sorted(want)):
+            raise AssertionError(f"in-packet lea refs for {addr:#x}: got {[hex(x) for x in got]}")
 
     for target, want in EXPECTED_E8.items():
         got = scan_e8_callers(data, target)
-        assert sorted(got) == sorted(want), (
-            f"E8 callers of {target:#x}: got {[hex(x) for x in sorted(got)]}")
+        if not (sorted(got) == sorted(want)):
+            raise AssertionError(f"E8 callers of {target:#x}: got {[hex(x) for x in sorted(got)]}")
     for target, want in EXPECTED_E8_IN_PACKET.items():
         got = scan_e8_callers(data, target)
         for site in want:
-            assert site in got, f"in-packet site {site:#x} missing for {target:#x}"
+            if not (site in got):
+                raise AssertionError(f"in-packet site {site:#x} missing for {target:#x}")
         got_in = sorted(s for s in got if in_pinned_fdes(s))
-        assert got_in == sorted(want), (
-            f"in-packet E8 callers of {target:#x}: "
+        if not (got_in == sorted(want)):
+            raise AssertionError(f"in-packet E8 callers of {target:#x}: "
             f"got {[hex(x) for x in got_in]}")
 
     _, frames = eh_frame_records(data)
@@ -245,7 +247,8 @@ def main() -> None:
     def enclosing(addr: int) -> tuple[int, int]:
         i = bisect.bisect_right(starts, addr) - 1
         s, e = fdes[i]
-        assert s <= addr < e, f"no FDE encloses {addr:#x}"
+        if not (s <= addr < e):
+            raise AssertionError(f"no FDE encloses {addr:#x}")
         return s, e
 
     frame_rows = [
@@ -269,7 +272,8 @@ def main() -> None:
     ]
     for _, s, e in frame_rows[1:]:
         es, ee = enclosing(int(s, 16))
-        assert (es, ee) == (int(s, 16), int(e, 16)), f"FDE mismatch for {s}"
+        if not ((es, ee) == (int(s, 16), int(e, 16))):
+            raise AssertionError(f"FDE mismatch for {s}")
     (HERE / "frames.txt").write_text(
         "\n".join("\t".join(r) for r in frame_rows) + "\n")
 
@@ -278,21 +282,22 @@ def main() -> None:
     for vtable, slots in VTABLE_SLOTS.items():
         for slot, want in slots:
             got = vtable_slot(data, secs, relocs, vtable, slot)
-            assert got == want, (
-                f"vtable {vtable:#x} slot {slot}: got {got:#x}, want {want:#x}")
+            if not (got == want):
+                raise AssertionError(f"vtable {vtable:#x} slot {slot}: got {got:#x}, want {want:#x}")
     for vtable, (typeinfo, name) in TYPEINFOS.items():
         ti = relocs.get(vtable - 0x8)
-        assert ti is not None and ti[2] == typeinfo, (
-            f"vtable {vtable:#x} typeinfo: {ti}")
+        if not (ti is not None and ti[2] == typeinfo):
+            raise AssertionError(f"vtable {vtable:#x} typeinfo: {ti}")
         got_name = relocs.get(typeinfo + 0x8)
-        assert got_name is not None and cstr(data, got_name[2]) == name, (
-            f"typeinfo name for {vtable:#x}: {got_name}")
-    assert vtable_len(data, secs, relocs, CTRL_VTABLE) == 6, (
-        f"control-block vtable length "
+        if not (got_name is not None and cstr(data, got_name[2]) == name):
+            raise AssertionError(f"typeinfo name for {vtable:#x}: {got_name}")
+    if not (vtable_len(data, secs, relocs, CTRL_VTABLE) == 6):
+        raise AssertionError(f"control-block vtable length "
         f"{vtable_len(data, secs, relocs, CTRL_VTABLE)}")
     # The counts qword (use, weak) == (1, 1) at 0x459b20.
-    assert read_va(data, secs, COUNTS_QWORD, 8) == struct.pack(
-        "<Q", 0x100000001), "counts qword mismatch"
+    if not (read_va(data, secs, COUNTS_QWORD, 8) == struct.pack(
+        "<Q", 0x100000001)):
+        raise AssertionError("counts qword mismatch")
 
     # ---- tables ----
     # callers.tsv: lea sites for the full-census literals (all of them),
