@@ -11,7 +11,8 @@ IMAGE = cpu.load_image()
 CTX, USER, ROW, CTRL, ROOT = [cpu.HEAP_BASE + 4096*i for i in (0,1,2,5,6)]
 PARTS = [(CTX, 320), (ROW, 8512), (CTRL-512, 592), (ROOT, 232)]
 def compare(m):
-    assert m.regs[RDX] == 20
+    if not (m.regs[RDX] == 20):
+        raise AssertionError()
     a, b = (m.memory.bytes_at(m.regs[i], 20) for i in (RDI, RSI))
     m.regs[RAX] = ((a > b)-(a < b)) & 0xffffffff
 
@@ -95,7 +96,8 @@ if __name__ == '__main__':
     expected, vm = execute(inputs)
     raw = expected.copy()
     print("raw target sha256", hashlib.sha256(b"".join(raw)).hexdigest())
-    assert {0x3ec8574,0x4717f7f,0x44730cd,0x447dd6d,0x3ec838b} <= vm.seen
+    if not ({0x3ec8574,0x4717f7f,0x44730cd,0x447dd6d,0x3ec838b} <= vm.seen):
+        raise AssertionError()
     actual = subprocess.check_output(['work/vleaf/vacant'], input=b''.join(inputs))
     for i, data in enumerate(inputs):
         n = struct.unpack_from("<Q", data, 29+112)[0]
@@ -107,11 +109,14 @@ if __name__ == '__main__':
             expected[i] = bytes(out)
     target = b''.join(expected)
     print("raw different bytes",sum(a!=b for a,b in zip(actual,b"".join(raw))))
-    assert actual == target, next((i,a,b) for i,(a,b) in enumerate(zip(actual,target)) if a!=b)
+    if not (actual == target):
+        raise AssertionError(next((i,a,b) for i,(a,b) in enumerate(zip(actual,target)) if a!=b))
     print(cpu.SHA256, len(inputs), 'cases', len(actual), 'bytes after padding mask', hashlib.sha256(actual).hexdigest())
     for va, old, new in [(0x4717f20,0x1a,0x1b),(0x3ec847e,57,56)]:
-        assert vm.read_code(va, 1) == bytes([old])
+        if not (vm.read_code(va, 1) == bytes([old])):
+            raise AssertionError()
         mutant, _ = execute(inputs[:96], {va:new})
         changed = sum(a != b for a,b in zip(raw, mutant))
-        assert changed
+        if not (changed):
+            raise AssertionError()
         print(hex(va), hex(old), '->', hex(new), changed, 'different snapshots of 96')
