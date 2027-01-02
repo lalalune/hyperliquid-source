@@ -103,7 +103,7 @@ class PacketIdentityTests(unittest.TestCase):
                 m.generate(b'x', str(dest))
             self.assertEqual((dest / 'result.json').read_text(),
                              'committed\n')
-            self.assertEqual(sorted(p.name for p in dest.iterdir()),
+            self.assertEqual(sorted(p.name for p in sorted(dest.iterdir())),
                              ['result.json'])
 
 
