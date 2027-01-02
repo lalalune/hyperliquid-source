@@ -137,7 +137,7 @@ def compile_probe(packet, prior, cache):
                                                   RUSTFLAGS='-C save-temps'))
     candidates = []
     prefix = 'dexreg_pdi_sweep' + ('_pool' if packet.name.endswith('pool') else '')
-    for file in (cache/'release/deps').glob(prefix+'-*.'+prefix+'.*.rcgu.o'):
+    for file in sorted((cache/'release/deps').glob(prefix+'-*.'+prefix+'.*.rcgu.o')):
         blob = file.read_bytes()
         if not blob.startswith(b'\x7fELF'):
             continue
