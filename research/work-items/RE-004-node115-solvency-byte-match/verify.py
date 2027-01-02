@@ -65,6 +65,8 @@ def parse_sections(elf_path: Path) -> dict[int, tuple[str, int, int, int]]:
             line,
         )
         if m:
+            if int(m.group(1)) in secs:
+                raise ValueError('duplicate section index')
             secs[int(m.group(1))] = (
                 m.group(2),
                 int(m.group(3), 16),
