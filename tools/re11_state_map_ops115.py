@@ -1011,7 +1011,7 @@ def generate(out_dir):
     (out / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n")
     (out / "measure.json").write_text(json.dumps({"cases": n_cases, "negative_controls": n_ctl, "negative_detected": n_det,
                                                   "mismatches": n_bad}, indent=1, sort_keys=True) + "\n")
-    names = sorted(p.name for p in out.iterdir() if p.is_file() and p.name not in ("MANIFEST.sha256", "README.md"))
+    names = sorted(p.name for p in sorted(out.iterdir()) if p.is_file() and p.name not in ("MANIFEST.sha256", "README.md"))
     if (out / "README.md").exists():
         names.append("README.md")
     (out / "MANIFEST.sha256").write_text("".join(f"{hashlib.sha256((out / n).read_bytes()).hexdigest()}  {n}\n" for n in names))
