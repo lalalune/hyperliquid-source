@@ -17,7 +17,7 @@ for w in d['windows']:
   if w['non_relocation_difference_offsets']: want.setdefault(w['bytes'],[]).append(w)
 tb={w['start']:rd(w['start'],w['bytes']) for ws in want.values() for w in ws}
 hits={}
-for o in glob.glob(sys.argv[1]):
+for o in sorted(glob.glob(sys.argv[1])):
   if 'no-opt' in o: continue
   if open(o,'rb').read(4)!=bytes([0x7f,0x45,0x4c,0x46]): continue
   try: e=ELFFile(open(o,'rb')); st=e.get_section_by_name('.symtab')
