@@ -11,7 +11,8 @@ def objdump_bytes():
     rows = {}; pattern = re.compile(r"^\s*([0-9a-f]+):\s*((?:[0-9a-f]{2}\s*)+)$")
     for line in (PACKET / "excerpts.objdump.txt").read_text().splitlines():
         m = pattern.match(line)
-        if m: rows[int(m.group(1), 16)] = bytes.fromhex(m.group(2))
+        if m:
+            addr = int(m.group(1), 16); assert addr not in rows, hex(addr); rows[addr] = bytes.fromhex(m.group(2))
     return rows
 def main():
     data = (ROOT / "artifacts/node/115/hl-node").read_bytes(); assert hashlib.sha256(data).hexdigest() == TARGET_SHA256, "target digest mismatch"
