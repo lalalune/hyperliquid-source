@@ -36,7 +36,7 @@ def number(im, directory):
     # Separate multi-caller root as in RE-008. The reporting build inlines
     # integer formatting into the tuple element and lacks this symbol.
     home = Path(os.environ.get('CARGO_HOME', Path.home()/'.cargo'))
-    archive = next(p for p in (home/'registry/cache').glob('*/itoa-1.0.11.crate')
+    archive = next(p for p in sorted((home/'registry/cache').glob('*/itoa-1.0.11.crate'))
                    if sha(p.read_bytes()) == ARCHIVE)
     path, line, col = im.location(LOCATION, im.relative())
     require(path.endswith('/itoa/src/lib.rs') and (line, col) == (224, 1), 'decimal source')
