@@ -51,7 +51,7 @@ CASES = [
 
 
 def find(root):
-    units = {p: census.Obj(p) for p in root.glob('lib.probe.*.rcgu.o')}
+    units = {p: census.Obj(p) for p in sorted(root.glob('lib.probe.*.rcgu.o'))}
     (p, obj, fn), = [(p, o, f) for p, o in units.items() for f in o.funcs if '8read_seq17' in f[0]]
     return p, obj, fn, units
 
@@ -160,8 +160,8 @@ def compare(root, image, t, case):
             pc = t.rel[dest] if k == 9 else dest
             n = t.fde[pc]-pc
             pool = units if k != 9 else {
-                p: census.Obj(p) for p in (root/folder).glob(
-                    'lib.serde_core-*.rcgu.o' if x == 130 else 'lib.core-*.rcgu.o')}
+                p: census.Obj(p) for p in sorted((root/folder).glob(
+                    'lib.serde_core-*.rcgu.o' if x == 130 else 'lib.core-*.rcgu.o'))}
             helper, = [f for u in pool.values() for f in u.funcs if f[0] == symbol]
             summary = dict(pc=pc, symbol=symbol, source=len(helper[1]), target=n, sha256=sha(helper[1]))
             if len(helper[1]) == n:
