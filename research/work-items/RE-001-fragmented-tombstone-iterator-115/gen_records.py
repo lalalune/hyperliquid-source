@@ -236,7 +236,8 @@ ROLE_MAPS = {
 
 def main():
     data = open(os.path.join(ROOT, BIN), "rb").read()
-    assert __import__("hashlib").sha256(data).hexdigest() == DIGEST
+    if not (__import__("hashlib").sha256(data).hexdigest() == DIGEST):
+        raise AssertionError()
     segs = load_segments(data)
     rel = load_relocs(data)
     fdes = load_fdes()
