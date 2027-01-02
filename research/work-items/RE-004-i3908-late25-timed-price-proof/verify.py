@@ -83,6 +83,7 @@ entries = read(table, 156 * 4)
 def route(tag, data):
     pc = 0x2f0569b
     path = []
+    rhs = None
     while pc not in (0x2f05758, 0x2f05884):
         assert len(path) < 16
         path.append(pc)
@@ -96,6 +97,7 @@ def route(tag, data):
             assert i.address == 0x2f056b0 and tag < 156
             pc = table + struct.unpack_from("<i", data, tag * 4)[0]
         else:
+            assert rhs is not None, "cmp before conditional jump"
             if {"jg": tag > rhs, "ja": tag > rhs, "je": tag == rhs,
                 "jne": tag != rhs}[i.mnemonic]:
                 pc = i.operands[0].imm
