@@ -40,7 +40,8 @@ def load(path):
 
 
 def sections(b, kind):
-    assert b[:6] == b'\x7fELF\x02\x01' and struct.unpack_from('<HH', b, 16) == (kind, 62)
+    if not (b[:6] == b'\x7fELF\x02\x01' and struct.unpack_from('<HH', b, 16) == (kind, 62)):
+        raise AssertionError()
     start, = struct.unpack_from('<Q', b, 40)
     size, count, idx = struct.unpack_from('<HHH', b, 58)
     rows = [struct.unpack_from('<IIQQQQIIQQ', b, start+i*size) for i in range(count)]
@@ -54,13 +55,16 @@ def stable_labels(compiled):
     for key in ('1','4'):
         obj = compiled[key]
         stem, suffix, index = obj['section'].rsplit('.', 2)
-        assert stem == '.data.rel.ro..Lanon' and re.fullmatch('[0-9a-f]{32}', suffix)
+        if not (stem == '.data.rel.ro..Lanon' and re.fullmatch('[0-9a-f]{32}', suffix)):
+            raise AssertionError()
         anon.add(suffix)
         obj['section'] = stem + '.<hash>.' + index
         for ref in obj['refs']:
             ref[0], count = re.subn(r'17h[0-9a-f]{16}E$', '17h<hash>E', ref[0])
-            assert count == 1
-    assert len(anon) == 1
+            if not (count == 1):
+                raise AssertionError()
+    if not (len(anon) == 1):
+        raise AssertionError()
     return compiled
 
 
@@ -91,17 +95,23 @@ def probe(path):
         data, strings = body(owner), []
         for offset, info, add in struct.iter_unpack('<QQq', body(i)):
             sym = struct.unpack_from('<IBBHQQ', body(link), (info >> 32)*24)
-            assert info & 0xffffffff == 1 and sym[1] == 3 and add == sym[4] == 0
-            assert offset == 16*len(strings) and rows[sym[3]][0].startswith('.rodata.')
+            if not (info & 0xffffffff == 1 and sym[1] == 3 and add == sym[4] == 0):
+                raise AssertionError()
+            if not (offset == 16*len(strings) and rows[sym[3]][0].startswith('.rodata.')):
+                raise AssertionError()
             text = body(sym[3])
-            assert struct.unpack_from('<QQ', data, offset) == (0, len(text))
+            if not (struct.unpack_from('<QQ', data, offset) == (0, len(text))):
+                raise AssertionError()
             strings.append(text.decode())
         if len(strings) == 4 or strings[0].startswith('variant index'):
-            assert owner in readers
+            if not (owner in readers):
+                raise AssertionError()
             out[str(len(strings))] = dict(section=rows[owner][0], raw=data.hex(), refs=readers[owner],
                                         rela=body(i).hex(), strings=strings)
-    assert out['4']['strings'] == ['Local', 'Sandbox', 'Testnet', 'Mainnet']
-    assert out['1']['strings'] == ['variant index 0 <= i < 4']
+    if not (out['4']['strings'] == ['Local', 'Sandbox', 'Testnet', 'Mainnet']):
+        raise AssertionError()
+    if not (out['1']['strings'] == ['variant index 0 <= i < 4']):
+        raise AssertionError()
     return stable_labels(out)
 
 
@@ -116,23 +126,28 @@ def reject(label, check, *args):
 
 def raw(base, n, section='.text'):
     _, _, _, va, off, length, *_ = sec[section]
-    assert va <= base <= va+length-n
+    if not (va <= base <= va+length-n):
+        raise AssertionError()
     return node[off+base-va:off+base-va+n]
 
 
 def check_slots(base, data, records, expected, fields):
-    assert data == expected and len(records) == len(fields)
+    if not (data == expected and len(records) == len(fields)):
+        raise AssertionError()
     for (slot, info, dest), (offset, to) in zip(records, fields):
-        assert (slot, info, dest) == (base+offset, 8, to)
+        if not ((slot, info, dest) == (base+offset, 8, to)):
+            raise AssertionError()
 
 
 def check_body(src, target, base, fields, dests):
     linked = bytearray(src)
     for field, dest in zip(fields, dests, strict=True):
         offset = field['offset']
-        assert field['width'] == 4 and field['addend'] == -4
+        if not (field['width'] == 4 and field['addend'] == -4):
+            raise AssertionError()
         struct.pack_into('<i', linked, offset, dest-4-(base+offset))
-    assert linked == target
+    if not (linked == target):
+        raise AssertionError()
 
 
 def table(va, count):
@@ -143,7 +158,8 @@ def run():
     global node, sec, controls
     controls = []
     node = mmap.mmap(handle.fileno(), 0, access=mmap.ACCESS_READ)
-    assert digest(node) == SHA
+    if not (digest(node) == SHA):
+        raise AssertionError()
     sec = {s[0]: s for s in sections(node, 3)}
     compiled = probe(sys.argv[1]) if len(sys.argv) == 2 else load(HERE/'records.json')['probe']
     out = dict(target=SHA, probe=compiled, windows={}, data={}, switches={}, controls=controls)
@@ -151,17 +167,22 @@ def run():
     callers = {0x1ffce00: (444,J), 0x1ffdba0: (445,M)}
     rows = {}
     root = load('research/byte-windows.json')
-    assert root['targets']['node115']['sha256'] == SHA
+    if not (root['targets']['node115']['sha256'] == SHA):
+        raise AssertionError()
     paths = ['research/byte-windows/'+p+'.json' for p in
              ('fp-action-wire', 'fp-constants', 'dep-vendored-crates-01')]
-    assert set(paths) <= set(root['shards'])
+    if not (set(paths) <= set(root['shards'])):
+        raise AssertionError()
     for path in [None]+paths:
         for r in (load(path) if path else root)['windows']:
             if r['start'] in plan or r['start'] in VIS or r['start'] in callers:
-                assert r['start'] not in rows and r['target'] == 'node115'
+                if not (r['start'] not in rows and r['target'] == 'node115'):
+                    raise AssertionError()
                 rows[r['start']] = r
-    assert set(rows) == plan.keys() | VIS.keys() | callers.keys()
-    assert rows[M]['component'] == 'constants' and 'ethabi' in rows[J]['label']
+    if not (set(rows) == plan.keys() | VIS.keys() | callers.keys()):
+        raise AssertionError()
+    if not (rows[M]['component'] == 'constants' and 'ethabi' in rows[J]['label']):
+        raise AssertionError()
     wanted = set(rows) | {d for v in plan.values() for d in v if 0x1419300 <= d < 0x63f0a00}
     wanted.update([0x26a1760, 0x26a1ab0, 0x5c4f180, 0x5c54c30])
     fdes = {}
@@ -170,25 +191,31 @@ def run():
             if ' FDE ' in line and (m := re.search(r'pc=([\da-f]+)\.\.([\da-f]+)', line)):
                 a, z = (int(x, 16) for x in m.groups())
                 if a in wanted:
-                    assert a not in fdes
+                    if not (a not in fdes):
+                        raise AssertionError()
                     fdes[a] = z
-        assert proc.wait() == 0
-    assert set(fdes) == wanted
+        if not (proc.wait() == 0):
+            raise AssertionError()
+    if not (set(fdes) == wanted):
+        raise AssertionError()
     out['fde_ends'] = {hex(a):hex(z) for a,z in fdes.items()}
     md = cs.Cs(cs.CS_ARCH_X86, cs.CS_MODE_64)
     md.detail = True
     ins = {}
     for base, r in sorted(rows.items()):
-        assert r['end'] == fdes[base]
+        if not (r['end'] == fdes[base]):
+            raise AssertionError()
         n = r['end']-base
         target = raw(base, n)
         s = r['source']
         with open(s['path'],'rb') as f:
             f.seek(s['offset'])
             src = f.read(n)
-        assert digest(target) == r['target_body_sha256'] and digest(src) == s['body_sha256']
+        if not (digest(target) == r['target_body_sha256'] and digest(src) == s['body_sha256']):
+            raise AssertionError()
         decoded = list(md.disasm(target, base))
-        assert sum(i.size for i in decoded) == n
+        if not (sum(i.size for i in decoded) == n):
+            raise AssertionError()
         ins.update((i.address, i) for i in decoded)
         result = dict(id=r['id'], source_sha256=digest(src), target_sha256=digest(target),
                       raw_equal=sum(x == y for x,y in zip(src,target)), size=n)
@@ -196,9 +223,11 @@ def run():
         if base in VIS:
             site = VIS[base]
             i = ins[site]
-            assert src == target and i.mnemonic == 'lea' and site+i.size+i.disp == NAMES
-            assert any(x.mnemonic == 'mov' and x.op_str.endswith(', 4')
-                       for x in decoded if site < x.address <= site+12)
+            if not (src == target and i.mnemonic == 'lea' and site+i.size+i.disp == NAMES):
+                raise AssertionError()
+            if not (any(x.mnemonic == 'mov' and x.op_str.endswith(', 4')
+                       for x in decoded if site < x.address <= site+12)):
+                raise AssertionError()
             result['xref'] = [hex(site), raw(site,18).hex(), hex(NAMES)]
             continue
         ref = r['relocations']
@@ -207,9 +236,11 @@ def run():
             fields = fields[key]
         if base in callers:
             off, dest = callers[base]
-            assert dict(offset=off,width=4,kind=4,addend=-4) in fields
+            if not (dict(offset=off,width=4,kind=4,addend=-4) in fields):
+                raise AssertionError()
             i = ins[base+off-1]
-            assert i.bytes[0] == 0xe8 and i.operands[0].imm == dest
+            if not (i.bytes[0] == 0xe8 and i.operands[0].imm == dest):
+                raise AssertionError()
             result['incoming_only'] = [off,hex(i.address),i.bytes.hex(),hex(dest)]
             continue
         expected = plan[base]
@@ -219,11 +250,14 @@ def run():
             off = field['offset']
             op = {4:'call', 2:'lea', 9:'call'}[field['kind']]
             i, = [x for x in decoded if x.address+x.size == base+off+4]
-            assert i.mnemonic == op
+            if not (i.mnemonic == op):
+                raise AssertionError()
             if field['kind'] == 4:
-                assert i.bytes[0] == 0xe8 and i.operands[0].imm == dest
+                if not (i.bytes[0] == 0xe8 and i.operands[0].imm == dest):
+                    raise AssertionError()
             else:
-                assert 'rip' in i.op_str and i.address+i.size+i.disp == dest
+                if not ('rip' in i.op_str and i.address+i.size+i.disp == dest):
+                    raise AssertionError()
             result['fields'].append([off, field['kind'], hex(dest), hex(i.address), i.bytes.hex()])
             shifted = expected.copy()
             shifted[k] += 8
@@ -234,35 +268,46 @@ def run():
             reject('same-shape BoleOperation seed', check_body, src, target, base,
                    fields, [0x1fb06e0]+expected[1:])
         mask = {x['offset']+j for x in fields for j in range(4)}
-        assert len(mask) == 4*len(fields)
+        if not (len(mask) == 4*len(fields)):
+            raise AssertionError()
         result['outside_equal'] = n-len(mask)
-        assert all(target[i] == src[i] for i in range(n) if i not in mask)
+        if not (all(target[i] == src[i] for i in range(n) if i not in mask)):
+            raise AssertionError()
 
     # Verify each switch in tag order, including the error arm (tag 4).
     for base, jt, stack in [(J, 0x5f2998, 0x58), (M, 0x5f29ac, 0x78)]:
         arms = table(jt, 5)
-        assert len(set(arms)) == 5 and all(base <= x < fdes[base] and x in ins for x in arms)
+        if not (len(set(arms)) == 5 and all(base <= x < fdes[base] and x in ins for x in arms)):
+            raise AssertionError()
         writes = []
         for tag, addr in enumerate(arms[:4]):
-            assert raw(addr,5) == bytes([0x80,0x7c,0x24,stack,0x16])
+            if not (raw(addr,5) == bytes([0x80,0x7c,0x24,stack,0x16])):
+                raise AssertionError()
             edge = ins[addr+5]
-            assert edge.mnemonic == 'je'
+            if not (edge.mnemonic == 'je'):
+                raise AssertionError()
             store = edge.operands[0].imm
-            assert raw(store,4 if base == J else 5) == (b'\xc6\x43\x01' if base == J else b'\x66\xc7\x03\x09')+bytes([tag])
+            if not (raw(store,4 if base == J else 5) == (b'\xc6\x43\x01' if base == J else b'\x66\xc7\x03\x09')+bytes([tag])):
+                raise AssertionError()
             writes.append(hex(store))
         out['switches'][hex(jt)] = dict(arms=list(map(hex,arms)), stores=writes, raw=raw(jt,20,'.rodata').hex())
     for guard, fail, jt, seed in [(0x1fa8e3f,0x1fa9018,0x5d7c94,MS),
                                   (0x1fa8ea6,0x1fa8faf,0x5d7c84,MS),
                                   (0x1fafeef,0x1fb0084,0x5d8ad8,JS),
                                   (0x1faff56,0x1fb005f,0x5d8ac8,JS)]:
-        assert raw(guard,4) == b'\x48\x83\xf8\x03'
+        if not (raw(guard,4) == b'\x48\x83\xf8\x03'):
+            raise AssertionError()
         branch, lea = ins[guard+4], ins[guard+10]
-        assert branch.mnemonic == 'ja' and branch.operands[0].imm == fail
-        assert lea.address+lea.size+lea.disp == jt
+        if not (branch.mnemonic == 'ja' and branch.operands[0].imm == fail):
+            raise AssertionError()
+        if not (lea.address+lea.size+lea.disp == jt):
+            raise AssertionError()
         arms = table(jt, 4)
         for tag, addr in enumerate(arms):
-            assert addr in ins and seed <= addr < fdes[seed]
-            assert ins[addr].operands[1].imm == (tag if seed == JS else tag*256+9)
+            if not (addr in ins and seed <= addr < fdes[seed]):
+                raise AssertionError()
+            if not (ins[addr].operands[1].imm == (tag if seed == JS else tag*256+9)):
+                raise AssertionError()
         out['switches'][hex(jt)] = dict(guard=hex(guard), above_three=hex(fail),
                                         arms=list(map(hex,arms)), raw=raw(jt,16,'.rodata').hex())
     # Distinct objects, even where the endpoints touch. Keep raw RELA bytes.
@@ -293,16 +338,20 @@ def run():
     for key, base in [('4', NAMES), ('1', RANGE)]:
         for text, (_, (_, _, va)) in zip(compiled[key]['strings'], relas[base], strict=True):
             blob = raw(va,len(text),'.rodata')
-            assert blob == text.encode()
+            if not (blob == text.encode()):
+                raise AssertionError()
             out['data'][hex(va)] = dict(raw=blob.hex(), text=text)
     for a, text in [(0x26a1760,b'unit'),(0x26a1ab0,b'variant identifier')]:
         code = raw(a,25)
-        assert code[11:14] == b'\x48\x8d\x35' and code[18:] == b'\xba'+struct.pack('<I',len(text))+b'\xff\xe0'
+        if not (code[11:14] == b'\x48\x8d\x35' and code[18:] == b'\xba'+struct.pack('<I',len(text))+b'\xff\xe0'):
+            raise AssertionError()
         dest = a+18+struct.unpack_from('<i',code,14)[0]
-        assert raw(dest,len(text),'.rodata') == text
+        if not (raw(dest,len(text),'.rodata') == text):
+            raise AssertionError()
         out['data'][hex(a)] = dict(raw=code.hex(), literal=hex(dest), text=text.decode())
     template = bytes.fromhex(compiled['template'])
-    assert len(template) == 31 and raw(0x446a6b,31,'.rodata') == template
+    if not (len(template) == 31 and raw(0x446a6b,31,'.rodata') == template):
+        raise AssertionError()
     out['data']['0x446a6b'] = dict(raw=template.hex())
     data, fields = specs[NAMES]
     slots = [r for p,r in relas[NAMES]]
@@ -313,11 +362,13 @@ def run():
            [r for p,r in relas[RANGE]],data,fields)
     reject('identical range text in another pool', check_slots,RANGE,data,
            [(RANGE,8,0x5ed221)],data,fields)
-    assert raw(0x5ed221,24,'.rodata') == raw(0x5f3f8d,24,'.rodata')
+    if not (raw(0x5ed221,24,'.rodata') == raw(0x5f3f8d,24,'.rodata')):
+        raise AssertionError()
     # Recheck whether these intervals already have data-window credit, one shard at a time.
     spans = [(NAMES,64),(RANGE,16),(0x5f3ef8,26),(0x5f3f8d,24),(0x446a6b,31)]
     registry = load('research/data-windows.json')
-    assert registry['targets']['node115']['sha256'] == SHA
+    if not (registry['targets']['node115']['sha256'] == SHA):
+        raise AssertionError()
     overlaps = []
     for path in [None] + registry['shards']:
         for w in (load(path) if path else registry)['data_windows']:
@@ -332,7 +383,8 @@ with NODE.open('rb') as handle:
 if len(sys.argv) == 2:
     print(json.dumps(record,sort_keys=True,indent=1))
 else:
-    assert record == load(HERE/'records.json')
+    if not (record == load(HERE/'records.json')):
+        raise AssertionError()
     for base in plan:
         w = record['windows'][hex(base)]
         print(f"{base:#x}: {w['raw_equal']}/{w['size']} raw, {w['outside_equal']} outside fields,"
