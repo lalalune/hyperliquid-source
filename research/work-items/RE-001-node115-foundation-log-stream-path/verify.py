@@ -10,6 +10,13 @@ from pathlib import Path
 
 from capstone import CS_ARCH_X86, CS_MODE_64, Cs
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / 'RE-012-node115-state-encoders'))
 import engine  # noqa: E402
@@ -56,7 +63,7 @@ check('format templates: one argument; three arguments joined by "/"',
       image.at(rip(path[0x15ae465]), 2) == b'\xc0\x00' and image.at(rip(path[0x15ae4e4]), 8) == b'\xc0\x01/\xc0\x01/\xc0\x00')
 slots = {0x15ae459: 0x16035e0, 0x15ae476: 0x141e3a0, 0x15ae491: 0x141cc40, 0x15ae4d8: 0x150ce90, 0x15ae4f5: 0x141e3a0}
 check('GOT operands: LogLevel Display, format_inner, str::to_lowercase, Day Display, format_inner',
-      all(image.slots[rip(path[a])] == t for a, t in slots.items()))
+      _strict_all(image.slots[rip(path[a])] == t for a, t in slots.items()))
 check('without a directory the 24-byte filename moves to the result',
       [text(path[a]) for a in (0x15ae53f, 0x15ae543, 0x15ae547, 0x15ae54a)] ==
       ['mov rax, qword ptr [rbx + 0x10]', 'mov qword ptr [r14 + 0x10], rax', 'movups xmm0, xmmword ptr [rbx]', 'movups xmmword ptr [r14], xmm0'])
