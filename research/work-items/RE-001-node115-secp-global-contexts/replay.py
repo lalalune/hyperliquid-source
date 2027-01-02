@@ -52,19 +52,23 @@ def build(out):
             if not sym.name.startswith("_ZN3std4sync4once4Once9call_once28_"):
                 continue
             sec = obj.get_section(sym["st_shndx"])
-            assert sym["st_value"] == 0 and sym["st_size"] == sec.data_size == 312
+            if not (sym["st_value"] == 0 and sym["st_size"] == sec.data_size == 312):
+                raise AssertionError()
             first = next(relocs(obj, sec))[1].name
             version = {"rustsecp256k1_v0_11_context_preallocated_size": "0.31.1",
                        "rustsecp256k1_v0_10_0_context_preallocated_size": "0.30.0"}[first]
-            assert version not in found
+            if not (version not in found):
+                raise AssertionError()
             found[version] = obj, sym, sec, symbols
-    assert found.keys() == CASES.keys()
+    if not (found.keys() == CASES.keys()):
+        raise AssertionError()
     return found
 
 
 def run(out):
     image = prior.NODE.read_bytes()
-    assert sha(image) == prior.SHA == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+    if not (sha(image) == prior.SHA == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"):
+        raise AssertionError()
     elf = ELFFile(io.BytesIO(image))
     links = {a: v for a, k, v in struct.iter_unpack("<QQq", elf.get_section_by_name(".rela.dyn").data())
              if k == 8}
@@ -77,8 +81,9 @@ def run(out):
     resume = 0x63f0a50
     slot = prior.target(prior.insns(read(resume, 6), resume)[0])
     plt = elf.get_section_by_name(".rela.plt")
-    assert [elf.get_section(plt["sh_link"]).get_symbol(r["r_info_sym"]).name
-            for r in plt.iter_relocations() if r["r_offset"] == slot] == ["_Unwind_Resume"]
+    if not ([elf.get_section(plt["sh_link"]).get_symbol(r["r_info_sym"]).name
+            for r in plt.iter_relocations() if r["r_offset"] == slot] == ["_Unwind_Resume"]):
+        raise AssertionError()
     print("Linux x86-64 #115", prior.SHA)
     built = build(out)
     blob, rows = bytearray(), []
@@ -86,26 +91,37 @@ def run(out):
         obj, sym, sec, symbols = built[version]
         raw = sec.data()
         body = read(a, 312)
-        assert (fdes[a]["end"], fdes[a]["lsda"], fdes[a]["section"]) == (a+312, lsda, ".text")
+        if not ((fdes[a]["end"], fdes[a]["lsda"], fdes[a]["section"]) == (a+312, lsda, ".text")):
+            raise AssertionError()
         table = obj.get_section_by_name(".gcc_except_table." + sym.name).data()
-        assert len(table) == 20
+        if not (len(table) == 20):
+            raise AssertionError()
         exception = read(lsda, 20)
         bss = elf.get_section_by_name(".bss")
-        assert bss["sh_addr"] <= state <= bss["sh_addr"] + bss.data_size - 8 and state not in links
-        assert links[vt+32] == a and links[vt+24] == a+320
-        assert read(vt, 24) == struct.pack("<QQQ", 0, 8, 8)
+        if not (bss["sh_addr"] <= state <= bss["sh_addr"] + bss.data_size - 8 and state not in links):
+            raise AssertionError()
+        if not (links[vt+32] == a and links[vt+24] == a+320):
+            raise AssertionError()
+        if not (read(vt, 24) == struct.pack("<QQQ", 0, 8, 8)):
+            raise AssertionError()
         # Cross-check the compiler's sibling FnOnce shim and its direct edge.
         shim, = [s for s in symbols if "vtable.shim" in s.name and s["st_size"] == 18]
         thunk = obj.get_section(shim["st_shndx"])
         (edge, dest), = relocs(obj, thunk)
-        assert dest.name == sym.name and (edge["r_offset"], edge["r_info_type"], edge["r_addend"]) == (12, 4, -4)
-        assert fdes[a+320]["end"] == a+338
+        if not (dest.name == sym.name and (edge["r_offset"], edge["r_info_type"], edge["r_addend"]) == (12, 4, -4)):
+            raise AssertionError()
+        if not (fdes[a+320]["end"] == a+338):
+            raise AssertionError()
         shim_body = read(a+320, 18)
-        assert shim_body[:12] == thunk.data()[:12] and shim_body[16:] == thunk.data()[16:]
-        assert a+336 + struct.unpack_from("<i", shim_body, 12)[0] == a
+        if not (shim_body[:12] == thunk.data()[:12] and shim_body[16:] == thunk.data()[16:]):
+            raise AssertionError()
+        if not (a+336 + struct.unpack_from("<i", shim_body, 12)[0] == a):
+            raise AssertionError()
         vtable, = [obj.get_section(s["st_shndx"]) for s in symbols if s["st_size"] == 40 and s.name.startswith("anon.")]
-        assert vtable.data() == read(vt, 40)
-        assert [(r["r_offset"], s.name) for r, s in relocs(obj, vtable)] == [(24, shim.name), (32, sym.name)]
+        if not (vtable.data() == read(vt, 40)):
+            raise AssertionError()
+        if not ([(r["r_offset"], s.name) for r, s in relocs(obj, vtable)] == [(24, shim.name), (32, sym.name)]):
+            raise AssertionError()
         newer = version == "0.31.1"
         prefix = "rustsecp256k1_v0_" + ("11" if newer else "10_0") + "_context_preallocated_"
         calls = dict(COMMON)
@@ -118,48 +134,62 @@ def run(out):
         fields = []
         for r, target in relocs(obj, sec):
             off, kind = r["r_offset"], r["r_info_type"]
-            assert r["r_addend"] == -4
+            if not (r["r_addend"] == -4):
+                raise AssertionError()
             entry = dict(offset=off, width=4, kind=kind, addend=-4)
             name = target.name
             if kind == 9:
                 key, = [k for k in calls if name.endswith(k)]
                 d, callee = calls[key]
-                assert links[d] == callee
+                if not (links[d] == callee):
+                    raise AssertionError()
                 entry["callee"] = callee
             elif kind == 4:
-                assert name == "_Unwind_Resume"
+                if not (name == "_Unwind_Resume"):
+                    raise AssertionError()
                 d = resume
             else:
-                assert kind == 2
+                if not (kind == 2):
+                    raise AssertionError()
                 data = obj.get_section(target["st_shndx"])
                 name = name or data.name
                 if "GlobalContext" in name:
-                    assert "7CONTEXT" in name and target["st_size"] == 8 and data["sh_type"] == "SHT_NOBITS"
+                    if not ("7CONTEXT" in name and target["st_size"] == 8 and data["sh_type"] == "SHT_NOBITS"):
+                        raise AssertionError()
                     d = state
                 elif off in locations:
                     d, suffix, line, column = locations[off]
                     length, y, x = struct.unpack("<QII", read(d+8, 16))
-                    assert (y, x) == (line, column) == struct.unpack_from("<II", data.data(), 16)
-                    assert read(links[d], length).endswith(suffix)
+                    if not ((y, x) == (line, column) == struct.unpack_from("<II", data.data(), 16)):
+                        raise AssertionError()
+                    if not (read(links[d], length).endswith(suffix)):
+                        raise AssertionError()
                     (loc, file), = relocs(obj, data)
                     start = file["st_value"] + loc["r_addend"]
                     size = struct.unpack_from("<Q", data.data(), 8)[0]
                     source = obj.get_section(file["st_shndx"]).data()[start:start+size]
                     expect = suffix if off == 0xc5 else f"/secp256k1-{version}/src/context.rs".encode()
-                    assert source.endswith(expect)
+                    if not (source.endswith(expect)):
+                        raise AssertionError()
                     entry["location"] = [suffix.decode(), y, x]
                 elif off in (0xe0, 0x105):
                     d = msg
-                    assert data.data() == read(d, 43) == b"called `Result::unwrap()` on an `Err` value"
+                    if not (data.data() == read(d, 43) == b"called `Result::unwrap()` on an `Err` value"):
+                        raise AssertionError()
                 else:
-                    assert off in (0xe7, 0x10c)
+                    if not (off in (0xe7, 0x10c)):
+                        raise AssertionError()
                     d = vt+64
-                    assert data.data() == read(d, 32) and links[d+24] == a-32
+                    if not (data.data() == read(d, 32) and links[d+24] == a-32):
+                        raise AssertionError()
                     (_, fmt), = relocs(obj, data)
-                    assert "LayoutError" in obj.get_section(fmt["st_shndx"]).name
-                    assert read(a-32+18+struct.unpack("<i", read(a-32+14, 4))[0], 11) == b"LayoutError"
+                    if not ("LayoutError" in obj.get_section(fmt["st_shndx"]).name):
+                        raise AssertionError()
+                    if not (read(a-32+18+struct.unpack("<i", read(a-32+14, 4))[0], 11) == b"LayoutError"):
+                        raise AssertionError()
             fields.append(dict(entry, symbol=name, destination=d))
-        assert len(fields) == 24
+        if not (len(fields) == 24):
+            raise AssertionError()
         metrics = check(a, raw, fields, table, body, exception)
         print(version, hex(a), hex(a+312), hex(vt), hex(state), table.hex(), sha(raw))
         print(metrics)
@@ -175,7 +205,8 @@ def run(out):
             try:
                 check(a, raw, fields, table, bad, bad_table)
             except AssertionError as e:
-                assert str(e) == reason
+                if not (str(e) == reason):
+                    raise AssertionError()
             else:
                 raise AssertionError(("mutation accepted", off))
         print("rejected opcode, short extent, LSDA and all 24 destination mutations")
@@ -185,27 +216,31 @@ def run(out):
                          comparison=metrics, relocations=fields))
         blob += raw
     # Identical pre-link text must not let the other object pass as this instance.
-    assert rows[0]["symbol"] != rows[1]["symbol"]
+    if not (rows[0]["symbol"] != rows[1]["symbol"]):
+        raise AssertionError()
     for row, other in (rows, rows[::-1]):
         a = row["start"]
         try:
             check(a, blob[:312], other["relocations"], table, read(a, 312), read(row["lsda"], 20))
         except AssertionError as e:
-            assert str(e) == "destination"
+            if not (str(e) == "destination"):
+                raise AssertionError()
         else:
             raise AssertionError("swapped versions accepted")
     print("both cross-version substitutions rejected")
     return blob, dict(target_sha256=prior.SHA, records=rows)
 def main():
     mode, out = sys.argv[1:]
-    assert mode in ("--record", "--register", "--check")
+    if not (mode in ("--record", "--register", "--check")):
+        raise AssertionError()
     raw, doc = run(Path(out))
     record = (json.dumps(doc, indent=2)+"\n").encode()
     if mode == "--record":
         BIN.write_bytes(raw)
         DOC.write_bytes(record)
         return
-    assert BIN.read_bytes() == raw and DOC.read_bytes() == record
+    if not (BIN.read_bytes() == raw and DOC.read_bytes() == record):
+        raise AssertionError()
     pins = {str(DOC): sha(record), str(BIN): sha(raw)}
     reg = load()
     windows = []
@@ -220,12 +255,14 @@ def main():
                  boundary_basis="Complete #115 FDE, Once table and shim call, equal-size closure symbol",
                  relocations=dict(path=str(DOC), pointer=["records", i, "relocations"]))
         hits = [v for v in reg["windows"] if v["target"] == "node115" and v["start"] < end and a < v["end"]]
-        assert hits == [w] or (mode == "--register" and not hits)
+        if not (hits == [w] or (mode == "--register" and not hits)):
+            raise AssertionError()
         windows.append(w)
     if mode == "--register":
         upsert_windows(windows, shard="research/byte-windows/dep-vendored-crates-06.json", evidence=pins)
     else:
-        assert pins.items() <= reg["evidence_sha256"].items()
+        if not (pins.items() <= reg["evidence_sha256"].items()):
+            raise AssertionError()
 
 
 if __name__ == "__main__":
