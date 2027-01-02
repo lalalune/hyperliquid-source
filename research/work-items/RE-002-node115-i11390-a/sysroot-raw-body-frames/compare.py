@@ -63,7 +63,7 @@ lib = Path(check_output(['rustc','--print','target-libdir']).decode().strip())
 sources = defaultdict(list)
 stats = Counter()
 for crate in ('core', 'alloc', 'std'):
-    archive, = lib.glob('lib'+crate+'-*.rlib')
+    archive, = sorted(lib.glob('lib'+crate+'-*.rlib'))
     obj, = [x for x in check_output(['ar','t',archive]).decode().splitlines() if x.endswith('.o')]
     data = check_output(['ar','p',archive,obj])
     print(crate, archive.name, digest(archive.read_bytes()), obj, digest(data))
