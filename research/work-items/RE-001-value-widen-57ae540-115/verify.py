@@ -54,6 +54,8 @@ def run(args):
 def voff(data, vaddr):
     e_phoff = struct.unpack_from("<Q", data, 0x20)[0]
     e_phentsize, e_phnum = struct.unpack_from("<HH", data, 0x36)
+    if e_phnum and e_phentsize < 56:
+        fail("program header entry size too small: %d" % e_phentsize)
     for i in range(e_phnum):
         p_type, _, p_offset, p_vaddr, _, p_filesz, _ = \
             struct.unpack_from("<IIQQQQI", data,
