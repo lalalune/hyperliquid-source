@@ -63,7 +63,7 @@ def build(out, harness=None):
     deps = out / "release" / "deps"
     global LINKED
     LINKED = (out / "release" / "dex_par_collect_probe").read_bytes()
-    return sorted(p for p in deps.glob("dex_par_collect_probe-*.rcgu.o") if "no-opt" not in p.name
+    return sorted(p for p in sorted(deps.glob("dex_par_collect_probe-*.rcgu.o")) if "no-opt" not in p.name
                   and p.read_bytes()[:4] == b"\x7fELF")
 
 
