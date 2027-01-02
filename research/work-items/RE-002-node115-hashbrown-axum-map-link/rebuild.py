@@ -29,7 +29,7 @@ def prepare(p, args):
             digest((W19 / "harness/lib_w19/src/lib.rs").read_bytes()) == LIB, "pinned harness")
     reg = {r["start"]: r for r in json.loads(data)["windows"] if r["target"] == "node115"}
     prefixes = ("hl_w19_unm_lib-", "core-", "alloc-", "hashbrown-")
-    paths = [f for f in (args.build / "build/x86_64-unknown-linux-gnu/release/deps").glob(BIN+"-*.rcgu.o")
+    paths = [f for f in sorted((args.build / "build/x86_64-unknown-linux-gnu/release/deps").glob(BIN+"-*.rcgu.o"))
              if f.name.split(".")[1].startswith(prefixes)]
     p.symbols, _ = T["objects"](paths)
     p.md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
