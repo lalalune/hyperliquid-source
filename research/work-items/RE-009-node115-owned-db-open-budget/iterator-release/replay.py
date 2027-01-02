@@ -55,7 +55,7 @@ def compile_release(tmp, units):
                    q/"release.rs", "-o", tmp/"librelease.rlib"], check=True)
     sp.run(["ar", "x", "librelease.rlib"], cwd=tmp, check=True)
     matches = []
-    for obj in tmp.glob("*.o"):
+    for obj in sorted(tmp.glob("*.o")):
         listing = sp.check_output(["objdump", "-r", obj], text=True)
         if "FOR [.text.release]:" not in listing:
             continue
