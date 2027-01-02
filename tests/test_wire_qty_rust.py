@@ -18,7 +18,7 @@ class WireQtyRustTests(unittest.TestCase):
     def test_frozen_expectations_regenerate_from_authenticated_operands(self):
         expected = self.expected
         self.assertEqual(subject.FIXTURE.read_bytes(), expected['fixture'])
-        freeze = json.loads((subject.PACKET/'PRE-RUST-FREEZE.json').read_text())
+        freeze = json.loads((subject.PACKET/'PRE-RUST-FREEZE.json').read_text(encoding='utf-8'))
         self.assertEqual(freeze['fixture_sha256'], expected['fixture_sha256'])
         self.assertFalse(freeze['source_exists'])
         self.assertEqual((freeze['cases'], expected['count']), (2540, 2540))
@@ -78,7 +78,7 @@ import unittest as _ut
 def _load_need():
     # Extract need() by AST: importing the verifier may run it
     # against the materialised hl-node artifact.
-    src = (_Path(__file__).resolve().parents[1] / "tools" / "wire_qty_rust.py").read_text()
+    src = (_Path(__file__).resolve().parents[1] / "tools" / "wire_qty_rust.py").read_text(encoding='utf-8')
     tree = _ast.parse(src)
     nodes = [n for n in tree.body
              if isinstance(n, _ast.FunctionDef) and n.name == "need"]
