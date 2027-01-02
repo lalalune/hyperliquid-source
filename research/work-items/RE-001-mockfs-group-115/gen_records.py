@@ -95,15 +95,20 @@ def main() -> None:
     prov = json.loads((ROOT / "provenance" / "artifacts.json").read_text())
     want = next(f["sha256"] for f in prov["files"]
                 if f["path"] == "artifacts/node/115/hl-node")
-    assert want == DIGEST, "provenance digest changed"
-    assert len(DIGEST) == 64, "digest must be the full 64 hex chars"
+    if not (want == DIGEST):
+        raise AssertionError("provenance digest changed")
+    if not (len(DIGEST) == 64):
+        raise AssertionError("digest must be the full 64 hex chars")
 
     data = BIN.read_bytes()
-    assert hashlib.sha256(data).hexdigest() == DIGEST
+    if not (hashlib.sha256(data).hexdigest() == DIGEST):
+        raise AssertionError()
     # MockFileSystem typeinfo name (via RELATIVE reloc at typeinfo+8).
-    assert data[0x974450:0x974450 + 26] == b"N7rocksdb14MockFileSystemE"
+    if not (data[0x974450:0x974450 + 26] == b"N7rocksdb14MockFileSystemE"):
+        raise AssertionError()
     # The key literal, 18 chars, heap-backed (over the 15-char SSO limit).
-    assert data[0x44657E:0x44657E + 18] == b"supports_direct_io"
+    if not (data[0x44657E:0x44657E + 18] == b"supports_direct_io"):
+        raise AssertionError()
 
     host = (HERE / "fn-6028a60-mock-filesystem-ctor.objdump.txt").read_text()
     init = (HERE / "fn-6029d10-static-initializer.objdump.txt").read_text()
@@ -111,29 +116,43 @@ def main() -> None:
     dtor = (HERE / "fn-6028bb0-mockfs-dtor.objdump.txt").read_text()
     create = (HERE / "fn-6028d80-mockenv-create.objdump.txt").read_text()
     for label, spot in HOST_SPOTS.items():
-        assert spot in host, f"host excerpt missing: {label} ({spot})"
+        if not (spot in host):
+            raise AssertionError(f"host excerpt missing: {label} ({spot})")
     for label, spot in INIT_SPOTS.items():
-        assert spot in init, f"initializer excerpt missing: {label} ({spot})"
+        if not (spot in init):
+            raise AssertionError(f"initializer excerpt missing: {label} ({spot})")
     for label, spot in INVOKER_SPOTS.items():
-        assert spot in invoker, f"invoker excerpt missing: {label} ({spot})"
+        if not (spot in invoker):
+            raise AssertionError(f"invoker excerpt missing: {label} ({spot})")
     for label, spot in DTOR_SPOTS.items():
-        assert spot in dtor, f"dtor excerpt missing: {label} ({spot})"
+        if not (spot in dtor):
+            raise AssertionError(f"dtor excerpt missing: {label} ({spot})")
     for label, spot in CREATE_SPOTS.items():
-        assert spot in create, f"create excerpt missing: {label} ({spot})"
-    assert host.count("call   6099ce0") == 1, "host must call RegisterOptions once"
-    assert invoker.count("call   6028a60") == 1, "invoker must call the host once"
-    assert create.count("call   6028a60") == 1, "Create must call the host once"
+        if not (spot in create):
+            raise AssertionError(f"create excerpt missing: {label} ({spot})")
+    if not (host.count("call   6099ce0") == 1):
+        raise AssertionError("host must call RegisterOptions once")
+    if not (invoker.count("call   6028a60") == 1):
+        raise AssertionError("invoker must call the host once")
+    if not (create.count("call   6028a60") == 1):
+        raise AssertionError("Create must call the host once")
     # Block 3 (this map) builds its record by zeroing only: the record
     # builder 0x5e32920 runs in blocks 1-2, never in block 3.
-    assert init.count("call   5e32920") == 2, "record builder runs twice only"
-    assert init.count("call   60261f0") == 3, "three key strings built"
-    assert init.count("call   5d400f0") == 3, "three pair constructions"
-    assert init.count("call   5d405b0") == 3, "three map inserts"
+    if not (init.count("call   5e32920") == 2):
+        raise AssertionError("record builder runs twice only")
+    if not (init.count("call   60261f0") == 3):
+        raise AssertionError("three key strings built")
+    if not (init.count("call   5d400f0") == 3):
+        raise AssertionError("three pair constructions")
+    if not (init.count("call   5d405b0") == 3):
+        raise AssertionError("three map inserts")
 
     callers = (HERE / "callers.tsv").read_text().splitlines()[1:]
-    assert len(callers) == 37, f"expected 37 caller rows, got {len(callers)}"
+    if not (len(callers) == 37):
+        raise AssertionError(f"expected 37 caller rows, got {len(callers)}")
     vtables = (HERE / "vtables.tsv").read_text().splitlines()[1:]
-    assert len(vtables) == 61, f"expected 61 vtable rows, got {len(vtables)}"
+    if not (len(vtables) == 61):
+        raise AssertionError(f"expected 61 vtable rows, got {len(vtables)}")
 
     records = {
         "task": "RE-001",
