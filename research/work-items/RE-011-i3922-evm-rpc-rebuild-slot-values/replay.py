@@ -78,7 +78,7 @@ def build(profile):
     deps=target/profile/'deps';binary=target/'checks'
     args=['rustc','+1.95.0','--edition=2021','--test',str(P/'checks.rs'),'-L','dependency='+str(deps),'-o',str(binary)]
     for name in ['evm_rpc','global_constants']:
-        matches=list(deps.glob('lib'+name+'-*.rlib'));require(len(matches)==1,'unique '+name)
+        matches=list(sorted(deps.glob('lib'+name+'-*.rlib')));require(len(matches)==1,'unique '+name)
         args+=['--extern',name+'='+str(matches[0])]
     run(args);run([str(binary)])
 
