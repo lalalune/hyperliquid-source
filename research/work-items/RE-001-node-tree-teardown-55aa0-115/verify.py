@@ -168,11 +168,13 @@ def main():
     child = mod.Node(payload=None, down=leaf)
     root = mod.Node(payload="p-root", down=child)
     mod.destroy(root, events.append)
-    assert events == [("release", "p-leaf"), ("free", leaf, 0x38),
+    if not (events == [("release", "p-leaf"), ("free", leaf, 0x38),
                       ("free", child, 0x38),
-                      ("release", "p-root"), ("free", root, 0x38)], events
+                      ("release", "p-root"), ("free", root, 0x38)]):
+        raise AssertionError(events)
     mod.destroy(None, events.append)
-    assert len(events) == 5
+    if not (len(events) == 5):
+        raise AssertionError()
     spec2 = importlib.util.spec_from_file_location(
         "test_node_tree_teardown_55aa0_115",
         ROOT / "tests/test_node_tree_teardown_55aa0_115.py")
