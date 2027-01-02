@@ -8,6 +8,16 @@ the VA as an 8-byte little-endian value.
 """
 import os
 from pathlib import Path
+
+def _strict_object_pairs_267_0104(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
 ROOT = Path(__file__).resolve().parents[3]
 os.chdir(ROOT)
 import sys,json,glob,bisect,struct
@@ -27,7 +37,7 @@ tgt=text["address"]+idx+5+rel
 op=b[:n]
 win=[]
 for f in glob.glob("research/byte-windows/*.json")+["research/byte-windows.json"]:
-    for w in json.load(open(f)).get("windows",[]):
+    for w in json.load(open(f), object_pairs_hook=_strict_object_pairs_267_0104).get("windows",[]):
         if w.get("target")=="node115": win.append((w["start"],w["end"],w["component"],w["id"]))
 win.sort(); ws=[w[0] for w in win]
 def comp(va):
