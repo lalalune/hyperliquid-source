@@ -39,35 +39,47 @@ def build(units):
 def compare(t, frames, pair, a, targets):
     obj, fn = pair
     name, raw, rel, idx, off = fn
-    assert not off and len(raw) == len(obj.bytes(idx))
-    assert t.fde[a] == frames[a]['end'] == a+len(raw)
+    if not (not off and len(raw) == len(obj.bytes(idx))):
+        raise AssertionError()
+    if not (t.fde[a] == frames[a]['end'] == a+len(raw)):
+        raise AssertionError()
     info = helper(t, obj, fn, a)
-    assert info['status'] == 'qualified'
+    if not (info['status'] == 'qualified'):
+        raise AssertionError()
     body = t.read(a, len(raw))
     fields = c.rows_for(fn)
-    assert linked(a, body, fields) == targets
+    if not (linked(a, body, fields) == targets):
+        raise AssertionError()
     for field, (pos, k, s, add), dest in zip(fields, rel, targets, strict=True):
-        assert k == (9 if dest in (FREE, PANIC) else 4) and add == -4
-        assert raw[pos:pos+4] == bytes(4)
+        if not (k == (9 if dest in (FREE, PANIC) else 4) and add == -4):
+            raise AssertionError()
+        if not (raw[pos:pos+4] == bytes(4)):
+            raise AssertionError()
         if dest in FIXED:
-            assert s.name.endswith(FIXED[dest])
+            if not (s.name.endswith(FIXED[dest])):
+                raise AssertionError()
         else:
-            assert dest in frames
+            if not (dest in frames):
+                raise AssertionError()
         field['destination'] = hex(dest)
     frame = unwind(t, obj, fn, frames[a])
     frame['cie_hex'] = check_cie(t, obj, fn, frames[a])
     info.update(symbol=name, relocations=fields, unwind=frame)
     if name == 'reset':
         for shift in (-1, 1):
-            assert not c.byte_progress.compare(raw, t.read(a+shift, len(raw)), fields)['relocation_qualified']
+            if not (not c.byte_progress.compare(raw, t.read(a+shift, len(raw)), fields)['relocation_qualified']):
+                raise AssertionError()
         holes = {r['offset']+i for r in fields for i in range(4)}
         for i in range(len(raw)):
             bad = bytearray(body)
             bad[i] ^= 1
-            assert c.byte_progress.compare(raw, bad, fields)['relocation_qualified'] == (i in holes)
+            if not (c.byte_progress.compare(raw, bad, fields)['relocation_qualified'] == (i in holes)):
+                raise AssertionError()
             if i in holes:
-                assert linked(a, bad, fields) != targets
-        assert body[146:168] == body[231:253]
+                if not (linked(a, bad, fields) != targets):
+                    raise AssertionError()
+        if not (body[146:168] == body[231:253]):
+            raise AssertionError()
     return info
 
 
@@ -77,29 +89,36 @@ def run(t, frames):
     obj, fn = primary['reset']
     raw = fn[1]
     tree_symbol, rows_symbol = [r[2].name for r in fn[2][:2]]
-    assert 'BTreeMap' in tree_symbol and 'drop_in_place' in rows_symbol
-    assert all(fn[2][j][2].name == rows_symbol for j in (2, 4))
+    if not ('BTreeMap' in tree_symbol and 'drop_in_place' in rows_symbol):
+        raise AssertionError()
+    if not (all(fn[2][j][2].name == rows_symbol for j in (2, 4))):
+        raise AssertionError()
     [tree_drop] = [s for s in alternate if 'drop_in_place' in s and 'BTreeMap' in s and 'probe..State' in s]
-    assert primary[tree_drop][1][2][0][2].name == tree_symbol
+    if not (primary[tree_drop][1][2][0][2].name == tree_symbol):
+        raise AssertionError()
     cs = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
     rows = []
     for a, (tree, part, step, value, rest, nested, deque, row, next_map, sites) in CASES.items():
         calls = []
         for caller, site, offset, reg in sites:
-            assert caller <= site-23 and site+5 <= frames[caller]['end']
+            if not (caller <= site-23 and site+5 <= frames[caller]['end']):
+                raise AssertionError()
             ops = list(cs.disasm(t.read(caller, site+5-caller), caller))
-            assert [(i.mnemonic, i.op_str) for i in ops[-5:]] == [
+            if not ([(i.mnemonic, i.op_str) for i in ops[-5:]] == [
                 ('lea', f'rdi, [{reg} + {offset-248:#x}]'), ('call', hex(a)),
-                ('add', f'{reg}, {offset:#x}'), ('mov', f'rdi, {reg}'), ('call', hex(next_map))]
+                ('add', f'{reg}, {offset:#x}'), ('mov', f'rdi, {reg}'), ('call', hex(next_map))]):
+                raise AssertionError()
             calls.append([hex(caller), hex(ops[-4].address), t.read(ops[-5].address, site+5-ops[-5].address).hex()])
         targets = [tree, part, part, FREE, part, FREE, PANIC, RESUME]
         info = compare(t, frames, (obj, fn), a, targets)
         other = next(x for x in CASES if x != a)
-        assert linked(other, t.read(other, len(raw)), info['relocations']) != targets
+        if not (linked(other, t.read(other, len(raw)), info['relocations']) != targets):
+            raise AssertionError()
         branches = compare(t, frames, alternate[tree_drop], tree, [step, value, step, rest, RESUME, PANIC])
         slices = compare(t, frames, primary[rows_symbol], part, [FREE, nested, deque, FREE, row, RESUME, PANIC])
         misses = [helper(t, *alternate['reset'], a), helper(t, *primary[tree_symbol], tree)]
-        assert all(x['status'] == 'length' for x in misses)
+        if not (all(x['status'] == 'length' for x in misses)):
+            raise AssertionError()
         rows.append(dict(start=a, end=t.fde[a], symbol='L1Map reset with nested 64-byte vote rows',
                          component='foundation', dependency=None, callers=calls, offset=0,
                          body_sha256=sha(raw), target_body_sha256=info['target'], raw_equal_bytes=info['raw'],
@@ -119,7 +138,8 @@ def main():
     print(subprocess.check_output(['rustc', '+1.95.0', '-Vv'], text=True).strip())
     print(*FLAGS, '-Ccodegen-units={6,2} probe.rs')
     raw, rows = run(t, frames)
-    assert (raw, rows) == run(t, frames)
+    if not ((raw, rows) == run(t, frames)):
+        raise AssertionError()
     print('Both builds agree in each profile.')
     for r in rows:
         print(hex(r['start']), hex(r['end']), r['raw_equal_bytes'], '/', len(raw),
@@ -134,7 +154,8 @@ def main():
     for name, data in [('bodies.bin', raw), ('census.json', (json.dumps(doc, indent=2)+'\n').encode())]:
         if '--write' in sys.argv:
             (HERE/name).write_bytes(data)
-        assert (HERE/name).read_bytes() == data
+        if not ((HERE/name).read_bytes() == data):
+            raise AssertionError()
         print(name, sha(data))
 
 
