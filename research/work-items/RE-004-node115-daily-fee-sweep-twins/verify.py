@@ -96,7 +96,7 @@ def parse_sections(elf_path: Path) -> dict[int, tuple[str, int, int, int]]:
 
 def read_target_slice(blob: bytes, secs: dict[int, tuple[str, int, int, int]], va: int, n: int) -> bytes:
     for _, (_, vaddr, off, sz) in secs.items():
-        if vaddr and vaddr <= va < vaddr + sz:
+        if vaddr and vaddr <= va and 0 <= n and va + n <= vaddr + sz:
             return blob[off + (va - vaddr) : off + (va - vaddr) + n]
     raise RuntimeError(f"VA {hex(va)} not mapped")
 
