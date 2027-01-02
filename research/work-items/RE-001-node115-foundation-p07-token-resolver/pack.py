@@ -14,12 +14,22 @@ import relmatch
 from relnode import Node
 from byte_progress import compare, load_registry
 
+def _strict_object_pairs_264_2334(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
+
 PREFIX = "node115-p07tokres-"; REL = str(HERE.relative_to(ROOT)); SHARD = "research/byte-windows/exchange-p07-token-resolver.json"
 sha = lambda b: hashlib.sha256(b).hexdigest()
 
 
 def main(objdir):
-    sel = {int(k, 16): v for k, v in json.load(open(HERE / "select.json")).items()}
+    sel = {int(k, 16): v for k, v in json.load(open(HERE / "select.json"), object_pairs_hook=_strict_object_pairs_264_2334).items()}
     best = relmatch.run(sorted(glob.glob(objdir + "/objs/*.o")), every=True, own=PREFIX, log=lambda *a: None)
     node = Node()
     taken = [w for w in load_registry(ROOT)["windows"] if w["target"] == "node115" and not w["id"].startswith(PREFIX)]
@@ -66,7 +76,7 @@ if __name__ == "__main__":
            "summary": {"windows": len(recs), "bytes": sum(r["end"] - r["start"] for r in recs), "raw_equal_bytes": sum(r["comparison"]["raw_equal_bytes"] for r in recs)},
            "records": recs, "rejected": rejected, "captured_binary_executed": False}
     (HERE / "windows.json").write_text(json.dumps(doc, indent=1) + "\n")
-    sel_kind = {int(k, 16): v["source_kind"] for k, v in json.load(open(HERE / "select.json")).items() if "source_kind" in v}
+    sel_kind = {int(k, 16): v["source_kind"] for k, v in json.load(open(HERE / "select.json"), object_pairs_hook=_strict_object_pairs_264_2334).items() if "source_kind" in v}
     win = []
     for i, r in enumerate(recs):
         w = {"id": r["id"], "label": r["label"] + " (0x%x)" % r["start"], "component": r["component"]}
@@ -81,7 +91,7 @@ if __name__ == "__main__":
     (ROOT / SHARD).write_text(json.dumps({"schema_version": 1, "windows": win}, separators=(",", ":")) + "\n")
     print("windows", len(recs), "bytes", doc["summary"]["bytes"], "raw-equal", doc["summary"]["raw_equal_bytes"], "bodies", len(bodies), "rejected", len(rejected))
     for x in rejected: print("rejected", x["start"], x["why"])
-    reg = ROOT / "research/byte-windows.json"; r = json.loads(reg.read_text())
+    reg = ROOT / "research/byte-windows.json"; r = json.loads(reg.read_text(), object_pairs_hook=_strict_object_pairs_264_2334)
     if SHARD not in r["shards"]: r["shards"].append(SHARD)
     for f in ("windows.json", "bodies.bin"): r["evidence_sha256"][REL + "/" + f] = sha((HERE / f).read_bytes())
     reg.write_text(json.dumps(r, separators=(",", ":"), ensure_ascii=False) + chr(10))
