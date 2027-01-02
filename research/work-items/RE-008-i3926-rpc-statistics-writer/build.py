@@ -59,7 +59,7 @@ def rustc(folder):
             "-Coverflow-checks=yes", "-Crelocation-model=pie", "-Cllvm-args=-threads=2",
             f"-Ldependency={folder}"]
     for name in ("base", "chrono", "serde", "serde_json", "tikv_jemallocator"):
-        lib, = folder.glob(f"lib{name}-*.rlib")
+        lib, = sorted(folder.glob(f"lib{name}-*.rlib"))
         args.extend(["--extern", f"{name}={lib}"])
     return args
 
@@ -100,7 +100,7 @@ def clock(p, folder, out):
     records.write_text(text.replace("self.flush();", "self.flush::<File>();"))
     args = rustc(folder)
     i = next(i for i, s in enumerate(args) if s.startswith("base="))
-    itoa, = folder.glob("libitoa-*.rlib")
+    itoa, = sorted(folder.glob("libitoa-*.rlib"))
     args[i] = f"itoa={itoa}"
     subprocess.run([*args, "--crate-name=base", "--crate-type=rlib", "-Ccodegen-units=16",
                     "-Clinker-plugin-lto", "base/lib.rs"], cwd=out, check=True)
