@@ -234,7 +234,7 @@ def registry(records,extra):
 
 
 if __name__=='__main__':
-    ap=argparse.ArgumentParser()
+    ap=argparse.ArgumentParser(allow_abbrev=False)
     ap.add_argument('--emit',type=Path,help='output directory for reproducible records and additions')
     args=ap.parse_args()
     target=uc.load_target()
