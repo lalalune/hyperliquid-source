@@ -53,6 +53,8 @@ def helper(elf, relas, node, source, target):
     left, right = elf.body(source), node.body(target)
     fields = [dict(offset=a-source, width=4, kind=i & 0xffffffff, addend=h)
               for a, i, h in relas if source <= a < source+len(left)]
+    if len({f['offset'] for f in fields}) != len(fields):
+        raise ValueError('duplicate relocation field offset')
     require(V.compare(left, right, fields)['relocation_qualified'], 'helper differs')
     return dict(target=hex(target), size=len(right), target_sha256=digest(right),
                 linked_sha256=digest(left))
