@@ -152,7 +152,7 @@ def frame_index(path):
 
 
 def collect(args):
-    (source, code), = objects(args.target_dir.glob("probe.probe.*rcgu.o"), classify)
+    (source, code), = objects(sorted(args.target_dir.glob("probe.probe.*rcgu.o")), classify)
     local_sha, copies = linked(args.target_dir/"probe", classify)
     (local, executable), = copies
     print("Object", source["object_sha256"], "local executable", local_sha)
