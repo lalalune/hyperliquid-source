@@ -289,10 +289,14 @@ def check_relocations():
             continue
         relocs[int(m.group(1), 16)] = int(m.group(4), 16)
     stored = []
+    seen_slots = set()
     for line in (PACKET / "relocations.txt").read_text().splitlines():
         if not line.strip():
             continue
         parts = line.split()
+        if int(parts[0], 16) in seen_slots:
+            fail("duplicate relocation slot: %s" % parts[0])
+        seen_slots.add(int(parts[0], 16))
         stored.append((int(parts[0], 16), int(parts[3], 16)))
         if relocs.get(int(parts[0], 16)) != int(parts[3], 16):
             fail("relocation %s not in a fresh dump" % line)
