@@ -85,7 +85,7 @@ def helper(f, a, image, target):
 
 def negative(d):
     candidates = []
-    for path in (d / "without").glob("visitor.visitor*.rcgu.o"):
+    for path in sorted((d / "without").glob("visitor.visitor*.rcgu.o")):
         obj = unwind.Object(path.read_bytes())
         for names, sec, pos, n in obj.functions():
             if any("at_1707920" in s and "18deserialize_struct" in s for s in names):
