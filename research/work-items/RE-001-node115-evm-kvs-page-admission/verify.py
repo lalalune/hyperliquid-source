@@ -89,7 +89,7 @@ def export_rows(image, name, start, end):
             cursor += len(raw)
         require(cursor == end, 'incomplete export: ' + name)
         providers.append(rows)
-    require([(a, b) for a, b, _ in providers[0]] == [(a, b) for a, b, _ in providers[1]],
+    require(providers[0] == providers[1],
             'independent decoder boundaries differ: ' + name)
     return providers[0]
 
