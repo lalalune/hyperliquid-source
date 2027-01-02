@@ -7,6 +7,13 @@ import sys
 
 import capstone
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 sys.path.insert(0, "tools")
 import byte_progress as bp
 import unwind_compare_115 as u
@@ -43,7 +50,7 @@ def verify_amount():
     assert len(raw) == 227 and bp.digest(code) == row["source_body_sha256"]
     fields = row["relocations"]
     assert len(fields) == 7 and u.same_code(code, [(f["offset"],4) for f in fields], raw)
-    assert all(destination(raw, va, f["offset"]) == int(f["dest"],16) for f in fields)
+    assert _strict_all(destination(raw, va, f["offset"]) == int(f["dest"],16) for f in fields)
     return dict(packet=str(d), source_sha256=bp.digest(code), target_sha256=bp.digest(raw),
                 relocations=fields)
 
@@ -152,7 +159,7 @@ def register(code, doc, report):
     for i, r in enumerate(doc["records"]):
         va = r["start"]
         key = f"node115-json-array-two-{va:x}"
-        assert all(w["id"] == key for w in registry if w["target"] == "node115"
+        assert _strict_all(w["id"] == key for w in registry if w["target"] == "node115"
                    and w["start"] < r["end"] and w["end"] > va)
         windows.append(dict(id=key, target="node115", start=va, end=r["end"], component="info-api",
             dependency="vendored-crates", label=f"serde_core Serialize for [T; 2], JSON {r['role']} layout",
