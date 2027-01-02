@@ -7,6 +7,13 @@ import struct
 
 import capstone
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent
 SOURCE = HERE.parent / 'RE-001-node115-foundation-json-validator-action-rows'
 seq = runpy.run_path(str(SOURCE / 'replay.py'))
@@ -84,7 +91,7 @@ def check_body(t, target, frame, directory):
         ('panic_in_cleanup',), ('drop_in_place', KEY), ('panic_in_cleanup',),
         ('drop_in_place', 'Vec<(', KEY, VALUE), ('_Unwind_Resume',), ('panic_in_cleanup',),
     ]):
-        assert all(word in names[i] for word in words), names[i]
+        assert _strict_all(word in names[i] for word in words), names[i]
     assert names[6] == names[15] and VALUE not in names[6]
     for va in (0x3f479f0, 0x4730180, 0x3f49d00, 0x36dfda0, 0x43bd0f0, 0x3da4490, 0x3cb9810, 0x46f3240, 0x36d05d0, 0x36d25d0):
         assert helpers[hex(va)]['qualified']
