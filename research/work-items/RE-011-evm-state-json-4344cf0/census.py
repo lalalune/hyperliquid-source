@@ -50,7 +50,7 @@ def build(test=False):
         subprocess.run(cmd + ["rustc", "--release"] + flags + ["--", "-Csave-temps", "-Ccodegen-units=16"],
                        env=env, check=True)
         found, definitions = [], {}
-        for file in (work / "target/release/deps").glob("evm_json*.evm_json*.rcgu.o"):
+        for file in sorted((work / "target/release/deps").glob("evm_json*.evm_json*.rcgu.o")):
             data = file.read_bytes()
             elf = tx["ELFFile"](BytesIO(data))
             for symbol in elf.get_section_by_name(".symtab").iter_symbols():
