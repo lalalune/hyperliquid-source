@@ -176,8 +176,9 @@ def cmp_ver(a, b):
 def semver_key(v):
     p = parse_ver(v)
     if not p:
-        return ((0, 0, 0), 0, '', v)
-    return (p[:3], 1 if p[3] is None else 0, p[3] or '', v)
+        return ((0, 0, 0), 0, (), v)
+    pre = () if p[3] is None else tuple((0, int(x), '') if x.isdigit() else (1, 0, x) for x in p[3].split('.'))
+    return (p[:3], 1 if p[3] is None else 0, pre, v)
 
 
 def matches_comparator(ver_str, comp):
