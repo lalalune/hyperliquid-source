@@ -66,7 +66,7 @@ def replay(target, before, after, evidence, verbose=True):
 
 
 def main():
-    args = argparse.ArgumentParser()
+    args = argparse.ArgumentParser(allow_abbrev=False)
     args.add_argument("--built", type=Path)
     args.add_argument("--self-test", action="store_true")
     opts = args.parse_args()
