@@ -41,7 +41,7 @@ def build(directory,n):
          '-Adead_code','-Crelocation-model=pie',f'-Cllvm-args=-inline-threshold={n}',
          f'-Cllvm-args=-inlinehint-threshold={n}','-L',f'dependency={deps}']
     for crate in ('node115_base','tikv_jemallocator'):
-        lib,=deps.glob('lib'+crate+'-*.rlib')
+        lib,=sorted(deps.glob('lib'+crate+'-*.rlib'))
         cmd.extend(['--extern',f'{crate}={lib}'])
         print(lib.name,sha(lib.read_bytes()))
     subprocess.run(cmd+[source,'-o',out],check=True)
