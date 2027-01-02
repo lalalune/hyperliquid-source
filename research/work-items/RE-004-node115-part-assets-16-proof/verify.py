@@ -84,6 +84,9 @@ def le(x, n):
 # Model only operations in this slice. Caller frame and output are disjoint.
 def project(ins, row):
     first, inc, second, da, db, dc = row
+    if not (0 <= first < 2**256 and 0 <= second < 2**256 and 0 <= dc < 2**256
+            and all(0 <= v < 2**64 for v in (inc, da, db))):
+        raise ValueError("row field out of range")
     reg = dict(rsp=0, rbp=4096, r13=inc, r12=db)
     mem = {}
 
