@@ -58,7 +58,7 @@ def generate(base, directory, image):
 
     def unit(key):
         family = "serde_json" if key[0] == "j" else "hl_node115_rmp_json_lib"
-        path, = directory.glob("hl_node115_rmp_json_bin-*."+family+"-*-cgu."+key[1:]+".rcgu.o.rcgu.o")
+        path, = sorted(directory.glob("hl_node115_rmp_json_bin-*."+family+"-*-cgu."+key[1:]+".rcgu.o.rcgu.o"))
         return prior["NAME"]["Object"](path.read_bytes())
 
     units = {key: unit(key) for key in ("j01", "j03", "j04", "j10", "l02", "l06", "l09", "l10")}
