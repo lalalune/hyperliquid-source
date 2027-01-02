@@ -118,6 +118,7 @@ def place_code(unplaced: bytes, va: int, bindings) -> bytes:
     """Compute PC-relative 32-bit displacements S + A - P strictly from compiler placeholders."""
     out = bytearray(unplaced)
     for off, kind, addend, dest, _, _ in bindings:
+        require(0 <= off <= len(out) - 4, f"reloc offset out of body at {off}")
         require(kind in (2, 4, 9) and addend == -4, f"unsupported reloc at +{off}")
         placeholder = struct.unpack_from("<i", out, off)[0]
         require(placeholder == 0, f"non-zero compiler placeholder at +{off}: {placeholder:#x}")
