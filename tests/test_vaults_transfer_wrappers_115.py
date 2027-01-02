@@ -368,8 +368,8 @@ class Regeneration(unittest.TestCase):
         with tempfile.TemporaryDirectory() as first, tempfile.TemporaryDirectory() as second:
             for target in (first, second):
                 self.assertEqual(T.main(["--out", target, "--cases", "1500"]), 0)
-            names = sorted(path.name for path in pathlib.Path(first).iterdir())
-            self.assertEqual(names, sorted(path.name for path in pathlib.Path(second).iterdir()))
+            names = sorted(path.name for path in sorted(pathlib.Path(first).iterdir()))
+            self.assertEqual(names, sorted(path.name for path in sorted(pathlib.Path(second).iterdir())))
             for name in names:
                 self.assertEqual((pathlib.Path(first) / name).read_bytes(), (pathlib.Path(second) / name).read_bytes(), name)
             measure = json.loads((pathlib.Path(first) / "measure.json").read_text())
@@ -381,7 +381,7 @@ class Regeneration(unittest.TestCase):
     def test_output_has_no_server_paths(self):
         with tempfile.TemporaryDirectory() as target:
             T.main(["--out", target, "--cases", "400", "--no-mutants"])
-            for path in pathlib.Path(target).iterdir():
+            for path in sorted(pathlib.Path(target).iterdir()):
                 text = path.read_text()
                 for name in ("ho" + "me", "m" + "nt", "s" + "rv", "ro" + "ot", "t" + "mp", "o" + "pt", "v" + "ar", "e" + "tc"):
                     self.assertNotIn("/" + name + "/", text, path.name)
