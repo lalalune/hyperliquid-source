@@ -1938,10 +1938,10 @@ def check_disjoint():
                      in zip(spans, spans[1:])),
              "exhibits do not tile the FDE")
     ranges = set()
-    paths = glob.glob(str(REPO / "research" / "work-items" / "*"
-                          / "records.json"))
-    paths += glob.glob(
-        "/home/hatch/workspace/hl-wt-calls*/research/work-items/*/records.json")
+    paths = sorted(glob.glob(str(REPO / "research" / "work-items" / "*"
+                          / "records.json")))
+    paths += sorted(glob.glob(
+        "/home/hatch/workspace/hl-wt-calls*/research/work-items/*/records.json"))
     for p in sorted(set(paths)):
         if "lu-context-reset" in p:
             continue
