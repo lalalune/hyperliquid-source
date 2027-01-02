@@ -420,7 +420,7 @@ def build_all(root: Path):
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Node #115 storage zero-peeking relocation placer")
+    parser = argparse.ArgumentParser(description="Node #115 storage zero-peeking relocation placer", allow_abbrev=False)
     parser.add_argument("--write", action="store_true", help="Write placed.bin, comparison.json, MANIFEST.sha256")
     parser.add_argument("--verify", action="store_true", help="Verify committed placed.bin and comparison.json")
     args = parser.parse_args()
