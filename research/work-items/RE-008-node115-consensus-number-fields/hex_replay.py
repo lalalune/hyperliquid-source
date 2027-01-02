@@ -37,8 +37,8 @@ def compile_hex(dest, archive):
             member = package.getmember(f"{VERSION}/src/{name}")
             check(member.isfile(), name)
             (src / name).write_bytes(package.extractfile(member).read())
-    serde, = deps.glob("libserde-*.rlib")
-    jsonlib, = deps.glob("libserde_json-*.rlib")
+    serde, = sorted(deps.glob("libserde-*.rlib"))
+    jsonlib, = sorted(deps.glob("libserde_json-*.rlib"))
     args += ["--extern", f"serde={serde}"]
     source = "/home/ubuntu/hl/code_Mainnet/z_vendor/impl-serde"
     impl = dest / "libimpl_serde.rlib"
