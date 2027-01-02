@@ -113,7 +113,7 @@ def build(tmp, units):
                             "--extern", "dec=libdec.rlib", str(here / "candidate.rs")],
                    cwd=tmp, check=True)
     results = []
-    for obj in tmp.glob("c.o" if units == 1 else "*.rcgu.o"):
+    for obj in sorted(tmp.glob("c.o" if units == 1 else "*.rcgu.o")):
         with obj.open("rb") as f:
             e = ELFFile(f)
             section = e.get_section_by_name(".text.check")
