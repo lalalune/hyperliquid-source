@@ -5,6 +5,13 @@ import json
 import runpy
 import struct
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent
 pair = runpy.run_path(str(HERE.parent / "spin-readback/replay.py"))["pair"]
 from verify import ELFFile, TARGET, SHA, read, show, imported, dest, cs, elftools
@@ -104,7 +111,7 @@ def agrees(key, pc):
     return windows[pc]["label"].split()[-1] == "opt_" + stem + "_ctl"
 
 
-assert all(agrees(k, v) for k, v in routes.items())
+assert _strict_all(agrees(k, v) for k, v in routes.items())
 for left, right in [(b"utrace", b"xmalloc"), (b"experimental_infallible_new", b"lg_san_uaf_align"),
                     (b"mutex_max_spin", b"oversize_threshold")]:
     a, b = routes[left], routes[right]
