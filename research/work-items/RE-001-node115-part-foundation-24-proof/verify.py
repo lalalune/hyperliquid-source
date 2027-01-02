@@ -29,9 +29,12 @@ def run(*args):
 
 print("RE-001 #3906 foundation-24", platform.system(), platform.machine(),
       platform.python_version(), cs.__version__, elftools.__version__)
-assert digest(target) == sha
-assert digest(gold / "inputs.txt") == "c4e979ee94b7b04988c0da03241a6bc17103a918e54c9929b06770f1c0564211"
-assert digest(gold / "expected.txt") == "93bc22dc6cf99ded2d2302b917aad4e3fe2a4fd79d499936f478efcfcb6d30b9"
+if not (digest(target) == sha):
+    raise AssertionError()
+if not (digest(gold / "inputs.txt") == "c4e979ee94b7b04988c0da03241a6bc17103a918e54c9929b06770f1c0564211"):
+    raise AssertionError()
+if not (digest(gold / "expected.txt") == "93bc22dc6cf99ded2d2302b917aad4e3fe2a4fd79d499936f478efcfcb6d30b9"):
+    raise AssertionError()
 for name in ["lib.rs", "tests/node115.rs", "Cargo.toml", "Cargo.lock"]:
     digest(src / name)
 
@@ -48,17 +51,21 @@ with target.open("rb") as stream:
         match, = [line for line in frames if " FDE " in line and
                   line.endswith(f"pc={start:016x}..{end:016x}")]
         print(match)
-        assert section["sh_addr"] <= start < end <= section["sh_addr"] + section["sh_size"]
+        if not (section["sh_addr"] <= start < end <= section["sh_addr"] + section["sh_size"]):
+            raise AssertionError()
         offset = start - section["sh_addr"] + section["sh_offset"]
         stream.seek(offset)
         data = stream.read(end - start)
         body = {i.address: i for i in decoder.disasm(data, start)}
-        assert sum(i.size for i in body.values()) == len(data)
+        if not (sum(i.size for i in body.values()) == len(data)):
+            raise AssertionError()
         jumps = [i for i in body.values() if i.group(cs.CS_GRP_JUMP)]
         for i in jumps:
-            assert i.operands[0].type == cs.CS_OP_IMM and i.operands[0].imm in body
+            if not (i.operands[0].type == cs.CS_OP_IMM and i.operands[0].imm in body):
+                raise AssertionError()
             if i.mnemonic != "jmp":
-                assert i.address + i.size in body
+                if not (i.address + i.size in body):
+                    raise AssertionError()
         print(hex(offset), hashlib.sha256(data).hexdigest(), len(body), "instructions",
               len(jumps), "internal branches")
         code.update(body)
@@ -71,10 +78,12 @@ def show(i):
 for addr, dest in [(0x4e36bf7, 0x5cda910), (0x5cda937, 0x5cda380),
                    (0x5cda9d3, 0x5cda380), (0x5cdad34, 0x1681e40)]:
     i = code[addr]
-    assert i.mnemonic == "call" and i.operands[0].mem.base == cs.x86.X86_REG_RIP
+    if not (i.mnemonic == "call" and i.operands[0].mem.base == cs.x86.X86_REG_RIP):
+        raise AssertionError()
     slot = addr + i.size + i.disp
     line, = [r for r in relocs if r.startswith(f"{slot:016x} ")]
-    assert line.split()[2:] == ["R_X86_64_RELATIVE", f"{dest:x}"]
+    if not (line.split()[2:] == ["R_X86_64_RELATIVE", f"{dest:x}"]):
+        raise AssertionError()
     show(i)
     print(line)
 
@@ -96,7 +105,8 @@ def check_fill(insn):
 branch = code[0x5cda974]
 check_fill(branch)
 bad = bytearray(branch.bytes)
-assert bad[0] == 0x73
+if not (bad[0] == 0x73):
+    raise AssertionError()
 bad[0] = 0x77
 mutant, = decoder.disasm(bad, branch.address)
 show(mutant)
