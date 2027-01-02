@@ -13,7 +13,7 @@ WIRE = '#[derive(De)]\npub enum EvmBlockWire { Reth115(SealedBlockWire) }\n'
 def prepare(out):
     shutil.copytree(ITEMS / 'RE-011-node115-evm-json-readers/harness', out, ignore=shutil.ignore_patterns('target'))
     # serde_json 1.0.152, as in RE-011-evm-block-json-22eb590.
-    for path in [out / 'Cargo.toml', out / 'Cargo.lock', *out.glob('*/Cargo.toml')]:
+    for path in [out / 'Cargo.toml', out / 'Cargo.lock', *sorted(out.glob('*/Cargo.toml'))]:
         text = path.read_text().replace('../../../../../src/', f'{ROOT}/src/').replace('../../../../', f'{ROOT}/')
         text = text.replace('src/node-runtime/vendor/serde_json-1.0.154', 'src/global-constants/vendor/serde_json-1.0.152')
         path.write_text(text.replace('1.0.154', '1.0.152'))
