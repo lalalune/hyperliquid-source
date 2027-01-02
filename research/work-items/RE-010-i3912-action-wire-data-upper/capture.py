@@ -10,6 +10,16 @@ import json, os, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from engine import *
+
+def _strict_object_pairs_266_0034(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
 H = Path(__file__).resolve().parent
 CAPS = Path(os.environ.get('CAPS', H / 'caps'))
 
@@ -42,7 +52,7 @@ def objects(paths):
 
 
 def main(name, paths):
-    CAPS.mkdir(exist_ok=True); node = Node(); users = json.load(open(H/"wanted.json")); want = sorted(int(t, 16) for t in users)
+    CAPS.mkdir(exist_ok=True); node = Node(); users = json.load(open(H/"wanted.json"), object_pairs_hook=_strict_object_pairs_266_0034); want = sorted(int(t, 16) for t in users)
     todo = {}
     for t, us in users.items():
         for u in us: todo.setdefault(u[1], {}).setdefault(int(u[0], 16), []).append(int(t, 16))
@@ -93,7 +103,7 @@ def main(name, paths):
     prev = set()
     for f in CAPS.glob("*.json"):
         if f.stem != name:
-            for r in json.load(open(f))["objects"].values(): prev |= {t for t in want if r["start"] <= t < r["start"] + r["size"]}
+            for r in json.load(open(f), object_pairs_hook=_strict_object_pairs_266_0034)["objects"].values(): prev |= {t for t in want if r["start"] <= t < r["start"] + r["size"]}
     new = [t for t in got if t not in prev]
     print(f"{name}: {len(pool.objs)} objects {nf} functions, matched windows with want {sorted(hex(v) for v in sizes if any(True for r in out.values() for u in r['users'] if u[0]==v))[:12]}")
     print(f"{name}: placed {len(got)} wanted, {len(new)} new: {[hex(t) for t in new][:40]}; total {len(prev | set(got))}/{len(want)}")
@@ -110,11 +120,11 @@ def todo_of(todo, va):
 
 
 def merge():
-    want=sorted(int(t,16) for t in json.load(open(H/'wanted.json')))
+    want=sorted(int(t,16) for t in json.load(open(H/'wanted.json'), object_pairs_hook=_strict_object_pairs_266_0034))
     objs,owners,builds={}, {}, set()
     node=Node()
     for f in sorted(CAPS.glob('*.json'),key=lambda f:(f.stem!='display',f.stem)):
-        d=json.load(open(f))
+        d=json.load(open(f), object_pairs_hook=_strict_object_pairs_266_0034)
         for r in d['objects'].values():
             r['build']=d['name']; o=objs.get(r['start'])
             slots={o1 for o1 in range(r['size']) if r['start']+o1 in node.rel}
