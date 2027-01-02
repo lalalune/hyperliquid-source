@@ -32,7 +32,7 @@ def prepare(p, args):
             digest((W18 / "harness/lib_revm/src/lib.rs").read_bytes()) == LIB, "pinned sources")
     registry = {r["start"]: r for r in json.loads(data)["windows"] if r["target"] == "node115"}
     prefixes = ("hl_node115_revm_w18_lib-", "core-", "alloc-", "hashbrown-", "foldhash-")
-    paths = [f for f in (args.build / "build/x86_64-unknown-linux-gnu/release/deps").glob(BIN+"-*.rcgu.o")
+    paths = [f for f in sorted((args.build / "build/x86_64-unknown-linux-gnu/release/deps").glob(BIN+"-*.rcgu.o"))
              if f.name.split(".")[1].startswith(prefixes)]
     p.symbols, _ = T["objects"](paths)
     p.md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
