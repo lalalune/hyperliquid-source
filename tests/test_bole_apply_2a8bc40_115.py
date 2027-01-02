@@ -31,11 +31,11 @@ def node_bytes(start, end):
 
 class BoleApply2a8bc40(unittest.TestCase):
     def setUp(self):
-        self.doc = json.loads((PACKET / "census.json").read_text())
+        self.doc = json.loads((PACKET / "census.json").read_text(encoding='utf-8'))
         self.bodies = (PACKET / "bodies.bin").read_bytes()
 
     def test_manifest(self):
-        lines = (PACKET / "MANIFEST.sha256").read_text().splitlines()
+        lines = (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines()
         listed = {line.split("  ")[1]: line.split("  ")[0] for line in lines}
         present = {p.relative_to(PACKET).as_posix() for p in PACKET.rglob("*") if p.is_file()} - {"MANIFEST.sha256"}
         self.assertEqual(set(listed), present)
@@ -73,10 +73,10 @@ class BoleApply2a8bc40(unittest.TestCase):
             ["0x2a84af6", "0x2a84be7", "0x2a84c70", "0x2a84d2d", "0x2a884e1", "0x2a885b9"],
         )
         self.assertEqual(len(bytes.fromhex(r["unwind_instructions"])), 57)
-        self.assertIn("packet reproduced", (PACKET / "offline.log").read_text())
+        self.assertIn("packet reproduced", (PACKET / "offline.log").read_text(encoding='utf-8'))
 
     def test_forbid_unsafe_and_zero_llvm_args(self):
-        src = (PACKET / "harness/src/main.rs").read_text()
+        src = (PACKET / "harness/src/main.rs").read_text(encoding='utf-8')
         self.assertIn("#![forbid(unsafe_code)]", src)
         self.assertNotIn("llvm-args", self.doc["build"])
 
