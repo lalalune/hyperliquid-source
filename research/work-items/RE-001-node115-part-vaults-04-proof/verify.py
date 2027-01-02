@@ -18,7 +18,8 @@ packet = Path(__file__).resolve().parent
 target = Path("artifacts/node/115/hl-node")
 crate = Path("src/node115-vault-redistribution")
 digest = hashlib.sha256(target.read_bytes()).hexdigest()
-assert digest == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+if not (digest == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"):
+    raise AssertionError()
 print("RE-001 #3925 part-vaults-04 Linux AMD64 #115", digest)
 print(sys.version.split()[0], "capstone", cs.__version__, "pyelftools", elftools.__version__)
 for cmd in (["readelf", "--version"], ["rustc", "+1.95.0", "-V"]):
@@ -28,8 +29,10 @@ ranges = [(0x44ad9e0, 0x44ae31f), (0x44ae810, 0x44af2e1)]
 with sp.Popen(["readelf", "-wf", target], stdout=sp.PIPE, text=True) as proc:
     found = [line.strip() for line in proc.stdout if " FDE " in line and
              any(f"pc={a:016x}..{b:016x}" in line for a, b in ranges)]
-    assert proc.wait() == 0
-assert len(found) == 2
+    if not (proc.wait() == 0):
+        raise AssertionError()
+if not (len(found) == 2):
+    raise AssertionError()
 print(*found, sep="\n")
 
 md = cs.Cs(cs.CS_ARCH_X86, cs.CS_MODE_64)
@@ -43,7 +46,8 @@ with target.open("rb") as f:
 
     scale, threshold, floor = [struct.unpack("<d", read(a, 8))[0]
                                for a in (0x4599a0, 0x459920, 0x459ba0)]
-    assert (scale, threshold, floor) == (1e6, 1e-7, 1e-15)
+    if not ((scale, threshold, floor) == (1e6, 1e-7, 1e-15)):
+        raise AssertionError()
     bodies = [read(a, b-a) for a, b in ranges]
 
 
@@ -51,7 +55,8 @@ def decode(raw, bounds):
     start, end = bounds
     ins = {i.address: i for i in md.disasm(raw, start)}
     last = ins[max(ins)]
-    assert last.address + last.size == end
+    if not (last.address + last.size == end):
+        raise AssertionError()
     return ins
 
 
@@ -61,13 +66,15 @@ def show(i):
 
 caller = decode(bodies[1], ranges[1])
 xref = caller[0x44aee4c]
-assert (xref.mnemonic, xref.op_str) == ("call", "0x44ad9e0")
+if not ((xref.mnemonic, xref.op_str) == ("call", "0x44ad9e0")):
+    raise AssertionError()
 show(xref)
 body = decode(bodies[0], ranges[0])
 edges = 0
 for i in body.values():
     if i.group(cs.CS_GRP_JUMP):
-        assert i.operands[0].type == cs.CS_OP_IMM and i.operands[0].imm in body
+        if not (i.operands[0].type == cs.CS_OP_IMM and i.operands[0].imm in body):
+            raise AssertionError()
         edges += 1
 print("callee bytes", len(bodies[0]), "instructions", len(body), "internal jumps", edges)
 
@@ -101,7 +108,8 @@ mov eax, dword ptr [rsp + 0x90]
 mov dword ptr [rsp + 0xe0], eax
 movaps xmm1, xmmword ptr [rsp + 0x80]
 movaps xmmword ptr [rsp + 0xd0], xmm1""".splitlines()
-    assert actual == expected, "walk mismatch"
+    if not (actual == expected):
+        raise AssertionError("walk mismatch")
 
 
 check_walk(body)
@@ -114,7 +122,8 @@ for a, op in {
     0x44ae0ab: "cmp rax, 2", 0x44ae0af: "jne 0x44adf20",
     0x44ae0b5: "jmp 0x44adf70",
 }.items():
-    assert body[a].mnemonic + " " + body[a].op_str == op
+    if not (body[a].mnemonic + " " + body[a].op_str == op):
+        raise AssertionError()
 for a, i in body.items():
     if (0x44ade57 <= a <= 0x44ade7a or 0x44ade93 <= a <= 0x44adeb5 or
         0x44adf04 <= a <= 0x44adf18 or 0x44adf70 <= a <= 0x44ae056 or
@@ -128,7 +137,8 @@ for addr, replacement in [(0x44adf96, 0x46), (0x44adfb6, 4), (0x44adfd5, 20)]:
     try:
         check_walk(mutated)
     except AssertionError as error:
-        assert str(error) == "walk mismatch"
+        if not (str(error) == "walk mismatch"):
+            raise AssertionError()
         print("rejected", hex(addr), hex(replacement))
     else:
         raise AssertionError("accepted damaged walk")
@@ -176,8 +186,10 @@ with tempfile.TemporaryDirectory(dir="work") as tmp:
     sp.run(rust + [packet / "probe.rs", "--extern", f"vault_flat={lib}",
                    "-o", exe], check=True)
     actual = sp.check_output([exe], input=inputs)
-assert len(actual) == len(expected)
+if not (len(actual) == len(expected)):
+    raise AssertionError()
 for pos in range(0, len(actual), 28):
-    assert actual[pos:pos+28] == expected[pos:pos+28], pos
+    if not (actual[pos:pos+28] == expected[pos:pos+28]):
+        raise AssertionError(pos)
 print("cases", cases, "crossing end", wraps, "ordered writes", len(actual)//28)
 print("Rust and static reference agree", hashlib.sha256(actual).hexdigest())
