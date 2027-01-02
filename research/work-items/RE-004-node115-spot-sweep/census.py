@@ -114,7 +114,7 @@ def analyze(directory):
         xrefs[hex(va)] = signal.incoming(text, base, frames)[va]
     check(xrefs[hex(VA)][0]["caller"] == 0x2bf8ae0, "caller")
     check(frames[VA]["end"] == END and image.exact_fde(VA) == (VA, END), "FDE")
-    objects = [ELFFile(io.BytesIO(p.read_bytes())) for p in directory.glob("view_probe*twap_views*rcgu.o.rcgu.o")]
+    objects = [ELFFile(io.BytesIO(p.read_bytes())) for p in sorted(directory.glob("view_probe*twap_views*rcgu.o.rcgu.o"))]
     obj, name, raw = find(objects, "5sweep17h")
     target = ref.blob_at(image, VA, END-VA)
     check(len(raw) == len(target), "sweep size")
