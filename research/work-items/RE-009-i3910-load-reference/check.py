@@ -387,7 +387,7 @@ def independently_compiled(target, rows, folder=None):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(allow_abbrev=False, description=__doc__)
     parser.add_argument('--link', type=Path, help='directory created by build.sh')
     parser.add_argument('--save', action='store_true', help='record a new link in this packet')
     args = parser.parse_args()
