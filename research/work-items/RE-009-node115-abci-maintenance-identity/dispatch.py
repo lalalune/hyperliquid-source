@@ -26,7 +26,7 @@ def build(out):
     cmd = ["rustc", "+1.95.0", "--edition=2024", "-Copt-level=3", "-Coverflow-checks=yes",
            "-Ccodegen-units=1", "-Clto=off", "-L", f"dependency={deps}"]
     for lib in ("tikv_jemallocator", "anyhow", "chrono"):
-        path, = deps.glob(f"lib{lib}-*.rlib")
+        path, = sorted(deps.glob(f"lib{lib}-*.rlib"))
         cmd.extend(["--extern", f"{lib}={path}"])
     bridge = out / "libbridge.rlib"
     subprocess.run([*cmd, "-Zshare-generics=yes", "--crate-type=rlib", "--crate-name", "bridge",
@@ -47,7 +47,7 @@ def build(out):
             text = (SRC / "main.rs").read_text().replace(
                 "../../../../../src/node115-abci/src/engine/maintenance.rs", "flat.rs")
             src.write_text(text.replace("../../../../../src/", (ROOT / "src").as_posix() + "/"))
-        for obj in dest.glob("boundary.boundary.*.rcgu.o"):
+        for obj in sorted(dest.glob("boundary.boundary.*.rcgu.o")):
             obj.unlink()
         subprocess.run([*cmd, "--extern", f"bridge={bridge}", "--crate-name", "boundary", src,
                         "-Csave-temps", "--out-dir", dest, "-Clto=thin", "-Ccodegen-units=8",
@@ -56,7 +56,7 @@ def build(out):
 
 def extract(folder, token="8dispatch17h", pattern="boundary.boundary.*.rcgu.o"):
     results = []
-    for file in folder.glob(pattern):
+    for file in sorted(folder.glob(pattern)):
         data = file.read_bytes()
         if token.encode() not in data:
             continue
