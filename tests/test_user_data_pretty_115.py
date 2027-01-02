@@ -15,7 +15,7 @@ class UserDataPretty(unittest.TestCase):
     def setUpClass(cls):
         cls.target = verify.Target((ROOT / "artifacts/node/115/hl-node").read_bytes())
         cls.bodies = (ITEM / "body.bin").read_bytes()
-        cls.records = json.loads((ITEM / "records.json").read_text())["functions"]
+        cls.records = json.loads((ITEM / "records.json").read_text(encoding='utf-8'))["functions"]
 
     def parts(self):
         pos = 0
