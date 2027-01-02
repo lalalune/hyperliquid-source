@@ -152,6 +152,7 @@ def check(node, doc, bodies):
     """Compare the saved bodies with the node again, without the compiler. Returns the report lines."""
     out = []
     need(doc['node_sha256'] == SHA, 'census digest')
+    need(len(bodies) == max((r['source_offset'] + r['end'] - r['start'] for r in doc['records']), default=0), 'bodies extent')
     for r in doc['records']:
         frame = node.fde(r['start'])
         need(frame['end'] == r['end'] and frame['lsda'] == r['frame']['lsda'], r['role'] + ' extent')
