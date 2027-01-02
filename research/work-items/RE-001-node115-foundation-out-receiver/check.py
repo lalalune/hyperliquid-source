@@ -4,6 +4,13 @@ from pathlib import Path
 import subprocess
 import sys
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent.relative_to(Path.cwd())
 sys.path.insert(0, "research/work-items/RE-001-node115-foundation-header-index")
 import verify as index
@@ -53,7 +60,7 @@ def main():
     a, rec = index.scan(src, target, VA, seen)
     assert src.functions[pc] == repeat.functions[pc] and a == repeat.body(pc)
     assert index.metadata(src, pc) == index.metadata(repeat, pc)
-    assert all(src.fields[pc+i] == repeat.fields[pc+i] for i in index.FIELDS[VA])
+    assert _strict_all(src.fields[pc+i] == repeat.fields[pc+i] for i in index.FIELDS[VA])
     assert len(set(seen.values())) == len(seen)
     for name, dest, ref in (NOTIFY, POP, MSG, CHANNEL, COUNT, ABORT, LOCK, GUARD, arc.PANIC):
         q = src.slots[seen[dest]] if ref else seen[dest]
@@ -80,7 +87,7 @@ def main():
         arc.upsert_windows([row], shard=arc.SHARD, evidence=pins)
     else:
         assert overlaps == [row] and all(path.read_bytes() == data for path, data in files.items())
-        assert all(registry["evidence_sha256"][k] == v for k, v in pins.items())
+        assert _strict_all(registry["evidence_sha256"][k] == v for k, v in pins.items())
     print("one rust-core FDE", len(a), "raw", rec["raw_equal_bytes"], "outside", rec["unmasked_equal_bytes"])
 
 
