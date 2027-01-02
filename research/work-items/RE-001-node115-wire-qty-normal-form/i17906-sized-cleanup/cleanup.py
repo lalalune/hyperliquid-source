@@ -21,15 +21,21 @@ def shared(im, alloc, release):
     a = tables(*alloc,20)
     b = tables(*release,36)
     print('storage',*[hex(x) for x in a+b])
-    assert a == b, 'storage split'
+    if not (a == b):
+        raise AssertionError('storage split')
     section = im.elf.get_section_by_name('.bss')
-    assert section['sh_type'] == 'SHT_NOBITS'
-    assert section['sh_addr'] <= a[0] and a[0]+513 <= a[2]
-    assert a[2]+1856 <= section['sh_addr']+section['sh_size']
+    if not (section['sh_type'] == 'SHT_NOBITS'):
+        raise AssertionError()
+    if not (section['sh_addr'] <= a[0] and a[0]+513 <= a[2]):
+        raise AssertionError()
+    if not (a[2]+1856 <= section['sh_addr']+section['sh_size']):
+        raise AssertionError()
     tls, = (s for s in im.elf.iter_segments() if s['p_type']=='PT_TLS')
-    assert tls['p_memsz'] % tls['p_align'] == 0
+    if not (tls['p_memsz'] % tls['p_align'] == 0):
+        raise AssertionError()
     start = tls['p_memsz'] + a[1]
-    assert start >= 0 and start+2632 == tls['p_filesz']
+    if not (start >= 0 and start+2632 == tls['p_filesz']):
+        raise AssertionError()
     data = tls.data()[start:]
     print('tls',hex(tls['p_vaddr']+start),start,len(data),sha256(data).hexdigest())
     if not im.node:
@@ -37,8 +43,10 @@ def shared(im, alloc, release):
 
         for k,n,size in [(0,'sz_size2index_tab',513),(1,'tsd_tls',2632),(2,'sz_index2size_tab',1856)]:
             s = syms['_rjem_je_'+n]
-            assert s['st_size'] == size
-            assert s['st_value'] == a[k]+(tls['p_memsz'] if k==1 else 0)
+            if not (s['st_size'] == size):
+                raise AssertionError()
+            if not (s['st_value'] == a[k]+(tls['p_memsz'] if k==1 else 0)):
+                raise AssertionError()
     return data
 
 
@@ -49,11 +57,13 @@ def route(im):
     pc = va+0x371
     pad = im.get('.text',pc,26)
     print('pad',hex(pc),pad.hex())
-    assert pad[:22].hex() == '4889c3488b7424084885f6740d488b7c241031d2ff15'
+    if not (pad[:22].hex() == '4889c3488b7424084885f6740d488b7c241031d2ff15'):
+        raise AssertionError()
     free = im.resolve(pc+26+disp(pad,22))
     fast = body(im,free,'_rjem_sdallocx')
     print('fast',fast.hex())
-    assert len(fast) == 165 and fast[160] == 0xe9
+    if not (len(fast) == 165 and fast[160] == 0xe9):
+        raise AssertionError()
     slow = free+165+disp(fast,161)
     default = body(im,slow,'_rjem_je_sdallocx_default')
     print('malloc',targets[-1][1].hex())
@@ -68,7 +78,8 @@ def main():
     for build in ['sp1','sp2']:
         im = Image(build)
         init,alloc,right = route(im)
-        assert init == ref and len(init)==2632
+        if not (init == ref and len(init)==2632):
+            raise AssertionError()
         source(build,left)
         check(left,right)
         edges(im,left,right)
@@ -80,7 +91,8 @@ def main():
         try:
             shared(im,alloc,(pc,bad))
         except AssertionError as e:
-            assert str(e) == 'storage split'
+            if not (str(e) == 'storage split'):
+                raise AssertionError()
             print('rejected split',k)
         else:
             raise RuntimeError(k)
@@ -89,7 +101,8 @@ def main():
     try:
         check(left[:1],[(pc,bad)])
     except AssertionError as e:
-        assert str(e) == 'code'
+        if not (str(e) == 'code'):
+            raise AssertionError()
         print('rejected page branch')
     else:
         raise RuntimeError('page branch')
