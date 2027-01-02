@@ -45,46 +45,60 @@ def link(objects, obj, f, offset):
 def check(t, frames, objects, a, obj, fn):
     name, body, fields, _, _ = fn
     code = t.read(a, t.fde[a]-a)
-    assert len(body) == len(code) and bindings(a, code, fields) == EDGES[a]
-    assert not census.operand_check(t, obj, fn, a)[1]
+    if not (len(body) == len(code) and bindings(a, code, fields) == EDGES[a]):
+        raise AssertionError()
+    if not (not census.operand_check(t, obj, fn, a)[1]):
+        raise AssertionError()
     table = unwind(t, frames[a], obj, fn)
     rels = census.rows_for(fn)
     for rel in rels:
         del rel['symbol']
     stats = census.byte_progress.compare(body, code, rels)
-    assert stats['relocation_qualified']
+    if not (stats['relocation_qualified']):
+        raise AssertionError()
     names = []
     for (x, kind, sym, add), dest in zip(fields, EDGES[a], strict=True):
         label = reference(obj, sym)
         names.append(label)
-        assert add == -4 and body[x:x+4] == bytes(4)
+        if not (add == -4 and body[x:x+4] == bytes(4)):
+            raise AssertionError()
         if kind == 9:
             va, role = GOT[dest]
-            assert t.rel[dest] == va in t.fde and role in label
+            if not (t.rel[dest] == va in t.fde and role in label):
+                raise AssertionError()
         elif kind == 2:
             data(t, objects, obj, sym, dest, VT)
         else:
-            assert kind == 4
+            if not (kind == 4):
+                raise AssertionError()
             if dest == RESUME:
-                assert label == '_Unwind_Resume'
+                if not (label == '_Unwind_Resume'):
+                    raise AssertionError()
             else:
                 match = helper(t, objects, obj, sym, dest)
                 if dest == ACTION:
-                    assert label == action_symbol(objects)
+                    if not (label == action_symbol(objects)):
+                        raise AssertionError()
                 if dest in (VECTOR, VDROP):
                     owner, child, targets = match
-                    assert targets.count(ACTION) == 2
+                    if not (targets.count(ACTION) == 2):
+                        raise AssertionError()
                     if dest == VDROP:
-                        assert targets == [ACTION, ACTION, RESUME, CLEAN]
+                        if not (targets == [ACTION, ACTION, RESUME, CLEAN]):
+                            raise AssertionError()
                     for (_, _, s, _), target in zip(child[2], targets, strict=True):
                         if target == ACTION:
-                            assert reference(owner, s) == action_symbol(objects)
+                            if not (reference(owner, s) == action_symbol(objects)):
+                                raise AssertionError()
         bad = bytearray(code)
         bad[x] ^= 1
-        assert census.byte_progress.compare(body, bad, rels)['relocation_qualified']
-        assert bindings(a, bad, fields) != EDGES[a]
+        if not (census.byte_progress.compare(body, bad, rels)['relocation_qualified']):
+            raise AssertionError()
+        if not (bindings(a, bad, fields) != EDGES[a]):
+            raise AssertionError()
     for bad in (t.read(a+1, len(body)), bytes([code[0]^1])+code[1:]):
-        assert not census.byte_progress.compare(body, bad, rels)['relocation_qualified']
+        if not (not census.byte_progress.compare(body, bad, rels)['relocation_qualified']):
+            raise AssertionError()
     print(hex(a), digest(body), stats['raw_equal_bytes'], len(body), len(fields), table)
     return dict(**frames[a], symbol=census.demangle([name])[0], mangled=name,
                 relocations=rels, names=names, exception_table=table, bindings=EDGES[a],
@@ -94,7 +108,8 @@ def check(t, frames, objects, a, obj, fn):
 def compare(t, dirs):
     objects, other = load(dirs, 'vector.vector.*.rcgu.o')
     frames = {r['start']: r for r in eh_frame_records(t.raw)[1] if r['start'] in EDGES}
-    assert rebuild.Target().plt_import(RESUME) == '_Unwind_Resume'
+    if not (rebuild.Target().plt_import(RESUME) == '_Unwind_Resume'):
+        raise AssertionError()
     call(t, 0x3c978f0, 0xf1, SEQ)
     call(t, 0x3c978f0, 0x232, MAP)
     call(t, SEQ, 0x9e, SEED)
@@ -107,37 +122,52 @@ def compare(t, dirs):
 
     obj, seed = pick(objects, 'next_element_seed', '4Time')
     owner, result = link(objects, obj, seed, 0x3a2)
-    assert '6Result' in result[0] and '4Time' in result[0]
-    assert link(objects, obj, seed, 0x3d5)[1][0] == result[0]
+    if not ('6Result' in result[0] and '4Time' in result[0]):
+        raise AssertionError()
+    if not (link(objects, obj, seed, 0x3d5)[1][0] == result[0]):
+        raise AssertionError()
     _, vec = link(objects, obj, seed, 0x1fe)
-    assert 'VecVisitor' in vec[0] and 'deserialize_seq' in vec[0]
+    if not ('VecVisitor' in vec[0] and 'deserialize_seq' in vec[0]):
+        raise AssertionError()
 
     # The second model fits both callers but the reader alone cannot distinguish it.
     alt, twin = pick(other, 'next_element_seed', '4Time')
-    assert twin[1] == seed[1]
-    assert bindings(SEED, t.read(SEED, 999), twin[2]) == EDGES[SEED]
+    if not (twin[1] == seed[1]):
+        raise AssertionError()
+    if not (bindings(SEED, t.read(SEED, 999), twin[2]) == EDGES[SEED]):
+        raise AssertionError()
     for site, expected in [(0x1fe, 727), (0x2a1, 133), (0x3a2, 268)]:
         _, miss = link(other, alt, twin, site)
-        assert len(miss[1]) == expected
+        if not (len(miss[1]) == expected):
+            raise AssertionError()
         print('external model', hex(site), expected, digest(miss[1]))
     for va, tag, x, size in [(SEQ, 'visit_seq', 0x1e9, 526), (MAP, 'visit_map', 0x2f6, 799)]:
-        assert t.fde[va]-va == size
+        if not (t.fde[va]-va == size):
+            raise AssertionError()
         o, caller = pick(other, '4Rows', tag, '4Time')
-        assert len(caller[1]) == size
+        if not (len(caller[1]) == size):
+            raise AssertionError()
         if va == SEQ:
-            assert link(other, o, caller, 0x9f)[1][0] == twin[0]
+            if not (link(other, o, caller, 0x9f)[1][0] == twin[0]):
+                raise AssertionError()
         stats = census.byte_progress.compare(caller[1], t.read(va, size), census.rows_for(caller))
-        assert stats['relocation_qualified']
+        if not (stats['relocation_qualified']):
+            raise AssertionError()
         _, miss = link(other, o, caller, x)
-        assert len(miss[1]) == 209
+        if not (len(miss[1]) == 209):
+            raise AssertionError()
         o, local = pick(objects, '4Rows', tag, '4Time')
-        assert len(local[1]) == size-1
+        if not (len(local[1]) == size-1):
+            raise AssertionError()
         _, cleanup = link(objects, o, local, x-1)
-        assert len(cleanup[1]) == 165
+        if not (len(cleanup[1]) == 165):
+            raise AssertionError()
         if va == SEQ:
-            assert link(objects, o, local, 0x9f)[1][0] == seed[0]
+            if not (link(objects, o, local, 0x9f)[1][0] == seed[0]):
+                raise AssertionError()
         else:
-            assert link(objects, o, local, 0x14b)[1][0] == vec[0]
+            if not (link(objects, o, local, 0x14b)[1][0] == vec[0]):
+                raise AssertionError()
         print(tag, stats['raw_equal_bytes'], size, 'local', len(local[1]),
               'pair drops', len(miss[1]), len(cleanup[1]))
 
@@ -145,22 +175,27 @@ def compare(t, dirs):
     plain, = [f for o in objects for f in o.funcs if 'DelayedAction' in f[0]
               and '6Result' in f[0] and len(f[1]) == 254 and '4Time' not in f[0]]
     wrong = census.byte_progress.compare(plain[1], t.read(RESULT, 254), census.rows_for(plain))
-    assert not wrong['relocation_qualified']
+    if not (not wrong['relocation_qualified']):
+        raise AssertionError()
     print('plain vector control', digest(plain[1]), wrong['non_relocation_difference_offsets'])
 
     # Two other CGUs contain the right pair cleanup. Neither is the caller's local callee.
     copies = [(o, f) for o in objects for f in o.funcs if 'DelayedAction' in f[0]
               and '4Time' in f[0] and 'drop_in_place' in f[0] and len(f[1]) == 195]
-    assert len(copies) == 2 and copies[0][1][1] == copies[1][1][1]
+    if not (len(copies) == 2 and copies[0][1][1] == copies[1][1][1]):
+        raise AssertionError()
     for o, f in copies:
         check(t, frames, objects, PAIR, o, f)
         for a in (0x3d54010, 0x452bd10, 0x484ea90, 0x57d6cd0, 0x5945590):
-            assert t.fde[a]-a == 195
+            if not (t.fde[a]-a == 195):
+                raise AssertionError()
             code = t.read(a, 195)
-            assert census.byte_progress.compare(f[1], code, census.rows_for(f))['relocation_qualified']
+            if not (census.byte_progress.compare(f[1], code, census.rows_for(f))['relocation_qualified']):
+                raise AssertionError()
             dests = bindings(a, code, f[2])
             expected = ACTION if a in (0x3d54010, 0x452bd10) else 0x5b1d0f0
-            assert dests == [expected, FREE, expected, FREE, RESUME, CLEAN]
+            if not (dests == [expected, FREE, expected, FREE, RESUME, CLEAN]):
+                raise AssertionError()
             print('pair control', hex(a), hex(expected))
 
     rows, pool = [], b''
@@ -171,7 +206,8 @@ def compare(t, dirs):
                    caller=parent, site=parent+off)
         rows.append(row)
         pool += f[1]
-    assert rows[1]['names'][12] == rows[0]['names'][2]
+    if not (rows[1]['names'][12] == rows[0]['names'][2]):
+        raise AssertionError()
     return pool, rows
 
 
@@ -180,7 +216,8 @@ if __name__ == '__main__':
     parser.add_argument('dirs', nargs=3, type=Path)
     parser.add_argument('--write', action='store_true')
     args = parser.parse_args()
-    assert __debug__ and len({p.resolve() for p in args.dirs}) == 3
+    if not (__debug__ and len({p.resolve() for p in args.dirs}) == 3):
+        raise AssertionError()
     t = census.Target()
     print('node115', digest(t.raw))
     body, rows = compare(t, args.dirs)
@@ -189,7 +226,8 @@ if __name__ == '__main__':
     for name, blob in [('bodies.bin', body), ('census.json', json.dumps(doc, indent=2).encode()+b'\n')]:
         if args.write:
             (HERE / name).write_bytes(blob)
-        assert (HERE / name).read_bytes() == blob
+        if not ((HERE / name).read_bytes() == blob):
+            raise AssertionError()
         print(name, digest(blob))
     census.HERE = HERE
     census.verify()
