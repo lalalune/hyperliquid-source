@@ -42,6 +42,9 @@ def encode(value):
 
 
 def slots(body, s, rel):
+    _offs = [r["offset"] for r in rel]
+    if len(set(_offs)) != len(_offs):
+        raise ValueError('duplicate relocation offset: %r' % (_offs,))
     return [s + r["offset"] + 4 + struct.unpack_from("<i", body, r["offset"])[0] for r in rel]
 
 
