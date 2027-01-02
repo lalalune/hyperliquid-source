@@ -45,6 +45,8 @@ def arm_calls(node, sec) -> list[str]:
 
 
 def bind(node, sec, rels) -> list[dict]:
+    if not rels:
+        raise ValueError('bind requires at least one relocation')
     body = B.target_body(node, sec, START, END)
     out = []
     for r in rels:
