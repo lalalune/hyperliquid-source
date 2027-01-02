@@ -25,9 +25,9 @@ def source(crate, version):
     if not glob.glob(pattern):
         d = Path(tempfile.mkdtemp())
         (d / 'Cargo.toml').write_text(f'[package]\nname = "probe"\nversion = "0.0.0"\nedition = "2021"\n'
-                                      f'[dependencies]\n{crate} = "={version}"\n')
+                                      f'[dependencies]\n{crate} = "={version}"\n', encoding="utf-8")
         (d / 'src').mkdir()
-        (d / 'src/lib.rs').write_text('')
+        (d / 'src/lib.rs').write_text('', encoding="utf-8")
         subprocess.run(['cargo', 'fetch', '--manifest-path', str(d / 'Cargo.toml')], capture_output=True)
         subprocess.run(['cargo', 'metadata', '--format-version=1', '--manifest-path', str(d / 'Cargo.toml')],
                        capture_output=True)
