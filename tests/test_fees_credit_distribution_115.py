@@ -210,7 +210,7 @@ class Packet(unittest.TestCase):
         path = PACKET / 'measure.json'
         if not path.exists():
             return
-        m = json.loads(path.read_text())
+        m = json.loads(path.read_text(encoding='utf-8'))
         self.assertGreaterEqual(m['cases'], 10000)
         self.assertEqual(m['negative_controls'], m['negative_detected'])
         self.assertGreaterEqual(m['negative_controls'], 30)
@@ -415,7 +415,7 @@ class Evidence(unittest.TestCase):
         path = PACKET / 'instructions.tsv'
         if not path.exists():
             return
-        rows = path.read_text().splitlines()[1:]
+        rows = path.read_text(encoding='utf-8').splitlines()[1:]
         insns = fixture()['insns']
         self.assertEqual(len(rows), len(insns))
         for row, ins in zip(rows, insns):
@@ -426,7 +426,7 @@ class Evidence(unittest.TestCase):
         path = PACKET / 'evidence.json'
         if not path.exists():
             return
-        ev = json.loads(path.read_text())
+        ev = json.loads(path.read_text(encoding='utf-8'))
         self.assertEqual(ev['sha256'], fcd.SHA256)
         self.assertEqual(ev['instructions'], 476)
         self.assertEqual(ev['evaluation']['mismatches'], 0)
