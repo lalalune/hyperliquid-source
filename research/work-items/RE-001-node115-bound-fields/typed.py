@@ -8,9 +8,9 @@ from rebuild import BASE, HERE, TAGS, Target, a, batch, compare, refs, sha, sour
 
 def build(lib, out):
     out.mkdir(exist_ok=True)
-    group = a.GROUPS.read_text()
+    group = a.GROUPS.read_text(encoding="utf-8")
     group = group[group.index("#[cfg(not(small_payload))]"):group.index("#[inline(never)]")]
-    (out/"groups.rs").write_text(group+(BASE/"group.rs").read_text())
+    (out/"groups.rs").write_text(group+(BASE/"group.rs").read_text(encoding="utf-8"), encoding="utf-8")
     (out/"token.rs").write_bytes(Path("research/work-items/RE-004-token-annotation-115/annotation.rs").read_bytes())
     key = "0x3d1d470"
     model = source(False, batch(key))
@@ -21,8 +21,8 @@ def build(lib, out):
     template = f"Owned<[u64; 14], {tag}>"
     assert row.count(template) == 1
     updated = row.replace(template, "Option<Annotation>")
-    wrapper = (HERE/"optional.rs").read_text()
-    (out/"optional.rs").write_text(wrapper+"\n"+model[:model.index("#[repr(C)]\npub struct Root")]+updated)
+    wrapper = (HERE/"optional.rs").read_text(encoding="utf-8")
+    (out/"optional.rs").write_text(wrapper+"\n"+model[:model.index("#[repr(C)]\npub struct Root")]+updated, encoding="utf-8")
     deps = []
     for name in ("node115_base", "tikv_jemallocator"):
         path, = lib.glob(f"lib{name}-*.rlib")
@@ -36,7 +36,7 @@ def build(lib, out):
 def check(t, out):
     path, = out.glob("optional.optional.*.rcgu.o")
     obj = uw.Object(path.read_bytes())
-    archive = json.loads((HERE/"census.json").read_text())
+    archive = json.loads((HERE/"census.json").read_text(encoding="utf-8"))
     record, = [r for r in archive["records"] if r["start"] == 0x3d1d470]
     defs = {name: (section, pos, size) for names, section, pos, size in obj.functions() for name in names}
     sec, pos, size = defs["visit_0x3d1d470"]
