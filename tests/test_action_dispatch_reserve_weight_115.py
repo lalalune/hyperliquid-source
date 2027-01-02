@@ -15,19 +15,19 @@ class ReserveWeight(unittest.TestCase):
         verify.main([])
 
     def test_committed_copies(self):
-        record = json.loads((HERE / "records.json").read_text())
+        record = json.loads((HERE / "records.json").read_text(encoding='utf-8'))
         self.assertEqual(len(record["copies"]), 3)
         for c in verify.COPIES:
-            code = bytes.fromhex((HERE / ("%x.hex" % c["start"])).read_text())
+            code = bytes.fromhex((HERE / ("%x.hex" % c["start"])).read_text(encoding='utf-8'))
             self.assertEqual(code, verify.target(c["start"]))
             self.assertEqual(len(code), 153)
         self.assertEqual(record["main_rs_sha256"], verify.d.digest((HERE / "main.rs").read_bytes()))
 
     def test_wrong_callee_fails(self):
-        record = json.loads((HERE / "records.json").read_text())
+        record = json.loads((HERE / "records.json").read_text(encoding='utf-8'))
         rel = record["rebuilt"]["relocations"]
         first, second = verify.COPIES[0], verify.COPIES[1]
-        code = bytes.fromhex((HERE / ("%x.hex" % first["start"])).read_text())
+        code = bytes.fromhex((HERE / ("%x.hex" % first["start"])).read_text(encoding='utf-8'))
         off = rel[0]["offset"]
         blank = code[:off] + bytes(4) + code[off + 4:]
         self.assertEqual(verify.place(blank, rel, first["start"], first["callee"]), code)
