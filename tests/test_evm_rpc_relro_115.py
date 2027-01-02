@@ -17,7 +17,7 @@ SHARDS = ["research/data-windows/" + n + "-evm-rpc-relro.json" for n in (
 
 class EvmRpcRelro(unittest.TestCase):
     def test_manifest(self):
-        lines = (PACKET / "MANIFEST.sha256").read_text().splitlines()
+        lines = (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines()
         self.assertEqual(len(lines), 5)
         for line in lines:
             digest, name = line.split("  ", 1)
@@ -27,11 +27,11 @@ class EvmRpcRelro(unittest.TestCase):
         self.assertEqual(relro.verify(), (178, 8384))
 
     def test_shards_and_owners(self):
-        index = json.loads((ROOT / "research/data-windows.json").read_text())
+        index = json.loads((ROOT / "research/data-windows.json").read_text(encoding='utf-8'))
         rows = []
         for path in SHARDS:
             self.assertIn(path, index["shards"])
-            rows += json.loads((ROOT / path).read_text())["data_windows"]
+            rows += json.loads((ROOT / path).read_text(encoding='utf-8'))["data_windows"]
         self.assertEqual(len(rows), 178)
         own = [r for r in rows if r["component"] == "evm-rpc" and "dependency" not in r]
         self.assertEqual(sorted(r["address"] for r in own),
@@ -40,7 +40,7 @@ class EvmRpcRelro(unittest.TestCase):
 
     def test_mutated_byte_is_refused(self):
         data = bytearray((PACKET / "relro.bin").read_bytes())
-        doc = json.loads((PACKET / "records.json").read_text())
+        doc = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))
         first = doc["sections"][0]
         slots = {s["offset"] + i for s in first["slots"] for i in range(8)}
         k = next(i for i in range(first["size"]) if i not in slots)
