@@ -34,7 +34,7 @@ GOT = {0x64e7820: 0x41c5140, 0x64df4a0: 0x635de30, 0x64df4c0: 0x1680cab}
 
 def extract(path):
     with tempfile.TemporaryDirectory(dir='work') as tmp:
-        for p in path.glob('driver.node.*.o'):
+        for p in sorted(path.glob('driver.node.*.o')):
             (Path(tmp)/p.name).symlink_to(p.resolve())
         objects = rep.readers.Objects(Path(tmp))
         (obj, sym), = [(f, s) for f in objects.files for s in f['symbols']
