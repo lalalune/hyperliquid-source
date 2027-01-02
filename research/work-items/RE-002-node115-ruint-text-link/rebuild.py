@@ -90,7 +90,7 @@ def wrapper_widths(text,known):
 
 
 def sources(wave3,groups,text,by_length):
-    symbols,section = objects(wave3.glob("thinlto_w3_revm41-*.thinlto_w3_revm41.*.rcgu.o"))
+    symbols,section = objects(sorted(wave3.glob("thinlto_w3_revm41-*.thinlto_w3_revm41.*.rcgu.o")))
     bindings,verified = {},{}
     for first in (*PARSERS,*WRITERS):
         group = groups[first]
@@ -146,7 +146,7 @@ def locations(obj,ref,ro,base,slots,relro):
 
 def shift_right(fmt,ro,base,text,by_length,slot_for):
     libdir = subprocess.check_output(["rustc","+1.95.0","--print","target-libdir"],text=True).strip()
-    core, = Path(libdir).glob("libcore-*.rlib")
+    core, = sorted(Path(libdir).glob("libcore-*.rlib"))
     require(digest(core.read_bytes())==K["P"]["CORE"],"sysroot")
     obj,sym = next((obj,sym) for _,obj in K["archive_objects"](core)
                    for sym in obj.get_section_by_name(".symtab").iter_symbols()
