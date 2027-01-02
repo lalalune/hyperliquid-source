@@ -20,12 +20,12 @@ def build(out, probe):
     """harness.build with one extra LLVM flag: the ThinLTO import limit used by the RE-010 action-wire builds."""
     target = Path(out).resolve() / probe.parent.name
     env = {**os.environ, "CARGO_TARGET_DIR": str(target), "RUSTFLAGS": FLAGS, "CARGO_INCREMENTAL": "0"}
-    for stale in (target / "release/deps").glob("app-*"):
+    for stale in sorted((target / "release/deps").glob("app-*")):
         stale.unlink()
     for command in (["fetch", "--locked"], ["build", "--release", "--locked", "--offline"]):
         subprocess.run(["cargo", "+1.95.0", *command, "--manifest-path", str(probe / "Cargo.toml")],
                        cwd=harness.ROOT, env=env, check=True)
-    return sorted(p for p in (target / "release/deps").glob("app-*.rcgu.o") if p.read_bytes()[:4] == b"\x7fELF")
+    return sorted(p for p in sorted((target / "release/deps").glob("app-*.rcgu.o")) if p.read_bytes()[:4] == b"\x7fELF")
 
 
 if __name__ == "__main__":
