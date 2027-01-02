@@ -10,7 +10,7 @@ PACKET = Path(__file__).resolve().parent
 LOCAL_FILES = frozenset(('README.md', 'records.json', 'instructions.txt', 'verify.py'))
 DEPENDENCIES = frozenset(('tools/node115_ring_span.py', 'tests/test_node115_ring_span.py',
                           'tools/elf_index.py', 'tools/fde_extents.py'))
-ENTRY = re.compile(r'([0-9a-f]{64})  (\S+)')
+ENTRY = re.compile(r'([0-9a-fA-F]{64})  (\S+)')
 
 
 def check_manifest(packet=PACKET, root=ROOT):
@@ -25,7 +25,7 @@ def check_manifest(packet=PACKET, root=ROOT):
         match = ENTRY.fullmatch(line)
         if not match or match[2] in entries:
             raise ValueError('malformed or duplicate manifest entry')
-        entries[match[2]] = match[1]
+        entries[match[2]] = match[1].lower()
     if entries.keys() != LOCAL_FILES | DEPENDENCIES:
         raise ValueError('manifest whitelist mismatch')
     for name, digest in entries.items():
