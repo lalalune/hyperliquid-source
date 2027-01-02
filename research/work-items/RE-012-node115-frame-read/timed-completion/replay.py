@@ -64,7 +64,7 @@ def build(directory,variant=original):
                             out/'receive.rs' if live else path,'-o',lib]+extern,check=True)
         extern+=['--extern',f'{name}={lib}']
     for crate in ('parking_lot','tikv_jemallocator'):
-        lib,=deps.glob('lib'+crate+'-*.rlib')
+        lib,=sorted(deps.glob('lib'+crate+'-*.rlib'))
         extern+=['--extern',f'{crate}={lib}']
     subprocess.run(cmd+['--edition=2024','--test',out/'test.rs','-L',f'dependency={deps}',
                         '-o',out/'check']+extern,check=True)
