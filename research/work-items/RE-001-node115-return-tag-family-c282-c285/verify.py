@@ -14,11 +14,17 @@ def read(va, n):
     return raw[off:off+n].hex()
 
 actual = hashlib.sha256(TARGET.read_bytes()).hexdigest()
-assert actual == SHA, (actual, SHA)
-assert DATA["sha256"] == SHA and len(DATA["families"]) == 4
+if not (actual == SHA):
+    raise AssertionError((actual, SHA))
+if not (DATA["sha256"] == SHA and len(DATA["families"]) == 4):
+    raise AssertionError()
 for f in DATA["families"]:
-    assert int(f["start"], 16) < int(f["end"], 16)
-    assert read(f["call"], len(f["call_bytes"]) // 2) == f["call_bytes"]
-    assert read(f["terminal"], len(f["terminal_bytes"]) // 2) == f["terminal_bytes"]
-    assert read(f["ret"], len(f["ret_bytes"]) // 2) == f["ret_bytes"]
+    if not (int(f["start"], 16) < int(f["end"], 16)):
+        raise AssertionError()
+    if not (read(f["call"], len(f["call_bytes"]) // 2) == f["call_bytes"]):
+        raise AssertionError()
+    if not (read(f["terminal"], len(f["terminal_bytes"]) // 2) == f["terminal_bytes"]):
+        raise AssertionError()
+    if not (read(f["ret"], len(f["ret_bytes"]) // 2) == f["ret_bytes"]):
+        raise AssertionError()
 print(json.dumps({"target_sha256": actual, "families_verified": 4, "captured_code_executed_or_emulated": False}, sort_keys=True))
