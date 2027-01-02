@@ -350,7 +350,7 @@ class Committed(unittest.TestCase):
         self.assertTrue(EVIDENCE.exists())
         with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR")) as temp:
             self.assertEqual(tool.main(["--out", temp]), 0)
-            names = sorted(path.name for path in pathlib.Path(temp).iterdir())
+            names = sorted(path.name for path in sorted(pathlib.Path(temp).iterdir()))
             for name in names:
                 self.assertEqual((pathlib.Path(temp) / name).read_bytes(), (EVIDENCE / name).read_bytes(), name)
             manifest = (EVIDENCE / "MANIFEST.sha256").read_text().splitlines()
