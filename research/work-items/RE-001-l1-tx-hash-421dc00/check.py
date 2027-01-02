@@ -37,7 +37,8 @@ sha = lambda b: hashlib.sha256(b).hexdigest()
 class Target:
     def __init__(self):
         self.data = NODE.read_bytes()
-        assert sha(self.data) == NODE_SHA, 'target SHA-256'
+        if not (sha(self.data) == NODE_SHA):
+            raise AssertionError('target SHA-256')
         self.elf = ELFFile(io.BytesIO(self.data))
         self.segs = [(s['p_vaddr'], s['p_filesz'], s['p_offset']) for s in self.elf.iter_segments('PT_LOAD')]
         self.ends = {f['start']: f['end'] for f in fde_extents(self.data)[1] if f['section'] == '.text'}
@@ -115,35 +116,43 @@ def callees(target, defined):
         same = len(body) == len(want) and compare(body, want, rows)['relocation_qualified']
         print(f"callee {at:#x} compiled {len(body)} B target {len(want)} B: "
               f"{'equal outside fields' if same else 'differs'}")
-        assert same or part == 'rmp_keccak', name
+        if not (same or part == 'rmp_keccak'):
+            raise AssertionError(name)
 
 
 def destinations(target, start, body, rows):
     """Every relocated field must lead to the function named at that place."""
-    assert len(rows) == len(CALLS)
+    if not (len(rows) == len(CALLS)):
+        raise AssertionError()
     for r, (name, want) in zip(rows, CALLS):
         va = start + r['offset']
         reached = va + 4 + struct.unpack('<i', target.at(va, 4))[0]
         if r['kind'] == 9:  # GOTPCREL: follow the slot
             reached = target.dyn[reached]
-        assert r['addend'] == -4 and name in r['to'] and reached == want, (hex(va), r['to'], reached)
+        if not (r['addend'] == -4 and name in r['to'] and reached == want):
+            raise AssertionError((hex(va), r['to'], reached))
 
 
 def verify(target, doc, bodies):
-    assert [w['start'] for w in doc['windows']] == [m[0] for m in MATCHED]
+    if not ([w['start'] for w in doc['windows']] == [m[0] for m in MATCHED]):
+        raise AssertionError()
     for w in doc['windows']:
         start, end = w['start'], w['end']
-        assert target.ends[start] == end, 'extent is not a complete FDE'
+        if not (target.ends[start] == end):
+            raise AssertionError('extent is not a complete FDE')
         at = w['source']['offset']
         body = bodies[at:at + end - start]
         want = target.at(start, end - start)
-        assert sha(body) == w['source']['body_sha256'] and sha(want) == w['target_body_sha256']
+        if not (sha(body) == w['source']['body_sha256'] and sha(want) == w['target_body_sha256']):
+            raise AssertionError()
         r = compare(body, want, w['relocations'])
-        assert r['relocation_qualified'], hex(start)
+        if not (r['relocation_qualified']):
+            raise AssertionError(hex(start))
         destinations(target, start, body, w['relocations'])
         bad = bytearray(body)
         bad[next(i for i in range(len(bad)) if not any(x['offset'] <= i < x['offset'] + 4 for x in w['relocations']))] ^= 1
-        assert not compare(bytes(bad), want, w['relocations'])['relocation_qualified'], 'corruption control'
+        if not (not compare(bytes(bad), want, w['relocations'])['relocation_qualified']):
+            raise AssertionError('corruption control')
         print(f"{start:#x} {end - start} B raw-equal {r['raw_equal_bytes']} relocated {r['relocation_bytes']} "
               f"fields {len(w['relocations'])} all destinations resolved")
 
@@ -166,7 +175,8 @@ def main():
             path.write_text(json.dumps({'target_sha256': NODE_SHA, 'windows': rows}, indent=1) + '\n')
         for w in json.loads(path.read_text())['windows']:
             _, body, relocations = found[w['start']]
-            assert sha(body) == w['source']['body_sha256'] and relocations == w['relocations'], 'rebuild differs'
+            if not (sha(body) == w['source']['body_sha256'] and relocations == w['relocations']):
+                raise AssertionError('rebuild differs')
     verify(target, json.loads(path.read_text()), blob.read_bytes())
 
 
