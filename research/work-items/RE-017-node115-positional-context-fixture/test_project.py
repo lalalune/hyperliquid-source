@@ -11,6 +11,14 @@ import msgpack
 
 from project import DECODED_SIZE, project, stage_round
 
+def _strict_object_pairs_268_0134(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
 HEIGHT = 41
 ROUND = 102
 CLOCK = "2026-11-28T13:47:08.123456789"
@@ -102,7 +110,7 @@ class PositionalContextTests(unittest.TestCase):
             "--sha256", digest(raw), "--height", str(HEIGHT),
         ]
         report = subprocess.run(command, check=True, capture_output=True)
-        self.assertEqual(json.loads(report.stdout), projection)
+        self.assertEqual(json.loads(report.stdout, object_pairs_hook=_strict_object_pairs_268_0134), projection)
         result = subprocess.run(
             command + ["--decoded-state", str(decoded), "--decoded-sha256", digest(image)],
             check=True, capture_output=True,
