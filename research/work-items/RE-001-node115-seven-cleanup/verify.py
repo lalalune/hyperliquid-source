@@ -58,6 +58,7 @@ def callers(t,g,a,row):
     for f in sorted(parents):
         direct = [(k,pc) for b,k,pc in g.sites[f] if b == a]
         assert direct
+        assert len({pc for _,pc in direct}) == len(direct), 'duplicate caller site'
         for kind,pc in direct:
             op = t.read(pc,2)
             if op[0] == 15:
