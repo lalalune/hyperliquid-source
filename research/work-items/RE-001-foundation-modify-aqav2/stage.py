@@ -8,6 +8,7 @@ subprocess.run([sys.executable, "-B", "research/work-items/RE-001-foundation-fir
 votes = h / "l/src/votes.rs"
 src = votes.read_text()
 mark = "ModifyAqav2 { token: Un<Token>"
-assert src.count(mark) == 1
+if not (src.count(mark) == 1):
+    raise AssertionError()
 if "--nested" not in sys.argv:
     votes.write_text(src.replace(mark, "ModifyAqav2 { token: Un<usize>"))
