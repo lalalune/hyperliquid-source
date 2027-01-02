@@ -245,7 +245,8 @@ def main(argv: list[str] | None = None) -> int:
             raise AssertionError(f"target reloc +{off:#x}: got {dest:#x}, expected {expected_va:#x}")
         if dest == 0x46925D:
             s = tva(dest, 0x16).decode("ascii")
-            assert s == "failed to spawn thread"
+            if not (s == "failed to spawn thread"):
+                raise AssertionError()
             tnote = f"bytes {s!r}"
         elif dest in (0x6401270, 0x64004B8):
             ln = int.from_bytes(tva(dest + 8, 8), "little")
@@ -316,13 +317,19 @@ def main(argv: list[str] | None = None) -> int:
 
     doc = json.loads((HERE / "records.json").read_text())
     rec = doc["records"][0]
-    assert doc["target_sha256"] == TARGET_SHA
-    assert (rec["start"], rec["end"], rec["source_offset"]) == (START, END, 0)
+    if not (doc["target_sha256"] == TARGET_SHA):
+        raise AssertionError()
+    if not ((rec["start"], rec["end"], rec["source_offset"]) == (START, END, 0)):
+        raise AssertionError()
     committed = (HERE / "bodies.bin").read_bytes()
-    assert sha256(committed).hexdigest() == rec["source_body_sha256"]
-    assert sha256(tgt).hexdigest() == rec["target_body_sha256"]
-    assert rec["relocations"] == relocs
-    assert rec["lsda_call_sites"] == tcs
+    if not (sha256(committed).hexdigest() == rec["source_body_sha256"]):
+        raise AssertionError()
+    if not (sha256(tgt).hexdigest() == rec["target_body_sha256"]):
+        raise AssertionError()
+    if not (rec["relocations"] == relocs):
+        raise AssertionError()
+    if not (rec["lsda_call_sites"] == tcs):
+        raise AssertionError()
     if args.rebuild and not args.write:
         # Linked PC-relative displacements depend on host linker/libc layout, so check
         # every non-relocation byte and relocation symbol binding against committed bodies.bin.
@@ -339,7 +346,8 @@ def main(argv: list[str] | None = None) -> int:
             if g_sym != e_sym and not (g_sym.startswith("anon") and e_sym.startswith("anon")):
                 raise AssertionError(f"rebuilt reloc symbol mismatch at +{got_f['offset']:#x}: {g_sym} != {e_sym}")
     else:
-        assert committed == ours
+        if not (committed == ours):
+            raise AssertionError()
 
     bit_flips, reloc_drops = check_controls(ours, tgt, relocs)
     non_rel = SIZE - 4 * len(relocs)
