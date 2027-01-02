@@ -11,18 +11,22 @@ from verify import TARGET, MASK, ELFFile, cs, dest, show, imported, read
 
 def load():
     parent = shard["load"]()
-    assert dest(parent[0x63b94b3]) == 0x63bf680
+    if not (dest(parent[0x63b94b3]) == 0x63bf680):
+        raise AssertionError()
     with TARGET.open("rb") as f:
         elf = ELFFile(f)
         for pc, name in [(0x63f0b60, "pthread_mutex_lock"), (0x63f0b10, "clock_gettime"),
                          (0x63f0d70, "__stack_chk_fail")]:
-            assert imported(elf, pc) == name
+            if not (imported(elf, pc) == name):
+                raise AssertionError()
         rel = elf.get_section_by_name(".rela.dyn")
         slot = 0x64df1e8
         r, = [x for x in rel.iter_relocations() if x["r_offset"] == slot]
-        assert (r["r_info"], r["r_addend"]) == (8, 0x63bfa70)
+        if not ((r["r_info"], r["r_addend"]) == (8, 0x63bfa70)):
+            raise AssertionError()
         print("RELATIVE", hex(slot), hex(r["r_addend"]))
-        assert read(elf, ".rodata", 0xb9e838, 8) == bytes(8)
+        if not (read(elf, ".rodata", 0xb9e838, 8) == bytes(8)):
+            raise AssertionError()
         code = {}
         for record in [(0x390c8c, 0x63bf680, 366), (0x390dd0, 0x63bfa70, 110),
                        (0x390e84, 0x63bfbf0, 11), (0x390e98, 0x63bfc00, 25),
@@ -49,7 +53,8 @@ def trace(code, status, queued, count, peak, sec, nano, extra):
         return aliases.get(name, name)
 
     def addr(a):
-        assert not a.mem.index
+        if not (not a.mem.index):
+            raise AssertionError()
         return r[i.reg_name(a.mem.base)] + a.mem.disp
 
     def get(a):
@@ -58,7 +63,8 @@ def trace(code, status, queued, count, peak, sec, nano, extra):
         if a.type == cs.CS_OP_REG:
             return r[key(a)] & ((1 << (8*a.size))-1)
         if a.mem.segment:
-            assert i.reg_name(a.mem.segment) == "fs" and a.mem.disp == 40
+            if not (i.reg_name(a.mem.segment) == "fs" and a.mem.disp == 40):
+                raise AssertionError()
             return 123
         return m[addr(a)]
 
@@ -96,7 +102,8 @@ def trace(code, status, queued, count, peak, sec, nano, extra):
             if op == "mov" or z == (op == "cmove"):
                 put(a, get(args[1]))
         elif op == "xor":
-            assert key(a) == key(args[1])
+            if not (key(a) == key(args[1])):
+                raise AssertionError()
             put(a, 0)
         elif op == "imul":
             put(a, get(args[1])*get(args[2]))
@@ -123,7 +130,8 @@ def trace(code, status, queued, count, peak, sec, nano, extra):
                 continue
             event = {0x63f0b10: "Clock", 0x63f17b0: "Retry", 0x63f0b60: "Block"}[target]
             log.append(f"{event}({m[36]},{m[104]})")
-            assert r["rdi"] == (6 if event == "Clock" else 64)
+            if not (r["rdi"] == (6 if event == "Clock" else 64)):
+                raise AssertionError()
             if event == "Clock":
                 m[r["rsi"]], m[r["rsi"]+8] = next(samples)
             if event == "Block":
