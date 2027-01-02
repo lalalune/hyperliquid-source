@@ -38,10 +38,14 @@ def sha(b):
 def uleb(b, i):
     v = s = 0
     while True:
+        if i >= len(b) or s >= 70:
+            raise ValueError('truncated or overlong uleb128')
         v |= (b[i] & 127) << s
         s += 7
         i += 1
         if b[i - 1] < 128:
+            if v >= 1 << 64:
+                raise ValueError('uleb128 exceeds 64 bits')
             return v, i
 
 
