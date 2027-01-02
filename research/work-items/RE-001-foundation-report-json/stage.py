@@ -11,7 +11,8 @@ kind, = [s for s in model.read_text().splitlines() if "pub struct PublisherVisor
 p = root / "l/src/lib.rs"
 s = p.read_text()
 mark = "#[inline(never)]\npub fn exercise_all(b: &[u8]) {"
-assert s.count(mark) == 1
+if not (s.count(mark) == 1):
+    raise AssertionError()
 p.write_text(s.replace(mark, kind + """
 type Report = PublisherVisorVersionReport;
 type Pending = book::UntriggeredOrder<book::PerpMarket>;
@@ -32,5 +33,6 @@ const _: () = {
 book = root / "l/src/book.rs"
 s = book.read_text()
 needle = 'alias = "sz", default)] pub sz: M::Sz'
-assert s.count(needle) == 1
+if not (s.count(needle) == 1):
+    raise AssertionError()
 book.write_text(s.replace(needle, 'alias = "sz", default)] pub sz: Option<M::Sz>'))
