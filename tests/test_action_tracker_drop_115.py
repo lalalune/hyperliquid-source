@@ -15,7 +15,7 @@ TARGET = ROOT / "artifacts/node/115/hl-node"
 
 class ActionTrackerDrop(unittest.TestCase):
     def test_manifest(self):
-        files = {p.name for p in PACKET.iterdir() if p.is_file()} - {"MANIFEST.sha256"}
+        files = {p.name for p in sorted(PACKET.iterdir()) if p.is_file()} - {"MANIFEST.sha256"}
         rows = [line.split() for line in (PACKET / "MANIFEST.sha256").read_text().splitlines()]
         self.assertEqual(files, {name for _, name in rows})
         for sha, name in rows:
