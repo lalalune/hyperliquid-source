@@ -62,7 +62,7 @@ def stores(target, obj, verbose=False):
 def probe(path, node, target):
     primary = path.name == 'primary'
     loop = path.name == 'loop'
-    (file,raw,fields), = [(f,b,r) for f in path.glob('row.row*.rcgu.o')
+    (file,raw,fields), = [(f,b,r) for f in sorted(path.glob('row.row*.rcgu.o'))
                           for name,b,r in base['read_object'](f)[0] if name == 'populate']
     local = uw.Image((path/'row').read_bytes())
     addr = local.symbols['populate']
