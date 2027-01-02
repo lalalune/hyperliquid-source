@@ -36,12 +36,12 @@ GOT = {ALLOC: (0x6355830, "_rjem_malloc"), ERROR: (0x141e264, "handle_error"),
 
 
 def build(deps, control=False):
-    jem, = deps.glob("libtikv_jemallocator-*.rlib")
+    jem, = sorted(deps.glob("libtikv_jemallocator-*.rlib"))
     with tempfile.TemporaryDirectory(dir=ROOT/"work") as tmp:
         flags = ["--cfg", "control"] if control else []
         subprocess.run(RUST.split()+flags+["-L", f"dependency={deps}", "--extern",
                        f"tikv_jemallocator={jem}", "probe.rs", "--out-dir", tmp], cwd=HERE, check=True)
-        return {p.name: p.read_bytes() for p in Path(tmp).glob("probe.probe.*.rcgu.o")}
+        return {p.name: p.read_bytes() for p in sorted(Path(tmp).glob("probe.probe.*.rcgu.o"))}
 
 
 def select(objects, va):
