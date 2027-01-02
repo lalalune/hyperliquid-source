@@ -60,7 +60,7 @@ def helper(engine, obj, idx, add, ref):
 
 
 def project(folder, library, helpers):
-    files = sorted(f for f in folder.glob('*.o') if 'no-opt' not in f.name)
+    files = sorted(f for f in sorted(folder.glob('*.o')) if 'no-opt' not in f.name)
     require(len({p.name.split('.')[0] for p in files}) == 1, 'one program')
     build = refs.placer.Build([p.read_bytes() for p in files], library)
     engine, result = Symbols(build), {}
