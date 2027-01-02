@@ -44,48 +44,69 @@ def compile_case(out):
 
 def inspect():
     data = Path("artifacts/node/115/hl-node").read_bytes()
-    assert bp.digest(data) == probe["SHA"]
+    if not (bp.digest(data) == probe["SHA"]):
+        raise AssertionError()
     elf = ELFFile(io.BytesIO(data))
     rel = probe["relatives"](elf)
     read = probe["read"]
     image = unwind.Image(data, unwind.TARGET_NAMES)
     with (ITEMS/"RE-001-node115-fde-residual-ledger-s3/residual.tsv").open() as src:
         row, = [r for r in csv.reader(src, delimiter="\t") if r[0] == hex(VA)]
-        assert row[1:4] == [hex(VA+519), "519", ""] and not row[-1]
+        if not (row[1:4] == [hex(VA+519), "519", ""] and not row[-1]):
+            raise AssertionError()
     with tempfile.TemporaryDirectory(dir="work") as tmp:
         result = compile_case(Path(tmp)/"a")
-        assert result == compile_case(Path(tmp)/"b")
+        if not (result == compile_case(Path(tmp)/"b")):
+            raise AssertionError()
     sym, body, refs, frame, source_hash = result
     target = image.frame(VA)
-    assert target["range"] == 519 and target["lsda"] is None
+    if not (target["range"] == 519 and target["lsda"] is None):
+        raise AssertionError()
     status = unwind.cause(frame, target)
-    assert status in ("equal", "padding")
-    assert unwind.cause(dict(frame, range=518), target) == "range"
+    if not (status in ("equal", "padding")):
+        raise AssertionError()
+    if not (unwind.cause(dict(frame, range=518), target) == "range"):
+        raise AssertionError()
     xref = read(elf, 0x41ca197, 7)
-    assert xref[:3] == b"\x48\x8d\x05" and struct.unpack_from("<i", xref, 3)[0]+0x41ca19e == VA
-    assert image.frame(0x41ca180)["range"] > 30
+    if not (xref[:3] == b"\x48\x8d\x05" and struct.unpack_from("<i", xref, 3)[0]+0x41ca19e == VA):
+        raise AssertionError()
+    if not (image.frame(0x41ca180)["range"] > 30):
+        raise AssertionError()
     raw = read(elf, VA, 519)
-    assert [r["type"] for r in refs] == [2,2,2,9,4,2,2,2,9]
+    if not ([r["type"] for r in refs] == [2,2,2,9,4,2,2,2,9]):
+        raise AssertionError()
     matches = probe["matches"]
-    assert matches(VA, body, raw, refs, DEST)
-    assert not matches(VA, body, raw, refs, [DEST[0], DEST[2], DEST[1], *DEST[3:]])
-    assert "Iter<Key16, Value24>" in refs[4]["demangled"]
-    assert "DebugMap>::entry" in refs[3]["demangled"]
-    assert image.frame(DEST[4])["range"] > 0
-    assert rel[DEST[3]] == 0x167e3c0 and rel[DEST[8]] == 0x1680e80
+    if not (matches(VA, body, raw, refs, DEST)):
+        raise AssertionError()
+    if not (not matches(VA, body, raw, refs, [DEST[0], DEST[2], DEST[1], *DEST[3:]])):
+        raise AssertionError()
+    if not ("Iter<Key16, Value24>" in refs[4]["demangled"]):
+        raise AssertionError()
+    if not ("DebugMap>::entry" in refs[3]["demangled"]):
+        raise AssertionError()
+    if not (image.frame(DEST[4])["range"] > 0):
+        raise AssertionError()
+    if not (rel[DEST[3]] == 0x167e3c0 and rel[DEST[8]] == 0x1680e80):
+        raise AssertionError()
     for i, ty, method in [(1, "Key16", 0x38db300), (2, "Value24", 0x3d817b0)]:
-        assert refs[i]["method"] == f"<&{ty} as core::fmt::Debug>::fmt"
-        assert struct.unpack("<QQQ", read(elf, DEST[i], 24)) == (0, 8, 8)
-        assert rel[DEST[i]+24] == method and image.frame(method)["range"] > 0
+        if not (refs[i]["method"] == f"<&{ty} as core::fmt::Debug>::fmt"):
+            raise AssertionError()
+        if not (struct.unpack("<QQQ", read(elf, DEST[i], 24)) == (0, 8, 8)):
+            raise AssertionError()
+        if not (rel[DEST[i]+24] == method and image.frame(method)["range"] > 0):
+            raise AssertionError()
         refs[i]["node_method"] = method
     for i in (0,5,6):
         literal = refs[i]["literal"].encode()
-        assert read(elf, DEST[i], len(literal)) == literal
-    assert refs[7]["location"] == probe["location"](elf, rel, DEST[7])
+        if not (read(elf, DEST[i], len(literal)) == literal):
+            raise AssertionError()
+    if not (refs[7]["location"] == probe["location"](elf, rel, DEST[7])):
+        raise AssertionError()
     for i in range(519):
         bad = bytearray(raw)
         bad[i] ^= 1
-        assert not matches(VA, body, bad, refs, DEST)
+        if not (not matches(VA, body, bad, refs, DEST)):
+            raise AssertionError()
     for entry, dest in zip(refs, DEST, strict=True):
         entry["destination"] = dest
     record = dict(start=VA, end=VA+519, symbol=sym, source_offset=0, source_body_sha256=bp.digest(body),
@@ -96,13 +117,15 @@ def inspect():
 
 
 def register(doc, body, report):
-    assert P.parent == ITEMS
+    if not (P.parent == ITEMS):
+        raise AssertionError()
     key = "node115-debug-map-ref-3c4c600"
     src, ev = str(P/"bodies.bin"), str(P/"comparison.json")
     r, = doc["records"]
     for w in load()["windows"]:
         if w["target"] == "node115" and w["start"] < VA+519 and w["end"] > VA:
-            assert w["id"] == key
+            if not (w["id"] == key):
+                raise AssertionError()
     window = dict(id=key, component="foundation", dependency="rust-core", target="node115",
                   start=VA, end=VA+519, evidence=ev, label=NAME+" (layout representatives)",
                   boundary_basis="Complete FDE, address load, STT_FUNC and unwind comparison",
@@ -115,13 +138,15 @@ def register(doc, body, report):
 
 
 if __name__ == "__main__":
-    assert __debug__ and sys.argv[1:] in ([], ["--write"], ["--register"])
+    if not (__debug__ and sys.argv[1:] in ([], ["--write"], ["--register"])):
+        raise AssertionError()
     body, doc = inspect()
     report = (json.dumps(doc, indent=1)+"\n").encode()
     for name, content in [("bodies.bin", body), ("comparison.json", report)]:
         if "--write" in sys.argv:
             (P/name).write_bytes(content)
-        assert (P/name).read_bytes() == content
+        if not ((P/name).read_bytes() == content):
+            raise AssertionError()
         print(name, bp.digest(content))
     print("Linux x86-64 #115", doc["target_sha256"])
     r = doc["records"][0]
