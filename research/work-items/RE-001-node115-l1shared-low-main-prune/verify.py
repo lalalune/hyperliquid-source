@@ -69,7 +69,9 @@ def imported(elf, va, name):
         require(stub[:2] == b"\xff\x25", "PLT jump")
         va = dest(stub, va, 2)
     entries = struct.iter_unpack("<QQq", elf.table(".rela.plt" if plt else ".rela.dyn"))
-    (info, add), = [(i, v) for a, i, v in entries if a == va]
+    matches = [(i, v) for a, i, v in entries if a == va]
+    require(len(matches) == 1, 'one dynamic relocation')
+    info, add = matches[0]
     require((info & 0xffffffff, add) == (7 if plt else 6, 0), "dynamic relocation")
     n, _, _, section, _, _ = struct.unpack_from("<IBBHQQ", elf.table(".dynsym"), 24*(info >> 32))
     actual = elf.table(".dynstr")[n:].split(b"\0", 1)[0].decode()
