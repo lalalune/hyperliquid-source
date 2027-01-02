@@ -55,7 +55,7 @@ def extract(raw):
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(allow_abbrev=False)
     ap.add_argument("object", type=Path)
     ap.add_argument("--export", type=Path)
     args = ap.parse_args()
