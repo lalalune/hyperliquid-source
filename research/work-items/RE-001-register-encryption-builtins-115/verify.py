@@ -88,8 +88,8 @@ def load_segments():
     segs = []
     for line in out.splitlines():
         m = re.match(
-            r"\s*LOAD\s+0x([0-9a-f]+)\s+0x([0-9a-f]+)\s+0x([0-9a-f]+)\s+"
-            r"0x([0-9a-f]+)\s+0x([0-9a-f]+)", line)
+            r"\s*LOAD\s+0x([0-9a-fA-F]+)\s+0x([0-9a-fA-F]+)\s+0x([0-9a-fA-F]+)\s+"
+            r"0x([0-9a-fA-F]+)\s+0x([0-9a-fA-F]+)", line)
         if m:
             segs.append((int(m.group(2), 16), int(m.group(1), 16),
                          int(m.group(4), 16)))
