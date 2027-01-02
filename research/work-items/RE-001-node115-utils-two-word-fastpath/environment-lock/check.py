@@ -84,7 +84,7 @@ def main():
     resume, = re.findall(r"^([0-9a-f]+) <_Unwind_Resume@plt>:", run("objdump", "-d", "-j", ".plt", target), re.M)
     bindings["_Unwind_Resume"] = int(resume, 16)
     lib = Path(run("rustc", "+1.95.0", "--print", "target-libdir").strip())
-    rlib, = lib.glob("libstd-*.rlib")
+    rlib, = sorted(lib.glob("libstd-*.rlib"))
     print(rlib.name, digest(rlib.read_bytes()))
     with tempfile.TemporaryDirectory(dir="work") as tmp:
         obj = Path(tmp)/"std.o"
@@ -96,7 +96,7 @@ def main():
         data = {writer: section(obj, w[writer]["label"].split()[-1])}
     builds = []
     for path in ("work/audit-env-a", "work/audit-env-b"):
-        obj, = Path(path).glob("release/deps/audit_cstr-*.std-*.o.rcgu.o")
+        obj, = sorted(Path(path).glob("release/deps/audit_cstr-*.std-*.o.rcgu.o"))
         check(any(" 12 OBJECT " in l and lockname in l for l in run("readelf", "-Ws", obj).splitlines()), "lock")
         builds.append(section(obj, w[reader]["label"].split()[-1]))
     check(builds[0] == builds[1], "repeat")
