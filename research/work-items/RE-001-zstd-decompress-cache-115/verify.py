@@ -81,6 +81,8 @@ def parse_instructions(text):
             if rest == "" and last is not None:
                 out[last] += raw
             else:
+                if va in out:
+                    fail("duplicate instruction address: %#x" % va)
                 out[va] = raw
                 last = va
             continue
