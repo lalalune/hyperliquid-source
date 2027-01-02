@@ -156,7 +156,7 @@ def collect(folders):
     """The best compiled function per window: unwind record first, then the fewest operands that disagree with #115."""
     image, pairs, donor, best = engine.Image(), None, donors(), {}
     wanted = set(DECISIONS) | set(donor.values()) | set(WITNESS)
-    files = sorted(f for d in folders for f in ([Path(d)] if Path(d).is_file() else Path(d).glob("*.json.gz")))
+    files = sorted(f for d in folders for f in ([Path(d)] if Path(d).is_file() else sorted(Path(d).glob("*.json.gz"))))
     pairs = Pairs(image)
     apart = {a: {x for p, k, x, y in pairs.differ(a, b) if k == "function body"} for a, b in donor.items()}
     for f in files:
