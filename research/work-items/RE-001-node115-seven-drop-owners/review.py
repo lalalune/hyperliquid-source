@@ -39,10 +39,12 @@ def select(t,label):
 def destinations(t,a,f):
     out = []
     for x,k,s,d in f[2]:
-        assert d == -4 and k in (4,9)
+        if not (d == -4 and k in (4,9)):
+            raise AssertionError()
         b = resolve(t,a+x)
         dest = t.rel[b] if k == 9 else b
-        assert dest in t.fde or dest == 0x63f0a50
+        if not (dest in t.fde or dest == 0x63f0a50):
+            raise AssertionError()
         out.append([x,k,hex(b),hex(dest)])
     return out
 
@@ -71,11 +73,13 @@ def incoming(t,g,b):
                 continue
             if first[0]=='f' and g.func(dest)==b:
                 if dest==b and t.read(pc,1)==bytes([232]):
-                    assert resolve(t,pc+1)==b!=resolve(t,pc+2)
+                    if not (resolve(t,pc+1)==b!=resolve(t,pc+2)):
+                        raise AssertionError()
             elif not (first[0]=='d' and g.writable(dest) and g.obj(dest)==first[1]):
                 continue
             sites.append([hex(pc),kind,hex(x),hex(dest)])
-        assert sites
+        if not (sites):
+            raise AssertionError()
         out.append([hex(parent),sites,[k+hex(x) for k,x in path]])
     return out
 
@@ -83,14 +87,18 @@ def incoming(t,g,b):
 def review(t,g,wins,group,pairs,other):
     a,n,count,owner,expected = group
     obj,f = pairs[0]
-    assert t.fde[a]-a == n
+    if not (t.fde[a]-a == n):
+        raise AssertionError()
     program = frame((obj,f))
     shape = [(x,k,d) for x,k,s,d in f[2]]
-    assert other and all(fn[1]==f[1] and [(x,k,d) for x,k,s,d in fn[2]] == shape
-                         for _,fn in pairs+other)
-    assert frame(other[0]) == program
+    if not (other and all(fn[1]==f[1] and [(x,k,d) for x,k,s,d in fn[2]] == shape
+                         for _,fn in pairs+other)):
+        raise AssertionError()
+    if not (frame(other[0]) == program):
+        raise AssertionError()
     names = sorted(set(base.demangle([fn[0] for _,fn in pairs])))
-    assert all(name.startswith('core::ptr::drop_in_place') for name in names)
+    if not (all(name.startswith('core::ptr::drop_in_place') for name in names)):
+        raise AssertionError()
     rel = base.rows_for(f)
     ref = destinations(t,a,f)
     matches = []
@@ -105,39 +113,49 @@ def review(t,g,wins,group,pairs,other):
         if r['result'] != 'qualified':
             continue
         w = wins[b]
-        assert w['end'] == t.fde[b] and w['target_body_sha256'] == sha(target)
+        if not (w['end'] == t.fde[b] and w['target_body_sha256'] == sha(target)):
+            raise AssertionError()
         dest = destinations(t,b,f)
         callers = incoming(t,g,b)
         matches.append(dict(start=hex(b),end=hex(t.fde[b]),id=w['id'],sha256=sha(target),
                           allocation=w.get('dependency') or w['component'],fields=dest,
                           raw=check['raw_equal_bytes'],same=dest==ref,callers=callers,
                           different=check['raw_difference_offsets']))
-    assert len(matches) == count
+    if not (len(matches) == count):
+        raise AssertionError()
     programs = frames.read('artifacts/node/115/hl-node',{int(r['start'],16):n for r in matches})
     for r in matches:
         r['unwind'] = programs[int(r['start'],16)] == program
-    assert all(r['unwind'] for r in matches)
+    if not (all(r['unwind'] for r in matches)):
+        raise AssertionError()
     strict = [r for r in matches if r['same'] and r['unwind']]
     seeds = [r for r in strict if r['allocation']==owner]
     shared = [r for r in strict if r['allocation']=='rust-core']
     proposed = [int(r['start'],16) for r in seeds] if shared else []
     print(hex(a),len(matches),len(strict),Counter(r['allocation'] for r in strict),
           [hex(b) for b in proposed], len(names))
-    assert sorted(proposed)==sorted(expected)
-    assert len(shared)==(4 if expected else 0)
+    if not (sorted(proposed)==sorted(expected)):
+        raise AssertionError()
+    if not (len(shared)==(4 if expected else 0)):
+        raise AssertionError()
     for r in seeds:
         if n==327:
             continue
         if r['start']=='0x3cfb7c0':
             slot = 0x64774f8
-            assert any(pc==['0x3c59a99','ref',hex(slot),hex(slot)]
-                       for _,sites,_ in r['callers'] for pc in sites)
-            assert t.read(0x3c59a99,3).hex()=='4c8d3d' and resolve(t,0x3c59a99+3)==slot
-            assert t.rel[slot]==0x3cfb7c0 and t.rel[slot+24]==0x3657b40 and t.rel[slot+32]==0x36578e0
-            assert t.read(slot+8,16)==bytes.fromhex('48000000000000000800000000000000')
+            if not (any(pc==['0x3c59a99','ref',hex(slot),hex(slot)]
+                       for _,sites,_ in r['callers'] for pc in sites)):
+                raise AssertionError()
+            if not (t.read(0x3c59a99,3).hex()=='4c8d3d' and resolve(t,0x3c59a99+3)==slot):
+                raise AssertionError()
+            if not (t.rel[slot]==0x3cfb7c0 and t.rel[slot+24]==0x3657b40 and t.rel[slot+32]==0x36578e0):
+                raise AssertionError()
+            if not (t.read(slot+8,16)==bytes.fromhex('48000000000000000800000000000000')):
+                raise AssertionError()
             continue
-        assert r['callers'] and all(pc[1]=='call' and int(pc[3],16)==int(r['start'],16)
-                                    for _,sites,_ in r['callers'] for pc in sites)
+        if not (r['callers'] and all(pc[1]=='call' and int(pc[3],16)==int(r['start'],16)
+                                    for _,sites,_ in r['callers'] for pc in sites)):
+            raise AssertionError()
     if n==327:
         readers = {'0x1885960':'0x182ac30','0x1d9de50':'0x1d793e0','0x485a2c0':'0x48045b0'}
         for r in matches:
@@ -145,32 +163,49 @@ def review(t,g,wins,group,pairs,other):
                 continue
             calls = [pc for parent,sites,_ in r['callers']
                      if parent==readers[r['start']] for pc in sites]
-            assert len(calls)==4 and all(pc[1]=='call' and pc[3]==r['start'] for pc in calls)
-            assert all(t.read(int(pc[0],16),1)==b'\xe8' for pc in calls)
+            if not (len(calls)==4 and all(pc[1]=='call' and pc[3]==r['start'] for pc in calls)):
+                raise AssertionError()
+            if not (all(t.read(int(pc[0],16),1)==b'\xe8' for pc in calls)):
+                raise AssertionError()
         prior = json.loads((OLD/'census.json').read_bytes())
-        assert prior['target_sha256']==base.SHA and len(names)==1
-        assert [3304,4,-4,names[0],'0x1d9de50',None] in prior['details'][0]['fields']
-        assert t.read(0x1f0d6a7,1)==b'\xe8' and resolve(t,0x1f0c9c0+3304)==0x1d9de50
+        if not (prior['target_sha256']==base.SHA and len(names)==1):
+            raise AssertionError()
+        if not ([3304,4,-4,names[0],'0x1d9de50',None] in prior['details'][0]['fields']):
+            raise AssertionError()
+        if not (t.read(0x1f0d6a7,1)==b'\xe8' and resolve(t,0x1f0c9c0+3304)==0x1d9de50):
+            raise AssertionError()
         alternate = [r for r in matches if not r['same']]
-        assert len(strict)==5 and len(alternate)==4
-        assert {r['start'] for r in seeds}=={'0x1885960','0x1d9de50'}
-        assert {r['start'] for r in alternate if r['allocation']==owner}=={'0x485a2c0'}
-        assert all(r['fields']==alternate[0]['fields'] for r in alternate)
-        assert [x[0] for x,y in zip(ref,alternate[0]['fields']) if x!=y]==[89,141,247,309]
-        assert Counter(r['allocation'] for r in matches)=={'node-runtime':6,'staking':3}
+        if not (len(strict)==5 and len(alternate)==4):
+            raise AssertionError()
+        if not ({r['start'] for r in seeds}=={'0x1885960','0x1d9de50'}):
+            raise AssertionError()
+        if not ({r['start'] for r in alternate if r['allocation']==owner}=={'0x485a2c0'}):
+            raise AssertionError()
+        if not (all(r['fields']==alternate[0]['fields'] for r in alternate)):
+            raise AssertionError()
+        if not ([x[0] for x,y in zip(ref,alternate[0]['fields']) if x!=y]==[89,141,247,309]):
+            raise AssertionError()
+        if not (Counter(r['allocation'] for r in matches)=={'node-runtime':6,'staking':3}):
+            raise AssertionError()
     elif not expected:
-        assert len(strict)==1 and not shared
-        assert any(r['allocation']=='rust-core' and not r['same'] for r in matches)
+        if not (len(strict)==1 and not shared):
+            raise AssertionError()
+        if not (any(r['allocation']=='rust-core' and not r['same'] for r in matches)):
+            raise AssertionError()
     body = t.read(a,n)
-    assert a+1 not in t.fde and not base.byte_progress.compare(f[1],t.read(a+1,n),rel)['relocation_qualified']
+    if not (a+1 not in t.fde and not base.byte_progress.compare(f[1],t.read(a+1,n),rel)['relocation_qualified']):
+        raise AssertionError()
     bad = bytearray(body)
     bad[0] ^= 1
-    assert not base.byte_progress.compare(f[1],bytes(bad),rel)['relocation_qualified']
+    if not (not base.byte_progress.compare(f[1],bytes(bad),rel)['relocation_qualified']):
+        raise AssertionError()
     x,k,_,_ = ref[0]
     corrupt = bytearray(body)
     corrupt[x] ^= 1
-    assert base.byte_progress.compare(f[1],bytes(corrupt),rel)['relocation_qualified']
-    assert a+x+4+int.from_bytes(corrupt[x:x+4],'little',signed=True)!=resolve(t,a+x)
+    if not (base.byte_progress.compare(f[1],bytes(corrupt),rel)['relocation_qualified']):
+        raise AssertionError()
+    if not (a+x+4+int.from_bytes(corrupt[x:x+4],'little',signed=True)!=resolve(t,a+x)):
+        raise AssertionError()
     return dict(seed=hex(a),names=names,relocations=rel,frame=program,source=f[1].hex(),
                 matches=matches,proposed_dependency=[hex(b) for b in proposed])
 
@@ -181,7 +216,8 @@ def main():
     t = base.Target()
     raw = subprocess.check_output(['git','show',REV+':research/catalogue/byte-coverage.json'])
     data = json.loads(raw)
-    assert data['targets']['node115']['sha256']==base.SHA
+    if not (data['targets']['node115']['sha256']==base.SHA):
+        raise AssertionError()
     wins = {w['start']:w for w in data['windows'] if w['target']=='node115'}
     first,second = select(t,'p05a13'),select(t,'p05b13')
     g = closure.Graph(t.raw,'--cache' in sys.argv)
@@ -189,7 +225,8 @@ def main():
     moved = {s for r in result for s in r['proposed_dependency']}
     with (OLD/'members.tsv').open() as stream:
         rows = list(csv.DictReader(stream,delimiter='\t'))
-    assert len(rows)==3610 and len(moved)==4 and moved <= {r['start'] for r in rows}
+    if not (len(rows)==3610 and len(moved)==4 and moved <= {r['start'] for r in rows}):
+        raise AssertionError()
     summary = {}
     for c in closure.LANE:
         kept = [r for r in rows if r['start'] not in moved and r['proposal']==c]
@@ -199,7 +236,8 @@ def main():
     text = json.dumps(doc,indent=1,sort_keys=True)+'\n'
     if '--write' in sys.argv:
         (HERE/'records.json').write_text(text)
-    assert (HERE/'records.json').read_text()==text
+    if not ((HERE/'records.json').read_text()==text):
+        raise AssertionError()
 
 
 if __name__=='__main__':
