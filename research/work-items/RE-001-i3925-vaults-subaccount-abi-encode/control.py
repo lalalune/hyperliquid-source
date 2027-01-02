@@ -41,11 +41,13 @@ def main():
         D.V.SYMBOL_PART = "3alt17h"
         D.V.EXPECTED = {D.SIZE: [D.START]}
         found = D.V.rebuild()
-    assert len(found) == 1, found
+    if not (len(found) == 1):
+        raise AssertionError(found)
     sym, body, relocs = found[0]
     hits = D.V.masked_hits(data, body, relocs)
     print("control alt shape:", len(body), "B, masked occurrences in .text:", [hex(h) for h in hits])
-    assert len(body) == D.SIZE and hits == []
+    if not (len(body) == D.SIZE and hits == []):
+        raise AssertionError()
     print("CONTROL OK: same size, no masked match; the AbiEncode tuple shape is required")
 
 
