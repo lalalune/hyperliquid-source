@@ -111,6 +111,7 @@ def call_candidates(image, target, prefix):
 
 def dynamic_symbol(image, info):
     sym, = [s for s in image.sections if s['name'] == '.dynsym']
+    require(sym['size'] % 24 == 0, 'partial dynamic symbol table')
     strings, = [s for s in image.sections if s['name'] == '.dynstr']
     index = info >> 32
     require((index + 1) * 24 <= sym['size'], 'dynamic symbol index')
