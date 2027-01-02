@@ -48,7 +48,11 @@ def sha(data):
 
 def demangle(names):
     out = subprocess.run(["c++filt", "-i"], input="\n".join(names), capture_output=True, text=True, check=True)
-    return out.stdout.split("\n")[:len(names)]
+    lines = out.stdout.split("\n")
+    if lines and lines[-1] == "":
+        lines.pop()
+    check(len(lines) == len(names), "demangler output count")
+    return lines
 
 
 def extract(elf, sym):
