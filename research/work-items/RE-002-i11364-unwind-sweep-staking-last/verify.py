@@ -43,6 +43,7 @@ def verdict(row, target):
 
 
 def table(rows, target):
+    assert len({r['start'] for r in rows}) == len(rows), 'duplicate table start'
     out = 'start\tresult\trecord\tsource\n'
     for row in rows:
         result, digest = verdict(row, target)
