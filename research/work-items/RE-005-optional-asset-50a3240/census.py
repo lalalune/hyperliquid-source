@@ -34,7 +34,7 @@ def literal(path, ref):
         return bytes.fromhex(name)
     assert kind == 'symbol'
     values = []
-    for obj in path.parent.glob('alt_action_harness-*.o'):
+    for obj in sorted(path.parent.glob('alt_action_harness-*.o')):
         with obj.open('rb') as stream:
             if stream.read(4) != b'\x7fELF':
                 continue
@@ -112,7 +112,7 @@ def constant(path, ref, pointer=False):
     kind, name = ref
     assert kind == 'symbol'
     values = []
-    for obj in path.parent.glob('alt_state_decode_bin-*.o'):
+    for obj in sorted(path.parent.glob('alt_state_decode_bin-*.o')):
         if name.encode() not in obj.read_bytes():
             continue
         with obj.open('rb') as stream:
@@ -138,7 +138,7 @@ def constant(path, ref, pointer=False):
 def reader(root, im, rel, offset, frames=False, control=False):
     import struct
     fs = {}
-    for path in (root/'build/release/deps').glob('alt_state_decode_bin-*.o'):
+    for path in sorted((root/'build/release/deps').glob('alt_state_decode_bin-*.o')):
         with path.open('rb') as stream:
             if stream.read(4) != b'\x7fELF':
                 continue
