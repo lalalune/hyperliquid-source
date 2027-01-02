@@ -430,7 +430,11 @@ class Image:
     def section_of(self, va):
         _require_fields(self, 'secs')
         va = _u64(va, 'va')
-        hits = [s for s in self.secs if s['address'] <= va < s['address'] + s['size']]
+        # SHF_ALLOC only: a non-allocated section (symtab/strtab/
+        # debug) is not mapped at its sh_addr, so resolving a VA
+        # through it fabricates bytes for unmapped memory (cf.
+        # the flags & 2 gate in sibling VA-mapping helpers).
+        hits = [s for s in self.secs if s.get('flags', 2) & 2 and s['address'] <= va < s['address'] + s['size']]
         if len(hits) != 1:
             raise Reject('VA 0x%x is not in exactly one file-backed section' % va)
         return hits[0]
