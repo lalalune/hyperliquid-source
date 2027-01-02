@@ -31,20 +31,23 @@ class Collection(t.FilteredRig):
 
     def alloc(self, m):
         size = m.regs[t.RDI]
-        assert size == 128 and not self.sizes
+        if not (size == 128 and not self.sizes):
+            raise AssertionError()
         self.sizes.append(size)
         self.ptr = m.regs[t.RAX] = self.arena.allocate(size)
 
     def copy(self, m):
         dst, src, size = (m.regs[r] for r in (t.RDI, t.RSI, t.RDX))
-        assert src == state and size == 0x120 and not self.snapshot
+        if not (src == state and size == 0x120 and not self.snapshot):
+            raise AssertionError()
         self.snapshot = m.memory.bytes_at(src, size)
         m.memory.put_bytes(dst, self.snapshot)
         m.regs[t.RAX] = dst
 
     def move(self, m):
         old, size = m.regs[t.RDI], m.regs[t.RSI]
-        assert old == self.ptr and size == self.sizes[-1]*2
+        if not (old == self.ptr and size == self.sizes[-1]*2):
+            raise AssertionError()
         used = self.sizes[-1]
         self.ptr = m.regs[t.RAX] = self.arena.allocate(size)
         m.memory.put_bytes(self.ptr, m.memory.bytes_at(old, used))
@@ -67,13 +70,18 @@ class Collection(t.FilteredRig):
         self.prepare(n)
         m = self.machine
         mem = m.memory
-        assert m.run(entry, {t.RDI: out, t.RSI: state}) == out
+        if not (m.run(entry, {t.RDI: out, t.RSI: state}) == out):
+            raise AssertionError()
         cap, ptr, length = (mem.read(out+i, 8) for i in (0, 8, 16))
-        assert ptr == self.ptr and length == n and length <= cap
-        assert cap*32 == (self.sizes[-1] if self.sizes else 0)
-        assert collectors[entry] in m.seen and (grow in m.seen) == (n > 4)
+        if not (ptr == self.ptr and length == n and length <= cap):
+            raise AssertionError()
+        if not (cap*32 == (self.sizes[-1] if self.sizes else 0)):
+            raise AssertionError()
+        if not (collectors[entry] in m.seen and (grow in m.seen) == (n > 4)):
+            raise AssertionError()
         if n:
-            assert self.snapshot == mem.bytes_at(state, 0x120)
+            if not (self.snapshot == mem.bytes_at(state, 0x120)):
+                raise AssertionError()
         rows = [f"{mem.bytes_at(p,20).hex()}/{mem.read(p+24,8)}"
                 for p in range(ptr, ptr+32*length, 32)]
         return " ".join([str(length), str(cap), *rows])
@@ -87,20 +95,25 @@ if __name__ == "__main__":
         print(hex(va), hex(end), hashlib.sha256(data).hexdigest(), data.hex())
     print("relative", [(hex(s), hex(image.relative()[s])) for s in (malloc, realloc)])
     expected = subprocess.check_output([sys.argv[1]], text=True).splitlines()
-    assert len(expected) == 36
+    if not (len(expected) == 36):
+        raise AssertionError()
     rig = Collection()
     for entry in collectors:
         for n, line in enumerate(expected):
             result = rig.run_case(entry, n)
-            assert result == line.strip(), (result, line)
+            if not (result == line.strip()):
+                raise AssertionError((result, line))
             print(hex(entry), n, rig.sizes, hashlib.sha256(result.encode()).hexdigest())
         # Change the second-half store displacement, then redirect the
         # refreshed pointer into rdi (overwritten at the next poll).
         for offset, before, after, first in [(0xad, 16, 8, 2), (0xf2, 0x4c, 0x48, 5)]:
             site = entry + offset
-            assert raw(site, 1) == bytes([before])
+            if not (raw(site, 1) == bytes([before])):
+                raise AssertionError()
             mutant = Collection({site: after})
-            assert mutant.run_case(entry, first-1) == expected[first-1].strip()
+            if not (mutant.run_case(entry, first-1) == expected[first-1].strip()):
+                raise AssertionError()
             damaged = mutant.run_case(entry, first)
-            assert damaged != expected[first].strip()
+            if not (damaged != expected[first].strip()):
+                raise AssertionError()
             print("rejected", hex(site), before, after, first, damaged)
