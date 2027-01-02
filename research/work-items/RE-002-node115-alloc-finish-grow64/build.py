@@ -92,7 +92,7 @@ def build(lib=None):
         print("$ RUSTFLAGS=\"-C save-temps\"", " ".join(cmd), "  (in a copy of harness/)")
         subprocess.run(cmd, cwd=tmp / "h", env=env, check=True)
         deps = tmp / "t/release/deps"
-        objs = sorted(p for p in deps.iterdir()
+        objs = sorted(p for p in sorted(deps.iterdir())
                       if p.name.startswith("b-") and ".l-" in p.name and p.name.endswith(".rcgu.o.rcgu.o"))
         found = {}
         for o in objs:
