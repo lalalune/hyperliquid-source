@@ -23,7 +23,8 @@ sha = lambda b: hashlib.sha256(b).hexdigest()
 digest = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 if not __debug__:
     raise RuntimeError("Run with assertions enabled")
-assert sha(image) == digest
+if not (sha(image) == digest):
+    raise AssertionError()
 text, = [s for s in sections(image) if s["name"] == ".text"]
 delta = text["offset"] - text["address"]
 decoder = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
@@ -40,13 +41,18 @@ for a, b in bounds.items():
     fde.append(line)
 target = image[start+delta:end+delta]
 ops = list(decoder.disasm(target, start))
-assert sum(i.size for i in ops) == len(target) and ops[-1].mnemonic == "ret"
-assert [(i.address, i.op_str) for i in ops if i.mnemonic == "call"] == [
-    (start+off-1, hex(dest)) for off, _, dest in calls]
-assert all(int(i.op_str, 16) in {j.address for j in ops} for i in ops if i.mnemonic.startswith("j"))
+if not (sum(i.size for i in ops) == len(target) and ops[-1].mnemonic == "ret"):
+    raise AssertionError()
+if not ([(i.address, i.op_str) for i in ops if i.mnemonic == "call"] == [
+    (start+off-1, hex(dest)) for off, _, dest in calls]):
+    raise AssertionError()
+if not (all(int(i.op_str, 16) in {j.address for j in ops} for i in ops if i.mnemonic.startswith("j"))):
+    raise AssertionError()
 parent = {i.address: i for i in decoder.disasm(image[caller+delta:bounds[caller]+delta], caller)}
-assert parent[0x371320f].mnemonic == "call" and parent[0x371320f].op_str == hex(start)
-assert parent[0x3713214].op_str == "byte ptr [rsp + 0x40], 2"
+if not (parent[0x371320f].mnemonic == "call" and parent[0x371320f].op_str == hex(start)):
+    raise AssertionError()
+if not (parent[0x3713214].op_str == "byte ptr [rsp + 0x40], 2"):
+    raise AssertionError()
 flags = "rustc +1.95.0 --edition=2021 --crate-type cdylib --emit=obj -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=1 -Clto=thin -Cllvm-args=-inline-threshold=100 -Csave-temps row.rs".split()
 source = (here / "row.rs").read_text()
 
@@ -62,31 +68,41 @@ def build(code):
 
 def place(raw, rel):
     result = bytearray(raw)
-    assert len(rel) == len(calls)
+    if not (len(rel) == len(calls)):
+        raise AssertionError()
     for r, (off, name, dest) in zip(rel, calls):
-        assert (r["offset"], r["kind"], r["width"], r["addend"]) == (off, 4, 4, -4)
-        assert r["symbol"].startswith(f".text._ZN3row{len(name)}{name}17h")
-        assert raw[off-1:off+4] == bytes.fromhex("e800000000")
+        if not ((r["offset"], r["kind"], r["width"], r["addend"]) == (off, 4, 4, -4)):
+            raise AssertionError()
+        if not (r["symbol"].startswith(f".text._ZN3row{len(name)}{name}17h")):
+            raise AssertionError()
+        if not (raw[off-1:off+4] == bytes.fromhex("e800000000")):
+            raise AssertionError()
         struct.pack_into("<i", result, off, dest+r["addend"]-(start+off))
     return bytes(result)
 
 
 raw, rel = build(source)
-assert (raw, rel) == build(source)
+if not ((raw, rel) == build(source)):
+    raise AssertionError()
 placed = place(raw, rel)
 stats = compare(raw, target, rel)
-assert stats["relocation_qualified"] and placed == target
+if not (stats["relocation_qualified"] and placed == target):
+    raise AssertionError()
 bad = source.replace("other: [u64; 3]", "other: [u64; 4]")
 wrong, wr = build(bad)
-assert len(wrong) == len(raw)
+if not (len(wrong) == len(raw)):
+    raise AssertionError()
 mismatch = compare(wrong, target, wr)
-assert not mismatch["relocation_qualified"]
+if not (not mismatch["relocation_qualified"]):
+    raise AssertionError()
 masked = {k for off, _, _ in calls for k in range(off, off+4)}
 for pos in range(len(target)):
     corrupt = bytearray(target)
     corrupt[pos] ^= 1
-    assert compare(raw, corrupt, rel)["relocation_qualified"] == (pos in masked)
-    assert placed != corrupt
+    if not (compare(raw, corrupt, rel)["relocation_qualified"] == (pos in masked)):
+        raise AssertionError()
+    if not (placed != corrupt):
+        raise AssertionError()
 record = dict(target_sha256=digest, start=start, end=end, source_sha256=sha(source.encode()),
               compiler=flags, fdes=fde, calls=calls, relocations=rel, comparison=stats,
               raw_sha256=sha(raw), target_body_sha256=sha(target), placed_sha256=sha(placed),
@@ -107,7 +123,8 @@ for name, data in outputs.items():
     if sys.argv[1:] == ["--emit"]:
         (here / name).write_bytes(data)
     else:
-        assert (here / name).read_bytes() == data
+        if not ((here / name).read_bytes() == data):
+            raise AssertionError()
 print("RE-001 #3906 node #115", digest, "Capstone", capstone.__version__)
 print("two builds identical, raw", stats["raw_equal_bytes"], "placed", len(placed), "of", len(target))
 print("mode +0xe8 differing offsets", mismatch["non_relocation_difference_offsets"])
