@@ -113,6 +113,8 @@ def segments(data):
     segs = []
     for i in range(e_phnum):
         off = e_phoff + i * e_phentsize
+        if off + 56 > len(data):
+            raise ValueError("truncated ELF program header table")
         (p_type, _p_flags, p_offset, p_vaddr, _p_paddr, p_filesz,
          _p_memsz, _p_align) = struct.unpack_from("<IIQQQQQQ", data, off)
         if p_type == 1:
