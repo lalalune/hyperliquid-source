@@ -34,7 +34,7 @@ fn main() {
     subprocess.run(['rustc', '+1.95.0', '--edition=2021', '-Copt-level=3', '-Coverflow-checks=yes',
                     '-Clto=thin', '-Cllvm-args=-threads=4', '-Csave-temps', 'driver.rs'],
                    cwd=out, check=True)
-    obj, = (Object(p) for p in out.glob('driver.driver.*.o'))
+    obj, = (Object(p) for p in sorted(out.glob('driver.driver.*.o')))
     (name, sec, pos, size, _), = (s for s in obj.symbols if s[4] == 2 and 'SendError' in s[0])
     require('fmt..Display' in name and pos == 0 and size == len(obj.data[sec]) == 144, 'STT_FUNC')
     return obj, name, sec, obj.data[sec]
