@@ -52,6 +52,8 @@ def imm(va):
 
 
 def string(va, n):
+    if isinstance(n, bool) or n <= 0:
+        raise ValueError("string length must be positive: %r" % (n,))
     pos = rip(va)
     return elf[pos:pos+n].decode("ascii")
 
