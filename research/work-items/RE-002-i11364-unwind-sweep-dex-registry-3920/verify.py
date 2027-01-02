@@ -49,6 +49,7 @@ def encode(doc):
 
 def original(key):
     packet, length, addresses = SOURCES[key]
+    need(length > 0 and addresses, f"{key} empty source")
     raw = (HERE.with_name(packet) / "bodies.bin").read_bytes()
     need(len(raw) == length * len(addresses), f"{key} source extent")
     body = raw[:length]
