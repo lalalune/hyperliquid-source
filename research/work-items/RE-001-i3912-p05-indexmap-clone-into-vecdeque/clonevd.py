@@ -65,7 +65,8 @@ def write(objdir):
             pool += body
         relocations = [{"offset": o, "type": k, "addend": x} for o, k, _, x in fn[2]]
         result = census.byte_progress.compare(body, target, relocations)
-        assert result["relocation_qualified"]
+        if not (result["relocation_qualified"]):
+            raise AssertionError()
         windows.append({"start": a, "end": t.fde[a], "component": "foundation", "dependency": "rust-alloc", "symbol": fn[0],
                         "demangled": name[:400], "offset": where[body], "body_sha256": sha(body), "target_body_sha256": sha(target),
                         "raw_equal_bytes": result["raw_equal_bytes"], "operands": dict(sorted(counts.items())),
@@ -112,7 +113,8 @@ def register():
 def verify(objdir=None):
     d = census.verify(objdir)
     for w in d["windows"]:
-        assert w["demangled"].startswith("<[T] as alloc::slice::SpecCloneIntoVec<T,A>>::clone_into"), hex(w["start"])
+        if not (w["demangled"].startswith("<[T] as alloc::slice::SpecCloneIntoVec<T,A>>::clone_into")):
+            raise AssertionError(hex(w["start"]))
     if objdir:
         print("rebuild reproduces", len(d["windows"]), "windows")
     show(d)
