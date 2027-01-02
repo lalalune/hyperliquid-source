@@ -51,7 +51,7 @@ def record(data, offset):
 def extract(out, replay):
     result = {}
     for folder, reader, wrapper, drop in ((out, GOSSIP, GJSON, GDROP), (replay, REPLAY, RJSON, RDROP)):
-        paths = (folder / 'target/release/deps').glob('ip_config_reader-*.reload-*.o.rcgu.o')
+        paths = sorted((folder / 'target/release/deps').glob('ip_config_reader-*.reload-*.o.rcgu.o'))
         for path in paths:
             with path.open('rb') as stream:
                 obj = ELFFile(stream)
