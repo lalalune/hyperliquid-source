@@ -10,21 +10,27 @@ import bole_user_reply115 as v
 here = Path(__file__).resolve().parent
 b = runpy.run_path(str(here.parent / "returning-total/replay.py"))
 rows = b["window"](v.USERS, v.USERS_END, v.USERS, v.USERS_END)
-assert rows[0x369a303] == ("call", "0x4555250")
+if not (rows[0x369a303] == ("call", "0x4555250")):
+    raise AssertionError()
 b["window"](v.USER_SEARCH, 0x455544d, v.USER_SEARCH, 0x455544d)
-assert b["rel"][v.SLOT_USERS][:2] == (8, v.USERS)
-assert b["rel"][v.LAZY][:2] == (8, v.LAZY_INIT)
+if not (b["rel"][v.SLOT_USERS][:2] == (8, v.USERS)):
+    raise AssertionError()
+if not (b["rel"][v.LAZY][:2] == (8, v.LAZY_INIT)):
+    raise AssertionError()
 image = v.load_image()
-assert [(kind, v.dynamic_symbol(image, sym)) for at, kind, _, sym in image.relocations()
-        if at == v.SLOT_MEMCMP] == [(6, "memcmp")]
+if not ([(kind, v.dynamic_symbol(image, sym)) for at, kind, _, sym in image.relocations()
+        if at == v.SLOT_MEMCMP] == [(6, "memcmp")]):
+    raise AssertionError()
 
 
 class Trace(v.Harness):
     def on_memcmp(self, machine):
         r = machine.regs
-        assert r[v.RDX] == 20
+        if not (r[v.RDX] == 20):
+            raise AssertionError()
         a, c = [machine.memory.bytes_at(r[i], 20) for i in (v.RDI, v.RSI)]
-        assert self.case.addr in (a, c)
+        if not (self.case.addr in (a, c)):
+            raise AssertionError()
         r[v.RAX] = ((a > c) - (a < c)) & 0xffffffff
 
 
@@ -57,19 +63,26 @@ for cap, head, n in [(0, 0, 0), (0, 0, 7), (0, 0, 23), (9, 0, 0),
                     h.events = []
                     result = m.run(v.USERS, {v.RDI: v.STORE_S, v.RSI: v.INPUT})
                     index = locations[result]
-                    assert h.events in ([], [("once",)])
-                    assert m.memory.statics[v.LAZY_STATE] == 0
-                    assert m.memory.bytes_at(v.HEAP_BASE, v.USED) == bytes(layout.data)
+                    if not (h.events in ([], [("once",)])):
+                        raise AssertionError()
+                    if not (m.memory.statics[v.LAZY_STATE] == 0):
+                        raise AssertionError()
+                    if not (m.memory.bytes_at(v.HEAP_BASE, v.USED) == bytes(layout.data)):
+                        raise AssertionError()
                     if index:
                         root = m.memory.read(result+8, 8)
-                        assert m.memory.read(root+0x1c2, 2) == 1
-                        assert m.memory.read(root+0x168, 8) == 0
+                        if not (m.memory.read(root+0x1c2, 2) == 1):
+                            raise AssertionError()
+                        if not (m.memory.read(root+0x168, 8) == 0):
+                            raise AssertionError()
                     else:
-                        assert m.memory.read(result, 8) == m.memory.read(result+24, 8) == 0
+                        if not (m.memory.read(result, 8) == m.memory.read(result+24, 8) == 0):
+                            raise AssertionError()
                     answers.append(f"{index} {len(h.events)} {100 if index else 0}")
     print(form, n, len(answers))
 
-assert v.USER_SEARCH in m.seen and 0x369a2ec in m.seen
+if not (v.USER_SEARCH in m.seen and 0x369a2ec in m.seen):
+    raise AssertionError()
 for level, change in [(0, None), (3, None), (3, "lazy"), (3, "prefix")]:
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
@@ -81,7 +94,8 @@ for level, change in [(0, None), (3, None), (3, "lazy"), (3, "prefix")]:
                     "prefix": ("entry.0.cmp(key)", "entry.0[..19].cmp(&key[..19])"),
                 }[change]
                 loc = source.index("impl ThirdIndex")
-                assert source[loc:].count(old) == 1
+                if not (source[loc:].count(old) == 1):
+                    raise AssertionError()
                 source = source[:loc] + source[loc:].replace(old, new)
             (root/name).write_text(source)
         flags = ["rustc", "--edition=2021", "-C", f"opt-level={level}"]
@@ -90,8 +104,10 @@ for level, change in [(0, None), (3, None), (3, "lazy"), (3, "prefix")]:
                cwd=root, check=True)
         out = sp.check_output([root/"probe"], input="".join(inputs), text=True)
         got = out.splitlines()
-        assert len(got) == len(answers)
+        if not (len(got) == len(answers)):
+            raise AssertionError()
         differences = sum(x != y for x, y in zip(got, answers))
         print(level, change, "differences", differences, "of", len(answers),
               hashlib.sha256(out.encode()).hexdigest())
-        assert bool(differences) == bool(change)
+        if not (bool(differences) == bool(change)):
+            raise AssertionError()
