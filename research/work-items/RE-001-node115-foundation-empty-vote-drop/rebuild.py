@@ -30,56 +30,76 @@ def select(folder):
 def run(t, folder):
     o, fn = select(folder)
     name, b, f, sec, pos = fn
-    assert pos == 0 and len(b) == len(o.bytes(sec)) == t.fde[START]-START == 203
+    if not (pos == 0 and len(b) == len(o.bytes(sec)) == t.fde[START]-START == 203):
+        raise AssertionError()
     ops = key.tracker.instructions(t, START)
     native = t.read(START, len(b))
     frame = key.visitors.unwind(t, START, o, sec)
-    assert frame["lsda"] is None
+    if not (frame["lsda"] is None):
+        raise AssertionError()
     fields = key.state.rows_for(fn)
     stats = byte_progress.compare(b, native, fields)
-    assert stats["relocation_qualified"] and not key.state.operand_check(t, o, fn, START)[1]
-    assert [(x,k,add) for x,k,_,add in f] == [(22,2,-4),(40,4,-4),(142,9,-4),(183,4,-4)]
+    if not (stats["relocation_qualified"] and not key.state.operand_check(t, o, fn, START)[1]):
+        raise AssertionError()
+    if not ([(x,k,add) for x,k,_,add in f] == [(22,2,-4),(40,4,-4),(142,9,-4),(183,4,-4)]):
+        raise AssertionError()
     bases = [0x6571c4, 0x3025e80, 0x64df4a0, 0x3909ff0]
-    assert t.rel[bases[2]] == 0x635de30
+    if not (t.rel[bases[2]] == 0x635de30):
+        raise AssertionError()
     placed = bytearray(b)
     children = []
     for field, (x,k,s,add), base in zip(fields, f, bases, strict=True):
-        assert key.visitors.rel(t,START+x) == base and b[x:x+4] == bytes(4)
+        if not (key.visitors.rel(t,START+x) == base and b[x:x+4] == bytes(4)):
+            raise AssertionError()
         struct.pack_into("<i",placed,x,base+add-(START+x))
         symbol = s.name or o.sections[s["st_shndx"]].name
         field["symbol"] = symbol
         if k == 9:
-            assert symbol == "_rjem_sdallocx"
+            if not (symbol == "_rjem_sdallocx"):
+                raise AssertionError()
         if k == 4:
             child, = [g for g in o.funcs if g[0] == symbol.removeprefix(".text.")]
-            assert ("2io5error5Error" if x == 40 else "8IntoIter") in child[0]
+            if not (("2io5error5Error" if x == 40 else "8IntoIter") in child[0]):
+                raise AssertionError()
             n = t.fde[base]-base
             actual = t.read(base,n)
-            assert not key.visitors.matches(child[1],actual,key.state.rows_for(child))
+            if not (not key.visitors.matches(child[1],actual,key.state.rows_for(child))):
+                raise AssertionError()
             children.append(dict(start=base, source_bytes=len(child[1]),target_bytes=n,
                                  source_sha256=key.sha(child[1]),target_sha256=key.sha(actual)))
-    assert placed == native
+    if not (placed == native):
+        raise AssertionError()
     table, pos, _ = o.referent(f[0][2], 0)
-    assert pos == 0 and o.bytes(table) == bytes(28) and len(o.relocs[table]) == 7
+    if not (pos == 0 and o.bytes(table) == bytes(28) and len(o.relocs[table]) == 7):
+        raise AssertionError()
     arms = []
     for i in range(0,28,4):
         k, sym, add = o.relocs[table][i]
-        assert k == 2 and sym["st_shndx"] == sec
+        if not (k == 2 and sym["st_shndx"] == sec):
+            raise AssertionError()
         dst = START+sym["st_value"]+add-i
-        assert dst in ops
+        if not (dst in ops):
+            raise AssertionError()
         arms.append(dst-START)
-        assert struct.pack("<i",dst-bases[0]) == t.read(bases[0]+i,4)
-        assert struct.pack("<i",dst+1-bases[0]) != t.read(bases[0]+i,4)
-    assert arms == [35,35,202,202,202,125,125]
-    assert not key.visitors.matches(b, t.read(START+1,len(b)), fields)
-    assert not key.visitors.matches(b[:-1], native, fields)
+        if not (struct.pack("<i",dst-bases[0]) == t.read(bases[0]+i,4)):
+            raise AssertionError()
+        if not (struct.pack("<i",dst+1-bases[0]) != t.read(bases[0]+i,4)):
+            raise AssertionError()
+    if not (arms == [35,35,202,202,202,125,125]):
+        raise AssertionError()
+    if not (not key.visitors.matches(b, t.read(START+1,len(b)), fields)):
+        raise AssertionError()
+    if not (not key.visitors.matches(b[:-1], native, fields)):
+        raise AssertionError()
     for i in range(len(f)):
-        assert not key.visitors.matches(b, native, fields[:i]+fields[i+1:])
+        if not (not key.visitors.matches(b, native, fields[:i]+fields[i+1:])):
+            raise AssertionError()
     masked = {p for x,*_ in f for p in range(x,x+4)}
     for i in range(len(b)):
         wrong = bytearray(native)
         wrong[i] ^= 1
-        assert wrong != placed and key.visitors.matches(b, wrong, fields) == (i in masked)
+        if not (wrong != placed and key.visitors.matches(b, wrong, fields) == (i in masked)):
+            raise AssertionError()
     print(hex(START),key.sha(b),stats["raw_equal_bytes"],stats["equal_non_relocation_bytes"])
     print("arms", arms, "unwind", frame, "children", children)
     row = dict(start=START, end=t.fde[START], offset=0, component="foundation", dependency="rust-core",
@@ -96,22 +116,29 @@ if __name__ == "__main__":
     parser.add_argument("dirs", nargs=3, type=Path)
     parser.add_argument("--write", action="store_true")
     args = parser.parse_args()
-    assert __debug__ and len({d.resolve() for d in args.dirs}) == 3
+    if not (__debug__ and len({d.resolve() for d in args.dirs}) == 3):
+        raise AssertionError()
     t = key.state.Target()
     print("node115",key.state.SHA)
     callers = key.tracker.instructions(t, PARENT)
     for site in (0x33050a4,0x33050d1,0x33050e0):
-        assert callers[site].bytes[0] == 232 and key.visitors.rel(t, site+1) == START
+        if not (callers[site].bytes[0] == 232 and key.visitors.rel(t, site+1) == START):
+            raise AssertionError()
         print("caller", hex(PARENT), hex(site), callers[site].bytes.hex())
     pool, doc = run(t, args.dirs[0])
-    assert (pool,doc) == run(t, args.dirs[1])
+    if not ((pool,doc) == run(t, args.dirs[1])):
+        raise AssertionError()
     _, control = select(args.dirs[2])
-    assert len(control[1]) == len(pool)
-    assert [i for i,x in enumerate(pool) if control[1][i] != x] == [36,37]
-    assert not key.visitors.matches(control[1], t.read(START,203),key.state.rows_for(control))
+    if not (len(control[1]) == len(pool)):
+        raise AssertionError()
+    if not ([i for i,x in enumerate(pool) if control[1][i] != x] == [36,37]):
+        raise AssertionError()
+    if not (not key.visitors.matches(control[1], t.read(START,203),key.state.rows_for(control))):
+        raise AssertionError()
     print("control",key.sha(control[1]), control[1][35:39].hex(), pool[35:39].hex())
     for name, blob in [("bodies.bin",pool),("census.json",json.dumps(doc,indent=2).encode()+b"\n")]:
         if args.write:
             (P/name).write_bytes(blob)
-        assert (P/name).read_bytes() == blob
+        if not ((P/name).read_bytes() == blob):
+            raise AssertionError()
         print(name,key.sha(blob))
