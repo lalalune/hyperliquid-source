@@ -139,6 +139,7 @@ def parse_instructions(text):
             if rest == "" and last is not None:
                 out[last] += raw
             else:
+                assert va not in out, hex(va)
                 out[va] = raw
                 last = va
             continue
