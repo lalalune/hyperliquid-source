@@ -31,7 +31,7 @@ class Packet(unittest.TestCase):
         cls.doc = cls.tool.census.verify()      # bytes, extents, digests and one flipped byte per window
 
     def test_manifest(self):
-        for line in (self.packet / 'MANIFEST.sha256').read_text().splitlines():
+        for line in (self.packet / 'MANIFEST.sha256').read_text(encoding='utf-8').splitlines():
             digest, rel = line.split('  ', 1)
             self.assertEqual(hashlib.sha256((self.packet / rel).read_bytes()).hexdigest(), digest, rel)
 
@@ -57,7 +57,7 @@ class Packet(unittest.TestCase):
         self.assertFalse(self.tool.is_reader('core::ptr::drop_in_place::<alt_state_decode::dex::Hip3Schema>'))
 
     def test_registered_rows_equal_the_packet(self):
-        rows = {w['start']: w for w in json.loads((ROOT / 'research/byte-windows/fp-dex-registry.json').read_text())['windows']
+        rows = {w['start']: w for w in json.loads((ROOT / 'research/byte-windows/fp-dex-registry.json').read_text(encoding='utf-8'))['windows']
                 if w['id'].startswith(f'node115-dex-decode{self.batch}-')}
         self.assertTrue(rows)
         with (ROOT / 'research/work-items/RE-001-node115-function-owners/moved-windows.tsv').open() as f:
@@ -65,7 +65,7 @@ class Packet(unittest.TestCase):
         moved = set()
         if self.batch == 9:
             att = ROOT / 'research/work-items/RE-007-node115-dex-registry-decode9-attribution/attribution.json'
-            moved = {r['start'] for r in json.loads(att.read_text())['owned']}
+            moved = {r['start'] for r in json.loads(att.read_text(encoding='utf-8'))['owned']}
         for w in self.doc['windows']:
             if w['start'] in rows:
                 row = rows[w['start']]
