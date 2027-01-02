@@ -466,7 +466,7 @@ def write_manifest() -> None:
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(allow_abbrev=False)
     ap.add_argument("--write", action="store_true", help="Write bodies.bin, records.json, offline.log")
     ap.add_argument("--double-build", action="store_true", help="Verify deterministic byte-identical rebuild")
     ap.add_argument("--self-test", action="store_true", help="Verify committed artifacts + negative controls")
