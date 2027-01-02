@@ -71,7 +71,7 @@ class InfoApiRelocationsWave1Test(unittest.TestCase):
                         }
                     else:
                         prev_idx = next(
-                            j for j, e in enumerate(json.loads((PKT / "previous.json").read_text())["entries"])
+                            j for j, e in enumerate(json.loads((PKT / "previous.json").read_text(encoding='utf-8'))["entries"])
                             if e["id"] == w["id"]
                         )
                         promoted["prior_candidate"] = {
