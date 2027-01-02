@@ -33,7 +33,7 @@ def build(out):
             "-C", "opt-level=3", "-C", "codegen-units=1", "-C", "overflow-checks=off",
             "-C", "relocation-model=pie", "-L", f"dependency={deps}"]
     for crate in ("node115_base", "parking_lot", "rustc_hash", "tikv_jemallocator"):
-        lib, = deps.glob(f"lib{crate}-*.rlib")
+        lib, = sorted(deps.glob(f"lib{crate}-*.rlib"))
         args.extend(["--extern", f"{crate}={lib}"])
     src = HERE.relative_to(ROOT) / "harness.rs"
     tests = out / "registry-tests"
@@ -41,7 +41,7 @@ def build(out):
     subprocess.run([tests], check=True)
     subprocess.run([*args, "-C", "lto=thin", "-C", "save-temps=yes",
                     "--out-dir", out, src], cwd=ROOT, check=True)
-    path, = out.glob("registry_probe.registry_probe.*.rcgu.o")
+    path, = sorted(out.glob("registry_probe.registry_probe.*.rcgu.o"))
     return NAME["Object"](path.read_bytes())
 
 
