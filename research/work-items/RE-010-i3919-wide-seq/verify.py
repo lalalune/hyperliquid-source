@@ -156,7 +156,7 @@ def compile_fields(out):
                     "--manifest-path", project / "Cargo.toml", "--target-dir", out / "target"],
                    env=dict(os.environ, RUSTFLAGS="-Csave-temps -Ccodegen-units=17 --cap-lints=allow"), check=True)
     funcs = {}
-    for obj in (out / "target" / triple / "release/deps").glob("app-*.app.*.rcgu.o"):
+    for obj in sorted((out / "target" / triple / "release/deps").glob("app-*.app.*.rcgu.o")):
         funcs.update(extract(obj, "next_element"))
     return funcs
 
