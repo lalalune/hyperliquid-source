@@ -37,6 +37,8 @@ M64 = (1 << 64) - 1
 
 def import_name(image, slot):
     index, = [sym for at, kind, _, sym in image.relocations() if at == slot and kind == 6]
+    if index < 0:
+        raise ValueError('negative import symbol index')
     name, = struct.unpack_from("<I", image.blob, image.named[".dynsym"]["offset"] + 24 * index)
     start = image.named[".dynstr"]["offset"] + name
     return image.blob[start:image.blob.index(b"\0", start)].decode()
