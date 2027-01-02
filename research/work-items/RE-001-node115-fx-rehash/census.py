@@ -46,7 +46,7 @@ def rebuild(hb=None, fx="2.1.0"):
     with TemporaryDirectory(dir="work") as tmp:
         externs = []
         for name in (["hashbrown-" + hb] if hb else []) + ["rustc-hash-" + fx]:
-            archive = next(cache.glob("*/" + name + ".crate"), None)
+            archive = next(sorted(cache.glob("*/" + name + ".crate")), None)
             require(archive and sha(archive.read_bytes()) == CRATES[name], name + " cache/digest")
             with tarfile.open(archive) as tar:
                 tar.extractall(tmp, filter="data")
