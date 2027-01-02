@@ -32,11 +32,13 @@ def main():
             '--crate-name=node115_first_party_byte_census', '-C', 'opt-level=3',
             '-C', 'overflow-checks=yes', '--emit=obj', source, '-o', 'work/w34/census.o']
     version = subprocess.check_output(['rustc', '+1.95.0', '--version'], text=True).strip()
-    assert version == 'rustc 1.95.0 (59807616e 2026-04-14)'
+    if not (version == 'rustc 1.95.0 (59807616e 2026-04-14)'):
+        raise AssertionError()
     subprocess.run(args, cwd=ROOT, check=True, capture_output=True)
     first = (dest / 'census.o').read_bytes()
     subprocess.run(args, cwd=ROOT, check=True, capture_output=True)
-    assert first == (dest / 'census.o').read_bytes(), 'two-build object drift'
+    if not (first == (dest / 'census.o').read_bytes()):
+        raise AssertionError('two-build object drift')
     obj = O(first)
     frames = U['obj_frames'](obj)
     ei = next(i for i in range(len(obj.sh)) if obj.section_name(i) == '.eh_frame')
@@ -60,50 +62,70 @@ def main():
                          ('json', [0x22dde20, 0x4445960])]:
         hits = [(name, idx, size) for name, typ, idx, value, size in obj.syms
                 if typ == 2 and 'evm_tx_type' in name and 'visit_str_'+kind in name and value == 0]
-        assert len(hits) == 1, hits
+        if not (len(hits) == 1):
+            raise AssertionError(hits)
         name, idx, size = hits[0]
         body = obj.section(idx)
-        assert len(body) == size
+        if not (len(body) == size):
+            raise AssertionError()
         f = frames[idx]
         off, rb, frel = raw[idx]
-        assert f['offset'] == 0
-        assert f['cie'][9:12] == b'zR\0', 'only personality-free zR CIE supported'
-        assert f['cie'][16] == 0x1b, 'pcrel sdata4 encoding'
-        assert f['program'][0] == 0, 'no FDE augmentation'
+        if not (f['offset'] == 0):
+            raise AssertionError()
+        if not (f['cie'][9:12] == b'zR\0'):
+            raise AssertionError('only personality-free zR CIE supported')
+        if not (f['cie'][16] == 0x1b):
+            raise AssertionError('pcrel sdata4 encoding')
+        if not (f['program'][0] == 0):
+            raise AssertionError('no FDE augmentation')
         masks = set()
         relocations = []
         for at, typ, addend, sym in obj.rel[idx]:
-            assert typ in (2, 4, 9, 41, 42), ('unsupported relocation', typ)
-            assert at >= 0 and at+4 <= len(body)
+            if not (typ in (2, 4, 9, 41, 42)):
+                raise AssertionError(('unsupported relocation', typ))
+            if not (at >= 0 and at+4 <= len(body)):
+                raise AssertionError()
             masks.update(range(at, at+4))
             relocations.append(dict(offset=at, type=typ, addend=addend, symbol=obj.syms[sym][0], symbol_section=obj.section_name(obj.syms[sym][2]), symbol_value=obj.syms[sym][3]))
         for start in starts:
             window = next(w for w in registry if w['start'] == start)
             tf = target.fdes[start]
             tb = target.body(start, size)
-            assert window['component'] == 'evm' and window['end'] == start + size
-            assert sha(tb) == window['target_body_sha256']
-            assert f['range'] == size == tf['range']
+            if not (window['component'] == 'evm' and window['end'] == start + size):
+                raise AssertionError()
+            if not (sha(tb) == window['target_body_sha256']):
+                raise AssertionError()
+            if not (f['range'] == size == tf['range']):
+                raise AssertionError()
             body_diff = diff(body, tb)
-            assert not (set(body_diff)-masks)
+            if not (not (set(body_diff)-masks)):
+                raise AssertionError()
             sec = target.secs['.eh_frame']
             fileoff = sec['offset'] + tf['fde'] - sec['address']
             n = struct.unpack_from('<I', target.data, fileoff)[0] + 4
             tr = target.data[fileoff:fileoff+n]
             tc = target.cies[tf['cie']]
-            assert f['cie'] == tc
-            assert f['program'] == tf['program']
-            assert normalized(rb) == normalized(tr)
-            assert target.table[start] == tf['fde']
+            if not (f['cie'] == tc):
+                raise AssertionError()
+            if not (f['program'] == tf['program']):
+                raise AssertionError()
+            if not (normalized(rb) == normalized(tr)):
+                raise AssertionError()
+            if not (target.table[start] == tf['fde']):
+                raise AssertionError()
             # Controls preserve address masks but change retained semantics.
             mutated = bytearray(rb); mutated[-1] ^= 1
-            assert normalized(mutated) != normalized(tr)
+            if not (normalized(mutated) != normalized(tr)):
+                raise AssertionError()
             mutated = bytearray(rb); mutated[12] ^= 1
-            assert normalized(mutated) != normalized(tr)
-            assert normalized(rb[:-1]) != normalized(tr)
+            if not (normalized(mutated) != normalized(tr)):
+                raise AssertionError()
+            if not (normalized(rb[:-1]) != normalized(tr)):
+                raise AssertionError()
             altered_body = bytearray(body); unmasked = next(i for i in range(size) if i not in masks)
             altered_body[unmasked] ^= 1
-            assert set(diff(altered_body, tb))-masks
+            if not (set(diff(altered_body, tb))-masks):
+                raise AssertionError()
             rows.append(dict(id=window['id'], component='evm', start=hex(start), end=hex(start+size),
                 symbol=name, object_section=obj.section_name(idx), object_sha256=sha(first),
                 body=dict(size=size, target_sha256=sha(tb), compiled_sha256=sha(body), target_hex=tb.hex(), compiled_hex=body.hex(),
@@ -134,7 +156,8 @@ def main():
     if '--write' in sys.argv:
         path.write_text(json.dumps(result,indent=2)+'\n')
     else:
-        assert json.loads(path.read_text()) == result, 'measurement drift'
+        if not (json.loads(path.read_text()) == result):
+            raise AssertionError('measurement drift')
     print(json.dumps(result['summary'],sort_keys=True))
     print('PASS: two fresh builds, digest/body/FDE/CIE/header bindings, 20 corruption controls')
 
