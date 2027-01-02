@@ -59,14 +59,19 @@ def xrefs(t):
         ins = {i.address: i for i in decoder.disasm(code, parent)}
         for pc, dest in sites.items():
             i = ins[pc]
-            assert i.bytes[0] == 0xe8 and resolve(pc, i.bytes, 1) == dest
+            if not (i.bytes[0] == 0xe8 and resolve(pc, i.bytes, 1) == dest):
+                raise AssertionError()
             print(hex(parent), hex(pc), i.bytes.hex(), i.mnemonic, i.op_str)
         if parent == 0x2b41b70:
-            assert ins[0x2b42621].op_str == 'qword ptr [rbx + 0x3f0], rax'
-            assert ins[0x2b42697].op_str == 'qword ptr [rax + 0x20]'
-    assert t.rel[0x6449fb0 + 32] == 0x2b18da0
+            if not (ins[0x2b42621].op_str == 'qword ptr [rbx + 0x3f0], rax'):
+                raise AssertionError()
+            if not (ins[0x2b42697].op_str == 'qword ptr [rax + 0x20]'):
+                raise AssertionError()
+    if not (t.rel[0x6449fb0 + 32] == 0x2b18da0):
+        raise AssertionError()
     call, = decoder.disasm(t.read(0x2a98802, 3), 0x2a98802)
-    assert (call.mnemonic, call.op_str) == ('call', 'qword ptr [rax + 0x20]')
+    if not ((call.mnemonic, call.op_str) == ('call', 'qword ptr [rax + 0x20]')):
+        raise AssertionError()
 
 
 def select(directory, addresses):
@@ -78,22 +83,27 @@ def select(directory, addresses):
             for va in addresses:
                 if TOKENS[va] not in fn[0] or (va in (STATE, COPY) and '3Box' not in fn[0]):
                     continue
-                assert va not in result and fn[4] == 0 and o.bytes(fn[3]) == fn[1]
+                if not (va not in result and fn[4] == 0 and o.bytes(fn[3]) == fn[1]):
+                    raise AssertionError()
                 result[va] = o, fn
-    assert result.keys() == set(addresses)
+    if not (result.keys() == set(addresses)):
+        raise AssertionError()
     return result
 
 
 def jump_table(t, o, fn, sec, va, base):
     n = TABLES[base]
-    assert o.bytes(sec) == bytes(4*n) and sorted(o.relocs[sec]) == list(range(0, 4*n, 4))
+    if not (o.bytes(sec) == bytes(4*n) and sorted(o.relocs[sec]) == list(range(0, 4*n, 4))):
+        raise AssertionError()
     raw = t.read(base, 4*n)
     decoder = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
     starts = {i.address for i in decoder.disasm(t.read(va, len(fn[1])), va)}
     for off, (kind, s, add) in sorted(o.relocs[sec].items()):
-        assert kind == 2 and s['st_shndx'] == fn[3] and s['st_value'] == 0
+        if not (kind == 2 and s['st_shndx'] == fn[3] and s['st_value'] == 0):
+            raise AssertionError()
         dest = va + add - off
-        assert dest in starts and dest == base + struct.unpack_from('<i', raw, off)[0]
+        if not (dest in starts and dest == base + struct.unpack_from('<i', raw, off)[0]):
+            raise AssertionError()
         print(hex(base+off), 'PC32', add, hex(dest))
     print('table', hex(base), raw.hex())
 
@@ -104,18 +114,23 @@ def controls(va, code, body, rows):
                 and c.byte_progress.compare(body, candidate, rows)['relocation_qualified']
                 and all(resolve(va, candidate, r['offset']) == d
                         for r, d in zip(rows, EDGES[va], strict=True)))
-    assert matches(code)
-    assert not any(map(matches, [code[1:], code + b'\0', code[1:] + b'\0']))
+    if not (matches(code)):
+        raise AssertionError()
+    if not (not any(map(matches, [code[1:], code + b'\0', code[1:] + b'\0']))):
+        raise AssertionError()
     for i in range(len(body)):
         changed = bytearray(code)
         changed[i] ^= 1
-        assert not matches(bytes(changed))
+        if not (not matches(bytes(changed))):
+            raise AssertionError()
     for r, dest in zip(rows, EDGES[va], strict=True):
         i = r['offset']
         other = SETUP if dest != SETUP else OTHER
         altered = code[:i] + struct.pack('<i', other-va-i-4) + code[i+4:]
-        assert c.byte_progress.compare(body, altered, rows)['relocation_qualified']
-        assert not matches(altered)
+        if not (c.byte_progress.compare(body, altered, rows)['relocation_qualified']):
+            raise AssertionError()
+        if not (not matches(altered)):
+            raise AssertionError()
     print('rejected', len(body), 'bit flips,', len(rows), 'redirects, shift and both extent errors')
 
 
@@ -127,37 +142,46 @@ def compare(t, cies, frames, directory):
         for va in group:
             o, fn = selected[va]
             body, frame = fn[1], frames[va]
-            assert frame['end'] == t.fde[va] == va + len(body)
+            if not (frame['end'] == t.fde[va] == va + len(body)):
+                raise AssertionError()
             code = t.read(va, len(body))
             rows = c.rows_for(fn)
             stats = c.byte_progress.compare(body, code, rows)
-            assert stats['relocation_qualified'], (hex(va), stats)
+            if not (stats['relocation_qualified']):
+                raise AssertionError((hex(va), stats))
             if va in (STATE, COPY):
                 # Two previously registered Box drops. Only check the source identity and bytes.
-                assert digest(body) == '9ccffa65e4d4f4ac5772cc8802ab300b813e29254fdc6a449de5d81f06c8af15'
+                if not (digest(body) == '9ccffa65e4d4f4ac5772cc8802ab300b813e29254fdc6a449de5d81f06c8af15'):
+                    raise AssertionError()
             else:
                 for row, (off, kind, s, add), dst in zip(rows, fn[2], EDGES[va], strict=True):
-                    assert add == -4 and resolve(va, code, off) == dst
+                    if not (add == -4 and resolve(va, code, off) == dst):
+                        raise AssertionError()
                     key = symbol(o, s)
                     label, = c.demangle([key])
                     if dst in TABLES:
-                        assert kind == 2 and s['st_value'] == 0
+                        if not (kind == 2 and s['st_value'] == 0):
+                            raise AssertionError()
                         jump_table(t, o, fn, s['st_shndx'], va, dst)
                         label = 'jump table ' + hex(dst)
                     elif dst in GOT:
                         address, token = GOT[dst]
-                        assert kind == 9 and t.rel[dst] == address and token in label
+                        if not (kind == 9 and t.rel[dst] == address and token in label):
+                            raise AssertionError()
                     elif dst in selected:
                         obj, sub = selected[dst]
-                        assert kind == 4 and key == sub[0] and obj is o and s['st_shndx'] == sub[3]
+                        if not (kind == 4 and key == sub[0] and obj is o and s['st_shndx'] == sub[3]):
+                            raise AssertionError()
                     else:
-                        assert kind == 4 and LEAVES[dst] in label and (dst == RESUME or dst in t.fde)
+                        if not (kind == 4 and LEAVES[dst] in label and (dst == RESUME or dst in t.fde)):
+                            raise AssertionError()
                     row['symbol'] = label
                     print(hex(va), off, kind, add, hex(dst), hex(t.rel.get(dst, 0)), label)
             entry = dict(start=va, end=frame['end'], mode=mode, body_sha256=digest(body),
                          target_body_sha256=digest(code), fde=frame['fde'], cie=frame['cie'], **stats)
             if va not in (ERROR, SMALL):
-                assert cies[frame['cie']]['personality_slot'] == 0x64efa28
+                if not (cies[frame['cie']]['personality_slot'] == 0x64efa28):
+                    raise AssertionError()
                 entry.update(lsda=frame['lsda'], exception_table=unwind(t, frame, o, fn))
             print(mode, hex(va), hex(frame['fde']), hex(entry.get('lsda', 0)),
                   len(entry.get('exception_table', ''))//2, 'LSDA', len(body),
@@ -173,17 +197,21 @@ def compare(t, cies, frames, directory):
                          symbol='Startup future cleanup '+c.demangle([fn[0]])[0],
                          relocations=rows, destinations=list(map(hex, EDGES[va])))
             windows.append(entry)
-    assert len(offsets) == 4 and len(pool) == 1362
-    assert windows[0]['offset'] == windows[3]['offset']
+    if not (len(offsets) == 4 and len(pool) == 1362):
+        raise AssertionError()
+    if not (windows[0]['offset'] == windows[3]['offset']):
+        raise AssertionError()
     shifted = select(directory/'shift', [ENTRY, SETUP])
     bad = shifted[ENTRY][1]
     diff = c.byte_progress.compare(bad[1], t.read(ENTRY, 513), c.rows_for(bad))
-    assert diff['non_relocation_difference_offsets'] == [
-        8, 112, 116, 247, 252, 256, 260, 286, 290, 314, 369, 374, 417, 439, 443, 469, 473, 497]
+    if not (diff['non_relocation_difference_offsets'] == [
+        8, 112, 116, 247, 252, 256, 260, 286, 290, 314, 369, 374, 417, 439, 443, 469, 473, 497]):
+        raise AssertionError()
     print('u8 mode', digest(bad[1]), diff['non_relocation_difference_offsets'])
     small = shifted[SETUP][1][1]
     short = select(directory/'omit_option', [WAIT])[WAIT][1][1]
-    assert len(small) == 174 and len(short) == 278
+    if not (len(small) == 174 and len(short) == 278):
+        raise AssertionError()
     print('u16 vector', len(small), digest(small), 'omit Option root', len(short), digest(short))
     total = sum(w['end']-w['start'] for w in windows)
     raw = sum(w['raw_equal_bytes'] for w in windows)
@@ -199,18 +227,21 @@ def main():
     parser.add_argument('dirs', type=Path, nargs=2)
     parser.add_argument('--write', action='store_true')
     args = parser.parse_args()
-    assert args.dirs[0].resolve() != args.dirs[1].resolve()
+    if not (args.dirs[0].resolve() != args.dirs[1].resolve()):
+        raise AssertionError()
     t = c.Target()
     print(c.SHA)
     xrefs(t)
     cies, fs = eh_frame_records(t.raw)
     frames = {f['start']: f for f in fs}
     first, second = [compare(t, cies, frames, d) for d in args.dirs]
-    assert first == second
+    if not (first == second):
+        raise AssertionError()
     for name, data in zip(('bodies.bin', 'census.json'), first):
         if args.write:
             (HERE/name).write_bytes(data)
-        assert (HERE/name).read_bytes() == data
+        if not ((HERE/name).read_bytes() == data):
+            raise AssertionError()
         print(name, digest(data))
 
 
