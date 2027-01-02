@@ -7,7 +7,8 @@ spec.loader.exec_module(t)
 
 class Multi(t.cpu.Machine):
     def run(self, entry, args, stack=()):
-        assert entry==t.TOP
+        if not (entry==t.TOP):
+            raise AssertionError()
         def put(addr, *words):
             self.memory.put_bytes(addr,struct.pack('<'+'Q'*len(words),*words))
         put(t.EX+0x7c8,t.DEX,2)
