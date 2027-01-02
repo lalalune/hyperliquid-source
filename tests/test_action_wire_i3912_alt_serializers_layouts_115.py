@@ -19,11 +19,11 @@ class AltSerializersLayouts(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.image = R.Image(R.NODE.read_bytes())
-        cls.doc = json.loads((PACKET / "comparison.json").read_text())
+        cls.doc = json.loads((PACKET / "comparison.json").read_text(encoding='utf-8'))
         cls.data = (PACKET / "bodies.bin").read_bytes()
 
     def test_manifest(self):
-        for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
+        for line in (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines():
             if line.strip():
                 want, rel = line.split()
                 self.assertEqual(hashlib.sha256((PACKET / rel).read_bytes()).hexdigest(), want, rel)
@@ -95,7 +95,7 @@ class AltSerializersLayouts(unittest.TestCase):
                 self.assertEqual((w["component"], w["dependency"]), ("foundation", "vendored-crates"))
             else:
                 self.assertEqual(w["component"], "action-wire")
-        top = json.loads((ROOT / "research/byte-windows.json").read_text())
+        top = json.loads((ROOT / "research/byte-windows.json").read_text(encoding='utf-8'))
         for name in ("comparison.json", "bodies.bin"):
             self.assertEqual(top["evidence_sha256"][packet.REL + "/" + name],
                              hashlib.sha256((PACKET / name).read_bytes()).hexdigest())
@@ -126,7 +126,7 @@ class AltSerializersLayouts(unittest.TestCase):
             self.assertEqual(len(self.image.body(other)), sizes[start])
 
     def test_offline_log(self):
-        log = (PACKET / "offline.log").read_text()
+        log = (PACKET / "offline.log").read_text(encoding='utf-8')
         self.assertIn("registered functions, bytes: 12 10501", log)
         self.assertIn("records equal True registered equal True bodies equal True 17", log)
 
