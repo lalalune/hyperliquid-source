@@ -17,7 +17,7 @@ class QuorumTime(unittest.TestCase):
     def setUpClass(cls):
         cls.node = v.Image(v.TARGET.read_bytes(), True)
         cls.blob = (PACKET / 'bodies.bin').read_bytes()
-        cls.rows = {r['start']: r for r in json.loads((PACKET / 'records.json').read_text())['records']}
+        cls.rows = {r['start']: r for r in json.loads((PACKET / 'records.json').read_text(encoding='utf-8'))['records']}
 
     def pair(self, a):
         row = self.rows[a]
@@ -25,7 +25,7 @@ class QuorumTime(unittest.TestCase):
         return self.blob[off:off+row['bytes']], self.node.body(a)
 
     def test_registered_fdes(self):
-        shard = json.loads((ROOT / 'research/byte-windows/fp-abci.json').read_text())
+        shard = json.loads((ROOT / 'research/byte-windows/fp-abci.json').read_text(encoding='utf-8'))
         windows = {w['start']: w for w in shard['windows']}
         self.assertEqual(self.rows.keys(), v.SITES.keys())
         for a, r in self.rows.items():
