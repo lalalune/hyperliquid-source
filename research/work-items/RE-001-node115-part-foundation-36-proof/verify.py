@@ -28,7 +28,8 @@ def compare(body, compiled):
 
 def decode(data, va):
     ins = {i.address: i for i in md.disasm(data, va)}
-    assert sum(i.size for i in ins.values()) == len(data)
+    if not (sum(i.size for i in ins.values()) == len(data)):
+        raise AssertionError()
     return ins
 
 
@@ -38,12 +39,17 @@ def show(i):
 
 def fde(addr, start, end, cie):
     length, back, delta, size = unpack_from("<IIiI", frames, addr - base)
-    assert 12 <= length <= len(frames) - (addr - base) - 4
-    assert addr + 4 - back == cie
+    if not (12 <= length <= len(frames) - (addr - base) - 4):
+        raise AssertionError()
+    if not (addr + 4 - back == cie):
+        raise AssertionError()
     aug = frames[cie - base + 4:cie - base + 25]
-    assert aug.startswith(bytes(4) + b"\x01z")
-    assert aug[12 if cie == 0xca6ed8 else 20] == 0x1b
-    assert (addr + 8 + delta, size) == (start, end - start)
+    if not (aug.startswith(bytes(4) + b"\x01z")):
+        raise AssertionError()
+    if not (aug[12 if cie == 0xca6ed8 else 20] == 0x1b):
+        raise AssertionError()
+    if not ((addr + 8 + delta, size) == (start, end - start)):
+        raise AssertionError()
     print(f"FDE {addr:#x} CIE {cie:#x} [{start:#x},{end:#x}) {size}")
     return decode(code[start - va:end - va], start)
 
@@ -59,13 +65,17 @@ def check_leaf(ins):
         if i.mnemonic == "ret":
             returns.add(pc)
             continue
-        assert not i.group(cs.CS_GRP_CALL)
+        if not (not i.group(cs.CS_GRP_CALL)):
+            raise AssertionError()
         if i.group(cs.CS_GRP_JUMP):
-            assert i.mnemonic in ("jne", "je", "jae")
+            if not (i.mnemonic in ("jne", "je", "jae")):
+                raise AssertionError()
             pending.append(i.operands[0].imm)
         pending.append(pc + i.size)
-    assert seen == ins.keys() and len(seen) == 28
-    assert returns == {0x232b1f8, 0x232b204, 0x232b208}
+    if not (seen == ins.keys() and len(seen) == 28):
+        raise AssertionError()
+    if not (returns == {0x232b1f8, 0x232b204, 0x232b208}):
+        raise AssertionError()
     for i in ins.values():
         show(i)
 
@@ -79,17 +89,23 @@ def check_dispatch(data):
 
 def xref(ins, pc):
     i = ins[pc]
-    assert i.mnemonic == "lea" and i.op_str.startswith("rdx, [rip")
-    assert pc + i.size + i.disp == leaf
+    if not (i.mnemonic == "lea" and i.op_str.startswith("rdx, [rip")):
+        raise AssertionError()
+    if not (pc + i.size + i.disp == leaf):
+        raise AssertionError()
     for name in ("lea", "lea", "mov", "call", "movzx", "cmp", "jne"):
         i = ins[pc]
-        assert i.mnemonic == name
+        if not (i.mnemonic == name):
+            raise AssertionError()
         if name == "call":
-            assert i.operands[0].imm == vector
+            if not (i.operands[0].imm == vector):
+                raise AssertionError()
         elif name == "cmp":
-            assert i.operands[1].imm == 0x12
+            if not (i.operands[1].imm == 0x12):
+                raise AssertionError()
         elif name == "jne":
-            assert i.operands[0].imm in ins
+            if not (i.operands[0].imm in ins):
+                raise AssertionError()
         show(i)
         pc += i.size
 
@@ -98,7 +114,8 @@ print("RE-001 #3906", platform.machine(), platform.system(), platform.python_ver
       "capstone", cs.__version__, "pyelftools", elftools.__version__)
 print(check_output(["rustc", "+1.95.0", "-V"], text=True).strip())
 with target.open("rb") as f:
-    assert sha256(f.read()).hexdigest() == digest
+    if not (sha256(f.read()).hexdigest() == digest):
+        raise AssertionError()
     print(target, digest)
     f.seek(0)
     elf = ELFFile(f)
@@ -124,10 +141,12 @@ with TemporaryDirectory(dir="work") as tmp:
         sym, = [s for s in objelf.get_section_by_name(".symtab").iter_symbols()
                 if "7consume17h" in s.name and s["st_info"]["type"] == "STT_FUNC"]
         idx = sym["st_shndx"]
-        assert not any(s["sh_type"] in ("SHT_REL", "SHT_RELA") and s["sh_info"] == idx
-                       for s in objelf.iter_sections())
+        if not (not any(s["sh_type"] in ("SHT_REL", "SHT_RELA") and s["sh_info"] == idx
+                       for s in objelf.iter_sections())):
+            raise AssertionError()
         compiled = objelf.get_section(idx).data()
-        assert sym["st_value"] == 0 and sym["st_size"] == len(compiled)
+        if not (sym["st_value"] == 0 and sym["st_size"] == len(compiled)):
+            raise AssertionError()
         print(sym.name, compiled.hex())
 compare(body, compiled)
 print("raw equal", len(body), sha256(body).hexdigest(), "relocations=0 mask=none")
@@ -137,23 +156,32 @@ callee = fde(0xd009c8, vector, 0x232be87, 0xca6ed8)
 for pc, i in caller.items():
     if 0x2b6af16 <= pc < 0x2b6af4a:
         show(i)
-assert caller[0x2b6af30].op_str == "r8, 6"
-assert caller[0x2b6af34].mnemonic == "ja"
-assert 0x2b6af41 + caller[0x2b6af3a].disp == table
-assert caller[0x2b6af41].op_str == "rcx, dword ptr [rax + r8*4]"
-assert caller[0x2b6af45].op_str == "rcx, rax"
-assert caller[0x2b6af48].op_str == "rcx"
+if not (caller[0x2b6af30].op_str == "r8, 6"):
+    raise AssertionError()
+if not (caller[0x2b6af34].mnemonic == "ja"):
+    raise AssertionError()
+if not (0x2b6af41 + caller[0x2b6af3a].disp == table):
+    raise AssertionError()
+if not (caller[0x2b6af41].op_str == "rcx, dword ptr [rax + r8*4]"):
+    raise AssertionError()
+if not (caller[0x2b6af45].op_str == "rcx, rax"):
+    raise AssertionError()
+if not (caller[0x2b6af48].op_str == "rcx"):
+    raise AssertionError()
 check_dispatch(data)
 xref(caller, 0x2b6af4a)
 xref(other, 0x2e37285)
 for i in callee.values():
-    assert not any(i.reg_name(r) in ("rdx", "edx", "dx", "dh", "dl")
-                   for r in i.regs_access()[0])
+    if not (not any(i.reg_name(r) in ("rdx", "edx", "dx", "dh", "dl")
+                   for r in i.regs_access()[0])):
+        raise AssertionError()
     if i.mnemonic == "call":
-        assert i.operands[0].imm == 0x2cd7ac0
+        if not (i.operands[0].imm == 0x2cd7ac0):
+            raise AssertionError()
         show(i)
         break
-    assert not i.group(cs.CS_GRP_JUMP)
+    if not (not i.group(cs.CS_GRP_JUMP)):
+        raise AssertionError()
 else:
     raise AssertionError("missing inner call")
 for fn, args in [(compare, (body[:33] + b"\x77" + body[34:], compiled)),
