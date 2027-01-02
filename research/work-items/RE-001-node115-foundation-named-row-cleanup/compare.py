@@ -7,6 +7,13 @@ from pathlib import Path
 
 import capstone
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, 'research/work-items/RE-001-node115-foundation-json-time')
 from replay import census, digest, eh_frame_records, rebuild
@@ -47,7 +54,7 @@ def unwind(t, f, obj, fn):
             assert target_size == size
         size = target_size
         capture = t.read(va, size)
-        assert all(x == y or n in fields for n, (x, y) in enumerate(
+        assert _strict_all(x == y or n in fields for n, (x, y) in enumerate(
             zip(capture, raw[offset:offset+size], strict=True)))
     assert t.rel[0x64efa28] == 0x5cad7b0
     return table.hex()
