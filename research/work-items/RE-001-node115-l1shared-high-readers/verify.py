@@ -68,6 +68,7 @@ def bindings(image, pc, body, rows, roles, expected, linked):
             require(image.read(".rodata", va, len(TEXT[name])) == TEXT[name], name)
         if name == "table":
             result["literal"] = table_literal(image, va)
+        require(name not in result, "duplicate binding " + name)
         result[name] = va
     return result
 
