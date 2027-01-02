@@ -97,17 +97,17 @@ def main() -> None:
     data = BIN.read_bytes()
     targets = [MAP, VTABLE, FACTORY, *EXPECTED_LEA_SIBLING_MAPS]
     refs = scan_lea_refs(data, targets)
-    assert sorted(refs[MAP]) == sorted(EXPECTED_LEA_MAP), (
-        f"lea refs for map {MAP:#x}: got {[hex(x) for x in sorted(refs[MAP])]}")
-    assert sorted(refs[VTABLE]) == sorted(EXPECTED_LEA_VTABLE), (
-        f"lea refs for vtable {VTABLE:#x}: "
+    if not (sorted(refs[MAP]) == sorted(EXPECTED_LEA_MAP)):
+        raise AssertionError(f"lea refs for map {MAP:#x}: got {[hex(x) for x in sorted(refs[MAP])]}")
+    if not (sorted(refs[VTABLE]) == sorted(EXPECTED_LEA_VTABLE)):
+        raise AssertionError(f"lea refs for vtable {VTABLE:#x}: "
         f"got {[hex(x) for x in sorted(refs[VTABLE])]}")
-    assert sorted(refs[FACTORY]) == sorted(EXPECTED_LEA_FACTORY), (
-        f"lea refs for factory {FACTORY:#x}: "
+    if not (sorted(refs[FACTORY]) == sorted(EXPECTED_LEA_FACTORY)):
+        raise AssertionError(f"lea refs for factory {FACTORY:#x}: "
         f"got {[hex(x) for x in sorted(refs[FACTORY])]}")
     for addr, want in EXPECTED_LEA_SIBLING_MAPS.items():
-        assert sorted(refs[addr]) == sorted(want), (
-            f"lea refs for sibling map {addr:#x}: "
+        if not (sorted(refs[addr]) == sorted(want)):
+            raise AssertionError(f"lea refs for sibling map {addr:#x}: "
             f"got {[hex(x) for x in sorted(refs[addr])]}")
 
     _, frames = eh_frame_records(data)
@@ -117,7 +117,8 @@ def main() -> None:
     def enclosing(addr: int) -> tuple[int, int]:
         i = bisect.bisect_right(starts, addr) - 1
         s, e = fdes[i]
-        assert s <= addr < e, f"no FDE encloses {addr:#x}"
+        if not (s <= addr < e):
+            raise AssertionError(f"no FDE encloses {addr:#x}")
         return s, e
 
     frame_rows = [
@@ -141,7 +142,8 @@ def main() -> None:
     ]
     for _, s, e in frame_rows[1:]:
         es, ee = enclosing(int(s, 16))
-        assert (es, ee) == (int(s, 16), int(e, 16)), f"FDE mismatch for {s}"
+        if not ((es, ee) == (int(s, 16), int(e, 16))):
+            raise AssertionError(f"FDE mismatch for {s}")
     (HERE / "frames.txt").write_text(
         "\n".join("\t".join(r) for r in frame_rows) + "\n")
 
@@ -149,24 +151,28 @@ def main() -> None:
     relocs = rela_dyn(data)
     for slot, want in VTABLE_SLOTS:
         got = relocs.get(VTABLE + slot * 8)
-        assert got is not None and got[0] == 8 and got[2] == want, (
-            f"vtable slot {slot}: got {got}, want {want:#x}")
+        if not (got is not None and got[0] == 8 and got[2] == want):
+            raise AssertionError(f"vtable slot {slot}: got {got}, want {want:#x}")
     ti = relocs.get(VTABLE - 0x8)
-    assert ti is not None and ti[2] == TYPEINFO, f"vtable typeinfo: {ti}"
+    if not (ti is not None and ti[2] == TYPEINFO):
+        raise AssertionError(f"vtable typeinfo: {ti}")
     name = relocs.get(TYPEINFO + 0x8)
-    assert name is not None and cstr(data, name[2]) == TYPEINFO_NAME, (
-        f"typeinfo name: {name}")
+    if not (name is not None and cstr(data, name[2]) == TYPEINFO_NAME):
+        raise AssertionError(f"typeinfo name: {name}")
     base_ti = relocs.get(BASE_VTABLE - 0x8)
-    assert base_ti is not None
+    if not (base_ti is not None):
+        raise AssertionError()
     base_name = relocs.get(base_ti[2] + 0x8)
-    assert base_name is not None and cstr(data, base_name[2]) == BASE_TYPEINFO_NAME, (
-        f"base typeinfo name: {base_name}")
+    if not (base_name is not None and cstr(data, base_name[2]) == BASE_TYPEINFO_NAME):
+        raise AssertionError(f"base typeinfo name: {base_name}")
     # ROT13's direct base class is rocksdb::BlockCipher.
     base_cls = relocs.get(TYPEINFO + 0x10)
-    assert base_cls is not None
+    if not (base_cls is not None):
+        raise AssertionError()
     base_cls_name = relocs.get(base_cls[2] + 0x8)
-    assert base_cls_name is not None and cstr(data, base_cls_name[2]) == (
-        b"N7rocksdb11BlockCipherE"), f"base class: {base_cls_name}"
+    if not (base_cls_name is not None and cstr(data, base_cls_name[2]) == (
+        b"N7rocksdb11BlockCipherE")):
+        raise AssertionError(f"base class: {base_cls_name}")
 
     # GOT callback pairs the initializer loads per record.
     got_pairs = {
@@ -175,8 +181,8 @@ def main() -> None:
     }
     for slot, want in got_pairs.items():
         got = relocs.get(slot)
-        assert got is not None and got[0] == 8 and got[2] == want, (
-            f"GOT {slot:#x}: got {got}, want {want:#x}")
+        if not (got is not None and got[0] == 8 and got[2] == want):
+            raise AssertionError(f"GOT {slot:#x}: got {got}, want {want:#x}")
 
     # callers.tsv: every lea site with its enclosing function.
     rows = ["site\ttarget\tenclosing_fde\tnote"]
@@ -221,7 +227,8 @@ def main() -> None:
                 "pack_record+0xa8\tflags_record+0xb0\tentries"]
     for addr, (key, lit, insert, atexit) in MAPS.items():
         s, _ = enclosing(insert)
-        assert s == 0x5FF7C90, f"insert {insert:#x} not in the initializer"
+        if not (s == 0x5FF7C90):
+            raise AssertionError(f"insert {insert:#x} not in the initializer")
         map_rows.append(
             f"{addr:#x}\t{key}\t{lit:#x}\t{insert:#x}\t{atexit:#x}\t"
             f"{PACK:#x}\t{FLAGS:#x}\t1")
