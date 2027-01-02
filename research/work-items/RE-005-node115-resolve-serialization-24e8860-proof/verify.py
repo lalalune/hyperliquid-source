@@ -20,6 +20,8 @@ segments = [s for s in elf.iter_segments() if s['p_type'] == 'PT_LOAD']
 
 
 def va(a, n):
+    if isinstance(n, bool) or n <= 0:
+        raise ValueError("va length must be positive")
     off, = [s['p_offset'] + a - s['p_vaddr'] for s in segments
             if s['p_vaddr'] <= a and a+n <= s['p_vaddr']+s['p_filesz']]
     return raw[off:off+n]
