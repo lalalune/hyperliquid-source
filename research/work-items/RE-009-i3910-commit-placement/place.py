@@ -47,7 +47,7 @@ def build():
         subprocess.run(FLAGS + ["--crate-type=bin", "--crate-name=app", "-Clto=thin", "-Csave-temps",
                                 "-Clink-arg=-Wl,--unresolved-symbols=ignore-all", *ext, src / "main.rs"],
                        env=env, cwd=tmp, check=True)
-        require(not any(home.iterdir()), "CARGO_HOME")
+        require(not any(sorted(home.iterdir())), "CARGO_HOME")
         return {p.name: p.read_bytes() for p in sorted(path.glob("*.o"))
                 if p.name.startswith(("app.commit.", "app.std-", "app.core-"))}
 
