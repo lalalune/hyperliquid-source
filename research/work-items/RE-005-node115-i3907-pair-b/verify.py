@@ -75,6 +75,8 @@ def u32(b, pos):
 
 
 def string(b, pos):
+    if isinstance(pos, bool) or not 0 <= pos < len(b):
+        raise ValueError("string position out of range: %r" % (pos,))
     return b[pos:b.index(b'\0', pos)].decode()
 
 
