@@ -33,17 +33,17 @@ def main():
         script = Path('research/work-items') / packet / script_name
         if not script.exists():
             continue
-        before_w, before_t = set(work.iterdir()), set(scratch.iterdir())
+        before_w, before_t = set(sorted(work.iterdir())), set(sorted(scratch.iterdir()))
         began = time.time()
         try:
             extra = [f'work/ua{index}'] if out_arg else []
             rc = subprocess.run(['bash', str(script)] + extra, capture_output=True, text=True, timeout=420).returncode
         except subprocess.TimeoutExpired:
             rc = 'timeout'
-        new = sorted(set(work.iterdir()) - before_w) + sorted(
-            d for d in set(scratch.iterdir()) - before_t if d.resolve() != ledger)
+        new = sorted(set(sorted(work.iterdir())) - before_w) + sorted(
+            d for d in set(sorted(scratch.iterdir())) - before_t if d.resolve() != ledger)
         dirs = [str(d) for d in new if d.is_dir()]
-        count = sum(1 for d in dirs for _ in Path(d).rglob('*.o'))
+        count = sum(1 for d in dirs for _ in sorted(Path(d).rglob('*.o')))
         shown = [str(d).replace(str(scratch), 'TMPDIR') for d in new]
         print(f'== {packet} {script_name} exit {rc} {int(time.time() - began)}s new {shown} objects {count}', flush=True)
         if count:
