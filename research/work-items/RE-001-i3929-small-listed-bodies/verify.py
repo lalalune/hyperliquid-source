@@ -102,9 +102,9 @@ def image():
 
 
 def unique(values, role):
-    values = set(values)
-    need(len(values) == 1, f'{role}: {len(values)} candidates')
-    return values.pop()
+    keyed = {(type(v), v) for v in values}
+    need(len(keyed) == 1, f'{role}: {len(keyed)} candidates')
+    return keyed.pop()[1]
 
 
 def predict(read, fdes, slots, rodata):
