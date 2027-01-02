@@ -34,12 +34,12 @@ DIRECT[UNWIND] = "_Unwind_Resume"
 def sources(release, name):
     deps = release/"deps"
     binary = release/name
-    stem, = [p.name for p in deps.glob(name.replace("-", "_")+"-*") if p.samefile(binary)]
+    stem, = [p.name for p in sorted(deps.glob(name.replace("-", "_")+"-*")) if p.samefile(binary)]
     live = {s.split()[-1]: int(s.split()[1], 16)
             for s in subprocess.check_output(["nm", "-S", "--defined-only", binary],
                                              text=True).splitlines() if len(s.split()) == 4}
     result = {}
-    for path in deps.glob(stem+"."+name.replace("-", "_")+".*.rcgu.o"):
+    for path in sorted(deps.glob(stem+"."+name.replace("-", "_")+".*.rcgu.o")):
         raw = path.read_bytes()
         if not raw.startswith(b"\x7fELF"):
             continue
