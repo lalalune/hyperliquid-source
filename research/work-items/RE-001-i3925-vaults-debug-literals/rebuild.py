@@ -16,6 +16,13 @@ Then each displacement is encoded and checked with tools/byte_progress.compare.
 import argparse, copy, hashlib, json, struct, subprocess, sys, tempfile
 from pathlib import Path
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 PACKET_DIR = Path(__file__).resolve().parent
 ROOT = PACKET_DIR.parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -180,12 +187,12 @@ def run(reg_path):
         assert sha(target) == w["target_body_sha256"]
         p = sorted(preds[wid])
         rel_offs = {r["offset"] for r in rels}
-        assert all(off in rel_offs for off, _, _ in p)
+        assert _strict_all(off in rel_offs for off, _, _ in p)
         cand = encode(body, s, p)
         left = [r for r in rels if r["offset"] not in {o for o, _, _ in p}]
         before, after = bp.compare(body, target, rels), bp.compare(cand, target, left)
         assert after["relocation_qualified"], wid
-        assert all(cand[o:o + 4] == target[o:o + 4] for o, _, _ in p), wid
+        assert _strict_all(cand[o:o + 4] == target[o:o + 4] for o, _, _ in p), wid
         assert encode(cand, s, [(o, s + o + 4, r) for o, _, r in p]) == body
         for o, d, _ in p:
             assert bp.compare(encode(body, s, [(o, d + 8, "")]), target, left)["relocation_qualified"] is False
