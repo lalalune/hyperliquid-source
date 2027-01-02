@@ -51,6 +51,8 @@ class Build:
 
     def operands(self, section):
         for pos, info, addend in struct.iter_unpack('<QQq', self.data.get('.rela' + section, b'')):
+            if info >> 32 >= len(self.symbols):
+                raise ValueError("relocation symbol index")
             yield pos, info & 0xffffffff, addend, self.symbols[info >> 32]
 
     def layout_roots(self):
