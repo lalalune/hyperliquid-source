@@ -107,6 +107,7 @@ class Obj:
                     at += ln + 4
 
     def s(self, o):
+        assert o >= 0, 'negative string offset'
         return self.b[o:self.b.index(0, o)].decode()
 
     def data(self, i):
