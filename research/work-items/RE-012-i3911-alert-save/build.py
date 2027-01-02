@@ -48,7 +48,7 @@ pub fn load(path: &str) -> anyhow::Result<AlertConfig> {
     args = ['rustc', '+1.95.0', '--edition=2021', f'-Copt-level={level}', '-Coverflow-checks=yes',
             '-Ccodegen-units=8', '-L', f'dependency={deps}', '--out-dir', str(out)]
     for name in ('anyhow', 'serde', 'serde_json', 'rmp_serde', 'tikv_jemallocator', 'transport_savep'):
-        lib, = deps.glob(f'lib{name}-*.rlib')
+        lib, = sorted(deps.glob(f'lib{name}-*.rlib'))
         args += ['--extern', f'{name}={lib}']
     subprocess.run(args + ['--crate-type=rlib', '-Clinker-plugin-lto', '-Crelocation-model=pic',
                            out/'model.rs'], check=True)
