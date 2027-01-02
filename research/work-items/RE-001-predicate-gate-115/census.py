@@ -28,6 +28,8 @@ TARGETS = (0x5F132A0, 0x5F132C0)
 
 
 def scan_branch(text, opcode, target):
+    if opcode not in (0xE8, 0xE9):
+        raise ValueError("opcode must be a direct call/jump (0xe8/0xe9)")
     hits = []
     start = 0
     needle = bytes([opcode])
