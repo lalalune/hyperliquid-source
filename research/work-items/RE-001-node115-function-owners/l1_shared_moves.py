@@ -59,7 +59,8 @@ def main():
         owner = owners[name]['owner'].split(':', 1)[1]
         print(f'{start:#x} {row["window_id"]}: {lea.address:#x} lea rsi -> {target:#x}, {mov.address:#x} mov edx {n} -> {name!r};'
               f' type owner {owner}; moved {row["old_component"]} -> {row["new_component"]}; registry now {w["component"]}')
-        assert name == t and owner == row['new_component'] == w['component'] and row['old_component'] == 'l1-shared'
+        if not (name == t and owner == row['new_component'] == w['component'] and row['old_component'] == 'l1-shared'):
+            raise AssertionError()
     print('all', len(MOVES), 'checked')
     check_derived(blob, segs, rd, owners, md, live)
     check_callers(blob, live)
@@ -104,8 +105,9 @@ def check_derived(blob, segs, rd, owners, md, live):
         print(f'{start:#x} {wid} ({end - start} B): ' + ', '.join(f'{a:#x} -> &str {t:#x} -> {p:#x}' for a, t, p in hits)
               + f' {want!r}; type owner {owner}; moved {row["old_component"]}/{row["old_dependency"]} -> {w["component"]}/'
               f'{w.get("dependency")}')
-        assert hits and owner == row['new_component'] == w['component'] and not w.get('dependency') \
-            and row['old_component'] == 'foundation' and row['old_dependency'] == 'vendored-crates'
+        if not (hits and owner == row['new_component'] == w['component'] and not w.get('dependency') \
+            and row['old_component'] == 'foundation' and row['old_dependency'] == 'vendored-crates'):
+            raise AssertionError()
     print('derived decoders', len(DERIVED), 'checked')
 
 
@@ -145,11 +147,14 @@ def check_callers(blob, live):
         print(f'{start:#x} {wid}: callers ' + ', '.join(f'{va:#x} in {c["id"] if c else "unregistered"} '
               f'({c["component"] + "/" + str(c.get("dependency")) if c else "-"})' for va, c in callers)
               + f'; moved {row["old_component"]} -> {row["new_component"]}; registry now {w["component"]}')
-        assert callers and all(c and (c.get('dependency') or (c['component'] == 'action-wire'
+        if not (callers and all(c and (c.get('dependency') or (c['component'] == 'action-wire'
                                                                and 'RegisterValidatorAction' in c.get('label', '')))
-                               for _, c in callers)
-        assert any(c['component'] == 'action-wire' and not c.get('dependency') for _, c in callers) or start in (0x23bda20, 0x534c020)
-        assert row['old_component'] == 'l1-shared' and row['new_component'] == w['component'] == 'action-wire'
+                               for _, c in callers)):
+            raise AssertionError()
+        if not (any(c['component'] == 'action-wire' and not c.get('dependency') for _, c in callers) or start in (0x23bda20, 0x534c020)):
+            raise AssertionError()
+        if not (row['old_component'] == 'l1-shared' and row['new_component'] == w['component'] == 'action-wire'):
+            raise AssertionError()
     print('caller moves', len(CALLER_MOVES), 'checked')
 
 
@@ -184,8 +189,10 @@ def check_locations(blob, rd, live):
         print(f'{start:#x} {wid}: Locations ' + ', '.join(f'{t:#x} {f}:{l}:{c}' for t, f, l, c in files)
               + f'; moved {row["old_component"]} -> {row["new_component"]}; registry now {w["component"]}')
         own = [f for _, f, _, _ in files if not f.startswith('/rustc/')]
-        assert own and all(f == LOCATION_FILE for f in own)
-        assert row['old_component'] == 'l1-shared' and row['new_component'] == w['component'] == 'abci'
+        if not (own and all(f == LOCATION_FILE for f in own)):
+            raise AssertionError()
+        if not (row['old_component'] == 'l1-shared' and row['new_component'] == w['component'] == 'abci'):
+            raise AssertionError()
     with gzip.open(HERE / 'owners.tsv.gz', 'rt') as fh:
         same = [r for r in fh.read().splitlines() if LOCATION_FILE in r]
     starts = {int(r.split('	')[0], 16) for r in same}
@@ -193,7 +200,8 @@ def check_locations(blob, rd, live):
     others = sorted(s for s in starts if s not in LOCATION_MOVES)
     print('other functions naming ' + LOCATION_FILE + ': ' + ', '.join(
         f'{s:#x} {by_start[s]["component"] if s in by_start else "unregistered"}' for s in others))
-    assert others and all(s not in by_start or by_start[s]['component'] == 'abci' for s in others)
+    if not (others and all(s not in by_start or by_start[s]['component'] == 'abci' for s in others)):
+        raise AssertionError()
     print('location moves', len(LOCATION_MOVES), 'checked')
 
 
@@ -211,7 +219,8 @@ def check_fields(rd, owners, md, live):
         moved = {r['window_id']: r for r in csv.DictReader(fh, delimiter='	')}
     t = owners[FIELD_TYPE]
     print(f'type-owners {FIELD_TYPE}: {t["owner"]} ({t["basis"]})')
-    assert t['owner'] == 'component:exchange' and t['basis'] == 'reviewed'
+    if not (t['owner'] == 'component:exchange' and t['basis'] == 'reviewed'):
+        raise AssertionError()
     for start, wid in sorted(FIELD_MOVES.items()):
         w = live[wid]
         insns = list(md.disasm(rd(start, w['end'] - start), start))
@@ -227,9 +236,12 @@ def check_fields(rd, owners, md, live):
         row = moved[wid]
         print(f'{start:#x} {wid}: keys {keys}; moved {row["old_component"]} -> {row["new_component"]}; registry now '
               f'{w["component"]}; label {w["label"]!r}')
-        assert keys == FIELD_KEYS
-        assert row['old_component'] == 'l1-shared' and row['new_component'] == w['component'] == 'exchange'
-        assert FIELD_TYPE in w['label'] and 'Hyperliquidity' not in w['label']
+        if not (keys == FIELD_KEYS):
+            raise AssertionError()
+        if not (row['old_component'] == 'l1-shared' and row['new_component'] == w['component'] == 'exchange'):
+            raise AssertionError()
+        if not (FIELD_TYPE in w['label'] and 'Hyperliquidity' not in w['label']):
+            raise AssertionError()
     print('field moves', len(FIELD_MOVES), 'checked')
 
 
@@ -269,8 +281,10 @@ def check_verdicts(live):
         w, v, row = live[wid], verdicts[start], moved[wid]
         print(f'{start:#x} {wid}: verdict {v["owner"]} ({v["grade"]}: {v["anchors"]}); moved {row["old_component"]} -> '
               f'{row["new_component"]}; registry now {w["component"]}')
-        assert w['start'] == start and w['end'] == int(v['end_va'], 16)
-        assert row['old_component'] == 'l1-shared' and row['new_component'] == w['component'] == v['owner']
+        if not (w['start'] == start and w['end'] == int(v['end_va'], 16)):
+            raise AssertionError()
+        if not (row['old_component'] == 'l1-shared' and row['new_component'] == w['component'] == v['owner']):
+            raise AssertionError()
     print('verdict moves', len(VERDICT_MOVES), 'checked')
 
 
@@ -293,14 +307,18 @@ def check_instances(rd, live):
     for wid in INSTANCE_SIBLINGS:
         w = live[wid]
         o = owners[w['start']]
-        assert w['component'] == 'l1-shared' and o['owner'] == 'component:l1-shared' and o['class'] == 'proved', wid
-        assert 'tracker add' in w['label'], wid
+        if not (w['component'] == 'l1-shared' and o['owner'] == 'component:l1-shared' and o['class'] == 'proved'):
+            raise AssertionError(wid)
+        if not ('tracker add' in w['label']):
+            raise AssertionError(wid)
     for start, wid in sorted(INSTANCE_MOVES.items()):
         w, o, row = live[wid], owners[start], moved[wid]
         print(f'{start:#x} {wid}: owner table {o["owner"]} {o["class"]} ({o["rule"]}: {o["evidence"]}); moved '
               f'{row["old_component"]} -> {row["new_component"]}; registry now {w["component"]}')
-        assert o['owner'] == 'component:l1-shared' and o['class'] == 'proved' and o['evidence'] == loc
-        assert w['end'] - w['start'] == int(o['size']) and row['new_component'] == w['component'] == 'l1-shared'
+        if not (o['owner'] == 'component:l1-shared' and o['class'] == 'proved' and o['evidence'] == loc):
+            raise AssertionError()
+        if not (w['end'] - w['start'] == int(o['size']) and row['new_component'] == w['component'] == 'l1-shared'):
+            raise AssertionError()
     print('instance moves', len(INSTANCE_MOVES), 'checked; siblings', len(INSTANCE_SIBLINGS), 'l1-shared')
 
 
