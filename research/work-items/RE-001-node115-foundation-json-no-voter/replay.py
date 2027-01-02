@@ -73,7 +73,7 @@ def extract(directory):
 
 def prior_control(directory, target):
     deps = directory / 'x86_64-unknown-linux-gnu/release/deps'
-    prior, = [fn for path in deps.glob('niche_rows-*.niche_rows.*.rcgu.o')
+    prior, = [fn for path in sorted(deps.glob('niche_rows-*.niche_rows.*.rcgu.o'))
               for fn in census.Obj(path).funcs
               if all(name in fn[0] for name in ('NoVoter', 'MapVisitor', 'visit_map', 'chrono'))]
     diff = census.byte_progress.compare(prior[1], target.body(VA), census.rows_for(prior))
