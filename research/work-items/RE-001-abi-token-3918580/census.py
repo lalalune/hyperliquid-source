@@ -23,6 +23,8 @@ def extent(image, start, span):
 
 
 def call(image, start, end, dest):
+    if end <= start:
+        raise ValueError('call end not after start')
     image.extent(start, end-start)
     code = image.read(start, end-start)
     _, refs = frames.decode(code, start)
