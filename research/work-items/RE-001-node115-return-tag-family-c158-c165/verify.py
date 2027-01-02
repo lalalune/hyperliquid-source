@@ -18,12 +18,14 @@ ROWS = json.loads((PACKET / "records.json").read_text())
 
 
 def objdump_bytes():
-    rows = {}
+    rows = {}; prev_end = 0
     pattern = re.compile(r"^\s*([0-9a-f]+):\s*((?:[0-9a-f]{2}\s+)+)")
     for line in OBJ.read_text().splitlines():
         match = pattern.match(line)
         if match:
-            rows[int(match.group(1), 16)] = bytes.fromhex(match.group(2))
+            addr = int(match.group(1), 16)
+            assert addr >= prev_end, 'overlapping row'
+            rows[addr] = bytes.fromhex(match.group(2)); prev_end = addr + len(rows[addr])
     return rows
 
 
