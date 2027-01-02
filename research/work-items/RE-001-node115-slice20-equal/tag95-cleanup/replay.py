@@ -16,7 +16,8 @@ for pc,op,args in [(0x53dc150,'mov','rdi, rbx'),(0x53dc153,'mov','rsi, r14'),
                    (0x53dc161,'jne','0x53dc150'),(0x53dc163,'add','rsp, 0x68'),
                    (0x53dc167,'pop','rbx'),(0x53dc168,'pop','r14'),(0x53dc16a,'ret','')]:
     i=cleanup[pc]
-    assert (i.mnemonic,i.op_str)==(op,args)
+    if not ((i.mnemonic,i.op_str)==(op,args)):
+        raise AssertionError()
 high=1<<63
 def cases():
     for width,height in [(1,0),(5,0),(11,0),(1,1),(2,1),(5,1),(11,1),(1,2),(2,2),(5,2),(1,3)]:
@@ -70,10 +71,12 @@ rows=list(cases())
 blob=b''.join(struct.pack('<9Q',len(image),*a,*b)+image for a,b,image in rows)
 actual=sp.check_output([Path(sys.argv[1]).parent/'join'],input=blob)
 got=[list(map(int,line.split())) for line in actual.splitlines()]
-assert len(got)==len(rows)
+if not (len(got)==len(rows)):
+    raise AssertionError()
 for j,row in enumerate(rows):
     x=result(row,code)
-    assert x==got[j],(j,x,got[j])
+    if not (x==got[j]):
+        raise AssertionError((j,x,got[j]))
 print('loop PASS',len(rows),Counter(hex(x[0]) for x in got),'release triples',sum(len(x)//3 for x in got),'visited',len(seen))
 print('fixtures',sha(blob),'result',sha(actual))
 for site in [0x51dccca,0x51dccea,0x51dcdeb,0x51dcf4b]:
