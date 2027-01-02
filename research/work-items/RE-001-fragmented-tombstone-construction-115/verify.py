@@ -157,7 +157,7 @@ def check_manifest():
         if got != want:
             check("manifest", False, "%s hash mismatch" % name)
             ok = False
-    extra = set(os.listdir(HERE)) - set(expected) - {"MANIFEST.sha256", "__pycache__"}
+    extra = set(sorted(os.listdir(HERE))) - set(expected) - {"MANIFEST.sha256", "__pycache__"}
     if extra:
         check("manifest", False, "unlisted files: %s" % sorted(extra))
         ok = False
