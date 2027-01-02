@@ -33,7 +33,7 @@ def check_manifest(packet=HERE, root=ROOT):
         entries[name] = digest
     if set(entries) != WHITELIST:
         raise ValueError('manifest whitelist incomplete')
-    local_files = {p.name for p in packet.iterdir() if p.is_file()}
+    local_files = {p.name for p in sorted(packet.iterdir()) if p.is_file()}
     if local_files != {n for n in WHITELIST if '/' not in n} | {'MANIFEST.sha256'}:
         raise ValueError('packet contains missing or unexpected files')
     for name, digest in entries.items():
@@ -50,7 +50,7 @@ def verify(packet=HERE, root=ROOT):
     with tempfile.TemporaryDirectory() as directory:
         output = Path(directory)
         result = subject.generate(Path(root) / 'artifacts/node/115/hl-node', output)
-        if {p.name for p in output.iterdir()} != PAYLOADS:
+        if {p.name for p in sorted(output.iterdir())} != PAYLOADS:
             raise ValueError('unexpected regenerated payload set')
         for name in PAYLOADS:
             if (output / name).read_bytes() != (Path(packet) / name).read_bytes():
