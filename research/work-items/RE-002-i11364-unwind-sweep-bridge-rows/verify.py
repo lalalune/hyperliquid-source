@@ -26,6 +26,7 @@ def sections():
     for va in STARTS:
         r, = [row for row in doc["records"] if row["start"] == va]
         offset = r["source_offset"]
+        require(0 <= offset and r["end"] >= va, "negative source offset or extent")
         body = blob[offset:offset + r["end"] - va]
         require(hashlib.sha256(body).hexdigest() == r["source_body_sha256"], "object bytes")
         yield va, r["symbol"].split("17h")[0], body, [(f["offset"], 4) for f in r["relocations"]]
