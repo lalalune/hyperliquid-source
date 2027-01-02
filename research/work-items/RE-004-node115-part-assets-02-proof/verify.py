@@ -44,7 +44,7 @@ def compile_object(out):
             for line in result.stdout.splitlines():
                 if line.startswith('test ') and line.endswith(' ... ok'):
                     print(line)
-    obj, = (out/'release/deps').glob('node115_timed_price-*.o')
+    obj, = sorted((out/'release/deps').glob('node115_timed_price-*.o'))
     # Exercise the exact object used below as well as the ordinary release builds.
     archive = out/'release/libnode115_timed_price.rlib'
     member, = [m for m in subprocess.check_output(['ar', 't', archive], text=True).splitlines()
@@ -55,7 +55,7 @@ def compile_object(out):
     args = ['rustc', '+1.95.0', '--edition=2021', '--test', ROOT/'timed/tests/boundaries.rs',
             '-L', f'dependency={deps}', '--extern', f'node115_timed_price={archive}', '-o', test]
     for name in ('node115_base', 'node115_price_core'):
-        lib, = deps.glob(f'lib{name}-*.rlib')
+        lib, = sorted(deps.glob(f'lib{name}-*.rlib'))
         args += ['--extern', f'{name}={lib}']
     subprocess.run(args, check=True)
     result = subprocess.check_output([test, '--test-threads=1'], text=True)
