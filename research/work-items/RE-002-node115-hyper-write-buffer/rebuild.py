@@ -34,7 +34,7 @@ def compile_fresh(deps, root):
           "33d2a698b1540f51e6d9fa13c6526d966629de4c27840b82c85e31da162eba57", "W6 lock")
     libs = []
     for name in ("axum", "hyper", "tikv_jemallocator"):
-        lib, = deps.glob("lib" + name + "-*.rlib")
+        lib, = sorted(deps.glob("lib" + name + "-*.rlib"))
         libs += ["--extern", f"{name}={lib}"]
     subprocess.run(["rustc", "+1.95.0", "--crate-name", "proto", "--crate-type=bin", "--edition=2021",
                     "-Copt-level=3", "-Coverflow-checks=yes", "--emit=obj", "-Clto=thin", "--out-dir", root,
