@@ -16,10 +16,10 @@ class HandlerFrames(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.target = v['u'].load_target()
-        cls.data = json.loads((PACKET / 'frames.json').read_text())
+        cls.data = json.loads((PACKET / 'frames.json').read_text(encoding='utf-8'))
 
     def test_manifest(self):
-        for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines():
+        for line in (PACKET / 'MANIFEST.sha256').read_text(encoding='utf-8').splitlines():
             digest, name = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
 
