@@ -29,14 +29,16 @@ def main():
     for start, (path, key, field, t) in sorted(MOVES.items()):
         doc = json.loads((ROOT / 'research/work-items' / path).read_text())
         rec = [w for w in doc[key] if w['start'] == start]
-        assert len(rec) == 1, hex(start)
+        if not (len(rec) == 1):
+            raise AssertionError(hex(start))
         name = rec[0][field]
         lit = rec[0].get('checked_literals')
         row = moved[start]
         ok = f'::{t} ' in name or f'::{t}>' in name or f'exch::{t} ' in name
         print(f'{start:#x} {row["old_component"]}->{row["new_component"]} names {t}: {ok}'
               + (f' checked_literals={lit}' if lit is not None else '') + f' | {name[-150:]}')
-        assert ok and owners[t]['owner'] == 'component:' + row['new_component']
+        if not (ok and owners[t]['owner'] == 'component:' + row['new_component']):
+            raise AssertionError()
 
 
 LOADS = [
@@ -105,7 +107,8 @@ def check_loads():
               f'{len(hits)} load(s) of {lit!r}')
         for at, how, text in hits[:3]:
             print(f'    {at:#x} {how} {text!r}')
-        assert hits and owners[t]['owner'] == 'component:' + row['new_component']
+        if not (hits and owners[t]['owner'] == 'component:' + row['new_component']):
+            raise AssertionError()
 
 
 CALLER_MOVES = [
@@ -207,7 +210,8 @@ def check_callers():
     for start, t in CALLER_MOVES:
         row = moved[start]
         w = window(start)
-        assert w and w["start"] == start and w["component"] == row["new_component"], hex(start)
+        if not (w and w["start"] == start and w["component"] == row["new_component"]):
+            raise AssertionError(hex(start))
         ends, unreg, seen, todo = set(), set(), set(), [(start, 0)]
         nslots = 0
         while todo:
@@ -234,7 +238,8 @@ def check_callers():
         print("%#x %s->%s %s (%s): caller chains end in %s; unregistered call sites %s; relocation slots %d" % (
             start, row["old_component"], row["new_component"], t, typ["owner"], sorted(ends) or "-",
             sorted(hex(s) for s in unreg) or "-", nslots))
-        assert "risk" not in ends and nslots == 0, hex(start)
+        if not ("risk" not in ends and nslots == 0):
+            raise AssertionError(hex(start))
 
 
 SLOT_CHAIN_MOVES = [
@@ -317,7 +322,8 @@ def check_slot_chains():
                     todo.append(c)
         print('%#x -> %s: %d caller edges through %d unowned functions; chains end in %s' % (
             start, comp, edges, len(seen) - 1, sorted(ends)))
-        assert ends == set(['component:%s %s' % (comp, src)]), hex(start)
+        if not (ends == set(['component:%s %s' % (comp, src)])):
+            raise AssertionError(hex(start))
 
 
 if __name__ == '__main__':
