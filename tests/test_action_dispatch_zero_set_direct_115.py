@@ -34,10 +34,10 @@ class ZeroSetDirect(unittest.TestCase):
         v.main(["--negative"])
 
     def test_committed_body(self):
-        record = json.loads((HERE / "records.json").read_text())
+        record = json.loads((HERE / "records.json").read_text(encoding='utf-8'))
         bodies = dict()
         for key, meta in record["rebuilt"].items():
-            bodies[key] = bytes.fromhex((HERE / meta["source"]).read_text())
+            bodies[key] = bytes.fromhex((HERE / meta["source"]).read_text(encoding='utf-8'))
             self.assertEqual(v.d.digest(bodies[key]), meta["sha256"])
         image = v.d.read_target(v.d.NODE.read_bytes())
         self.assertEqual(len(record["copies"]), 2)
