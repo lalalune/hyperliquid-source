@@ -101,7 +101,7 @@ def build(manifest,out,save=True):
     return out/'release/compare'
 def extract(out,needle):
     found=[]
-    for p in (out/'release/deps').glob('*.rcgu.o'):
+    for p in sorted((out/'release/deps').glob('*.rcgu.o')):
         e=ELFFile(io.BytesIO(p.read_bytes()));sy=e.get_section_by_name('.symtab')
         if sy is None:continue
         for s in sy.iter_symbols():
