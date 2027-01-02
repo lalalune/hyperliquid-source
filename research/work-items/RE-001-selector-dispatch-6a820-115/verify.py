@@ -111,6 +111,8 @@ def parse_bytes(text):
             parts = rest.split("\t")
             hexpart = parts[0].strip()
             if re.fullmatch(r"[0-9a-f ]+", hexpart):
+                if cur in out:
+                    fail('duplicate excerpt address: %#x' % cur)
                 out[cur] = bytes.fromhex(hexpart.replace(" ", ""))
             else:
                 out[cur] = b""
