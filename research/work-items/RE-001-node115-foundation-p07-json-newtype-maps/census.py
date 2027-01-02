@@ -80,7 +80,12 @@ def attribute():
     """Owner component from plan.json, kept only where the v0-named harness record agrees with the owner table's type."""
     plan = json.loads((HERE / "plan.json").read_text())
     owners = {int(r["start"], 16): r for r in plan["owners"]}
-    rows = {int(l.split("\t")[0], 16): l.split("\t")[2] for l in (HERE / "names.tsv").read_text().splitlines()[1:]}
+    rows = {}
+    for l in (HERE / "names.tsv").read_text().splitlines()[1:]:
+        start = int(l.split("\t")[0], 16)
+        if start in rows:
+            raise ValueError(f"duplicate names.tsv start {start:#x}")
+        rows[start] = l.split("\t")[2]
     path = HERE / "census.json"
     doc = json.loads(path.read_text())
     for w in doc["windows"]:
