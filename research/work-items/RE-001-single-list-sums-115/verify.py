@@ -115,8 +115,9 @@ def main():
     frames = subprocess.run(
         ["readelf", "--debug-dump=frames", binary],
         capture_output=True, text=True, check=True).stdout
+    fresh_lines = {ln.strip() for ln in frames.splitlines()}
     for line in open(os.path.join(here, "frames.txt")):
-        if line.strip() not in frames:
+        if line.strip() not in fresh_lines:
             fail(f"frame line not reproduced: {line.strip()}")
     print("frames: OK")
 
