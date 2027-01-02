@@ -33,6 +33,7 @@ for a; do case "$a" in *.rcgu.o) cp "$a" "$KEEP/" ;; esac; done
 
 
 def build(cfg):
+    assert isinstance(cfg, (list, tuple)), 'cfg must be a list of flag names'
     with tempfile.TemporaryDirectory() as tmp:
         keep = Path(tmp) / "keep"
         keep.mkdir()
