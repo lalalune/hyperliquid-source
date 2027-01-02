@@ -101,6 +101,8 @@ def relative_relocations(target: Path) -> dict[int, int]:
     for line in text.splitlines():
         fields = line.split()
         if len(fields) >= 4 and fields[2] == "R_X86_64_RELATIVE":
+            if int(fields[0], 16) in result:
+                raise ValueError('duplicate relative relocation offset')
             result[int(fields[0], 16)] = int(fields[-1], 16)
     return result
 
