@@ -100,7 +100,7 @@ def check(va, obj, name):
 
 def build(root):
     found = {}
-    for obj in Path(root, 'release/deps').glob('bridge_hashes_probe.bridge_hashes_probe.*.rcgu.o'):
+    for obj in sorted(Path(root, 'release/deps').glob('bridge_hashes_probe.bridge_hashes_probe.*.rcgu.o')):
         for name, body, rels in v.functions(obj):
             if name == 'v_from':
                 print('excluded caller', name, len(body), len(t.body(0x3da7c40)))
