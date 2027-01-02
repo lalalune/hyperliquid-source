@@ -42,7 +42,8 @@ plain_register = base.register
 def attribution(symbol, plan, text):
     """Compiler drop glue of the storage route writer slot: storage component, rust-core dependency, as for
     the sibling route releases 0x3cef1c0 and 0x3d0ef60 (RE-009-i3910-storage-relocations-wave4)."""
-    if symbol.startswith("core::ptr::drop_in_place<evm::routes::Slot>"):
+    _p = "core::ptr::drop_in_place<evm::routes::Slot>"
+    if symbol == _p or (symbol.startswith(_p) and not (symbol[len(_p)].isalnum() or symbol[len(_p)] == "_")):
         return "storage", "rust-core"
     return None, None
 
