@@ -30,7 +30,7 @@ PENDING = {"re-012-node115-state-value-reads.json"}
 
 class ShardsListed(unittest.TestCase):
     def test_every_shard_file_is_listed(self):
-        listed = set(json.loads((ROOT / "research/byte-windows.json").read_text())["shards"])
+        listed = set(json.loads((ROOT / "research/byte-windows.json").read_text(encoding='utf-8'))["shards"])
         files = {"research/byte-windows/" + p.name for p in (ROOT / "research/byte-windows").glob("*.json")}
         unlisted = sorted(f for f in files - listed if f.rsplit("/", 1)[1] not in SUPERSEDED | PENDING)
         self.assertEqual(unlisted, [], "shard files missing from research/byte-windows.json shards")
