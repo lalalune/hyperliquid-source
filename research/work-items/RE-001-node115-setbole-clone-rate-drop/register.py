@@ -20,7 +20,8 @@ def main():
     shard['windows'] = [w for w in shard['windows'] if not w.get('evidence', '').startswith(REL + '/')]
     for i, r in enumerate(report['records']):
         f = report['functions'][r['function']]
-        assert f['kind'] == 'clone' and '7SetBole' in f['symbol'], f['symbol']
+        if not (f['kind'] == 'clone' and '7SetBole' in f['symbol']):
+            raise AssertionError(f['symbol'])
         shard['windows'].append(dict(
             id=f"node115-setbole-clone-rate-drop-{r['start']:x}",
             label=f"derived SetBole::clone (vote and outcome actions), unwind path calls drop_in_place::<RateCurve> ({r['start']:#x})",
