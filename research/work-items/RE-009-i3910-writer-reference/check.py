@@ -151,7 +151,7 @@ def falsify(target,records):
 
 
 def main():
-    args=argparse.ArgumentParser()
+    args=argparse.ArgumentParser(allow_abbrev=False)
     args.add_argument('--build',type=Path,help='recreate review records from compiled objects')
     args.add_argument('--controls',action='store_true')
     args.add_argument('--emit',type=Path,help='write a fresh packet in a scratch directory')
