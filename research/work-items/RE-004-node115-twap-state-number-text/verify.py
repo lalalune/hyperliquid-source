@@ -421,6 +421,8 @@ def llvm_bytes(body):
     out, j = bytearray(), 0
     while j < len(body):
         if body[j] == "\\":
+            if j + 3 > len(body):
+                raise ValueError('truncated escape')
             out.append(int(body[j + 1:j + 3], 16))
             j += 3
         else:
