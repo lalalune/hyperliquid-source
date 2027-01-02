@@ -118,7 +118,7 @@ def analyze(args):
     for crate, parts in OBJECTS.items():
         for cgu, pin in parts.items():
             pattern = HARNESS+"-*."+crate+"-*."+crate+".*-cgu."+cgu+".rcgu.o.rcgu.o"
-            path, = (args.target / "x86_64-unknown-linux-gnu/release/deps").glob(pattern)
+            path, = sorted((args.target / "x86_64-unknown-linux-gnu/release/deps").glob(pattern))
             tables.extend(read(path, pin))
     require(len(tables) == 12, "compiler table count")
     image = (ROOT / "artifacts/node/115/hl-node").read_bytes()
