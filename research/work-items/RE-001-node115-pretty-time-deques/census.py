@@ -60,6 +60,7 @@ def frame(data, name, target):
 
 
 def fields(rels):
+    require(len({q for q, *_ in rels}) == len(rels), 'duplicate relocation offset')
     return [dict(offset=q, width=4, kind=k, addend=a) for q,k,a,_ in rels]
 
 
