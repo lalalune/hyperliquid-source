@@ -121,7 +121,7 @@ def build():
                '--manifest-path', 'src/clearinghouse/Cargo.toml', '--test', 'genesis_balance_writes']
         print('clean', *cmd, flush=True)
         subprocess.run(cmd, check=True, cwd=ROOT, env=env)
-        exe, = [p for p in (Path(tmp)/'release/deps').glob('genesis_balance_writes-*') if not p.suffix]
+        exe, = [p for p in sorted((Path(tmp)/'release/deps').glob('genesis_balance_writes-*')) if not p.suffix]
         return hashlib.sha256(exe.read_bytes()).hexdigest()
 
 
