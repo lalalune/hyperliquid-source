@@ -37,7 +37,9 @@ def sha(b):
 
 def uleb(b, i):
     v = s = 0
+    need(0 <= i < len(b), 'uleb offset')
     while True:
+        need(s < 64 and i < len(b), 'overlong uleb')
         v |= (b[i] & 127) << s
         s += 7
         i += 1
