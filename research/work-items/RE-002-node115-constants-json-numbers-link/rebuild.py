@@ -45,7 +45,7 @@ def generate(base, directory, image):
         return prior["read_va"](image, v, size)
 
     def unit(root, pattern):
-        path, = root.glob(pattern)
+        path, = sorted(root.glob(pattern))
         return prior["NAME"]["Object"](path.read_bytes())
 
     units = {str(i): unit(directory, f"app-*.global_constants-*.global_constants.*-cgu.{i}.rcgu.o.rcgu.o")
