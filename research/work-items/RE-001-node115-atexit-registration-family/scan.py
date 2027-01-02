@@ -44,11 +44,13 @@ def read_va(elf, address, size):
 
 def plt_symbol(elf, plt):
     code = read_va(elf, plt, 6)
-    assert code[:2] == bytes.fromhex("ff25")
+    if not (code[:2] == bytes.fromhex("ff25")):
+        raise AssertionError()
     got = plt + 6 + struct.unpack_from("<i", code, 2)[0]
     relocations = elf.get_section_by_name(".rela.plt")
     relocation, = [entry for entry in relocations.iter_relocations() if entry["r_offset"] == got]
-    assert relocation["r_info_type"] == 7
+    if not (relocation["r_info_type"] == 7):
+        raise AssertionError()
     return got, elf.get_section(relocations["sh_link"]).get_symbol(relocation["r_info_sym"]).name
 
 
@@ -64,32 +66,41 @@ def scan(path):
         for rel in elf.get_section_by_name(".rela.dyn").iter_relocations():
             address = rel["r_offset"]
             if start <= address < start + size:
-                assert address not in slots and (rel["r_info_type"], rel["r_info_sym"]) == (8, 0)
+                if not (address not in slots and (rel["r_info_type"], rel["r_info_sym"]) == (8, 0)):
+                    raise AssertionError()
                 slots[address] = rel["r_addend"]
-        assert set(slots) == set(range(start, start + size, 8))
+        if not (set(slots) == set(range(start, start + size, 8))):
+            raise AssertionError()
 
         bss = elf.get_section_by_name(".bss")
-        assert bss["sh_type"] == "SHT_NOBITS"
+        if not (bss["sh_type"] == "SHT_NOBITS"):
+            raise AssertionError()
         rows = []
         for slot, target in sorted(slots.items()):
             code = read_va(elf, target, len(SHAPE))
             obj = match(code, target)
             if obj is not None:
-                assert bss["sh_addr"] <= obj <= bss["sh_addr"] + bss["sh_size"] - 24
-                assert obj % 16 == 0
+                if not (bss["sh_addr"] <= obj <= bss["sh_addr"] + bss["sh_size"] - 24):
+                    raise AssertionError()
+                if not (obj % 16 == 0):
+                    raise AssertionError()
                 rows.append(((slot - start) // 8, target, obj))
-        assert len({row[2] for row in rows}) == len(rows)
+        if not (len({row[2] for row in rows}) == len(rows)):
+            raise AssertionError()
 
         _, example, obj = rows[0]
         code = bytearray(read_va(elf, example, len(SHAPE)))
-        assert match(code, example) == obj
+        if not (match(code, example) == obj):
+            raise AssertionError()
         for offset in (0, FIELDS[2][0], FIELDS[-1][0]):
             changed = code.copy()
             changed[offset] ^= 1
-            assert match(changed, example) is None
+            if not (match(changed, example) is None):
+                raise AssertionError()
         for plt, expected in ((REGISTER_PLT, "__cxa_atexit"), (DELETE_PLT, "_ZdlPvm")):
             got, symbol = plt_symbol(elf, plt)
-            assert symbol == expected
+            if not (symbol == expected):
+                raise AssertionError()
             print(f"{plt:#x} -> {got:#x} -> {symbol}")
         cs = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
         for address, length in ((example, len(SHAPE)), (CALLBACK, 0x21)):
