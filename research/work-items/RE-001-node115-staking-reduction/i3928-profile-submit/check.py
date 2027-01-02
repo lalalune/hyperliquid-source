@@ -11,7 +11,8 @@ prior = here.parent/'i3928-profile-consume'
 with redirect_stdout(io.StringIO()) as log:
     c = runpy.run_path(str(prior/'check.py'))
 lines = log.getvalue().splitlines()
-assert lines[2:] == (prior/'offline.log').read_text().splitlines()[2:]
+if not (lines[2:] == (prior/'offline.log').read_text().splitlines()[2:]):
+    raise AssertionError()
 print(*lines[:11], *lines[-2:], sep='\n')
 x, image, base = (c[k] for k in ('x','image','base'))
 src = c['source'].parent/'profiles/submit.rs'
@@ -28,7 +29,8 @@ class Submit(c['Caller']):
         self.prefix = ''
         self.records = records
         trace = super().run(data)
-        assert trace.startswith(self.prefix)
+        if not (trace.startswith(self.prefix)):
+            raise AssertionError()
         return self.prefix + self.events + trace[len(self.prefix):]
 
     def advance(self, pc):
@@ -44,33 +46,40 @@ class Submit(c['Caller']):
         pc = super().advance(pc)
         seen = set()
         for _ in range(500):
-            assert m.read(base+88,8)==active
+            if not (m.read(base+88,8)==active):
+                raise AssertionError()
             if pc == 0x3f0e952:
-                assert (r[x.RSI],r[x.RDX],r[x.R8],r[x.R9])==(base+512+0x128,epoch,base,1)
+                if not ((r[x.RSI],r[x.RDX],r[x.R8],r[x.R9])==(base+512+0x128,epoch,base,1)):
+                    raise AssertionError()
                 self.events+=f'S{epoch}/'+m.bytes_at(r[x.RCX],33).hex()
                 m.put_bytes(r[x.RDI],self.records)
                 pc+=5
             elif pc == 0x3f0e9ff:
-                assert r[x.RDX]==0 and m.read(0x64df4a0,8)==0x635de30
+                if not (r[x.RDX]==0 and m.read(0x64df4a0,8)==0x635de30):
+                    raise AssertionError()
                 self.events+=f'B{r[x.RDI]}/{r[x.RSI]}'
                 pc+=6
             elif pc in (0x3f0ea36,0x3f0eac6):
                 a=r[x.RSI]
                 if pc not in seen:
                     tag=m.read(a,8)
-                    assert tag==m.read(a+32,8) and tag in (0,1)
+                    if not (tag==m.read(a+32,8) and tag in (0,1)):
+                        raise AssertionError()
                     count=m.read(a+64,8)
                     root=height=0
                     if tag:
-                        assert m.bytes_at(a,32)==m.bytes_at(a+32,32)
-                        assert m.read(a+8,8)==0
+                        if not (m.bytes_at(a,32)==m.bytes_at(a+32,32)):
+                            raise AssertionError()
+                        if not (m.read(a+8,8)==0):
+                            raise AssertionError()
                         root,height=unpack_from('<QQ',m.bytes_at(a+16,16))
                     self.events+=f'T{int(pc==0x3f0eac6)}/{root}/{height}/{count}'
                     seen.add(pc)
                 m.write(r[x.RDI],8,0)
                 pc+=5
             elif pc == 0x44d80c6:
-                assert r[x.RDX]==epoch
+                if not (r[x.RDX]==epoch):
+                    raise AssertionError()
                 return pc
             else:
                 pc=super().advance(pc)
@@ -87,12 +96,15 @@ cases.extend((v,pairs[i%len(pairs)]) for i,v in enumerate(c['cases']))
 machine=Submit(image)
 expected=[machine.compare(*v) for v in cases]
 actual=sys.modules['replay'].probe(b''.join(p+v for v,p in cases),here)
-assert len(actual)==len(expected)
+if not (len(actual)==len(expected)):
+    raise AssertionError()
 for i,(a,e) in enumerate(zip(actual,expected)):
-    assert a==e,(i,a,e)
+    if not (a==e):
+        raise AssertionError((i,a,e))
     print(i,e)
 for addr,v,i in [(0x3f0e964,0x74,0),(0x3f0e9fc,4,8),(0x3f0ea4c,0x84,7)]:
     changed=Submit(image,{addr:v}).compare(*cases[i])
-    assert changed!=expected[i]
+    if not (changed!=expected[i]):
+        raise AssertionError()
     print('detected',hex(addr),v,i,changed)
 print('matched',len(actual),*(sum(k in s for s in actual) for k in ('S','B','T0','T1','N')))
