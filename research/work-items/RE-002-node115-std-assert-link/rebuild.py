@@ -46,7 +46,7 @@ def load(args):
     e.neighbor = json.loads(db.checked(HERE.parent/"RE-002-node115-thin-sysroot-neighbor-link/linked-comparison.json",
                                        NEIGHBOR))
     d = args.target_dir/"x86_64-unknown-linux-gnu/release/deps"
-    path, = d.glob("assertdispatch-*.core-*.rcgu.o.rcgu.o")
+    path, = sorted(d.glob("assertdispatch-*.core-*.rcgu.o.rcgu.o"))
     e.objects[A] = db.Object(path.read_bytes())
     libdir = Path(subprocess.check_output(["rustc", "+1.95.0", "--print", "target-libdir"], text=True).strip())
     path = libdir/"libcore-120cbae4e86ec454.rlib"
