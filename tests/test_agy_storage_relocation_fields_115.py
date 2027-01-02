@@ -13,7 +13,7 @@ PACKET = ROOT / "research/work-items/RE-009-node115-agy-storage-relocation-field
 
 class TestAgyStorageRelocationFields115(unittest.TestCase):
     def test_manifest_covers_packet(self):
-        rows = [line.split("  ", 1) for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line.strip()]
+        rows = [line.split("  ", 1) for line in (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines() if line.strip()]
         for digest, name in rows:
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
         files = {str(p.relative_to(PACKET)) for p in PACKET.rglob("*") if p.is_file() and "__pycache__" not in p.parts}
@@ -43,7 +43,7 @@ class TestAgyStorageRelocationFields115(unittest.TestCase):
                          (0x51EB7E9, "storage", "rust-alloc"))
         self.assertIsNone(tracker.get("relocations"))
         self.assertEqual(tracker["source"]["body_sha256"], tracker["target_body_sha256"])
-        packet_ids = {row["id"] for row in json.loads((PACKET / "records.json").read_text())["records"]}
+        packet_ids = {row["id"] for row in json.loads((PACKET / "records.json").read_text(encoding='utf-8'))["records"]}
         self.assertEqual(len(packet_ids), 77)
         self.assertTrue(packet_ids <= {w["id"] for w in ws})
         for w in ws:
@@ -79,7 +79,7 @@ class TestAgyStorageRelocationFields115(unittest.TestCase):
                 tva, tfo = va, fo
                 break
         blob = (PACKET / "placed.bin").read_bytes()
-        recs = json.loads((PACKET / "records.json").read_text())["records"]
+        recs = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))["records"]
         self.assertEqual(len(recs), 77)
         for r in recs:
             src = blob[r["placed_offset"]:r["placed_offset"] + r["size"]]
