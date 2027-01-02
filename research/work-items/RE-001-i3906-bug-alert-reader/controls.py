@@ -26,7 +26,7 @@ try:
                         "--target", "x86_64-unknown-linux-gnu", "-j2", "--features", "alerts-json,io-drop-value"],
                        cwd=folder, env=env, check=True)
         candidates = []
-        for path in (folder / "target/x86_64-unknown-linux-gnu/release/deps").glob("*.rcgu.o.rcgu.o"):
+        for path in sorted((folder / "target/x86_64-unknown-linux-gnu/release/deps").glob("*.rcgu.o.rcgu.o")):
             obj = Object(path.read_bytes())
             for names, sec, off, size in obj.functions():
                 if any(all(s in n for s in ("StrRead", "deserialize_struct", "BugAlertAck", "Visitor")) for n in names):
