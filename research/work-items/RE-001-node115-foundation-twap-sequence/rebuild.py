@@ -6,6 +6,13 @@ from pathlib import Path
 import struct
 import sys
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 P = Path(__file__).resolve().parent
 sys.path.insert(0, "research/work-items/RE-008-staking-proposal-key")
 import verify as key
@@ -174,7 +181,7 @@ def run(t, folder):
     print(hex(a), key.sha(b), stats["raw_equal_bytes"], stats["equal_non_relocation_bytes"])
     children = helpers(t, functions, o, fn, destinations)
     assert len(children) == 23 and sum(r["qualified"] for r in children) == 15
-    assert all(not r.get("bad_operands") for r in children)
+    assert _strict_all(not r.get("bad_operands") for r in children)
     assert {r["target"] for r in children if r["qualified"]} >= {0x30351a0, 0x3d4f3c0, 0x32c8460}
     assert choose(functions, "10SpotMarket")[1][1] == b
     default = choose(functions, binary=False)[1]
