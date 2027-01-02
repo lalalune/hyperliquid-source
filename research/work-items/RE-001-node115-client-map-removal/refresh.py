@@ -16,7 +16,8 @@ def fetch(path):
     data=q.read_bytes() if q.is_file() else b''
     if c.sha(data)!=pins[path]:
         data=subprocess.check_output(["git","show",BASE+":"+path])
-    assert c.sha(data)==pins[path]
+    if not (c.sha(data)==pins[path]):
+        raise AssertionError()
     return data
 
 @lru_cache(maxsize=4)
@@ -26,18 +27,22 @@ def doc(path):
 def check(r):
     a,e=r['start'],r['end']
     t=c.read(img,a,e-a)
-    assert c.sha(t)==r['target_body_sha256']
+    if not (c.sha(t)==r['target_body_sha256']):
+        raise AssertionError()
     s=r['source']
     x=fetch(s['path'])
     if s['encoding']=='hex':
         x=bytes.fromhex(x.decode())
     else:
-        assert s['encoding']=='binary'
+        if not (s['encoding']=='binary'):
+            raise AssertionError()
     off=s.get('offset',0)
     x=x[off:off+s.get('length',e-a)]
-    assert c.sha(x)==s['body_sha256']
+    if not (c.sha(x)==s['body_sha256']):
+        raise AssertionError()
     if r.get('comparison_mode')=='extent-mismatch':
-        assert len(x)!=len(t) and not r.get('relocations')
+        if not (len(x)!=len(t) and not r.get('relocations')):
+            raise AssertionError()
         return 'extent',len(x),0,0
     rel=r.get('relocations')
     v=[]
@@ -48,20 +53,25 @@ def check(r):
         if isinstance(v,dict):
             v=[v]
     u=compare(x,t,v)
-    assert u["relocation_qualified"]
+    if not (u["relocation_qualified"]):
+        raise AssertionError()
     return c.inv.status(u),len(x),u['raw_equal_bytes'],u['non_relocation_bytes']
 
-assert __debug__
+if not (__debug__):
+    raise AssertionError()
 index, roster, output = map(Path, sys.argv[1:])
 output.mkdir(parents=True, exist_ok=True)
-assert c.sha(roster.read_bytes()) == "746a977d33a77427606be7f7ad321098847c24ab3ea1e42991d7df7828152b97"
+if not (c.sha(roster.read_bytes()) == "746a977d33a77427606be7f7ad321098847c24ab3ea1e42991d7df7828152b97"):
+    raise AssertionError()
 img=c.Image(c.TARGET.read_bytes())
-assert c.sha(img.data)==c.SHA
+if not (c.sha(img.data)==c.SHA):
+    raise AssertionError()
 ends=dict(c.load_fdes(img.data))
 reg=load_registry(index)
 print("node 115", c.SHA)
 digest = c.sha(json.dumps(reg, sort_keys=True, separators=(",",":")).encode())
-assert digest == "c2e071bc68833339eb7fa269741e043b3abcf330ca33c59482497d16a71bb45b"
+if not (digest == "c2e071bc68833339eb7fa269741e043b3abcf330ca33c59482497d16a71bb45b"):
+    raise AssertionError()
 print("registry", BASE, digest)
 pins=reg['evidence_sha256']
 w={r['start']:r for r in reg['windows'] if r['target']=='node115'}
@@ -70,7 +80,8 @@ comps={r['component'] for r in prior.values()}
 rows={}
 for a,r in w.items():
     if a in prior or (r['component'] in comps and not r.get('dependency')):
-        assert not r.get('dependency')
+        if not (not r.get('dependency')):
+            raise AssertionError()
         rows[a]=check(r)
 mapped,entries,literals=c.inv.mapping(img,ends)
 edges,inc,loc,paths,strings,slots,used,unresolved,indirect,family,strict=c.inv.graph(img,ends,literals)
@@ -78,40 +89,56 @@ extra={a for a in rows if a not in prior and ends.get(a)==w[a]['end']}
 
 # Full windows only. Reject the known interior suffix as a new member.
 partial = {a for a in rows if w[a]['end'] != ends.get(a)}
-assert partial == {0x141b1ff}
-assert 0x141b1e0 in prior and ends[0x141b1e0] == w[0x141b1ff]['end'] == 0x141b3a3
-assert prior[0x141b1e0]['status'] == "reloc"
+if not (partial == {0x141b1ff}):
+    raise AssertionError()
+if not (0x141b1e0 in prior and ends[0x141b1e0] == w[0x141b1ff]['end'] == 0x141b3a3):
+    raise AssertionError()
+if not (prior[0x141b1e0]['status'] == "reloc"):
+    raise AssertionError()
 print("interior", hex(0x141b1ff), w[0x141b1ff]['id'], rows[0x141b1ff])
 
 here = Path(__file__).resolve().parent
 from compare_removal import REMOVE, links
 packet = json.loads((here/"records.json").read_bytes())
-assert packet["target"]==c.SHA
-assert len(extra)==33 and all(inc[a] for a in extra)
-assert not {a for a in rows if w[a]["component"] not in comps}
+if not (packet["target"]==c.SHA):
+    raise AssertionError()
+if not (len(extra)==33 and all(inc[a] for a in extra)):
+    raise AssertionError()
+if not (not {a for a in rows if w[a]["component"] not in comps}):
+    raise AssertionError()
 held = set()
 for directory in (here, here.parent/"RE-001-node115-client-value-drops"):
     with (directory/"members.tsv").open() as f:
         for r in csv.DictReader(f,delimiter="\t"):
             if "hold-consensus" in (r.get("role"),r.get("prior_review")):
                 a = int(r["start"],16)
-                assert a not in held and prior[a]["component"]=="consensus"
-                assert a in rows and rows[a][0]=="reloc" and len(inc[a])==1
+                if not (a not in held and prior[a]["component"]=="consensus"):
+                    raise AssertionError()
+                if not (a in rows and rows[a][0]=="reloc" and len(inc[a])==1):
+                    raise AssertionError()
                 held.add(a)
-assert len(held)==10 and REMOVE not in prior and REMOVE not in w
-assert inc[REMOVE]=={0x5a63100,0x5a6e1e0}
-assert {prior[a]["component"] for a in inc[REMOVE]}=={"node-runtime"}
+if not (len(held)==10 and REMOVE not in prior and REMOVE not in w):
+    raise AssertionError()
+if not (inc[REMOVE]=={0x5a63100,0x5a6e1e0}):
+    raise AssertionError()
+if not ({prior[a]["component"] for a in inc[REMOVE]}=={"node-runtime"}):
+    raise AssertionError()
 proof = packet["windows"][hex(REMOVE)]
-assert proof["target"]==c.read(img,REMOVE,640).hex()
-assert proof["links"]==links[REMOVE] and proof["bound"]==[REMOVE]
-assert (proof["raw"],proof["fixed"])==(602,596)
+if not (proof["target"]==c.read(img,REMOVE,640).hex()):
+    raise AssertionError()
+if not (proof["links"]==links[REMOVE] and proof["bound"]==[REMOVE]):
+    raise AssertionError()
+if not ((proof["raw"],proof["fixed"])==(602,596)):
+    raise AssertionError()
 members = (prior.keys() | extra | {REMOVE}) - held
-assert len(members)==10342
+if not (len(members)==10342):
+    raise AssertionError()
 relative = defaultdict(set)
 for slot, fn in img.relative.items():
     if fn in members:
         relative[fn].add(slot)
-assert all(slots[a] <= relative[a] for a in members)
+if not (all(slots[a] <= relative[a] for a in members)):
+    raise AssertionError()
 print("held consensus cleanup",*[hex(a) for a in sorted(held)])
 print("packet additions",hex(REMOVE))
 print("registry-only additions",*[hex(a) for a in sorted(extra)])
@@ -120,13 +147,17 @@ print("registry-only additions",*[hex(a) for a in sorted(extra)])
 helpers = set(links) - {REMOVE}
 for suffix in ("client-value-drops","client-arc-owners"):
     data = json.loads((here.parent/("RE-001-node115-"+suffix)/"records.json").read_bytes())
-    assert data["target"]==c.SHA
+    if not (data["target"]==c.SHA):
+        raise AssertionError()
     for key,r in data["windows"].items():
         a = int(key,16)
-        assert a not in helpers and a not in members
-        assert r["end"]==ends[a] and r["target"]==c.read(img,a,ends[a]-a).hex()
+        if not (a not in helpers and a not in members):
+            raise AssertionError()
+        if not (r["end"]==ends[a] and r["target"]==c.read(img,a,ends[a]-a).hex()):
+            raise AssertionError()
         helpers.add(a)
-assert len(helpers)==39
+if not (len(helpers)==39):
+    raise AssertionError()
 
 def label(d):
     if d in members:
@@ -154,7 +185,8 @@ with (output/"review.tsv").open("w") as out, (output/"edges.jsonl").open("w") as
                   "source_size","raw_bytes","fixed_bytes","incoming","slots","locations",
                   "family","same_references","unresolved","indirect"])
     for a in sorted(members):
-        assert last <= a < ends[a]
+        if not (last <= a < ends[a]):
+            raise AssertionError()
         last = ends[a]
         prev = prior.get(a)
         owner = prev["component"] if prev else ("foundation" if a==REMOVE else w[a]["component"])
@@ -168,10 +200,12 @@ with (output/"review.tsv").open("w") as out, (output/"edges.jsonl").open("w") as
             item = w[a]
             key, reg_owner = item["id"], item["component"]
             if owner != reg_owner:
-                assert basis == "reader-from-" + reg_owner and owner == "foundation"
+                if not (basis == "reader-from-" + reg_owner and owner == "foundation"):
+                    raise AssertionError()
                 readers[reg_owner] += 1
             if prev and status != prev["status"]:
-                assert prev["status"] == "open" and status in ("raw", "reloc")
+                if not (prev["status"] == "open" and status in ("raw", "reloc")):
+                    raise AssertionError()
                 changed[owner] += 1
             if status == "extent":
                 raw = fixed = "-"
@@ -192,13 +226,17 @@ with (output/"review.tsv").open("w") as out, (output/"edges.jsonl").open("w") as
         record = dict(start=a, incoming=incoming, outgoing=outgoing, slots=sorted(relative[a]), relro=sorted(slots[a]),
                       locations=sorted(loc[a]), literals=sorted(strings[a]), entries=sorted(entries[a]))
         refs.write(json.dumps(record, sort_keys=True, separators=(",",":")) + "\n")
-assert readers == Counter(transport=5, **{"node-runtime":3})
-assert changed == Counter(foundation=1)
+if not (readers == Counter(transport=5, **{"node-runtime":3})):
+    raise AssertionError()
+if not (changed == Counter(foundation=1)):
+    raise AssertionError()
 print("new comparisons on previously open intervals", sorted(changed.items()))
 for owner, n in sorted(counts.items()):
     print(owner, sum(n.values()), sizes[owner], sorted(n.items()))
-assert sum(counts.values(),Counter())==Counter(extent=23,open=206,placed=2,raw=1379,reloc=8732)
-assert sum(sizes.values())==7011348
+if not (sum(counts.values(),Counter())==Counter(extent=23,open=206,placed=2,raw=1379,reloc=8732)):
+    raise AssertionError()
+if not (sum(sizes.values())==7011348):
+    raise AssertionError()
 print("packet-only helper destinations",*[hex(a) for a in sorted(boundary["packet helper"])])
 print("total", len(members), sum(sizes.values()), sorted(sum(counts.values(), Counter()).items()))
 print("edge boundary", sorted((key,len(values)) for key,values in boundary.items()))
