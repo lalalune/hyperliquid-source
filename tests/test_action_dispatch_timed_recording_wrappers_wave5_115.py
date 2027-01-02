@@ -22,8 +22,8 @@ class TimedRecordingWrappersWave5Test(unittest.TestCase):
         cls.mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(cls.mod)
         cls.img = X.load_image()
-        cls.doc = json.loads((PACKET / 'records.json').read_text())
-        cls.blob = bytes.fromhex((PACKET / 'rebuilt.hex').read_text())
+        cls.doc = json.loads((PACKET / 'records.json').read_text(encoding='utf-8'))
+        cls.blob = bytes.fromhex((PACKET / 'rebuilt.hex').read_text(encoding='utf-8'))
 
     def check(self, rec, body, rels=None, copy=None, index=None):
         copy, index = copy or rec['copy'], rec['index'] if index is None else index
@@ -35,13 +35,13 @@ class TimedRecordingWrappersWave5Test(unittest.TestCase):
         return self.blob[rec['source_offset']:rec['source_offset'] + rec['source_length']]
 
     def test_manifest_and_fresh_rebuild(self):
-        for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines():
+        for line in (PACKET / 'MANIFEST.sha256').read_text(encoding='utf-8').splitlines():
             digest, name = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
         blob, doc, lines = self.mod.build_all(self.img)
         self.assertEqual(blob, self.blob)
         self.mod.verify_report((PACKET / 'records.json').read_bytes(), doc)
-        self.assertEqual('\n'.join(lines) + '\n', (PACKET / 'offline.log').read_text())
+        self.assertEqual('\n'.join(lines) + '\n', (PACKET / 'offline.log').read_text(encoding='utf-8'))
 
     def test_corruption_is_rejected(self):
         for rec in self.doc['records']:
