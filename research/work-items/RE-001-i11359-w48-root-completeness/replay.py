@@ -1,21 +1,25 @@
 """Offline replay from repository root. Captured ELF is only read as data."""
 import hashlib, json, platform, runpy, struct, subprocess, sys
 from pathlib import Path
-assert __debug__, 'Python optimization disables evidence assertions'
+if not (__debug__):
+    raise AssertionError('Python optimization disables evidence assertions')
 P = Path(__file__).resolve().parent
 ROOT = Path.cwd()
 pins = json.loads((P/'inputs.json').read_text())
 for name, digest in pins['sha256'].items():
-    assert hashlib.sha256(Path(name).read_bytes()).hexdigest() == digest, name
+    if not (hashlib.sha256(Path(name).read_bytes()).hexdigest() == digest):
+        raise AssertionError(name)
 W = ROOT / 'work/w48/replay'
 W.mkdir(parents=True, exist_ok=True)
 TARGET = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
-assert hashlib.sha256(Path('artifacts/node/115/hl-node').read_bytes()).hexdigest() == TARGET
+if not (hashlib.sha256(Path('artifacts/node/115/hl-node').read_bytes()).hexdigest() == TARGET):
+    raise AssertionError()
 checks = ['RE-009-node115-checkpoint-to-root-slots', 'RE-009-node115-top-level-root-capture']
 for packet in checks:
     subprocess.run([sys.executable, '-B', f'research/work-items/{packet}/verify.py'], check=True)
 refpath = P.parent / 'RE-009-node115-hash-signature-tracker-root/reference.py'
-assert hashlib.sha256(refpath.read_bytes()).hexdigest() == 'a506be29cff87c47c46eb315dcb0b14bd8610af6aa59872c15b089674e147be6'
+if not (hashlib.sha256(refpath.read_bytes()).hexdigest() == 'a506be29cff87c47c46eb315dcb0b14bd8610af6aa59872c15b089674e147be6'):
+    raise AssertionError()
 ref = runpy.run_path(str(refpath)); ref['self_test']()
 subprocess.run(['cargo', 'build', '--locked', '--offline', '-j', '2', '--manifest-path',
     'src/node115-abci/Cargo.toml', '--target-dir', str(W)], check=True)
@@ -24,7 +28,8 @@ subprocess.run(['rustc', '--edition=2024', '-Dwarnings', str(P/'probe.rs'), '-L'
     '-o', str(W/'probe')], check=True)
 records = json.loads((P.parent/'RE-009-node115-checkpoint-to-root-slots/records.json').read_text())
 fields = ['locus'] + [r['key'] for r in records if r['scope']=='exchange' and r['index']>0]
-assert len(fields)==59
+if not (len(fields)==59):
+    raise AssertionError()
 known = [12,13,15,17,23,24,25,26,27,38,46,50,55]
 missing = [i for i in range(59) if i not in known]
 hash_bytes, encode = ref['blake3'], ref['encode']
@@ -51,14 +56,20 @@ for present in (False, True):
         (38,leaf(b'\1')),(46,leaf(b'\1')),(50,leaf(b'\0')),(55,leaf(q(37)))]
     expected = encode(('nested',rows))
     lines = subprocess.check_output([str(W/'probe')],input=b).decode().splitlines()
-    assert lines[0]==','.join(f'{i}:{fields[i]}' for i in missing)
-    assert lines[1]==expected.hex()
-    assert lines[2]==hash_bytes(expected).hex()
-    assert lines[3].split(',')==fields
+    if not (lines[0]==','.join(f'{i}:{fields[i]}' for i in missing)):
+        raise AssertionError()
+    if not (lines[1]==expected.hex()):
+        raise AssertionError()
+    if not (lines[2]==hash_bytes(expected).hex()):
+        raise AssertionError()
+    if not (lines[3].split(',')==fields):
+        raise AssertionError()
     # Two independent corruption controls: dense reindexing and nil-as-empty.
     dense=encode(('nested',list(enumerate([v for _,v in rows]))))
-    assert hash_bytes(dense).hex()!=lines[2]
-    assert hash_bytes(b'\xc0').hex()!=hash_bytes(b'\x90').hex()
+    if not (hash_bytes(dense).hex()!=lines[2]):
+        raise AssertionError()
+    if not (hash_bytes(b'\xc0').hex()!=hash_bytes(b'\x90').hex()):
+        raise AssertionError()
     cases.append({'present':present,'input_sha256':hashlib.sha256(b).hexdigest(),
         'synthetic_completion_preimage_sha256':hashlib.sha256(expected).hexdigest(),
         'synthetic_completion_root':lines[2], 'bytes':len(expected)})
@@ -70,6 +81,7 @@ result={'target_sha256':TARGET,'platform':platform.system()+' '+platform.machine
  'root_claim':'synthetic completion only; real incomplete capture returns no root'}
 saved = json.loads((P/'measurements.json').read_text())
 for key in ['target_sha256','known_slots','missing_slots','single_missing_controls','all_missing_count','cases','root_claim']:
-    assert result[key] == saved[key], key
+    if not (result[key] == saved[key]):
+        raise AssertionError(key)
 (W/'measurements.json').write_text(json.dumps(result,indent=2)+'\n')
 print(json.dumps(result,indent=2))
