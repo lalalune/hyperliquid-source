@@ -16,7 +16,8 @@ from fde_extents import eh_frame_records
 digest = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 image = Path('artifacts/node/115/hl-node').read_bytes()
 sha = lambda b: hashlib.sha256(b).hexdigest()
-assert __debug__ and sha(image) == digest
+if not (__debug__ and sha(image) == digest):
+    raise AssertionError()
 if not __debug__:
     raise RuntimeError('run without -O')
 print(digest, sys.version.split()[0], 'capstone', cs.__version__)
@@ -32,23 +33,29 @@ md.detail = True
 def body(s, size=None):
     f = frames[s]
     e = f['end']
-    assert 0x1419300 <= s < e <= 0x63f0a00
+    if not (0x1419300 <= s < e <= 0x63f0a00):
+        raise AssertionError()
     data = image[s-4096:e-4096]
-    assert size is None or len(data) == size
+    if not (size is None or len(data) == size):
+        raise AssertionError()
     ins = list(md.disasm(data, s))
-    assert ins[-1].address + ins[-1].size == e
+    if not (ins[-1].address + ins[-1].size == e):
+        raise AssertionError()
     print('FDE', hex(f['fde']), hex(s), hex(e), len(data), sha(data), owners[s]['class'])
     if s in windows:
         w = windows[s]
-        assert w['end'] == e and w['target_body_sha256'] == sha(data)
+        if not (w['end'] == e and w['target_body_sha256'] == sha(data)):
+            raise AssertionError()
         print(w['id'], w['label'])
     return ins
 
 
 def ref(i):
-    assert i.mnemonic == 'lea' and 'rip' in i.op_str
+    if not (i.mnemonic == 'lea' and 'rip' in i.op_str):
+        raise AssertionError()
     t = i.address + i.size + i.disp
-    assert 0x430400 <= t < 0xb9ea40
+    if not (0x430400 <= t < 0xb9ea40):
+        raise AssertionError()
     return t
 
 
@@ -59,7 +66,8 @@ def trace(ins):
 
 def call(ins, site, dest):
     i = next(i for i in ins if i.address == site)
-    assert i.mnemonic == 'call' and i.op_str == hex(dest)
+    if not (i.mnemonic == 'call' and i.op_str == hex(dest)):
+        raise AssertionError()
     print('edge', hex(site), i.bytes.hex(), hex(dest))
 
 
@@ -76,7 +84,8 @@ def function(part):
     (obj, sym), = [(o, s) for o in objects for s in o.get_section_by_name('.symtab').iter_symbols()
                    if part in s.name and s['st_info']['type'] == 'STT_FUNC' and s['st_size']]
     sec = obj.get_section(sym['st_shndx'])
-    assert sym['st_value'] == 0 and sym['st_size'] == sec.data_size
+    if not (sym['st_value'] == 0 and sym['st_size'] == sec.data_size):
+        raise AssertionError()
     return obj, sec, sym.name
 
 
@@ -98,34 +107,45 @@ def compare(o, sec, start, size, plan, table_va=None):
         trace(ins)
     raw = sec.data()
     target = image[start-4096:start-4096+size]
-    assert len(raw) == size
+    if not (len(raw) == size):
+        raise AssertionError()
     linked = bytearray(raw)
     print('object', sha(raw), raw.hex() if start in (field, enum) else 'same enum')
     for (off, kind, add, sym), (offset, token, va) in zip(relocations(o, sec), plan, strict=True):
-        assert (off, add, raw[off:off+4]) == (offset, -4, bytes(4))
+        if not ((off, add, raw[off:off+4]) == (offset, -4, bytes(4))):
+            raise AssertionError()
         if isinstance(token, bytes):
-            assert kind == 2 and sym['st_value'] == 0
-            assert o.get_section(sym['st_shndx']).data() == token == image[va:va+len(token)]
+            if not (kind == 2 and sym['st_value'] == 0):
+                raise AssertionError()
+            if not (o.get_section(sym['st_shndx']).data() == token == image[va:va+len(token)]):
+                raise AssertionError()
         elif va == table_va:
-            assert kind == 2 and o.get_section(sym['st_shndx']).name == table.name
+            if not (kind == 2 and o.get_section(sym['st_shndx']).name == table.name):
+                raise AssertionError()
         else:
-            assert kind == 4 and token in o.get_section(sym["st_shndx"]).name
+            if not (kind == 4 and token in o.get_section(sym["st_shndx"]).name):
+                raise AssertionError()
             if va == enum:
-                assert o.get_section(sym["st_shndx"]).name == variant.name
+                if not (o.get_section(sym["st_shndx"]).name == variant.name):
+                    raise AssertionError()
             else:
-                assert token in windows[va]['label']
+                if not (token in windows[va]['label']):
+                    raise AssertionError()
         struct.pack_into('<i', linked, off, va-start-off-4)
         print(off, kind, token, hex(va))
-    assert linked == target
+    if not (linked == target):
+        raise AssertionError()
     hits = [s for s, f in frames.items() if f['end']-s == size and
             all(raw[i] == image[s-4096+i] or any(j <= i < j+4 for j,_,_ in plan)
                 for i in range(size))]
-    assert hits == ([field] if start == field else [enum, 0x4497590, 0x5192420])
+    if not (hits == ([field] if start == field else [enum, 0x4497590, 0x5192420])):
+        raise AssertionError()
     print('fixed-byte candidates', list(map(hex, hits)))
     for i in range(size):
         bad = bytearray(target)
         bad[i] ^= 1
-        assert bad != linked
+        if not (bad != linked):
+            raise AssertionError()
     print('raw', sum(a == b for a,b in zip(raw, target)), 'placed', size, 'rejected', size)
 
 
@@ -137,15 +157,19 @@ for start, base, literal, helper in [
         (enum, 0x5f0024, 0x5f1475, 0x231e050),
         (0x4497590, 0x7cf604, 0x7d0c5c, 0x43bd910),
         (0x5192420, 0x91d250, 0x91e508, 0x5963a10)]:
-    assert windows[helper]['target_body_sha256'] == sha(image[helper-4096:frames[helper]['end']-4096])
-    assert table.data() == bytes(20)
+    if not (windows[helper]['target_body_sha256'] == sha(image[helper-4096:frames[helper]['end']-4096])):
+        raise AssertionError()
+    if not (table.data() == bytes(20)):
+        raise AssertionError()
     entries = bytearray(20)
     for n, (off, kind, add, sym) in enumerate(relocations(obj, table)):
-        assert (off, kind, obj.get_section(sym['st_shndx']).name) == (4*n, 2, variant.name)
+        if not ((off, kind, obj.get_section(sym['st_shndx']).name) == (4*n, 2, variant.name)):
+            raise AssertionError()
         dest = start + sym['st_value'] + add - off
         struct.pack_into('<i', entries, off, dest-base)
         print('table', n, add, hex(dest))
-    assert n == 4 and entries == image[base:base+20]
+    if not (n == 4 and entries == image[base:base+20]):
+        raise AssertionError()
     print(hex(base), entries.hex())
     compare(obj, variant, start, 863, [
         (13, 'table', base), (133, b'LiquidationMarket', literal),
@@ -153,18 +177,22 @@ for start, base, literal, helper in [
     for off in range(20):
         corrupt = entries.copy()
         corrupt[off] ^= 1
-        assert corrupt != image[base:base+20]
+        if not (corrupt != image[base:base+20]):
+            raise AssertionError()
     print('rejected table mutations', len(entries))
 
 sites = [m.start()+4096 for m in re.finditer(b"[\xe8\xe9]", image)
          if 0x1418300 <= m.start() < 0x63efa00 and
          m.start()+4101+struct.unpack_from("<i", image, m.start()+1)[0] == field]
-assert sites == [0x25de2ff]
+if not (sites == [0x25de2ff]):
+    raise AssertionError()
 parent = body(0x25ddf30, 1401)
 call(parent, 0x25de2ff, field)
 args = [i for i in parent if 0x25de2e6 <= i.address < 0x25de2ff]
 trace(args)
 key = ref(args[1])
-assert image[key:key+3] == b'tif' and args[3].op_str == 'ecx, 3'
-assert args[0].op_str == 'r8, [r14 + 0xa5]'
+if not (image[key:key+3] == b'tif' and args[3].op_str == 'ecx, 3'):
+    raise AssertionError()
+if not (args[0].op_str == 'r8, [r14 + 0xa5]'):
+    raise AssertionError()
 print('key', hex(key), image[key:key+3], 'offset', 165)
