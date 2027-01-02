@@ -14,6 +14,15 @@ from tempfile import TemporaryDirectory
 
 from blake3 import blake3
 
+def _strict_object_pairs_270_0238(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
 PACKET = Path(__file__).resolve().parent
 BASE = "2da45cb0a761cff6b478e40421699857d87a94df"
 H = "729f9e30a260e54122cd4da579cdbf9c16de0491"
@@ -186,7 +195,7 @@ def check(manifest, expected, scratch, probe, enc_tree):
     marker = checkpoints / str(height) / "CHECKPOINT_COMPLETE"
     marker.parent.mkdir(parents=True, exist_ok=True)
     marker.write_bytes(b"")
-    actual = json.loads(subprocess.check_output([probe, wire, checkpoints, fixture]))
+    actual = json.loads(subprocess.check_output([probe, wire, checkpoints, fixture]), object_pairs_hook=_strict_object_pairs_270_0238)
     require(actual["height"] == height and actual["successor_height"] == height + 1, "wrong Rust engine heights")
     return {**actual, "reference_h": expected_h, "reference_h_plus_one": expected_h1,
             "matches_h": actual["computed_h"] == expected_h,
