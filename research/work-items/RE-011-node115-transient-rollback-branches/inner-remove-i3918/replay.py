@@ -39,7 +39,7 @@ def build(folder, name):
     args = ["cargo", "rustc", "--release", "--offline", "--locked", "--manifest-path",
             str(S/"Cargo.toml"), "--target-dir", str(folder), "--", "--emit=obj"]
     run(*args)
-    obj, = (folder/"release/deps").glob("node115_transient_rollback_physical-*.o")
+    obj, = sorted((folder/"release/deps").glob("node115_transient_rollback_physical-*.o"))
     line, = [x for x in run("nm", "-S", obj).splitlines() if name in x]
     _, size, kind, symbol = line.split()
     section = ".text." + symbol
