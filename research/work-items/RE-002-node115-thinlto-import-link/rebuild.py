@@ -155,7 +155,7 @@ def generate(root, cc, overlay):
         directories = sorted(overlay.glob("**/release/deps")) + directories
     paths = {}
     for directory in directories:
-        for path in directory.glob("*.rcgu.o"):
+        for path in sorted(directory.glob("*.rcgu.o")):
             if path.name in pending:
                 paths.setdefault(path.name, path)
     failures, skipped = [], defaultdict(list)
