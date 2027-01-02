@@ -23,31 +23,38 @@ def run(args):
     imports(t)
     for site in (0x1e469ad, 0x1e46d00):
         edge(t, 0x1e466f0, site, 0x2d5fd50)
-    assert t.read(lea(t, 0x1e46c92), 6) == b'vkshvs'
-    assert t.read(lea(t, 0x1e46fab), 3) == b'hvs'
+    if not (t.read(lea(t, 0x1e46c92), 6) == b'vkshvs'):
+        raise AssertionError()
+    if not (t.read(lea(t, 0x1e46fab), 3) == b'hvs'):
+        raise AssertionError()
     edge(t, 0x2d5fd50, 0x2d5fe41, ENTRY)
     edge(t, ENTRY, 0x28037d6, NEXT)
     edge(t, NEXT, 0x1de600d, ENUM)
     edge(t, ENUM, 0x28317c9, UNIT)
     edge(t, ENUM, 0x28317fa, OBJECT)
     for site in (0x1e1fa0b, 0x1deb4d9):
-        assert lea(t, site) == 0x43fdff
+        if not (lea(t, site) == 0x43fdff):
+            raise AssertionError()
     msg = b'\x11unknown variant `\xc0\x18`, there are no variants\0'
-    assert t.read(0x43fdff, len(msg)) == msg
+    if not (t.read(0x43fdff, len(msg)) == msg):
+        raise AssertionError()
     frames = {f['start']: f for f in fde_extents.eh_frame_records(t.raw)[1]}
     objects = [c.Obj(p) for p in c.objects(args.deps, 'map_rows')]
 
     def compare(a, n, contains):
-        assert frames[a]['end'] == t.fde[a] == a + n
+        if not (frames[a]['end'] == t.fde[a] == a + n):
+            raise AssertionError()
         [(obj, fn)] = [(o, f) for o in objects for f in o.funcs
                        if len(f[1]) == n and contains in f[0] and 'NoVoter' in f[0]]
         name = c.demangle([fn[0]])[0]
         target = t.read(a, n)
         counts, bad, literals = c.operand_check(t, obj, fn, a)
-        assert not bad
+        if not (not bad):
+            raise AssertionError()
         rel = c.rows_for(fn)
         result = c.byte_progress.compare(fn[1], target, rel)
-        assert result['relocation_qualified']
+        if not (result['relocation_qualified']):
+            raise AssertionError()
         frame = frames[a]
         eh = unwind(t, obj, fn, frame) if frame['lsda'] else frame_check(t, frame, obj, fn)
         print(hex(a), hex(a+n), name)
@@ -58,25 +65,31 @@ def run(args):
         return obj, fn, name, target, rel, result, eh, counts, literals
 
     obj, fn, name, target, rel, result, eh, counts, literals = compare(ENTRY, 509, 'visit_seq')
-    assert JSON in name and PAIR in name and b'duplicate key' in literals
+    if not (JSON in name and PAIR in name and b'duplicate key' in literals):
+        raise AssertionError()
     bound = bindings(t, obj, fn, ENTRY, target, WANT)
     for i in (0, 1, 3, 6):
-        assert PAIR in bound[i]['symbol']
-    assert 'grow_one' in bound[0]['symbol'] and 'driftsort_main' in bound[6]['symbol']
+        if not (PAIR in bound[i]['symbol']):
+            raise AssertionError()
+    if not ('grow_one' in bound[0]['symbol'] and 'driftsort_main' in bound[6]['symbol']):
+        raise AssertionError()
     for a, n, tag in [(NEXT, 537, 'next_element_seed'), (SHRINK, 362, 'shrink_to'),
                       (ENUM, 285, 'deserialize_enum'), (UNIT, 296, 'variant_seed'),
                       (OBJECT, 290, 'variant_seed')]:
         _, _, symbol, _, _, _, _, _, _ = compare(a, n, tag)
         if a in WANT:
-            assert bound[WANT.index(a)]['symbol'] == symbol
+            if not (bound[WANT.index(a)]['symbol'] == symbol):
+                raise AssertionError()
     for site in (ENTRY, 0x2803864, 0x280387f, 0x28038b4, 0x28038ed):
         corrupt = bytearray(target)
         corrupt[site-ENTRY] ^= 1
-        assert not c.byte_progress.compare(fn[1], corrupt, rel)['relocation_qualified']
+        if not (not c.byte_progress.compare(fn[1], corrupt, rel)['relocation_qualified']):
+            raise AssertionError()
     for r in rel:
         corrupt = bytearray(target)
         corrupt[r['offset']] ^= 1
-        assert c.byte_progress.compare(fn[1], corrupt, rel)['relocation_qualified']
+        if not (c.byte_progress.compare(fn[1], corrupt, rel)['relocation_qualified']):
+            raise AssertionError()
         try:
             bindings(t, obj, fn, ENTRY, corrupt, WANT)
         except AssertionError:
@@ -95,7 +108,8 @@ def run(args):
         if args.write:
             (HERE / file).write_bytes(data)
         else:
-            assert (HERE / file).read_bytes() == data
+            if not ((HERE / file).read_bytes() == data):
+                raise AssertionError()
 
 
 if __name__ == '__main__':
