@@ -238,15 +238,15 @@ class Packet(unittest.TestCase):
             names = sorted(p.name for p in out.iterdir())
             self.assertEqual(names, sorted(self.files))
             for name, text in self.files.items():
-                self.assertEqual((out / name).read_text(), text)
+                self.assertEqual((out / name).read_text(encoding='utf-8'), text)
 
     def test_committed_packet_matches_if_present(self):
         packet = ROOT / 'research/work-items/action-wire-vote-weight-writer-115'
         if not packet.exists():
             return
         for name, text in self.files.items():
-            self.assertEqual((packet / name).read_text(), text, name)
-        manifest = (packet / 'MANIFEST.sha256').read_text().splitlines()
+            self.assertEqual((packet / name).read_text(encoding='utf-8'), text, name)
+        manifest = (packet / 'MANIFEST.sha256').read_text(encoding='utf-8').splitlines()
         listed = {line.split('  ')[1]: line.split('  ')[0] for line in manifest}
         for name, digest in listed.items():
             self.assertEqual(hashlib.sha256((packet / name).read_bytes()).hexdigest(), digest, name)
