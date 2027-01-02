@@ -43,7 +43,7 @@ def hexes(s, n=4):
 
 
 def patterns():
-    c = json.loads((ROOT / 'research/components.json').read_text())
+    c = json.loads((ROOT / 'research/components.json').read_text(encoding="utf-8"))
     return [(p, x['id']) for x in (c if isinstance(c, list) else c['components']) for p in x['patterns']]
 
 
@@ -269,7 +269,7 @@ class Decider:
 def registry():
     sys.path.insert(0, str(ROOT / 'tools'))
     import byte_progress
-    components = json.loads((ROOT / 'research/components.json').read_text())['components']
+    components = json.loads((ROOT / 'research/components.json').read_text(encoding="utf-8"))['components']
     # Only code windows are read here, so the registry of data windows and its evidence files stay out of it.
     load, data = byte_progress.load_registry, 'research/data-windows.json'
     byte_progress.load_registry = lambda root, path: {'evidence_sha256': {}, 'targets': {}} if str(path) == data else load(root, path)
@@ -342,11 +342,11 @@ def write():
         o = reg.get(int(r[0], 16), ('', '', 'none', None))
         assert o[3] in (None, int(r[1], 16)) or o[2] == 'unmatched', 'extent of ' + r[0]
         rows.append(r + [o[0], o[2], o[1]])
-    (HERE / 'inventory.tsv').write_text(text(COLUMNS, rows))
+    (HERE / 'inventory.tsv').write_text(text(COLUMNS, rows), encoding="utf-8")
     rows = read('inventory.tsv')
-    (HERE / 'open.tsv').write_text(still_open(rows))
-    (HERE / 'moves.tsv').write_text(moves(rows))
-    (HERE / 'summary.json').write_text(json.dumps(summarize(rows), indent=1) + '\n')
+    (HERE / 'open.tsv').write_text(still_open(rows), encoding="utf-8")
+    (HERE / 'moves.tsv').write_text(moves(rows), encoding="utf-8")
+    (HERE / 'summary.json').write_text(json.dumps(summarize(rows), indent=1) + '\n', encoding="utf-8")
     print(json.dumps(summarize(rows), indent=1))
 
 
