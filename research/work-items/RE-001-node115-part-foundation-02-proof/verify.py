@@ -15,7 +15,8 @@ work = Path('work/f02')
 work.mkdir(exist_ok=True, parents=True)
 digest = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 target = Path('artifacts/node/115/hl-node')
-assert sha256(target.read_bytes()).hexdigest() == digest
+if not (sha256(target.read_bytes()).hexdigest() == digest):
+    raise AssertionError()
 print('RE-001 #3906 #115', digest, 'capstone', cs.__version__, 'elftools', elftools.__version__)
 elf = ELFFile(target.open('rb'))
 md = cs.Cs(cs.CS_ARCH_X86, cs.CS_MODE_64)
@@ -25,15 +26,18 @@ md.detail = True
 def read(va, size):
     elf.stream.seek(next(elf.address_offsets(va, size)))
     data = elf.stream.read(size)
-    assert len(data) == size
+    if not (len(data) == size):
+        raise AssertionError()
     return data
 
 
 def body(fde, start, end):
     # .eh_frame pcrel sdata4 initial_location, followed by range
     length, cie, delta, size = struct.unpack('<IIiI', read(fde, 16))
-    assert fde + 4 - cie == 0x103d604 and length >= 12
-    assert fde + 8 + delta == start and start + size == end
+    if not (fde + 4 - cie == 0x103d604 and length >= 12):
+        raise AssertionError()
+    if not (fde + 8 + delta == start and start + size == end):
+        raise AssertionError()
     data = read(start, size)
     print(f'FDE {fde:x} {start:x}..{end:x}', sha256(data).hexdigest())
     return data
@@ -41,7 +45,8 @@ def body(fde, start, end):
 
 def decode(data, start):
     code = {i.address: i for i in md.disasm(data, start)}
-    assert sum(i.size for i in code.values()) == len(data)
+    if not (sum(i.size for i in code.values()) == len(data)):
+        raise AssertionError()
     return code
 
 
@@ -52,8 +57,10 @@ def rip(i):
 caller = decode(body(0x11596c8, 0x2923c30, 0x2923d91), 0x2923c30)
 base = 0x17ca720
 reader = body(0x10854f8, base, 0x17cb54b)
-assert caller[0x2923c4d].mnemonic == 'call' and caller[0x2923c4d].operands[0].imm == base
-assert read(rip(caller[0x2923c3c]), caller[0x2923c48].operands[1].imm) == b'NonceSetDe'
+if not (caller[0x2923c4d].mnemonic == 'call' and caller[0x2923c4d].operands[0].imm == base):
+    raise AssertionError()
+if not (read(rip(caller[0x2923c3c]), caller[0x2923c48].operands[1].imm) == b'NonceSetDe'):
+    raise AssertionError()
 for va in (0x2923c3c, 0x2923c43, 0x2923c48, 0x2923c4d, 0x2923c52, 0x2923c57):
     print(hex(va), caller[va].mnemonic, caller[va].op_str)
 
@@ -83,19 +90,29 @@ def extract(data):
     widths = {}
     for marker, dest, cmp_va in [(0xdc, 0xabe0, 0xabe8), (0xdd, 0xab58, 0xab60)]:
         offset, = struct.unpack('<i', read(table + marker * 4, 4))
-        assert table + offset == at(dest).address
+        if not (table + offset == at(dest).address):
+            raise AssertionError()
         widths[marker] = at(cmp_va).operands[1].imm
         print(f'table {table:x}[{marker:x}] -> {table+offset:x} width {widths[marker]}')
-    assert at(0xab74).mnemonic == 'bswap' and at(0xabf5).op_str == 'dx, 8'
-    assert at(0xac1f).op_str == 'rax, rcx' and at(0xac26).operands[1].imm == 0
-    assert at(0xa94c).op_str == 'ax' and at(0xa94f).op_str == 'word ptr [r14 + 0x22], ax'
-    assert at(0xa966).mnemonic == 'cmovb' and rip(at(0xb49e)) == 0x64df848
+    if not (at(0xab74).mnemonic == 'bswap' and at(0xabf5).op_str == 'dx, 8'):
+        raise AssertionError()
+    if not (at(0xac1f).op_str == 'rax, rcx' and at(0xac26).operands[1].imm == 0):
+        raise AssertionError()
+    if not (at(0xa94c).op_str == 'ax' and at(0xa94f).op_str == 'word ptr [r14 + 0x22], ax'):
+        raise AssertionError()
+    if not (at(0xa966).mnemonic == 'cmovb' and rip(at(0xb49e)) == 0x64df848):
+        raise AssertionError()
     tags = [at(x).operands[1].imm for x in (0xa7df, 0xac2e, 0xaeb4)]
-    assert at(0xaeb9).operands[1].imm == 1
-    assert at(0xaec1).op_str == "rax, qword ptr [rsp]"
-    assert at(0xaed7).op_str == "ecx, byte ptr [rsp + 8]"
-    assert at(0xaedc).op_str == "byte ptr [rbx + 8], cl"
-    assert at(0xaf12).op_str == "qword ptr [rbx], rax"
+    if not (at(0xaeb9).operands[1].imm == 1):
+        raise AssertionError()
+    if not (at(0xaec1).op_str == "rax, qword ptr [rsp]"):
+        raise AssertionError()
+    if not (at(0xaed7).op_str == "ecx, byte ptr [rsp + 8]"):
+        raise AssertionError()
+    if not (at(0xaedc).op_str == "byte ptr [rbx + 8], cl"):
+        raise AssertionError()
+    if not (at(0xaf12).op_str == "qword ptr [rbx], rax"):
+        raise AssertionError()
     for lo, hi in [(0xa731, 0xa795), (0xa7df, 0xa7f2), (0xa818, 0xa820),
                    (0xa846, 0xa864), (0xa93b, 0xa97d), (0xab58, 0xab7e),
                    (0xabe0, 0xac08), (0xac1f, 0xac3f), (0xaeb4, 0xaedc),
@@ -149,7 +166,8 @@ subprocess.run([*rustc, packet / 'probe.rs', '--extern', f'node115_nonce_ring={l
                 '-o', probe], check=True)
 actual = subprocess.check_output([probe], text=True, input='\n'.join(cases)+'\n').splitlines()
 for case, result, want in zip(cases, actual, expected, strict=True):
-    assert result == want, (case, result, want)
+    if not (result == want):
+        raise AssertionError((case, result, want))
 print('rustc 1.95.0', len(actual), 'matches', Counter(x.split()[2] for x in actual))
 for example in ['2 ', '0 ddababab', '1 dcab', '0 90abcd', '1 90abcd', '2 dd00020001abcd']:
     print(repr(example), '->', actual[cases.index(example)])
