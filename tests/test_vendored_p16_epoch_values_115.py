@@ -15,7 +15,7 @@ class EpochValuesPretty(unittest.TestCase):
     def setUpClass(cls):
         cls.target = verify.Target((ROOT / "artifacts/node/115/hl-node").read_bytes())
         cls.blob = (ITEM / "bodies.bin").read_bytes()
-        cls.records = json.loads((ITEM / "records.json").read_text())["windows"]
+        cls.records = json.loads((ITEM / "records.json").read_text(encoding='utf-8'))["windows"]
 
     def parts(self, r):
         body = self.blob[r["offset"]:r["offset"] + r["length"]]
@@ -39,7 +39,7 @@ class EpochValuesPretty(unittest.TestCase):
                     self.assertEqual(self.target.destination(r["start"], captured, x["offset"], x["type"], x["addend"]), x["target"])
 
     def test_registry_windows(self):
-        shard = json.loads((ROOT / "research/byte-windows/vendored-crates-p16-epoch-values.json").read_text())
+        shard = json.loads((ROOT / "research/byte-windows/vendored-crates-p16-epoch-values.json").read_text(encoding='utf-8'))
         pkt_bin = str((ITEM / "bodies.bin").relative_to(ROOT))
         got = []
         for w in shard["windows"]:
