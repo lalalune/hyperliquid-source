@@ -47,22 +47,27 @@ def location(pair, slot, data, elf, relative):
     sec = e.get_section(s['st_shndx'])
     rel = e.get_section_by_name('.rela'+sec.name)
     r, = rel.iter_relocations()
-    assert (r['r_offset'], r['r_info_type']) == (0, 1)
+    if not ((r['r_offset'], r['r_info_type']) == (0, 1)):
+        raise AssertionError()
     f = e.get_section(rel['sh_link']).get_symbol(r['r_info_sym'])
     start = f['st_value'] + r['r_addend']
     size, = struct.unpack_from('<Q', sec.data(), 8)
     file = e.get_section(f['st_shndx']).data()[start:start+size]
     suffix, line, col = LOC[slot]
-    assert struct.unpack('<QQII', sec.data()) == (0, len(file), line, col)
+    if not (struct.unpack('<QQII', sec.data()) == (0, len(file), line, col)):
+        raise AssertionError()
     pos, = elf.address_offsets(slot, 24)
     raw = data[pos:pos+24]
     zero, n, l, c = struct.unpack('<QQII', raw)
-    assert (zero, l, c) == (0, line, col)
+    if not ((zero, l, c) == (0, line, col)):
+        raise AssertionError()
     pos, = elf.address_offsets(relative[slot], n)
     name = data[pos:pos+n]
-    assert name.endswith(suffix) and file.endswith(suffix)
+    if not (name.endswith(suffix) and file.endswith(suffix)):
+        raise AssertionError()
     if slot == SEQ:
-        assert b'serde_core' in name and b'serde_core' in file
+        if not (b'serde_core' in name and b'serde_core' in file):
+            raise AssertionError()
     return dict(target_path_sha256=digest(name), source_path_sha256=digest(file), suffix=suffix.decode(),
                 slot=slot, pointer=relative[slot], target_hex=raw.hex(), source_hex=sec.data().hex())
 
@@ -79,16 +84,19 @@ def measure(folder, data, elf, frames, relative):
         code = data[caller-4096:frames[caller]['end']-4096]
         for i in Cs(CS_ARCH_X86, CS_MODE_64).disasm(code, caller):
             if i.address in sites:
-                assert (i.mnemonic, i.op_str) == ('call', hex(va))
+                if not ((i.mnemonic, i.op_str) == ('call', hex(va))):
+                    raise AssertionError()
                 calls[hex(i.address)] = i.bytes.hex()
-        assert len(calls) == len(sites)
+        if not (len(calls) == len(sites)):
+            raise AssertionError()
         tags = ('drop_in_place', '4book4BookNt', 'PerpMarket') if va == BOOK else (
             'serde_core', 'BTreeSet', 'SeqVisitor', 'visit_seq', 'Copied', 'rmp_serde', '3Oid')
         (e, s), = [v for k, v in symbols.items() if all(t in k for t in tags)
                    and '.llvm.' not in k and v[1]['st_size'] == len(target)]
         sec = e.get_section(s['st_shndx'])
         body = sec.data()
-        assert s['st_value'] == 0 and s['st_info']['type'] == 'STT_FUNC' and len(body) == len(target)
+        if not (s['st_value'] == 0 and s['st_info']['type'] == 'STT_FUNC' and len(body) == len(target)):
+            raise AssertionError()
         rel = e.get_section_by_name('.rela'+sec.name)
         refs, locations = [], {}
         for r, a in zip(rel.iter_relocations(), addresses, strict=True):
@@ -96,28 +104,36 @@ def measure(folder, data, elf, frames, relative):
             name = dest.name or e.get_section(dest['st_shndx']).name
             kind = 9 if a in GOT else 2 if a in LOC else 4
             off = r['r_offset']
-            assert (r['r_info_type'], r['r_addend']) == (kind, -4)
-            assert body[off:off+4] == bytes(4)
+            if not ((r['r_info_type'], r['r_addend']) == (kind, -4)):
+                raise AssertionError()
+            if not (body[off:off+4] == bytes(4)):
+                raise AssertionError()
             if a in GOT:
-                assert GOT[a][1] in name
+                if not (GOT[a][1] in name):
+                    raise AssertionError()
             elif a in LOC:
                 locations[hex(a)] = location(symbols[name], a, data, elf, relative)
             elif a == RESUME:
-                assert name == '_Unwind_Resume'
+                if not (name == '_Unwind_Resume'):
+                    raise AssertionError()
             else:
-                assert a in frames
+                if not (a in frames):
+                    raise AssertionError()
             refs.append(dict(offset=off, type=kind, addend=-4, expected=a, symbol=name))
         good = lib['qualified']
-        assert good(va, body, target, refs) and not good(va, body, target[:-1], refs)
+        if not (good(va, body, target, refs) and not good(va, body, target[:-1], refs)):
+            raise AssertionError()
         for off in [0, len(body)-1] + [r['offset'] for r in refs]:
             bad = bytearray(target)
             bad[off] ^= 1
-            assert not good(va, body, bad, refs)
+            if not (not good(va, body, bad, refs)):
+                raise AssertionError()
         u = lib['object_unwind'](e, s)
         unwind = lib['check_unwind'](data, elf, frame, u)
         offset = len(bodies)
         if va == 0x2fced70:
-            assert bodies == body and not good(va, body, target, records[0]['relocations'])
+            if not (bodies == body and not good(va, body, target, records[0]['relocations'])):
+                raise AssertionError()
             offset = 0
         else:
             bodies += body
@@ -130,22 +146,27 @@ def measure(folder, data, elf, frames, relative):
 
 def check(root):
     data = Path('artifacts/node/115/hl-node').read_bytes()
-    assert digest(data) == SHA
+    if not (digest(data) == SHA):
+        raise AssertionError()
     elf = ELFFile(io.BytesIO(data))
     sec = elf.get_section_by_name('.text')
-    assert sec['sh_addr']-sec['sh_offset'] == 4096
+    if not (sec['sh_addr']-sec['sh_offset'] == 4096):
+        raise AssertionError()
     frames = {r['start']: r for r in lib['eh_frame_records'](data)[1]}
     with (BASE/'RE-001-node115-fde-residual-ledger-s3/residual.tsv').open() as f:
         rows = {int(r[0], 16): r for r in list(csv.reader(f, delimiter='\t'))[1:]}
     for va, *_ in CASES:
-        assert frames[va]['end'] == int(rows[va][1], 16) and not rows[va][-1]
+        if not (frames[va]['end'] == int(rows[va][1], 16) and not rows[va][-1]):
+            raise AssertionError()
     relative = {r['r_offset']: r['r_addend'] for r in elf.get_section_by_name('.rela.dyn').iter_relocations()
                 if r['r_info_type'] == 8}
     lib['check_unwind_slots'](elf, data, relative)
     for slot, (dest, _) in GOT.items():
-        assert relative[slot] == dest
+        if not (relative[slot] == dest):
+            raise AssertionError()
     records, blob = measure(root/'first', data, elf, frames, relative)
-    assert (records, blob) == measure(root/'repeat', data, elf, frames, relative)
+    if not ((records, blob) == measure(root/'repeat', data, elf, frames, relative)):
+        raise AssertionError()
     sources = {str(p): digest(p.read_bytes()) for p in
                (SRC/'Cargo.lock', SRC/'Cargo.toml', SRC/'l/src/lib.rs', SRC/'l/src/book.rs',
                 P/'build.sh', lib['ABI'], BASE/'RE-001-node115-residual-perp-visitor/probe.rs')}
@@ -167,7 +188,8 @@ def register(doc, files):
             name = 'serde_core BTreeSet SeqVisitor over copied bytes, Oid layout probe'
         for w in existing:
             if w['target'] == 'node115' and a < w['end'] and r['end'] > w['start']:
-                assert w['id'] == key
+                if not (w['id'] == key):
+                    raise AssertionError()
         groups.setdefault(shard, []).append(dict(
             id=key, component='foundation', dependency=dep, target='node115',
             start=a, end=r['end'], label=f'{name} ({a:#x})', target_body_sha256=r['target_body_sha256'],
@@ -184,7 +206,8 @@ def register(doc, files):
 
 
 if __name__ == '__main__':
-    assert __debug__
+    if not (__debug__):
+        raise AssertionError()
     ap = argparse.ArgumentParser()
     ap.add_argument('root', type=Path)
     ap.add_argument('--register', action='store_true')
@@ -195,5 +218,6 @@ if __name__ == '__main__':
         register(doc, files)
     else:
         for f, b in files.items():
-            assert f.read_bytes() == b
+            if not (f.read_bytes() == b):
+                raise AssertionError()
     print(bp.summarize([r['comparison'] for r in doc['records']]))
