@@ -40,15 +40,19 @@ def operation(left, right):
     im = c.load_image(expected=c.TARGET)
     rows = {r['start']: r for r in c.eh_frame_records(im.blob)[1]}
     a = clone['read_build'](left)
-    assert left.resolve() != right.resolve() and a == clone['read_build'](right)
+    if not (left.resolve() != right.resolve() and a == clone['read_build'](right)):
+        raise AssertionError()
     functions, jumps, locs, sizes = a
     read = lambda va, n: clone['raw'](im, va, n)
     for loc, filename in locs.values():
-        assert loc == read(0x64304c0, 24) and filename == read(0x4449e9, 91)
-        assert filename.endswith(b'btree/map.rs\0')
+        if not (loc == read(0x64304c0, 24) and filename == read(0x4449e9, 91)):
+            raise AssertionError()
+        if not (filename.endswith(b'btree/map.rs\0')):
+            raise AssertionError()
     fn = functions[clone['OP']]
     name, body, ops = fn[:3]
-    assert len(body) == 3984 and clone['OTHER'] == OP
+    if not (len(body) == 3984 and clone['OTHER'] == OP):
+        raise AssertionError()
     c.FIELDS[OP] = list(clone['fields'](OP, ops))
     record = c.check(im, rows, OP, fn)
     record['source_offset'] = 0
@@ -61,57 +65,75 @@ def operation(left, right):
                                       source=sizes.get((clone['OP'], original))))
     table = 0x5fe058
     expected = struct.pack('<13i', *(OP+o-table for o in jumps))
-    assert all(0 <= o < len(body) for o in jumps) and read(table, 52) == expected
+    if not (all(0 <= o < len(body) for o in jumps) and read(table, 52) == expected):
+        raise AssertionError()
     for i in range(13):
         wrong = bytearray(expected)
         wrong[i*4] ^= 1
-        assert wrong != read(table, 52)
+        if not (wrong != read(table, 52)):
+            raise AssertionError()
     record['switch'] = dict(base=table, offsets=jumps, table_hex=expected.hex())
     dispatch = read(0x293642f, 35)
     arm = read(0x293669c, 45)
-    assert dispatch.hex() == '488b064883e814b94d000000480f43c84889fb488d055378ccfd48630c884801c1ffe1'
+    if not (dispatch.hex() == '488b064883e814b94d000000480f43c84889fb488d055378ccfd48630c884801c1ffe1'):
+        raise AssertionError()
     base = 0x2936449 + struct.unpack_from('<i', dispatch, 22)[0]
-    assert base == 0x5fdc9c and base+struct.unpack('<i', read(base+4*(104-20), 4))[0] == 0x293669c
-    assert arm.hex() == ('4883c6084989e64c89f7e875250000488d7b08bab00000004c89f6ff154b8eba03'
-                         '48c70368000000e9e20e0000')
+    if not (base == 0x5fdc9c and base+struct.unpack('<i', read(base+4*(104-20), 4))[0] == 0x293669c):
+        raise AssertionError()
+    if not (arm.hex() == ('4883c6084989e64c89f7e875250000488d7b08bab00000004c89f6ff154b8eba03'
+                         '48c70368000000e9e20e0000')):
+        raise AssertionError()
     record['vote'] = dict(table=base, dispatch_hex=dispatch.hex(), arm_hex=arm.hex())
     return record, body
 
 
 def place(t, image, source, body, addr):
     target = t.read(addr, t.fde[addr]-addr)
-    assert len(target) == len(body) and sha(body) == source['source_body_sha256']
+    if not (len(target) == len(body) and sha(body) == source['source_body_sha256']):
+        raise AssertionError()
     placed = bytearray(body)
     refs = source['relocations']
     links = []
     for f, link in zip(refs, source['bindings'], strict=True):
         off = f['offset']
         dest = BIND[int(link['dest'], 16)]
-        assert body[off:off+4] == bytes(4)
+        if not (body[off:off+4] == bytes(4)):
+            raise AssertionError()
         struct.pack_into('<i', placed, off, dest-addr-off-4)
         if 'literal' in link:
             label = link['literal'].encode()
-            assert link['offset_in_literal'] == f['addend']+4
-            assert t.read(dest-link['offset_in_literal'], len(label)) == label
+            if not (link['offset_in_literal'] == f['addend']+4):
+                raise AssertionError()
+            if not (t.read(dest-link['offset_in_literal'], len(label)) == label):
+                raise AssertionError()
         elif 'offsets' in link:
-            assert len(link['offsets']) == 5
+            if not (len(link['offsets']) == 5):
+                raise AssertionError()
             for i, offset in enumerate(link['offsets']):
-                assert dest+struct.unpack('<i', t.read(dest+4*i, 4))[0] == addr+offset
+                if not (dest+struct.unpack('<i', t.read(dest+4*i, 4))[0] == addr+offset):
+                    raise AssertionError()
         elif dest == 0x64e4d08:
-            assert f['kind'] == 9 and t.rela[dest] == (8, 0, 0x2eabb50)
+            if not (f['kind'] == 9 and t.rela[dest] == (8, 0, 0x2eabb50)):
+                raise AssertionError()
         else:
-            assert f['kind'] == 4 and dest in t.fde and target[off-1] == 232
+            if not (f['kind'] == 4 and dest in t.fde and target[off-1] == 232):
+                raise AssertionError()
         links.append(dict(link, dest=hex(dest), operand=target[off:off+4].hex()))
     stats = compare(body, target, refs)
-    assert stats['relocation_qualified'] and placed == target
-    assert placed != target[:-1] and placed != target+b'\0'
+    if not (stats['relocation_qualified'] and placed == target):
+        raise AssertionError()
+    if not (placed != target[:-1] and placed != target+b'\0'):
+        raise AssertionError()
     for i in range(len(target)):
         bad = bytearray(target)
         bad[i] ^= 1
-        assert bad != placed
+        if not (bad != placed):
+            raise AssertionError()
     frame = image.frame(addr)
-    assert frame['range'] == len(target) and frame['lsda'] is None
-    assert source['frame'] == dict(cie=frame['cie'].hex(), cfa=frame['cfa'].hex())
+    if not (frame['range'] == len(target) and frame['lsda'] is None):
+        raise AssertionError()
+    if not (source['frame'] == dict(cie=frame['cie'].hex(), cfa=frame['cfa'].hex())):
+        raise AssertionError()
     print(hex(addr), stats['raw_equal_bytes'], 'raw', stats['non_relocation_bytes'], 'outside',
           len(refs), 'fields, placed', len(body))
     return dict(start=addr, end=t.fde[addr], symbol=source['symbol'], frame=source['frame'],
@@ -123,22 +145,29 @@ def check(left, right, root):
     print('node #115', perm['reader'].SHA)
     op, blob = operation(left, right)
     src, doc = perm['check'](root/'a')
-    assert (src, doc) == perm['check'](root/'b')
+    if not ((src, doc) == perm['check'](root/'b')):
+        raise AssertionError()
     t = perm['reader'].Target()
     image = perm['unwind'].Image(t.b, perm['unwind'].TARGET_NAMES)
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
     for parent, pc, dest in CALLS:
         buf = t.read(parent, t.fde[parent]-parent)
-        assert (pc, 5, 'call', hex(dest)) in md.disasm_lite(buf, parent)
+        if not ((pc, 5, 'call', hex(dest)) in md.disasm_lite(buf, parent)):
+            raise AssertionError()
     parent = 0x293a800
     buf = t.read(parent, t.fde[parent]-parent)
-    assert (0x293a973, 5, 'jmp', hex(OP)) in md.disasm_lite(buf, parent)
+    if not ((0x293a973, 5, 'jmp', hex(OP)) in md.disasm_lite(buf, parent)):
+        raise AssertionError()
     op['tail_jump'] = [parent, 0x293a973, OP]
     arm = OP+op['switch']['offsets'][12]
-    assert arm == 0x2938e7f
-    assert t.read(arm+17, 11).hex() == '4b8d04bf4d8d34874d01fe'
-    assert t.read(0x2938ee1, 4) == bytes.fromhex('4983c416')
-    assert t.read(0x2938eea, 4) == bytes.fromhex('4883c116')
+    if not (arm == 0x2938e7f):
+        raise AssertionError()
+    if not (t.read(arm+17, 11).hex() == '4b8d04bf4d8d34874d01fe'):
+        raise AssertionError()
+    if not (t.read(0x2938ee1, 4) == bytes.fromhex('4983c416')):
+        raise AssertionError()
+    if not (t.read(0x2938eea, 4) == bytes.fromhex('4883c116')):
+        raise AssertionError()
     records = [op]
     for addr, r in zip([BORROW, OWN], doc['records'], strict=True):
         off = r['source_offset']
@@ -152,13 +181,15 @@ def check(left, right, root):
     ledger = ITEMS/'RE-001-node115-fde-residual-ledger-s3/residual.tsv'
     for r in records:
         line, = [s.split('\t') for s in ledger.read_text().splitlines() if s.startswith(hex(r['start'])+'\t')]
-        assert not line[-1] and int(line[1], 16) == r['end']
+        if not (not line[-1] and int(line[1], 16) == r['end']):
+            raise AssertionError()
     return dict(target_sha256=doc['target_sha256'], callers=CALLS, records=records,
                 uncredited_variants=helpers), blob+src
 
 
 def register(doc, files):
-    assert HERE.parent == ITEMS
+    if not (HERE.parent == ITEMS):
+        raise AssertionError()
     path = str(HERE/'comparison.json')
     existing = registry.load()['windows']
     windows = []
@@ -167,7 +198,8 @@ def register(doc, files):
         key = f'node115-residual-outcome-actions-{a:x}'
         for w in existing:
             if w['target'] == 'node115' and a < w['end'] and r['end'] > w['start']:
-                assert w['id'] == key
+                if not (w['id'] == key):
+                    raise AssertionError()
         windows.append(dict(id=key, component='action-wire', target='node115',
                             label=f'{NAMES[i]} ({a:#x})', start=a, end=r['end'],
                             target_body_sha256=r['target_body_sha256'],
@@ -184,11 +216,13 @@ def register(doc, files):
 
 
 if __name__ == '__main__':
-    assert __debug__ and sys.argv[4:] in ([], ['--register'])
+    if not (__debug__ and sys.argv[4:] in ([], ['--register'])):
+        raise AssertionError()
     doc, blob = check(*map(Path, sys.argv[1:4]))
     files = {HERE/'comparison.json': (json.dumps(doc, indent=2)+'\n').encode(), HERE/'bodies.bin': blob}
     if sys.argv[4:]:
         register(doc, files)
     else:
         for path, data in files.items():
-            assert path.read_bytes() == data
+            if not (path.read_bytes() == data):
+                raise AssertionError()
