@@ -10,7 +10,7 @@ sys.path.insert(0, str(here.parent/'key-unwind'))
 from pads import img, slots, data, metadata, inline
 
 work = Path(sys.argv[1])
-obj, = (work/'collector/release/deps').glob('exch.exch.*-cgu.5.rcgu.o')
+obj, = sorted((work/'collector/release/deps').glob('exch.exch.*-cgu.5.rcgu.o'))
 so = work/'collector/release/libexch.so'
 symbol, = [s.split()[2] for s in subprocess.check_output(['nm',obj],text=True).splitlines()
            if '82c6d54267b1547a' in s]
