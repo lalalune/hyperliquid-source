@@ -62,6 +62,8 @@ def rip(i):
 
 
 def callback(i):
+    if not i.operands:
+        raise ValueError("callback instruction has no operands")
     assert i.reg_name(i.operands[0].reg) == "rdx"
     if rip(i) != 0x2e4c0d0:
         raise ValueError("wrong element callback")
