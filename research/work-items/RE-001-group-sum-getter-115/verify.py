@@ -124,7 +124,7 @@ def main():
     # FDE records.
     frames = (PACKET_DIR / "frames.txt").read_text()
     for expected in EXPECTED_FRAMES:
-        if expected not in frames:
+        if expected not in frames.splitlines():
             return fail("missing FDE record: %s" % expected)
     # Census.
     proc = subprocess.run(
