@@ -26,7 +26,7 @@ base.HERE = HERE
 def occupied():
     """Skip everything outside scope.tsv and everything another packet already registered."""
     plan = json.loads((HERE / "plan.json").read_text())
-    scope = set(int(x.split("\t")[0], 16) for x in (HERE / "scope.tsv").read_text().splitlines()[1:])
+    scope = set(int(x.split("\t")[0], 16) for x in (HERE / "scope.tsv").read_text().splitlines()[1:] if x.strip())
     reg = base.byte_progress.load_registry(base.ROOT)
     taken = sorted((w["start"], w["end"]) for w in reg["windows"] if w["target"] == "node115" and not w["id"].startswith(plan["prefix"]))
     starts = [a for a, _ in taken]
