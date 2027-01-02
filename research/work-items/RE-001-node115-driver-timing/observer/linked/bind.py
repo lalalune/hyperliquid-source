@@ -4,6 +4,13 @@ import struct
 from pathlib import Path
 import sys
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 BASE = Path('research/work-items')
 PARENT = BASE/'RE-001-node115-driver-timing/observer'
 sys.path.insert(0, str(PARENT))
@@ -203,11 +210,11 @@ def main(root,split,twins,failure):
         metrics=compare(b,t,masks)
         assert metrics['relocation_qualified'] and compare(y,t,masks)['relocation_qualified']
         fixed=set(range(len(t)))-{m['offset']+i for m in masks for i in range(4)}
-        assert all(b[i]==t[i]==y[i] for i in fixed)
+        assert _strict_all(b[i]==t[i]==y[i] for i in fixed)
         def valid(z):
             return len(z)==len(t) and all(z[i]==b[i] for i in fixed) and all(c.dest(z,a,o)==d for o,d in bound)
         assert valid(t) and not valid(t[:-1]) and not valid(t+b'\0')
-        assert all(not valid(t[:i]+bytes([v^1])+t[i+1:]) for i,v in enumerate(t))
+        assert _strict_all(not valid(t[:i]+bytes([v^1])+t[i+1:]) for i,v in enumerate(t))
         if twins and a in (STREAM,OPEN):
             for o,d in bound:
                 if d not in (BUFFER,OLDER):
@@ -251,7 +258,7 @@ def main(root,split,twins,failure):
         twin=c.read(img,OLDER,133)
         b=result[hex(BUFFER)]
         assert compare(bytes.fromhex(b['source']),twin,b['fields'])['relocation_qualified']
-        assert all(c.dest(twin,OLDER,f['offset'])==f['node'] for f in b['fields'])
+        assert _strict_all(c.dest(twin,OLDER,f['offset'])==f['node'] for f in b['fields'])
         if twins:
             assert old['linked']==parts[OLDER][2]
             assert parts[OLDER][1].data()==parts[BUFFER][1].data()
