@@ -72,6 +72,7 @@ def qualify(raw, native, fields):
     assert m["relocation_qualified"], "literal"
     for r in fields:
         off = r["offset"]
+        assert 0 <= off <= len(native) - 4, "relocation offset outside body"
         assert A+off+4+struct.unpack_from("<i", native, off)[0] == r["destination"], "destination"
     return m
 
