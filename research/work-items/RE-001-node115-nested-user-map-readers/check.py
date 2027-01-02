@@ -9,6 +9,13 @@ from pathlib import Path
 
 from elftools.elf.elffile import ELFFile
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent.relative_to(Path.cwd())
 PACKETS = Path("research/work-items")
 sys.path[:0] = [str(PACKETS / "RE-001-node115-genesis-account-cleanup"),
@@ -125,7 +132,7 @@ def run(out):
         ops = [(i.mnemonic, i.op_str) for i in prior.insns(body(drop), drop)]
         required = {16: [("shl", "rsi, 4")], 96: [("shl", "rcx, 5"), ("lea", "rsi, [rcx + rcx*2]")],
                     112: [("imul", "rsi, rcx, 0x70")]}
-        assert all(op in ops for op in required[stride]), ops
+        assert _strict_all(op in ops for op in required[stride]), ops
         assert ("mov", "r9d, 0x38") in [(i.mnemonic, i.op_str) for i in prior.insns(body(links[grow]), links[grow])]
         metrics = check(a, raw, fields, table, native, lsda)
         cfi = target_frames[a, a+976]
