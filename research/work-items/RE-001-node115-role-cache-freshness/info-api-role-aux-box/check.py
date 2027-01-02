@@ -23,14 +23,17 @@ for root in map(Path, sys.argv[1:]):
     raw = section(obj, ".text.release", out)
     print("default", len(raw), sha(raw), raw.hex())
     print(run("objdump", "-r", obj).split("RELOCATION RECORDS FOR [.text.release]:")[1].split("\n\n")[0])
-    assert len(raw) == 99
+    if not (len(raw) == 99):
+        raise AssertionError()
 
 # Decode caller call-site ranges, including the nested panic region.
 base = 0x5a39fb0
 p = 0xca6ed8 + 0x6fb228 + 17
-assert elf[p-1] == 4
+if not (elf[p-1] == 4):
+    raise AssertionError()
 lsda = p + int.from_bytes(elf[p:p+4], "little", signed=True)
-assert lsda == 0x3e448c and elf[lsda:lsda+5] == bytes.fromhex("ff9b290122")
+if not (lsda == 0x3e448c and elf[lsda:lsda+5] == bytes.fromhex("ff9b290122")):
+    raise AssertionError()
 print("caller LSDA", hex(lsda), elf[lsda:lsda+48].hex())
 data = iter(elf[lsda+5:lsda+5+34])
 
@@ -50,19 +53,24 @@ for _ in range(6):
     start, size, handler, action = [number() for _ in range(4)]
     regions.append((start, size, handler, action))
     print("region", hex(base+start), hex(size), hex(base+handler) if handler else "-", action)
-assert not list(data)
-assert regions[:3] == [(18,5,368,0), (150,5,385,0), (239,5,315,0)]
+if not (not list(data)):
+    raise AssertionError()
+if not (regions[:3] == [(18,5,368,0), (150,5,385,0), (239,5,315,0)]):
+    raise AssertionError()
 edge(0x5a3a046, "e8", 0x4e511c0)
 edge(0x5a3a120, "4989c6488dbb80020000e8", 0x4ecfce0)
 pad = text(0x5a3a12f, 5)
 print("convergence", hex(0x5a3a12f), pad.hex())
-assert pad.hex() == "eb034989c6"
+if not (pad.hex() == "eb034989c6"):
+    raise AssertionError()
 # Vtable dispatch on ordinary cleanup can fail too. That landing pad must
 # release the allocation without calling the payload destructor again.
 print("inline dispatch", text(0x5a3a090, 20).hex())
-assert text(0x5a3a0a2, 2) == bytes.fromhex("ffd0")
+if not (text(0x5a3a0a2, 2) == bytes.fromhex("ffd0")):
+    raise AssertionError()
 edge(0x5a3a112, "ff15", 0x64df4a0)
 edge(0x5a3a11b, "e8", 0x63f0a50)
-assert regions[4] == (378, 22, 408, 1)
+if not (regions[4] == (378, 22, 408, 1)):
+    raise AssertionError()
 edge(0x5a3a148, "ff15", 0x64df4c0)
 print("inline failure path", text(0x5a3a0eb, 0x35).hex())
