@@ -26,6 +26,13 @@ import sys
 import tempfile
 from pathlib import Path
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 ROOT = Path(__file__).resolve().parents[3]
 HERE = Path(__file__).resolve().parent
 REL = "research/work-items/RE-001-i3925-vaults-deposit-output-drop"
@@ -75,7 +82,7 @@ def jump_table_labels(obj, sym):
     tsec, tbase = syms[si][1], syms[si][2] + addend + 4
     rows = sorted((o, k, s, a) for o, k, s, a in rela[tsec] if tbase <= o < tbase + 4 * TABLE_ENTRIES)
     assert len(rows) == TABLE_ENTRIES and all(k == 2 and syms[s][1] == fsec for o, k, s, a in rows), rows
-    assert all(obj[sh[tsec][4] + o:sh[tsec][4] + o + 4] == bytes(4) for o, k, s, a in rows)
+    assert _strict_all(obj[sh[tsec][4] + o:sh[tsec][4] + o + 4] == bytes(4) for o, k, s, a in rows)
     return off, [syms[s][2] + a - (o - tbase) for o, k, s, a in rows]
 
 
