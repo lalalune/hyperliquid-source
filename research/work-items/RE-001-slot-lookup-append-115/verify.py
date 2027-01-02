@@ -56,7 +56,7 @@ def check_digest():
     if hashlib.sha256(data).hexdigest() != DIGEST:
         fail("binary digest mismatch")
     prov = json.load(open(os.path.join(ROOT, "provenance", "artifacts.json")))
-    bound = any(f.get("sha256") == DIGEST for f in prov["files"])
+    bound = any(f.get("path") == "artifacts/node/115/hl-node" and f.get("sha256") == DIGEST for f in prov["files"])
     if not bound:
         fail("digest not bound in provenance/artifacts.json")
     print("ok: digest + provenance")
