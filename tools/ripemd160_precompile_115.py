@@ -2829,7 +2829,7 @@ def build(out):
     write(out / "summary.json", json.dumps({
         "target_sha256": SHA256, "wrapper": hex(WRAPPER), "block": hex(COMPRESS), "table_slot": hex(TABLE_SLOT),
         "compress_machine_steps": csteps, "sha_compress_machine_steps": ssteps, "controls": total_controls, "detected": detected, "equivalent": len(equivalent)}, indent=1, sort_keys=True) + "\n")
-    names = sorted(p.name for p in out.iterdir() if p.is_file() and p.name not in ("MANIFEST.sha256", "README.md"))
+    names = sorted(p.name for p in sorted(out.iterdir()) if p.is_file() and p.name not in ("MANIFEST.sha256", "README.md"))
     return names
 
 
