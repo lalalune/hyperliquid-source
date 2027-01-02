@@ -134,7 +134,8 @@ def run_negative_controls(target_bytes: bytes, doc: dict, bodies: bytes):
     sbody0 = bytearray(bodies[rec0['source_offset']:rec0['source_offset'] + sz0])
     sbody0[0] ^= 0x01
     res_flip = compare(bytes(sbody0), tbody0, rec0['relocations'])
-    assert not res_flip['relocation_qualified'] and 0 in res_flip['non_relocation_difference_offsets']
+    if not (not res_flip['relocation_qualified'] and 0 in res_flip['non_relocation_difference_offsets']):
+        raise AssertionError()
     controls['NC1_non_reloc_byte_flip_rejected'] = True
 
     # NC2: truncated source extent must raise ValueError
@@ -185,7 +186,8 @@ def run_negative_controls(target_bytes: bytes, doc: dict, bodies: bytes):
         sb = bytearray(bodies[rec['source_offset']:rec['source_offset'] + sz])
         sb[0] ^= 0x01
         r = compare(bytes(sb), tb, rec['relocations'])
-        assert not r['relocation_qualified']
+        if not (not r['relocation_qualified']):
+            raise AssertionError()
     controls['NC7_all_abi_encoders_byte_flip_rejected'] = True
 
     return controls
