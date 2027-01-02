@@ -10,6 +10,14 @@ import capstone as cs
 import elftools
 from elftools.elf.elffile import ELFFile
 
+def _strict_object_pairs_269_0204(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
 if not __debug__:
     sys.exit("assertions required")
 
@@ -168,7 +176,7 @@ assert len(cases) == 5
 for line, venue in zip(cases, [None, "", "hl", None, None]):
     print(line)
     _, outer, inner, raw = line.split(" ", 3)
-    data = json.loads(raw)
+    data = json.loads(raw, object_pairs_hook=_strict_object_pairs_269_0204)
     row = data["outcomes"][0]
     assert ("feeScale" in data) == shown(int(outer, 16))
     assert ("deployerFeeScale" in row) == shown(int(inner, 16))
