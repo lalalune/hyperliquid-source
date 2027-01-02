@@ -222,7 +222,15 @@ def verify_rows(target, rows):
 def load_tsv(path):
     lines = Path(path).read_text().splitlines()
     hdr = lines[0].split("\t")
-    return [dict(zip(hdr, ln.split("\t"))) for ln in lines[1:] if ln.strip()]
+    rows = []
+    for ln in lines[1:]:
+        if not ln.strip():
+            continue
+        parts = ln.split("\t")
+        if len(parts) != len(hdr):
+            raise ValueError('tsv row width differs from header')
+        rows.append(dict(zip(hdr, parts)))
+    return rows
 
 
 def verify_manifest():
