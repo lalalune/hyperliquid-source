@@ -173,13 +173,13 @@ def symbol_name(obj, sym):
 
 def remark_rows(stderr):
     """LLVM inline remarks for drop_in_place<Tables>: (outcome, caller class, cost, threshold)."""
-    rows = set()
+    rows = []
     for line in stderr.splitlines():
         m = re.search(r"inline \((success|missed)\): '([^']*)' (?:not )?inlined into '([^']*)'.*?\(cost=(-?\d+), threshold=(\d+)\)", line)
         if m and "Tables$GT$" in m.group(2):
             caller = m.group(3)
             caller = demangle_class(caller) if "drop_in_place" in caller else re.sub(r"17h[0-9a-f]{16}E.*", "", caller)
-            rows.add((m.group(1), caller, int(m.group(4)), int(m.group(5))))
+            rows.append((m.group(1), caller, int(m.group(4)), int(m.group(5))))
     return [list(r) for r in sorted(rows)]
 
 
