@@ -157,9 +157,11 @@ def check_retained(placed, pending, prior_hash):
     prior = bytearray(placed)
     for field in pending:
         offset = field['offset']
-        assert field['width'] == 4 and 0 <= offset <= len(placed)-4
+        if not (field['width'] == 4 and 0 <= offset <= len(placed)-4):
+            raise AssertionError()
         prior[offset:offset+4] = bytes(4)
-    assert sha(prior) == prior_hash, 'earlier peer operand changed'
+    if not (sha(prior) == prior_hash):
+        raise AssertionError('earlier peer operand changed')
 
 
 def serde_references(merged, evidence):
@@ -176,8 +178,10 @@ def serde_references(merged, evidence):
     reports = {SERDE_PEERS + 'comparison.json': json.loads((ROOT / SERDE_PEERS / 'comparison.json').read_bytes())}
     report, source = SERDE_3929 + 'comparison.json', SERDE_3929 + 'placed.bin'
     raw, data = (ROOT / report).read_bytes(), (ROOT / source).read_bytes()
-    assert sha(raw) == '58bf87eec56a0c02f00e64bff2c747badb4933f5b4bf1ac26806f5db371e7b3b'
-    assert sha(data) == '68d6ae2a7c686e6bea2fd8172409d6f11bf2d0b129c58ef6bc810fbc076eb536'
+    if not (sha(raw) == '58bf87eec56a0c02f00e64bff2c747badb4933f5b4bf1ac26806f5db371e7b3b'):
+        raise AssertionError()
+    if not (sha(data) == '68d6ae2a7c686e6bea2fd8172409d6f11bf2d0b129c58ef6bc810fbc076eb536'):
+        raise AssertionError()
     evidence.update({report: sha(raw), source: sha(data)})
     reports[report] = json.loads(raw)
     # The two packets share many proposals. Only these 23 #3929 records
@@ -186,18 +190,23 @@ def serde_references(merged, evidence):
               1245, 1305, 1415, 1416, 1418, 1419, 1441, 1481, 1490, 1755, 1818):
         r = reports[report]['records'][i]
         w = by_id[r['id']]
-        assert all(w[k] == r[k] for k in ('start', 'end', 'target_body_sha256'))
+        if not (all(w[k] == r[k] for k in ('start', 'end', 'target_body_sha256'))):
+            raise AssertionError()
         n, off = r['end']-r['start'], r['source_offset']
         body = data[off:off+n]
-        assert sha(body) == r['source_body_sha256']
-        assert (r['source_body_sha256'] == w['target_body_sha256']) == (not r['relocations'])
+        if not (sha(body) == r['source_body_sha256']):
+            raise AssertionError()
+        if not ((r['source_body_sha256'] == w['target_body_sha256']) == (not r['relocations'])):
+            raise AssertionError()
         if w['evidence'] in reports:
             index, = w['prior_candidate']['pointer']
             prior = reports[w['evidence']]['records'][index]
-            assert prior['id'] == r['id'] and prior['unlinked_sha256'] == r['unlinked_sha256']
+            if not (prior['id'] == r['id'] and prior['unlinked_sha256'] == r['unlinked_sha256']):
+                raise AssertionError()
             check_retained(body, prior['relocations'], prior['source_body_sha256'])
         else:
-            assert w['source']['body_sha256'] == r['unlinked_sha256']
+            if not (w['source']['body_sha256'] == r['unlinked_sha256']):
+                raise AssertionError()
             w['prior_candidate'] = {k: w[k] for k in ('evidence', 'source', 'relocations')}
         w.update(source=dict(path=source, encoding='binary', offset=off, length=n,
                              body_sha256=r['source_body_sha256']), evidence=report)
@@ -215,7 +224,8 @@ def foundation_references(merged, evidence):
     for rel, expected in ((report, 'a02647b72221f0d9e2d8706d7b1e96d70959795df9f6c75e047fd94603810703'),
                           (previous, 'c4dafd278dcb616dd085410ad210b602fad106532f4a0316c65d08a4df600053'),
                           (source, '757b66e7db6ca60959a2d3e440d7ed4a886f1023bf1c115f9131070df05991ee')):
-        assert sha((ROOT / rel).read_bytes()) == expected
+        if not (sha((ROOT / rel).read_bytes()) == expected):
+            raise AssertionError()
         evidence[rel] = expected
     originals = json.loads((ROOT / previous).read_bytes())['eligible_windows']
     placed = (ROOT / source).read_bytes()
@@ -225,12 +235,16 @@ def foundation_references(merged, evidence):
         if not r['id'].startswith(W20_PREFIX):
             continue
         w = by_id[r['id']]
-        assert w == originals[i] and w['component'] == 'foundation' and 'dependency' not in w
-        assert all(w[k] == r[k] for k in ('start', 'end', 'target_body_sha256'))
-        assert w['source']['body_sha256'] == r['prior_body_sha256']
+        if not (w == originals[i] and w['component'] == 'foundation' and 'dependency' not in w):
+            raise AssertionError()
+        if not (all(w[k] == r[k] for k in ('start', 'end', 'target_body_sha256'))):
+            raise AssertionError()
+        if not (w['source']['body_sha256'] == r['prior_body_sha256']):
+            raise AssertionError()
         off, n = r['placed_offset'], w['end']-w['start']
         body = placed[off:off+n]
-        assert sha(body) == r['source_body_sha256'] != w['target_body_sha256'] and r['relocations']
+        if not (sha(body) == r['source_body_sha256'] != w['target_body_sha256'] and r['relocations']):
+            raise AssertionError()
         check_retained(body, [dict(offset=f['offset'], width=4) for f in r['placed']], w['source']['body_sha256'])
         w.update(source=dict(path=source, encoding='binary', offset=off, length=n, body_sha256=sha(body)),
                  evidence=report, prior_candidate=dict(path=previous, pointer=['eligible_windows', i]),
@@ -238,7 +252,8 @@ def foundation_references(merged, evidence):
                  boundary_basis=w['boundary_basis'] +
                  f". {len(r['placed'])} operands predicted before comparison, {len(r['relocations'])} open.")
         seen += 1
-    assert seen == 6
+    if not (seen == 6):
+        raise AssertionError()
 
 
 def asset_references(merged, evidence):
@@ -246,32 +261,42 @@ def asset_references(merged, evidence):
     prefix = 'research/work-items/RE-004-i3908-assets-relocations/'
     report, source = prefix + 'comparison.json', prefix + 'placed.bin'
     data, placed = (ROOT / report).read_bytes(), (ROOT / source).read_bytes()
-    assert sha(data) == '91c96f79648db8f4320df29054eb1c7045b4493e6538299ac84d7dbd0278061b'
-    assert sha(placed) == '705d3a6792306740469913a40eaddfb6358a3c96c759a68ad973fb0dad3611f4'
+    if not (sha(data) == '91c96f79648db8f4320df29054eb1c7045b4493e6538299ac84d7dbd0278061b'):
+        raise AssertionError()
+    if not (sha(placed) == '705d3a6792306740469913a40eaddfb6358a3c96c759a68ad973fb0dad3611f4'):
+        raise AssertionError()
     evidence.update({report: sha(data), source: sha(placed)})
     doc = json.loads(data)
-    assert doc['target']['sha256'] == TARGET_SHA256
+    if not (doc['target']['sha256'] == TARGET_SHA256):
+        raise AssertionError()
     by_id = {w['id']: w for w in merged}
     seen = set()
     for i, r in enumerate(doc['records']):
         if not r['id'].startswith(W20_PREFIX):
             continue
         w = by_id[r['id']]
-        assert w['component'] == 'assets' and 'dependency' not in w
-        assert all(w[k] == r[k] for k in ('start', 'end', 'target_body_sha256'))
-        assert w['source']['body_sha256'] == r['prior_source_body_sha256']
+        if not (w['component'] == 'assets' and 'dependency' not in w):
+            raise AssertionError()
+        if not (all(w[k] == r[k] for k in ('start', 'end', 'target_body_sha256'))):
+            raise AssertionError()
+        if not (w['source']['body_sha256'] == r['prior_source_body_sha256']):
+            raise AssertionError()
         off, n = r['source_offset'], w['end'] - w['start']
         body = placed[off:off+n]
-        assert n == 270 and sha(body) == r['source_body_sha256']
+        if not (n == 270 and sha(body) == r['source_body_sha256']):
+            raise AssertionError()
         call, = r['placed_relocations']
-        assert (call['offset'], call['kind'], call['addend'], call['destination_va']) == (266, 4, -4, 0x63f0a50)
-        assert w['end'] + int.from_bytes(body[266:], 'little', signed=True) == call['destination_va']
+        if not ((call['offset'], call['kind'], call['addend'], call['destination_va']) == (266, 4, -4, 0x63f0a50)):
+            raise AssertionError()
+        if not (w['end'] + int.from_bytes(body[266:], 'little', signed=True) == call['destination_va']):
+            raise AssertionError()
         check_retained(body, [dict(offset=266, width=4)], w['source']['body_sha256'])
         w.update(source=dict(path=source, encoding='binary', offset=off, length=n, body_sha256=sha(body)),
                  evidence=report, prior_candidate=w.copy(),
                  relocations=dict(path=report, pointer=['records', i, 'relocations']))
         seen.add(r['start'])
-    assert seen == {0x2c579f0, 0x55ccf60, 0x55cd070}
+    if not (seen == {0x2c579f0, 0x55ccf60, 0x55cd070}):
+        raise AssertionError()
 
 
 def apply_placements(merged, evidence):
@@ -290,19 +315,24 @@ def apply_placements(merged, evidence):
             # Preserve existing exact selections even when a second
             # compiler reconstruction independently reaches the same body.
             if w != originals[uid]:
-                assert w['source']['body_sha256'] == peer['source']['body_sha256'] == w['target_body_sha256']
+                if not (w['source']['body_sha256'] == peer['source']['body_sha256'] == w['target_body_sha256']):
+                    raise AssertionError()
             merged[i] = peer
             continue
         src = w['source']
-        assert w['relocations'] is None and src['body_sha256'] == peer['target_body_sha256']
+        if not (w['relocations'] is None and src['body_sha256'] == peer['target_body_sha256']):
+            raise AssertionError()
         path, off = src['path'], src['offset']
         if path not in archives:
             archives[path] = (ROOT / path).read_bytes()
-            assert sha(archives[path]) == evidence[path]
+            if not (sha(archives[path]) == evidence[path]):
+                raise AssertionError()
         placed = archives[path][off:off+src['length']]
-        assert sha(placed) == src['body_sha256']
+        if not (sha(placed) == src['body_sha256']):
+            raise AssertionError()
         r = reports[peer['evidence']]['records'][peer['relocations']['pointer'][1]]
-        assert r['id'] == uid and r['unlinked_sha256'] == originals[uid]['source']['body_sha256']
+        if not (r['id'] == uid and r['unlinked_sha256'] == originals[uid]['source']['body_sha256']):
+            raise AssertionError()
         check_retained(placed, r['relocations'], peer['source']['body_sha256'])
         w['prior_candidate'] = peer
 
@@ -411,7 +441,8 @@ def place_references(merged, evidence, name, kind, basis, expected, digests):
     packet = f'research/work-items/{name}/'
     report, previous, source = (packet + file for file in ('comparison.json', 'previous.json', 'placed.bin'))
     for path, digest in zip((report, previous, source), digests, strict=True):
-        assert sha((ROOT / path).read_bytes()) == digest
+        if not (sha((ROOT / path).read_bytes()) == digest):
+            raise AssertionError()
         evidence[path] = digest
     by_id = {w['id']: w for w in merged}
     prior = json.loads((ROOT / previous).read_bytes())
@@ -421,12 +452,17 @@ def place_references(merged, evidence, name, kind, basis, expected, digests):
         if not r['id'].startswith(W20_PREFIX):
             continue
         row = by_id[r['id']]
-        assert row == prior[i] and r['prior_index'] == i
-        assert all(row[k] == r[k] for k in ('start', 'end', 'target_body_sha256'))
-        assert row['source']['body_sha256'] == r['unlinked_sha256']
+        if not (row == prior[i] and r['prior_index'] == i):
+            raise AssertionError()
+        if not (all(row[k] == r[k] for k in ('start', 'end', 'target_body_sha256'))):
+            raise AssertionError()
+        if not (row['source']['body_sha256'] == r['unlinked_sha256']):
+            raise AssertionError()
         off, n = r['source_offset'], r['end'] - r['start']
-        assert sha(code[off:off+n]) == r['source_body_sha256']
-        assert (r['source_body_sha256'] == row['target_body_sha256']) == (not r['relocations'])
+        if not (sha(code[off:off+n]) == r['source_body_sha256']):
+            raise AssertionError()
+        if not ((r['source_body_sha256'] == row['target_body_sha256']) == (not r['relocations'])):
+            raise AssertionError()
         row.update(source=dict(path=source, encoding='binary', offset=off, length=n,
                                body_sha256=r['source_body_sha256']),
                    source_kind=kind,
@@ -436,7 +472,8 @@ def place_references(merged, evidence, name, kind, basis, expected, digests):
         count += 1
         size += n
         full += not r['relocations']
-    assert (count, size, full) == expected
+    if not ((count, size, full) == expected):
+        raise AssertionError()
 
 
 JSON_PROBES = {
@@ -862,167 +899,265 @@ def place_packet(merged, evidence, name, count, expected_bytes):
             basis = 'Unique complete match among the tested iterator layouts.'
     raw, code = (ROOT / report).read_bytes(), (ROOT / archive).read_bytes()
     doc = json.loads(raw)
-    assert doc['target_sha256'] == TARGET_SHA256
+    if not (doc['target_sha256'] == TARGET_SHA256):
+        raise AssertionError()
     if sysroot:
-        assert sha(raw) == report_sha and sha(code) == archive_sha
+        if not (sha(raw) == report_sha and sha(code) == archive_sha):
+            raise AssertionError()
         prior = {r['id']: r for r in doc['prior_substitutions']}
     elif name == 'btree-splits':
-        assert sha(raw) == '186ec13fe5543ce12f3f25ecef69bbab8c1f2dd8c304e3c60a4a83be7615f090'
-        assert sha(code) == '11b74b76691fdfbed42cab7ef07a62b6284e9f37d6b98d2a7d182df5e264e354'
+        if not (sha(raw) == '186ec13fe5543ce12f3f25ecef69bbab8c1f2dd8c304e3c60a4a83be7615f090'):
+            raise AssertionError()
+        if not (sha(code) == '11b74b76691fdfbed42cab7ef07a62b6284e9f37d6b98d2a7d182df5e264e354'):
+            raise AssertionError()
     elif name == 'hashbrown-reserve':
-        assert sha(code) == '0fe148c76519cd722aae1bc6860321edbc6dca6666716c87e4dfe403469ec2b2'
+        if not (sha(code) == '0fe148c76519cd722aae1bc6860321edbc6dca6666716c87e4dfe403469ec2b2'):
+            raise AssertionError()
     elif name == 'hashbrown-raw':
-        assert sha(code) == '5d2a7d7f353f57ce3b51ce200286f15fcbdd31b865f61e6ca95f95e631b04e08'
+        if not (sha(code) == '5d2a7d7f353f57ce3b51ce200286f15fcbdd31b865f61e6ca95f95e631b04e08'):
+            raise AssertionError()
     elif name == 'clap-vendor-dispatch':
-        assert sha(code) == '0328f6dbb51a9e8c4e46f2d1e65c768f0b5ef65750ffa2e1a46a879445c273a0'
+        if not (sha(code) == '0328f6dbb51a9e8c4e46f2d1e65c768f0b5ef65750ffa2e1a46a879445c273a0'):
+            raise AssertionError()
     elif name == 'indexmap-version':
-        assert sha(code) == '6cdf71f19f32f0aa4a048f5270f6725cb65e8966ca2fe2be4f60dc27c87ce063'
+        if not (sha(code) == '6cdf71f19f32f0aa4a048f5270f6725cb65e8966ca2fe2be4f60dc27c87ce063'):
+            raise AssertionError()
     elif name == 'indexmap-wave4':
-        assert sha(code) == '1bc2da58e3d4b221275a24ab5fcec90b2d540356e815f7f98c76fb629d7055be'
+        if not (sha(code) == '1bc2da58e3d4b221275a24ab5fcec90b2d540356e815f7f98c76fb629d7055be'):
+            raise AssertionError()
     elif name == 'indexmap-swap':
-        assert sha(raw) == 'fa723d5e25e29f38ad14e62a33fdb50e1ae420860a68a21d1715647159f42bd4'
-        assert sha(code) == '5f1790dd9402f5ad8591c6bc33c13abfc3bbf1a2808b16f471c1ca20cdb2bd80'
+        if not (sha(raw) == 'fa723d5e25e29f38ad14e62a33fdb50e1ae420860a68a21d1715647159f42bd4'):
+            raise AssertionError()
+        if not (sha(code) == '5f1790dd9402f5ad8591c6bc33c13abfc3bbf1a2808b16f471c1ca20cdb2bd80'):
+            raise AssertionError()
     elif name == 'indexmap-unique':
-        assert sha(raw) == 'b9b3fcfe0f2d00020ed5db75c403acfe44f93a9f5be5c4ff0a698084123c421f'
-        assert sha(code) == '72bb5823af68f18c305fd3655fa93f0abe5eb034301d1ddf4af8fcf09ca5953b'
+        if not (sha(raw) == 'b9b3fcfe0f2d00020ed5db75c403acfe44f93a9f5be5c4ff0a698084123c421f'):
+            raise AssertionError()
+        if not (sha(code) == '72bb5823af68f18c305fd3655fa93f0abe5eb034301d1ddf4af8fcf09ca5953b'):
+            raise AssertionError()
     elif name == 'indexmap-insert':
-        assert sha(raw) == '6eaaa260a333757a6c7d0b3321dc75c12b754407822e17436ae230d3f9b76034'
-        assert sha(code) == '7bc893f1c1a41a107682096122e3a778f1854d1c3e512f71b73e4e6ed8de3279'
+        if not (sha(raw) == '6eaaa260a333757a6c7d0b3321dc75c12b754407822e17436ae230d3f9b76034'):
+            raise AssertionError()
+        if not (sha(code) == '7bc893f1c1a41a107682096122e3a778f1854d1c3e512f71b73e4e6ed8de3279'):
+            raise AssertionError()
     elif name == 'tokio-scheduler':
-        assert sha(raw) == 'a2a823408e94775c49d0fbbb20fb71c82db4d4c8db6f3914fa95c0e444460736'
-        assert sha(code) == '01db1ae1f8dcaa3fb5c9e85956e15f4a4e6a5407b0eeeaca84dc8755d8e0fa72'
+        if not (sha(raw) == 'a2a823408e94775c49d0fbbb20fb71c82db4d4c8db6f3914fa95c0e444460736'):
+            raise AssertionError()
+        if not (sha(code) == '01db1ae1f8dcaa3fb5c9e85956e15f4a4e6a5407b0eeeaca84dc8755d8e0fa72'):
+            raise AssertionError()
     elif name == 'indexmap-hash-calls':
-        assert sha(raw) == '3dfbb7f69c1bb23ee3d1e68a77e4ff5a3ea2d5ba9ab67211a2ca5a8a1c632cc3'
-        assert sha(code) == 'a385e719cd70467a4d34b58681405eea6ca45adfd13899642281f7a5bfe73a9d'
+        if not (sha(raw) == '3dfbb7f69c1bb23ee3d1e68a77e4ff5a3ea2d5ba9ab67211a2ca5a8a1c632cc3'):
+            raise AssertionError()
+        if not (sha(code) == 'a385e719cd70467a4d34b58681405eea6ca45adfd13899642281f7a5bfe73a9d'):
+            raise AssertionError()
     elif name == 'tokio-connect-drops':
-        assert sha(raw) == 'a4c5a6e2a7145d4fcd550692fe95bf0172251b5b89f7ae980f556c6b52e86253'
-        assert sha(code) == 'f3fc4f80154a865137a0a04b86177d1b3ffea9322aafbe45a81d19dc6091d7dc'
+        if not (sha(raw) == 'a4c5a6e2a7145d4fcd550692fe95bf0172251b5b89f7ae980f556c6b52e86253'):
+            raise AssertionError()
+        if not (sha(code) == 'f3fc4f80154a865137a0a04b86177d1b3ffea9322aafbe45a81d19dc6091d7dc'):
+            raise AssertionError()
     elif name == 'tokio-runtime-cores':
-        assert sha(raw) == 'eebc700c2b8b0bf2b21c2eaad29cb586a89e15b23f7278b6da8217b46a1d0b71'
-        assert sha(code) == 'bad747298613aa25219464f6efffed374aad9a5547747064de1fc543a407da67'
+        if not (sha(raw) == 'eebc700c2b8b0bf2b21c2eaad29cb586a89e15b23f7278b6da8217b46a1d0b71'):
+            raise AssertionError()
+        if not (sha(code) == 'bad747298613aa25219464f6efffed374aad9a5547747064de1fc543a407da67'):
+            raise AssertionError()
     elif name == 'tokio-cell':
-        assert sha(raw) == '16d4eded0023576c4262585fceef239676b729a48c475c4acde37e626fcc31d7'
-        assert sha(code) == '4574458f975a4ebbe06921961fd6317a87140dc2ef984afea935b2d8cd66e0b9'
+        if not (sha(raw) == '16d4eded0023576c4262585fceef239676b729a48c475c4acde37e626fcc31d7'):
+            raise AssertionError()
+        if not (sha(code) == '4574458f975a4ebbe06921961fd6317a87140dc2ef984afea935b2d8cd66e0b9'):
+            raise AssertionError()
     elif name == 'tokio-peer':
-        assert sha(raw) == 'a1ba8df4b43d364cb6fa40ec62341d65c825a05732ca3dd5293e438692b1a33e'
-        assert sha(code) == '6c35454074c0d74360546c37e14e9d6d6960ccbad07cd06a5e3653f856ad0ab9'
+        if not (sha(raw) == 'a1ba8df4b43d364cb6fa40ec62341d65c825a05732ca3dd5293e438692b1a33e'):
+            raise AssertionError()
+        if not (sha(code) == '6c35454074c0d74360546c37e14e9d6d6960ccbad07cd06a5e3653f856ad0ab9'):
+            raise AssertionError()
     elif name == 'tokio-output':
-        assert sha(raw) == '4afaa4cdcfdb7f61280600be70fce8473e670688449836fef2a2e03864b4218b'
-        assert sha(code) == '29b0fec2ba249a731a7442f1a7b3c2a35567c3ddce2f517f1d4aaa4b8bc201f8'
+        if not (sha(raw) == '4afaa4cdcfdb7f61280600be70fce8473e670688449836fef2a2e03864b4218b'):
+            raise AssertionError()
+        if not (sha(code) == '29b0fec2ba249a731a7442f1a7b3c2a35567c3ddce2f517f1d4aaa4b8bc201f8'):
+            raise AssertionError()
     elif name == 'json-variant-ends':
-        assert sha(raw) == '09ff1a52aae76a7c31399c0e91ce3b1c72fa0c9427c695b6d8859a7d1d974e03'
-        assert sha(code) == 'f5eeacee4cc559d3aeee59073424586f06a880f568c77f98463a35d9ceb957cb'
+        if not (sha(raw) == '09ff1a52aae76a7c31399c0e91ce3b1c72fa0c9427c695b6d8859a7d1d974e03'):
+            raise AssertionError()
+        if not (sha(code) == 'f5eeacee4cc559d3aeee59073424586f06a880f568c77f98463a35d9ceb957cb'):
+            raise AssertionError()
     elif name == 'json-parser-terminators':
-        assert sha(raw) == '9da573a57c8cba208da423b25853b32f82dc83dad7c95d4f35dc85cda3dd57f7'
-        assert sha(code) == '76b2e5e871e6d2241ef55b0eb92694902345336e640360678b7a2068f0037958'
+        if not (sha(raw) == '9da573a57c8cba208da423b25853b32f82dc83dad7c95d4f35dc85cda3dd57f7'):
+            raise AssertionError()
+        if not (sha(code) == '76b2e5e871e6d2241ef55b0eb92694902345336e640360678b7a2068f0037958'):
+            raise AssertionError()
     elif name == 'tokio-binding':
-        assert sha(raw) == 'f8565e4f385c9d4011402eed78709dd8a8d6bf84a728963f92bd8d21801a4cd3'
-        assert sha(code) == '00e68d8d20248d4ac9e0473fd901a52159cac1c736c974f93de2fddfea0b08ec'
+        if not (sha(raw) == 'f8565e4f385c9d4011402eed78709dd8a8d6bf84a728963f92bd8d21801a4cd3'):
+            raise AssertionError()
+        if not (sha(code) == '00e68d8d20248d4ac9e0473fd901a52159cac1c736c974f93de2fddfea0b08ec'):
+            raise AssertionError()
     elif name == 'tokio-owned':
-        assert sha(raw) == 'e5a27a0ba75a0d89f1c107f8e0fe9f30a5403b4c221552e014cea0f44603c96d'
-        assert sha(code) == 'b2e9d693a0c6a3b4d908e54f334b831a7b9098184c20bad6075d214f123fbbb5'
+        if not (sha(raw) == 'e5a27a0ba75a0d89f1c107f8e0fe9f30a5403b4c221552e014cea0f44603c96d'):
+            raise AssertionError()
+        if not (sha(code) == 'b2e9d693a0c6a3b4d908e54f334b831a7b9098184c20bad6075d214f123fbbb5'):
+            raise AssertionError()
     elif name == 'tokio-paired-tasks':
-        assert sha(raw) == '7c0548af908d1d1258d97cd8b464948111fa70274525909b8e1b10723ea23571'
-        assert sha(code) == 'b6ee08f9f6ead1e405d63e68bf534cb17ab37315c575fed45eb34624f2060a43'
+        if not (sha(raw) == '7c0548af908d1d1258d97cd8b464948111fa70274525909b8e1b10723ea23571'):
+            raise AssertionError()
+        if not (sha(code) == 'b6ee08f9f6ead1e405d63e68bf534cb17ab37315c575fed45eb34624f2060a43'):
+            raise AssertionError()
     elif name == 'json-position-errors':
-        assert sha(raw) == 'ef75b1097ddcb1921844c77432cca9e1990d64a9c66a5e97b314cd5ca3b286e6'
-        assert sha(code) == '6fcfdee9cc8b1f1ae9d34717102f22a49ee4e253da8ef59111318866ce554f56'
+        if not (sha(raw) == 'ef75b1097ddcb1921844c77432cca9e1990d64a9c66a5e97b314cd5ca3b286e6'):
+            raise AssertionError()
+        if not (sha(code) == '6fcfdee9cc8b1f1ae9d34717102f22a49ee4e253da8ef59111318866ce554f56'):
+            raise AssertionError()
     elif name == 'tokio-channel-cleanup':
-        assert sha(raw) == '204ac7ad10ee82c11c4cbfb30f2bc1b3c6a1e994bf2590cf87c25688770004f8'
-        assert sha(code) == 'bde35178b592c8960ee5c08816345b499bb83c2d70a32910b2046b97490cef70'
+        if not (sha(raw) == '204ac7ad10ee82c11c4cbfb30f2bc1b3c6a1e994bf2590cf87c25688770004f8'):
+            raise AssertionError()
+        if not (sha(code) == 'bde35178b592c8960ee5c08816345b499bb83c2d70a32910b2046b97490cef70'):
+            raise AssertionError()
     elif name == 'tokio-channel-guards':
-        assert sha(raw) == '62d2841279c61baa9a0d9cf1ff31e579d0adb10836159acdb1b0228530f6f4bc'
-        assert sha(code) == '06c235acb409c273d7bc0395fe54e83debda8eeae351cb77761affac06f244c3'
+        if not (sha(raw) == '62d2841279c61baa9a0d9cf1ff31e579d0adb10836159acdb1b0228530f6f4bc'):
+            raise AssertionError()
+        if not (sha(code) == '06c235acb409c273d7bc0395fe54e83debda8eeae351cb77761affac06f244c3'):
+            raise AssertionError()
     elif name == 'json-container-lookahead':
-        assert sha(raw) == '0d8f266ba029c76226f4b3bd1187ebf9ca10766ceaa65084ad68715caffafb1a'
-        assert sha(code) == 'd2a5d679294f00f4748a92ac309ccdc90f904149a92c8924af7c2899b19b4a0c'
+        if not (sha(raw) == '0d8f266ba029c76226f4b3bd1187ebf9ca10766ceaa65084ad68715caffafb1a'):
+            raise AssertionError()
+        if not (sha(code) == 'd2a5d679294f00f4748a92ac309ccdc90f904149a92c8924af7c2899b19b4a0c'):
+            raise AssertionError()
     elif name == 'json-primitive-visitors':
-        assert sha(raw) == '5f9040c2726f1515ebb5638fb9c0340ba319bb2fe62d8184a44f71fd5d287ac9'
-        assert sha(code) == '0e4f2b21ab448ca77d422ba4131850fef8086e1a09f7baeda640511f46149340'
+        if not (sha(raw) == '5f9040c2726f1515ebb5638fb9c0340ba319bb2fe62d8184a44f71fd5d287ac9'):
+            raise AssertionError()
+        if not (sha(code) == '0e4f2b21ab448ca77d422ba4131850fef8086e1a09f7baeda640511f46149340'):
+            raise AssertionError()
     elif name in JSON_PROBES:
-        assert sha(raw) == report_sha and sha(code) == code_sha
+        if not (sha(raw) == report_sha and sha(code) == code_sha):
+            raise AssertionError()
     elif name == 'json-string-visitors':
-        assert sha(raw) == '8b4a896a956986ed08cf4cf5b82370f7a326050f88cac11a3e87c4e5af83233a'
-        assert sha(code) == '9a58bd3b6911aca2720cb1790028a30b9fd15fa67f0bca3becd62835b5df5be3'
+        if not (sha(raw) == '8b4a896a956986ed08cf4cf5b82370f7a326050f88cac11a3e87c4e5af83233a'):
+            raise AssertionError()
+        if not (sha(code) == '9a58bd3b6911aca2720cb1790028a30b9fd15fa67f0bca3becd62835b5df5be3'):
+            raise AssertionError()
     elif name == 'json-content':
-        assert sha(raw) == 'b50674e750c1700bf9f1b82248381fec8632675ce77deafebabde98ceb793d26'
-        assert sha(code) == '80f25e2e5b0bbeb378b9fb285e2796ba76b06fe91cda13052e93578c60eadecb'
+        if not (sha(raw) == 'b50674e750c1700bf9f1b82248381fec8632675ce77deafebabde98ceb793d26'):
+            raise AssertionError()
+        if not (sha(code) == '80f25e2e5b0bbeb378b9fb285e2796ba76b06fe91cda13052e93578c60eadecb'):
+            raise AssertionError()
     elif name == 'tokio-abort':
-        assert sha(raw) == 'cbb6f2ec632095273201ce2875f24d192a1cdbe25c04425db63802c8625c284d'
-        assert sha(code) == 'e3639993a7172563ac3f5616dc01978625b7d783c884d101ea0557a7df218cf0'
+        if not (sha(raw) == 'cbb6f2ec632095273201ce2875f24d192a1cdbe25c04425db63802c8625c284d'):
+            raise AssertionError()
+        if not (sha(code) == 'e3639993a7172563ac3f5616dc01978625b7d783c884d101ea0557a7df218cf0'):
+            raise AssertionError()
     elif name == 'tokio-harness':
-        assert sha(raw) == '018811cc87f6ac7f4e1084a13b22f858e734e26096b601756af60fc46f0d3857'
-        assert sha(code) == '087cfaf25bcd8f938dd4fc12dfca753d020db1d107a2c7df7456304fb2eeee30'
+        if not (sha(raw) == '018811cc87f6ac7f4e1084a13b22f858e734e26096b601756af60fc46f0d3857'):
+            raise AssertionError()
+        if not (sha(code) == '087cfaf25bcd8f938dd4fc12dfca753d020db1d107a2c7df7456304fb2eeee30'):
+            raise AssertionError()
     elif name == 'indexmap-insert-cleanup':
-        assert sha(raw) == 'c2cf35266705a0ffe4428991fd524cbb46d72a0eed03842ff3bb98af811555e5'
-        assert sha(code) == '3766851838a0b58a5412485f4d3ce8fae5a30ac522ba8ac662cc4159d3f966a7'
+        if not (sha(raw) == 'c2cf35266705a0ffe4428991fd524cbb46d72a0eed03842ff3bb98af811555e5'):
+            raise AssertionError()
+        if not (sha(code) == '3766851838a0b58a5412485f4d3ce8fae5a30ac522ba8ac662cc4159d3f966a7'):
+            raise AssertionError()
     elif name == 'indexmap-unique-payload':
-        assert sha(raw) == 'd17b1a670af2d8382b59b0bc76a906dfc337f303800598ba603489075eeb9ca3'
-        assert sha(code) == '00ca91066e86e0b71c71901145e423bd9c5f2e3b4eeaebee45b22ab39d89842e'
+        if not (sha(raw) == 'd17b1a670af2d8382b59b0bc76a906dfc337f303800598ba603489075eeb9ca3'):
+            raise AssertionError()
+        if not (sha(code) == '00ca91066e86e0b71c71901145e423bd9c5f2e3b4eeaebee45b22ab39d89842e'):
+            raise AssertionError()
     elif name == 'indexmap-unique-return':
-        assert sha(raw) == '2fa8b0b0d662e328753e0cea078620bf0fccb7d98ab4988e623908b850200c9f'
-        assert sha(code) == '481285257a32723b169687969d60ace2417a8911eb1b81391ac65f918ff7c824'
+        if not (sha(raw) == '2fa8b0b0d662e328753e0cea078620bf0fccb7d98ab4988e623908b850200c9f'):
+            raise AssertionError()
+        if not (sha(code) == '481285257a32723b169687969d60ace2417a8911eb1b81391ac65f918ff7c824'):
+            raise AssertionError()
     elif name == 'indexmap-vector-alias':
-        assert sha(raw) == '8280e5b4ce239acfcd0aaf0d4c7d0c5735da23b571065d1a6e2bd19e926bcfde'
-        assert sha(code) == '0ba5de161af2a51dae27240cda11c20871a895927cd6a9d7c6fa24b16178a01c'
+        if not (sha(raw) == '8280e5b4ce239acfcd0aaf0d4c7d0c5735da23b571065d1a6e2bd19e926bcfde'):
+            raise AssertionError()
+        if not (sha(code) == '0ba5de161af2a51dae27240cda11c20871a895927cd6a9d7c6fa24b16178a01c'):
+            raise AssertionError()
     elif name == 'indexmap-recursive':
-        assert sha(raw) == '49f217d7e7c608f1e5268313dc7574ac06f407d75338a9af8b49822a65d2de41'
-        assert sha(code) == '0cb35be4f53a010050ab34c88ffde11a65524f28523a07c15fe89237e22b9e33'
+        if not (sha(raw) == '49f217d7e7c608f1e5268313dc7574ac06f407d75338a9af8b49822a65d2de41'):
+            raise AssertionError()
+        if not (sha(code) == '0cb35be4f53a010050ab34c88ffde11a65524f28523a07c15fe89237e22b9e33'):
+            raise AssertionError()
     elif name == 'indexmap-sibling':
-        assert sha(raw) == 'bdbc65c8c41c4fa5062b5275f502ea879f62190158674dc65ec6a09c7ed1e216'
-        assert sha(code) == '8eaa737a27783a75f7919fc218557a7be76c5e44eb3ebbc2c00cb82f0ebf6b27'
+        if not (sha(raw) == 'bdbc65c8c41c4fa5062b5275f502ea879f62190158674dc65ec6a09c7ed1e216'):
+            raise AssertionError()
+        if not (sha(code) == '8eaa737a27783a75f7919fc218557a7be76c5e44eb3ebbc2c00cb82f0ebf6b27'):
+            raise AssertionError()
     elif name == 'indexmap-insert-twins':
-        assert sha(raw) == '635d045bf890c3eab4e81450783f578c56991ef05c35c3b22949b171d050cb97'
-        assert sha(code) == 'a9c3ba4e764cd6e912b5369a3cb4579742001ffda9a0e810ee3827b6313f3a0b'
+        if not (sha(raw) == '635d045bf890c3eab4e81450783f578c56991ef05c35c3b22949b171d050cb97'):
+            raise AssertionError()
+        if not (sha(code) == 'a9c3ba4e764cd6e912b5369a3cb4579742001ffda9a0e810ee3827b6313f3a0b'):
+            raise AssertionError()
     elif name == 'sysinfo-threadpool':
-        assert sha(raw) == '96b5b4327e139ed98b04a87e39aec0006f42dcd10fc2c53b582023876db294af'
-        assert sha(code) == 'c295bd08696dfcf98e116333601c21421f42fc3fd1a92aa6d628351ee8610ce1'
+        if not (sha(raw) == '96b5b4327e139ed98b04a87e39aec0006f42dcd10fc2c53b582023876db294af'):
+            raise AssertionError()
+        if not (sha(code) == 'c295bd08696dfcf98e116333601c21421f42fc3fd1a92aa6d628351ee8610ce1'):
+            raise AssertionError()
     elif name == 'serde-json-zmij':
-        assert sha(raw) == 'd938635238a6aa1347e61e03c6096d6cb9279d19a9184f912a7930cdbcf98dd6'
-        assert sha(code) == '96f43740a0af9014f6627be15781d376684a35b13977e42b1490af72072fc343'
+        if not (sha(raw) == 'd938635238a6aa1347e61e03c6096d6cb9279d19a9184f912a7930cdbcf98dd6'):
+            raise AssertionError()
+        if not (sha(code) == '96f43740a0af9014f6627be15781d376684a35b13977e42b1490af72072fc343'):
+            raise AssertionError()
     elif name == 'indexmap-nested':
-        assert sha(code) == 'f389f26bf097f02dc7ae1796b2d35c3679232173dc764ad39067e743d002d742'
+        if not (sha(code) == 'f389f26bf097f02dc7ae1796b2d35c3679232173dc764ad39067e743d002d742'):
+            raise AssertionError()
     elif name == 'indexmap-key':
-        assert sha(code) == '13e3881eef78ff9a284f9b40fa3803e1d0f3f9dd69da8d8257650a596d0218e1'
+        if not (sha(code) == '13e3881eef78ff9a284f9b40fa3803e1d0f3f9dd69da8d8257650a596d0218e1'):
+            raise AssertionError()
     elif name == 'clap-error-methods':
-        assert sha(code) == '45573c3e3d445b57942ab1f7b6ec8e5c0a6b357800d2fe56a361032d04f3ee4a'
+        if not (sha(code) == '45573c3e3d445b57942ab1f7b6ec8e5c0a6b357800d2fe56a361032d04f3ee4a'):
+            raise AssertionError()
     elif name == 'indexmap-secondary':
-        assert sha(code) == '2d3447ed0d6c08fc8290270a757fd8a841c850a973723254c973b22ebae9686c'
+        if not (sha(code) == '2d3447ed0d6c08fc8290270a757fd8a841c850a973723254c973b22ebae9686c'):
+            raise AssertionError()
     elif name == 'clap-drop-runs':
-        assert sha(code) == '3c486a767b3e78cac086f3984c2368171d15bc440c7ad9598988f0d072c14e2b'
+        if not (sha(code) == '3c486a767b3e78cac086f3984c2368171d15bc440c7ad9598988f0d072c14e2b'):
+            raise AssertionError()
     elif name == 'indexmap-drop-family':
-        assert sha(code) == '9255f7c0a6ca27675e2d1911c9551fb733008644986eafca775f94c91453a140'
+        if not (sha(code) == '9255f7c0a6ca27675e2d1911c9551fb733008644986eafca775f94c91453a140'):
+            raise AssertionError()
     elif name == 'indexmap-stride':
-        assert sha(code) == 'c6f29027ab88e7bec0bbd8f6007e459549c8fe046eb60f9617e1b4e689eb41fa'
+        if not (sha(code) == 'c6f29027ab88e7bec0bbd8f6007e459549c8fe046eb60f9617e1b4e689eb41fa'):
+            raise AssertionError()
     elif name == 'indexmap-parent':
-        assert sha(code) == '31635133c5c365da9797d50b5805af10f3d825a937cfacbf3500abdb9a513bed'
+        if not (sha(code) == '31635133c5c365da9797d50b5805af10f3d825a937cfacbf3500abdb9a513bed'):
+            raise AssertionError()
     elif name == 'indexmap-drop':
-        assert sha(code) == '3d8f1bea473aa39fb11263f71582c8496483632788380e82df83a2f93bb0ba5f'
+        if not (sha(code) == '3d8f1bea473aa39fb11263f71582c8496483632788380e82df83a2f93bb0ba5f'):
+            raise AssertionError()
     elif name == 'indexmap-cleanup':
-        assert sha(code) == 'b3cd2215f915fd88cec2f73a70c8628a3dcbf46175989ca3a7039019c7a2def8'
+        if not (sha(code) == 'b3cd2215f915fd88cec2f73a70c8628a3dcbf46175989ca3a7039019c7a2def8'):
+            raise AssertionError()
     elif name == 'drop-layouts':
-        assert sha(code) == '16a50f7c26de9cbdd2a97700ca8b58d3fb13de8d17152a574072b7187a0cc415'
+        if not (sha(code) == '16a50f7c26de9cbdd2a97700ca8b58d3fb13de8d17152a574072b7187a0cc415'):
+            raise AssertionError()
     elif name == 'nested-drops':
-        assert sha(code) == 'a3a862ddae8111ecdd6a0a3239e77adef518e704ac8c317357ff7e679e02b867'
+        if not (sha(code) == 'a3a862ddae8111ecdd6a0a3239e77adef518e704ac8c317357ff7e679e02b867'):
+            raise AssertionError()
     elif name == 'rmp-encode':
         # The mixed encoder archive also contains pre-Wave-20 and new FDEs.
-        assert sha(code) == 'a42883f07295ea15c559b7c35269bf519b1796472a69b75de126487b7dffe2b3'
+        if not (sha(code) == 'a42883f07295ea15c559b7c35269bf519b1796472a69b75de126487b7dffe2b3'):
+            raise AssertionError()
     elif name == 'rmp-serializer':
-        assert sha(code) == 'b17e333464b701115a3d930019a73649b50ef850b520b09390dd7c9c6aedebc8'
+        if not (sha(code) == 'b17e333464b701115a3d930019a73649b50ef850b520b09390dd7c9c6aedebc8'):
+            raise AssertionError()
     elif name == 'rmp-visitor-runs':
-        assert sha(code) == '187f6e0eacba3a304cf247600958c17a183f0133497a093c59f99a5483f55f60'
+        if not (sha(code) == '187f6e0eacba3a304cf247600958c17a183f0133497a093c59f99a5483f55f60'):
+            raise AssertionError()
     elif name == 'rmp-visitor-peer':
-        assert sha(code) == 'cb8d1ce5716fec6318023fb00e41096161f5d26bfdccdfc10e40355deac760bf'
+        if not (sha(code) == 'cb8d1ce5716fec6318023fb00e41096161f5d26bfdccdfc10e40355deac760bf'):
+            raise AssertionError()
     elif name == 'serde-json-callers':
-        assert sha(raw) == '4ed18ae6ec63bb23f58deaad10bfae1828a76e30cdc78ab7806977e51cb38b52'
-        assert sha(code) == '441b95bc6feb4e18360a2bdbc134dddce8cc2b40bb89771798f100fef99af04f'
+        if not (sha(raw) == '4ed18ae6ec63bb23f58deaad10bfae1828a76e30cdc78ab7806977e51cb38b52'):
+            raise AssertionError()
+        if not (sha(code) == '441b95bc6feb4e18360a2bdbc134dddce8cc2b40bb89771798f100fef99af04f'):
+            raise AssertionError()
     elif name == 'rmp-shared':
-        assert sha(code) == '3dc15225daabd970e23c82b62c50d29e2364111df75e80115976d542e5b5b4e4'
+        if not (sha(code) == '3dc15225daabd970e23c82b62c50d29e2364111df75e80115976d542e5b5b4e4'):
+            raise AssertionError()
     elif name in ('tokio-runtime', 'tokio-worker', 'tokio-timer', 'rayon'):
-        assert sha(code) == doc['code_sha256']
+        if not (sha(code) == doc['code_sha256']):
+            raise AssertionError()
     else:
-        assert sha(code) == doc['linked_sha256']
-    assert len(code) == expected_bytes
+        if not (sha(code) == doc['linked_sha256']):
+            raise AssertionError()
+    if not (len(code) == expected_bytes):
+        raise AssertionError()
     evidence.update({report: sha(raw), archive: sha(code)})
     by_id = {w['id']: w for w in merged}
     seen = set()
@@ -1035,7 +1170,8 @@ def place_packet(merged, evidence, name, count, expected_bytes):
             uid = f"node115-w20-unattributed-b-{rec['start']:x}"
             if uid not in by_id or by_id[uid]['relocations'] is None:
                 continue
-            assert rec['source_body_sha256'] == rec['target_sha256'] and len(rec['fields']) == 2
+            if not (rec['source_body_sha256'] == rec['target_sha256'] and len(rec['fields']) == 2):
+                raise AssertionError()
             rec = dict(rec, offset=rec['source_offset'], length=rec['end']-rec['start'],
                        sha256=rec['target_sha256'])
         else:
@@ -1044,13 +1180,17 @@ def place_packet(merged, evidence, name, count, expected_bytes):
             continue
         if indexmap or hashbrown:
             # Retain trials in their archives without registering them as placements.
-            assert uid.startswith('node115-w20-vendored-deps-')
-            assert rec['fields'] and all(f['basis'] in ('direct', 'trial') for f in rec['fields'])
+            if not (uid.startswith('node115-w20-vendored-deps-')):
+                raise AssertionError()
+            if not (rec['fields'] and all(f['basis'] in ('direct', 'trial') for f in rec['fields'])):
+                raise AssertionError()
             direct = all(f['basis'] == 'direct' for f in rec['fields'])
-            assert direct == (rec['direct_raw_equal_bytes'] == rec['length'])
+            if not (direct == (rec['direct_raw_equal_bytes'] == rec['length'])):
+                raise AssertionError()
             if not direct:
                 continue
-        assert uid not in seen
+        if not (uid not in seen):
+            raise AssertionError()
         if name in ('location-order', 'rmp-encode', 'rmp-serializer', 'rmp-shared', 'tokio-runtime',
                     'l1map-entries', 'tokio-worker', 'rmp-visitor-peer', 'rmp-visitor-runs',
                     'tokio-timer', 'sysroot-shared-bindings', 'demangle-layout',
@@ -1064,218 +1204,320 @@ def place_packet(merged, evidence, name, count, expected_bytes):
                     'tokio-binding', 'tokio-owned', 'tokio-paired-tasks') and not uid.startswith(W20_PREFIX):
             continue
         if name in ('rmp-encode', 'rmp-serializer', 'rmp-shared', 'rmp-visitor-peer', 'rmp-visitor-runs'):
-            assert uid.startswith('node115-w20-rmp-serde-a-')
+            if not (uid.startswith('node115-w20-rmp-serde-a-')):
+                raise AssertionError()
         elif name == 'l1map-entries':
-            assert uid.startswith('node115-w20-fp-base-node-forks-foundation-')
+            if not (uid.startswith('node115-w20-fp-base-node-forks-foundation-')):
+                raise AssertionError()
         elif name in ('mono', 'deque', 'location-order', 'l1map-recursion-users',
                        'l1map-queue-users', 'l1map-queue-aliases', 'btree-strides', 'btree-splits',
                        'btree-tracking-layouts'):
-            assert uid.startswith('node115-w20-sysroot-mono-')
+            if not (uid.startswith('node115-w20-sysroot-mono-')):
+                raise AssertionError()
         elif name in ('enum', 'enum-pair', 'vec-cleanup', 'drop-loop', 'deque-cleanup',
                        'iterator-owner', 'clone-growth', 'tokio-runtime', 'tokio-worker',
                        'tokio-timer', 'sysroot-shared-bindings', 'demangle-layout', 'rayon', 'sysinfo-threadpool'):
-            assert uid.startswith('node115-w20-unattributed-b-')
+            if not (uid.startswith('node115-w20-unattributed-b-')):
+                raise AssertionError()
         elif name in ('clap-core-dispatch', 'clap-drop-runs', 'clap-vendor-dispatch', 'clap-error-methods'):
-            assert uid.startswith('node115-w20-unattributed-a-') and rec['dependency'] == 'rust-core'
+            if not (uid.startswith('node115-w20-unattributed-a-') and rec['dependency'] == 'rust-core'):
+                raise AssertionError()
         elif name in ('serde-json-callers', 'serde-json-zmij'):
-            assert uid.startswith(('node115-w20-serde-json-a-', 'node115-w20-serde-json-b-'))
-            assert rec['census_id'] == 'node115-w20-serde-json-b-' + uid.rsplit('-', 1)[1]
+            if not (uid.startswith(('node115-w20-serde-json-a-', 'node115-w20-serde-json-b-'))):
+                raise AssertionError()
+            if not (rec['census_id'] == 'node115-w20-serde-json-b-' + uid.rsplit('-', 1)[1]):
+                raise AssertionError()
         elif name == 'indexmap-hash-calls':
-            assert uid == rec['census_id'] == 'node115-w20-unattributed-a-2b6e540'
+            if not (uid == rec['census_id'] == 'node115-w20-unattributed-a-2b6e540'):
+                raise AssertionError()
         elif name == 'tokio-scheduler':
-            assert uid in {'node115-w20-vendored-deps-5ce2260', 'node115-w20-unattributed-b-5cf3350',
-                           'node115-w20-unattributed-b-5cf79d0', 'node115-w20-unattributed-b-5cf88d0'}
+            if not (uid in {'node115-w20-vendored-deps-5ce2260', 'node115-w20-unattributed-b-5cf3350',
+                           'node115-w20-unattributed-b-5cf79d0', 'node115-w20-unattributed-b-5cf88d0'}):
+                raise AssertionError()
         elif name in ('tokio-peer', 'tokio-cell', 'tokio-runtime-cores'):
-            assert uid.startswith(('node115-w20-vendored-deps-', 'node115-w20-unattributed-a-'))
+            if not (uid.startswith(('node115-w20-vendored-deps-', 'node115-w20-unattributed-a-'))):
+                raise AssertionError()
         elif name == 'json-variant-ends':
-            assert uid.startswith('node115-w20-serde-json-b-')
+            if not (uid.startswith('node115-w20-serde-json-b-')):
+                raise AssertionError()
         elif name in ('tokio-channel-cleanup', 'tokio-channel-guards', 'tokio-connect-drops'):
-            assert uid.startswith('node115-w20-unattributed-a-')
+            if not (uid.startswith('node115-w20-unattributed-a-')):
+                raise AssertionError()
         elif name in ('json-container-lookahead', 'json-string-visitors'):
-            assert uid.startswith('node115-w20-serde-json-a-')
+            if not (uid.startswith('node115-w20-serde-json-a-')):
+                raise AssertionError()
         elif name == 'json-primitive-visitors' or name in JSON_PROBES:
-            assert uid.startswith(('node115-w20-serde-json-a-', 'node115-w20-serde-json-b-'))
+            if not (uid.startswith(('node115-w20-serde-json-a-', 'node115-w20-serde-json-b-'))):
+                raise AssertionError()
         elif name == 'json-position-errors':
-            assert uid == 'node115-w20-serde-json-b-2cf8390'
+            if not (uid == 'node115-w20-serde-json-b-2cf8390'):
+                raise AssertionError()
         elif name == 'json-parser-terminators':
-            assert uid.startswith('node115-w20-serde-json-a-')
+            if not (uid.startswith('node115-w20-serde-json-a-')):
+                raise AssertionError()
         elif name in ('tokio-output', 'tokio-binding', 'tokio-owned', 'tokio-paired-tasks'):
-            assert uid.startswith('node115-w20-vendored-deps-')
+            if not (uid.startswith('node115-w20-vendored-deps-')):
+                raise AssertionError()
         elif name == 'json-content':
-            assert uid in ('node115-w20-unattributed-b-5c4e660', 'node115-w20-unattributed-b-5c4e900')
+            if not (uid in ('node115-w20-unattributed-b-5c4e660', 'node115-w20-unattributed-b-5c4e900')):
+                raise AssertionError()
         elif name == 'tokio-abort':
-            assert uid.startswith('node115-w20-vendored-deps-') and rec['length'] == 58
+            if not (uid.startswith('node115-w20-vendored-deps-') and rec['length'] == 58):
+                raise AssertionError()
         elif name == 'tokio-harness':
-            assert uid == 'node115-w20-vendored-deps-5ce13c0' and rec['length'] == 58
+            if not (uid == 'node115-w20-vendored-deps-5ce13c0' and rec['length'] == 58):
+                raise AssertionError()
         elif sysroot:
-            assert uid.startswith(f'node115-w20-{prefix}-') and rec['census_id'] == uid
+            if not (uid.startswith(f'node115-w20-{prefix}-') and rec['census_id'] == uid):
+                raise AssertionError()
         elif not (indexmap or hashbrown):
-            assert uid.startswith(('node115-w20-unattributed-a-', 'node115-w20-unattributed-b-'))
+            if not (uid.startswith(('node115-w20-unattributed-a-', 'node115-w20-unattributed-b-'))):
+                raise AssertionError()
         seen.add(uid)
         w = by_id[uid]
         if name in ('rmp-encode', 'rmp-serializer', 'rmp-shared', 'rmp-visitor-peer', 'rmp-visitor-runs'):
             label = 'rmp (0.8.14) ' if name == 'rmp-encode' else 'rmp-serde (1.3.0) '
             if name == 'rmp-visitor-runs':
                 label = 'serde_core (1.0.229) '
-                assert rec['group'] == 'prior' and len(rec['fields']) == 5 and rec['proof']
+                if not (rec['group'] == 'prior' and len(rec['fields']) == 5 and rec['proof']):
+                    raise AssertionError()
             if name == 'rmp-visitor-peer':
                 label = 'serde_core (1.0.229) '
-                assert rec['group'] == 'prior' and len(rec['fields']) == 5 and rec['anchor'] != w['start']
-            assert w['dependency'] == 'vendored-crates' and w['label'].startswith(label)
-            assert rec['control_mismatches'] > 0
+                if not (rec['group'] == 'prior' and len(rec['fields']) == 5 and rec['anchor'] != w['start']):
+                    raise AssertionError()
+            if not (w['dependency'] == 'vendored-crates' and w['label'].startswith(label)):
+                raise AssertionError()
+            if not (rec['control_mismatches'] > 0):
+                raise AssertionError()
             original = rec['unlinked_sha256']
         elif sysroot:
-            assert w['dependency'] == rec['dependency']
+            if not (w['dependency'] == rec['dependency']):
+                raise AssertionError()
             if w['dependency'] == 'vendored-crates':
                 if name == 'sysroot-maps':
-                    assert w['label'].startswith(('hashbrown (', 'const-hex ('))
+                    if not (w['label'].startswith(('hashbrown (', 'const-hex ('))):
+                        raise AssertionError()
                 elif name == 'sysroot-descriptors':
-                    assert uid.endswith(('-1511ba0', '-26f9ef0')) and w['label'].startswith('impl-serde (0.4.0) ')
+                    if not (uid.endswith(('-1511ba0', '-26f9ef0')) and w['label'].startswith('impl-serde (0.4.0) ')):
+                        raise AssertionError()
                 elif name == 'sysroot-neighbors':
-                    assert uid.endswith('-2cd83b0') and w['label'].startswith('openssl (0.10.82) ')
+                    if not (uid.endswith('-2cd83b0') and w['label'].startswith('openssl (0.10.82) ')):
+                        raise AssertionError()
                 else:
-                    assert name == 'sysroot-teardown' and uid.endswith('-15c86f0') and w['label'].startswith('hyper (0.14.29) ')
+                    if not (name == 'sysroot-teardown' and uid.endswith('-15c86f0') and w['label'].startswith('hyper (0.14.29) ')):
+                        raise AssertionError()
             else:
-                assert w['dependency'] in ('rust-core', 'rust-alloc')
-            assert rec['target_body_sha256'] == w['target_body_sha256'] and rec['control_mismatches'] > 0
-            assert (uid in prior) == (w['evidence'] == peers + 'comparison.json')
+                if not (w['dependency'] in ('rust-core', 'rust-alloc')):
+                    raise AssertionError()
+            if not (rec['target_body_sha256'] == w['target_body_sha256'] and rec['control_mismatches'] > 0):
+                raise AssertionError()
+            if not ((uid in prior) == (w['evidence'] == peers + 'comparison.json')):
+                raise AssertionError()
             if uid in prior:
-                assert w['relocations'] and w['source']['body_sha256'] == prior[uid]['source_body_sha256']
+                if not (w['relocations'] and w['source']['body_sha256'] == prior[uid]['source_body_sha256']):
+                    raise AssertionError()
             original = rec['unlinked_sha256']
         elif name == 'btree-splits':
-            assert w['dependency'] == rec['dependency'] == 'rust-alloc'
-            assert 'insert_recursing' in w['label'] and rec['control_mismatches'] > 0
-            assert rec['target_body_sha256'] == w['target_body_sha256']
+            if not (w['dependency'] == rec['dependency'] == 'rust-alloc'):
+                raise AssertionError()
+            if not ('insert_recursing' in w['label'] and rec['control_mismatches'] > 0):
+                raise AssertionError()
+            if not (rec['target_body_sha256'] == w['target_body_sha256']):
+                raise AssertionError()
             original = rec['unlinked_sha256']
         elif name in ('serde-json-callers', 'serde-json-zmij'):
-            assert w['dependency'] == rec['dependency'] == 'vendored-crates'
-            assert rec['control_mismatches'] > 0 and rec['target_body_sha256'] == w['target_body_sha256']
+            if not (w['dependency'] == rec['dependency'] == 'vendored-crates'):
+                raise AssertionError()
+            if not (rec['control_mismatches'] > 0 and rec['target_body_sha256'] == w['target_body_sha256']):
+                raise AssertionError()
             original = rec['unlinked_sha256']
         elif name == 'indexmap-hash-calls':
-            assert w['dependency'] == rec['dependency'] == 'vendored-crates'
-            assert rec['control_mismatches'] > 0 and rec['target_body_sha256'] == w['target_body_sha256']
-            assert rec['fields'] and all(f['basis'] == 'direct' for f in rec['fields'])
-            assert rec['direct_raw_equal_bytes'] == rec['length'] == 363
+            if not (w['dependency'] == rec['dependency'] == 'vendored-crates'):
+                raise AssertionError()
+            if not (rec['control_mismatches'] > 0 and rec['target_body_sha256'] == w['target_body_sha256']):
+                raise AssertionError()
+            if not (rec['fields'] and all(f['basis'] == 'direct' for f in rec['fields'])):
+                raise AssertionError()
+            if not (rec['direct_raw_equal_bytes'] == rec['length'] == 363):
+                raise AssertionError()
             original = rec['unlinked_sha256']
         elif name in JSON_PROBES or name in (
                 'json-variant-ends', 'json-parser-terminators', 'json-position-errors',
                 'json-container-lookahead', 'json-primitive-visitors', 'json-string-visitors'):
-            assert w['dependency'] == rec['dependency'] == 'vendored-crates'
-            assert w['start'] == rec['start'] and w['end'] == rec['end']
-            assert rec['wrong_binding_mismatches'] > 0 and rec['source_corruptions'] == rec['length']
+            if not (w['dependency'] == rec['dependency'] == 'vendored-crates'):
+                raise AssertionError()
+            if not (w['start'] == rec['start'] and w['end'] == rec['end']):
+                raise AssertionError()
+            if not (rec['wrong_binding_mismatches'] > 0 and rec['source_corruptions'] == rec['length']):
+                raise AssertionError()
             original = rec['source_sha256']
         elif name in ('tokio-runtime-cores', 'tokio-connect-drops'):
-            assert w['dependency'] == rec['dependency'] and w['start'] == rec['start']
-            assert rec['status'] == 'upgrade' and rec['prior_sha256'] == w['source']['body_sha256']
-            assert rec['builds'] and all(b['controls'] for b in rec['builds'])
+            if not (w['dependency'] == rec['dependency'] and w['start'] == rec['start']):
+                raise AssertionError()
+            if not (rec['status'] == 'upgrade' and rec['prior_sha256'] == w['source']['body_sha256']):
+                raise AssertionError()
+            if not (rec['builds'] and all(b['controls'] for b in rec['builds'])):
+                raise AssertionError()
             original = rec['unlinked_sha256']
         elif name in ('tokio-scheduler', 'tokio-peer', 'tokio-cell', 'tokio-output',
                        'tokio-binding', 'tokio-owned', 'tokio-paired-tasks',
                        'tokio-channel-cleanup', 'tokio-channel-guards'):
-            assert w['dependency'] == rec['dependency'] and w['start'] == rec['start']
-            assert rec['status'] == 'upgrade' and rec['prior_sha256'] == rec['unlinked_sha256']
-            assert rec['builds'] and all(b['controls'] for b in rec['builds'])
+            if not (w['dependency'] == rec['dependency'] and w['start'] == rec['start']):
+                raise AssertionError()
+            if not (rec['status'] == 'upgrade' and rec['prior_sha256'] == rec['unlinked_sha256']):
+                raise AssertionError()
+            if not (rec['builds'] and all(b['controls'] for b in rec['builds'])):
+                raise AssertionError()
             original = rec['prior_sha256']
         elif name in ('tokio-harness', 'tokio-abort'):
-            assert w['dependency'] == rec['dependency'] == 'vendored-crates'
-            assert rec['status'] == 'upgrade' and rec['prior_sha256'] == rec['unlinked_sha256']
-            assert rec['builds'] and all('drop_abort_handle' in b['symbol'] and b['controls'] for b in rec['builds'])
+            if not (w['dependency'] == rec['dependency'] == 'vendored-crates'):
+                raise AssertionError()
+            if not (rec['status'] == 'upgrade' and rec['prior_sha256'] == rec['unlinked_sha256']):
+                raise AssertionError()
+            if not (rec['builds'] and all('drop_abort_handle' in b['symbol'] and b['controls'] for b in rec['builds'])):
+                raise AssertionError()
             original = rec['prior_sha256']
         elif indexmap or hashbrown:
-            assert rec['dependency'] == w['dependency'] == 'vendored-crates'
-            assert w['label'].startswith('hashbrown ' if hashbrown else 'indexmap ') and rec['control_mismatches'] > 0
-            assert rec['census_id'] == uid and rec['target_body_sha256'] == w['target_body_sha256']
+            if not (rec['dependency'] == w['dependency'] == 'vendored-crates'):
+                raise AssertionError()
+            if not (w['label'].startswith('hashbrown ' if hashbrown else 'indexmap ') and rec['control_mismatches'] > 0):
+                raise AssertionError()
+            if not (rec['census_id'] == uid and rec['target_body_sha256'] == w['target_body_sha256']):
+                raise AssertionError()
             original = rec['unlinked_sha256']
         elif name == 'l1map-entries':
-            assert 'dependency' not in w and w['component'] == 'foundation'
-            assert rec['prior'] and w['start'] == int(rec['start'], 16)
-            assert rec['wrong_bindings'] and all(c['differences'] for c in rec['wrong_bindings'])
+            if not ('dependency' not in w and w['component'] == 'foundation'):
+                raise AssertionError()
+            if not (rec['prior'] and w['start'] == int(rec['start'], 16)):
+                raise AssertionError()
+            if not (rec['wrong_bindings'] and all(c['differences'] for c in rec['wrong_bindings'])):
+                raise AssertionError()
             original = rec['source_sha256']
         elif name in ('tokio-runtime', 'tokio-worker', 'tokio-timer', 'rayon', 'sysinfo-threadpool'):
-            assert w['dependency'] == rec['dependency'] == 'rust-core'
-            assert rec['status'] == 'upgrade' and rec['prior_sha256'] == rec['unlinked_sha256']
-            assert rec['builds'] and all(b['controls'] for b in rec['builds'])
+            if not (w['dependency'] == rec['dependency'] == 'rust-core'):
+                raise AssertionError()
+            if not (rec['status'] == 'upgrade' and rec['prior_sha256'] == rec['unlinked_sha256']):
+                raise AssertionError()
+            if not (rec['builds'] and all(b['controls'] for b in rec['builds'])):
+                raise AssertionError()
             original = rec['prior_sha256']
         elif name in ('nested-drops', 'drop-layouts'):
-            assert w['dependency'] == 'rust-core' and w['start'] == rec['start']
+            if not (w['dependency'] == 'rust-core' and w['start'] == rec['start']):
+                raise AssertionError()
             original = rec['compiler_sha256']
         elif name == 'demangle-layout':
-            assert w['dependency'] == rec['dependency'] == 'rust-std'
-            assert 'rustc_demangle' in rec['source_symbol'] and rec['candidate_count'] == 1
-            assert rec['wrong_binding_mismatches'] > 0 and all(rec['wrong_per_reference'])
+            if not (w['dependency'] == rec['dependency'] == 'rust-std'):
+                raise AssertionError()
+            if not ('rustc_demangle' in rec['source_symbol'] and rec['candidate_count'] == 1):
+                raise AssertionError()
+            if not (rec['wrong_binding_mismatches'] > 0 and all(rec['wrong_per_reference'])):
+                raise AssertionError()
             original = rec['source_sha256']
         else:
-            assert w['dependency'] == rec['dependency'] and w['dependency'] in ('rust-alloc', 'rust-core')
-            assert rec['wrong_binding_mismatches'] > 0
+            if not (w['dependency'] == rec['dependency'] and w['dependency'] in ('rust-alloc', 'rust-core')):
+                raise AssertionError()
+            if not (rec['wrong_binding_mismatches'] > 0):
+                raise AssertionError()
             original = rec['source_sha256']
         offset, size = rec['offset'], rec['length']
-        assert size == w['end'] - w['start'] and 0 <= offset <= len(code) - size
-        assert sha(code[offset:offset + size]) == rec['sha256'] == w['target_body_sha256']
+        if not (size == w['end'] - w['start'] and 0 <= offset <= len(code) - size):
+            raise AssertionError()
+        if not (sha(code[offset:offset + size]) == rec['sha256'] == w['target_body_sha256']):
+            raise AssertionError()
         if w['evidence'] == peers + 'comparison.json':
-            assert sysroot or name in ('tokio-connect-drops', 'tokio-peer', 'tokio-cell', 'tokio-runtime-cores', 'json-content', 'tokio-channel-guards')
+            if not (sysroot or name in ('tokio-connect-drops', 'tokio-peer', 'tokio-cell', 'tokio-runtime-cores', 'json-content', 'tokio-channel-guards')):
+                raise AssertionError()
             if name == 'tokio-channel-guards':
-                assert w['source']['body_sha256'] == rec['previous']['sha256']
-                assert w['relocations'] is not None
+                if not (w['source']['body_sha256'] == rec['previous']['sha256']):
+                    raise AssertionError()
+                if not (w['relocations'] is not None):
+                    raise AssertionError()
             if previous is None:
                 previous = json.loads((ROOT / peers / 'previous.json').read_bytes())
             index, = w['prior_candidate']['pointer']
-            assert previous[index]['id'] == uid and previous[index]['source']['body_sha256'] == original
+            if not (previous[index]['id'] == uid and previous[index]['source']['body_sha256'] == original):
+                raise AssertionError()
             if w['relocations'] is None:
-                assert w['source']['body_sha256'] == rec['sha256']
+                if not (w['source']['body_sha256'] == rec['sha256']):
+                    raise AssertionError()
                 continue
             w['prior_candidate'] = w.copy()
         else:
-            assert w['source']['body_sha256'] == original != w['target_body_sha256']
+            if not (w['source']['body_sha256'] == original != w['target_body_sha256']):
+                raise AssertionError()
             w['prior_candidate'] = {k: w[k] for k in ('source', 'relocations', 'evidence', 'source_kind', 'boundary_basis')}
         w.update(source=dict(path=archive, encoding='binary', offset=offset, length=size,
                              body_sha256=rec['sha256']), evidence=report, relocations=None,
                  source_kind=kind, boundary_basis='Complete source function and authenticated ELF FDE. ' + basis)
-    assert len(seen) == count
+    if not (len(seen) == count):
+        raise AssertionError()
     if name == 'btree-tracking-layouts':
-        assert sum(by_id[uid]['source']['length'] for uid in seen) == 2190
+        if not (sum(by_id[uid]['source']['length'] for uid in seen) == 2190):
+            raise AssertionError()
     if name == 'btree-splits':
-        assert sum(by_id[uid]['source']['length'] for uid in seen) == 5684
+        if not (sum(by_id[uid]['source']['length'] for uid in seen) == 5684):
+            raise AssertionError()
     if name == 'btree-strides':
-        assert sum(by_id[uid]['source']['length'] for uid in seen) == 2469
+        if not (sum(by_id[uid]['source']['length'] for uid in seen) == 2469):
+            raise AssertionError()
     if name == 'clap-error-methods':
-        assert sum(by_id[uid]['source']['length'] for uid in seen) == 324
+        if not (sum(by_id[uid]['source']['length'] for uid in seen) == 324):
+            raise AssertionError()
     if name == 'clap-vendor-dispatch':
-        assert sum(by_id[uid]['source']['length'] for uid in seen) == 154
+        if not (sum(by_id[uid]['source']['length'] for uid in seen) == 154):
+            raise AssertionError()
     if indexmap or hashbrown:
         placed = {'indexmap-drop': 26522, 'indexmap-cleanup': 12782, 'indexmap-wave4': 89}.get(name, expected_bytes)
-        assert sum(by_id[uid]['source']['length'] for uid in seen) == placed
+        if not (sum(by_id[uid]['source']['length'] for uid in seen) == placed):
+            raise AssertionError()
     if name == 'clap-drop-runs':
-        assert sum(by_id[uid]['source']['length'] for uid in seen) == 8455
+        if not (sum(by_id[uid]['source']['length'] for uid in seen) == 8455):
+            raise AssertionError()
     if name == 'clap-core-dispatch':
-        assert sum(by_id[uid]['source']['length'] for uid in seen) == 1477
+        if not (sum(by_id[uid]['source']['length'] for uid in seen) == 1477):
+            raise AssertionError()
     if name == 'rayon':
-        assert sum(by_id[uid]['source']['length'] for uid in seen) == 1232
+        if not (sum(by_id[uid]['source']['length'] for uid in seen) == 1232):
+            raise AssertionError()
     if name == 'l1map-recursion-users':
-        assert sum(by_id[uid]['source']['length'] for uid in seen) == 263
+        if not (sum(by_id[uid]['source']['length'] for uid in seen) == 263):
+            raise AssertionError()
     if name == 'rmp-encode':
-        assert sum(by_id[uid]['source']['length'] for uid in seen) == 19163
+        if not (sum(by_id[uid]['source']['length'] for uid in seen) == 19163):
+            raise AssertionError()
     if name == 'rmp-serializer':
-        assert sum(by_id[uid]['source']['length'] for uid in seen) == 9411
+        if not (sum(by_id[uid]['source']['length'] for uid in seen) == 9411):
+            raise AssertionError()
     if name == 'rmp-visitor-runs':
-        assert sum(by_id[uid]['source']['length'] for uid in seen) == 2349
+        if not (sum(by_id[uid]['source']['length'] for uid in seen) == 2349):
+            raise AssertionError()
     if name == 'rmp-visitor-peer':
-        assert sum(by_id[uid]['source']['length'] for uid in seen) == 5807
+        if not (sum(by_id[uid]['source']['length'] for uid in seen) == 5807):
+            raise AssertionError()
     if name == 'rmp-shared':
-        assert sum(by_id[uid]['source']['length'] for uid in seen) == 1083
+        if not (sum(by_id[uid]['source']['length'] for uid in seen) == 1083):
+            raise AssertionError()
     if name == 'demangle-layout':
-        assert sum(by_id[uid]['source']['length'] for uid in seen) == 476
+        if not (sum(by_id[uid]['source']['length'] for uid in seen) == 476):
+            raise AssertionError()
     if name == 'tokio-timer':
-        assert sum(by_id[uid]['source']['length'] for uid in seen) == 240
+        if not (sum(by_id[uid]['source']['length'] for uid in seen) == 240):
+            raise AssertionError()
     if name == 'sysroot-shared-bindings':
-        assert sum(by_id[uid]['source']['length'] for uid in seen) == 350
+        if not (sum(by_id[uid]['source']['length'] for uid in seen) == 350):
+            raise AssertionError()
     if name == 'tokio-channel-cleanup':
-        assert sum(by_id[uid]['source']['length'] for uid in seen) == 685
+        if not (sum(by_id[uid]['source']['length'] for uid in seen) == 685):
+            raise AssertionError()
     if name == 'tokio-worker':
-        assert sum(by_id[uid]['source']['length'] for uid in seen) == 429
+        if not (sum(by_id[uid]['source']['length'] for uid in seen) == 429):
+            raise AssertionError()
     if name == 'tokio-runtime':
-        assert sum(by_id[uid]['source']['length'] for uid in seen) == 361
+        if not (sum(by_id[uid]['source']['length'] for uid in seen) == 361):
+            raise AssertionError()
     if name == 'location-order':
-        assert sum(by_id[uid]['source']['length'] for uid in seen) == 8893
+        if not (sum(by_id[uid]['source']['length'] for uid in seen) == 8893):
+            raise AssertionError()
 
 
 def apply_sharded(root, index, merged, evidence):
@@ -1368,17 +1610,21 @@ def main(argv):
     text = json.dumps(doc, indent=1) + '\n'
     apply_placements(merged, evidence)
     if '--verify' in argv:
-        assert (HERE / 'records.json').read_text() == text, 'records.json differs from recomputation'
+        if not ((HERE / 'records.json').read_text() == text):
+            raise AssertionError('records.json differs from recomputation')
         registered = as_planned([w for w in registry['windows'] if w['id'].startswith(W20_PREFIX)], merged)
         if index.get('shards'):
             # The shard layout groups dependencies. records.json still pins merge order.
             registered.sort(key=lambda w: w['id'])
             merged.sort(key=lambda w: w['id'])
         else:
-            assert registry['windows'][:len(baseline)] == baseline, 'baseline windows not preserved in order'
-        assert registered == merged, 'registered Wave-20 windows differ from the merge plan'
+            if not (registry['windows'][:len(baseline)] == baseline):
+                raise AssertionError('baseline windows not preserved in order')
+        if not (registered == merged):
+            raise AssertionError('registered Wave-20 windows differ from the merge plan')
         for path, digest in evidence.items():
-            assert registry['evidence_sha256'].get(path) == digest, 'unpinned evidence ' + path
+            if not (registry['evidence_sha256'].get(path) == digest):
+                raise AssertionError('unpinned evidence ' + path)
         print(f"VERIFY OK: {len(merged)} merged / {doc['totals']['merged_bytes']} B, "
               f"{len(skipped)} skipped / {doc['totals']['skipped_bytes']} B")
         return
