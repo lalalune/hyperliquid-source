@@ -13,7 +13,7 @@ SHA='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 BASE='05bc2de303c05525b71e7e257426e741bc66a390'
 LLVM='/Library/Developer/CommandLineTools/usr/bin/'
 def need(ok,why):
- if not ok:raise ValueError(why)
+ if ok is not True:raise ValueError(why)
 def admit(data):
  need(len(data)==105896032 and hashlib.sha256(data).hexdigest()==SHA,'node115 full identity')
 def main():
