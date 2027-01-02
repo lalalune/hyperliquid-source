@@ -27,7 +27,7 @@ class Wave20RmpSerdeC115(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.census = load_census()
-        cls.doc = json.loads((PACKET / 'windows.json').read_text())
+        cls.doc = json.loads((PACKET / 'windows.json').read_text(encoding='utf-8'))
         cls.bodies = (PACKET / 'bodies.bin').read_bytes()
 
     def test_target_digest(self):
@@ -48,7 +48,7 @@ class Wave20RmpSerdeC115(unittest.TestCase):
     def test_prefix_schema_and_attribution(self):
         keys = ['id', 'label', 'component', 'dependency', 'target', 'start', 'end', 'target_body_sha256',
                 'source', 'source_kind', 'boundary_basis', 'evidence', 'relocations']
-        existing = json.loads((ROOT / 'research/byte-windows.json').read_text())['windows']
+        existing = json.loads((ROOT / 'research/byte-windows.json').read_text(encoding='utf-8'))['windows']
         sample = next(w for w in existing if w.get('dependency') == 'vendored-crates')
         self.assertEqual(set(keys), set(sample))
         for w in self.doc['windows']:
@@ -60,7 +60,7 @@ class Wave20RmpSerdeC115(unittest.TestCase):
             self.assertIsInstance(w['end'], int)
 
     def test_no_overlap_with_registered_windows(self):
-        existing = json.loads((ROOT / 'research/byte-windows.json').read_text())['windows']
+        existing = json.loads((ROOT / 'research/byte-windows.json').read_text(encoding='utf-8'))['windows']
         occ = sorted((w['start'], w['end']) for w in existing
                      if w.get('target') == 'node115' and not w['id'].startswith('node115-w20-'))
         ids = {w['id'] for w in existing if not w['id'].startswith('node115-w20-')}
@@ -95,7 +95,7 @@ class Wave20RmpSerdeC115(unittest.TestCase):
             for x, r in zip(doc['windows'], doc['records']):
                 r['source_body_sha256'] = x['source']['body_sha256']
             wpath = Path(td) / 'windows.json'
-            wpath.write_text(json.dumps(doc))
+            wpath.write_text(json.dumps(doc), encoding='utf-8')
             with self.assertRaises(SystemExit):
                 self.census.verify(windows_path=wpath, bodies_path=bpath, quiet=True)
 
@@ -105,7 +105,7 @@ class Wave20RmpSerdeC115(unittest.TestCase):
         doc['windows'][0]['start'] += 1
         with tempfile.TemporaryDirectory() as td:
             wpath = Path(td) / 'windows.json'
-            wpath.write_text(json.dumps(doc))
+            wpath.write_text(json.dumps(doc), encoding='utf-8')
             with self.assertRaises(SystemExit):
                 self.census.verify(windows_path=wpath, quiet=True)
 
