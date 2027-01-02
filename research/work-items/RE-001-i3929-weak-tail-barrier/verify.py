@@ -66,8 +66,9 @@ def data(s):
 
 
 def branches(body):
-    return [(i.address, i.mnemonic, i.operands[0].imm) for i in decoder.disasm(body, 0)
-            if i.mnemonic.startswith("j") and i.mnemonic != "jmp"]
+    jumps = [i for i in decoder.disasm(body, 0) if i.mnemonic.startswith("j") and i.mnemonic != "jmp"]
+    check(all(i.operands for i in jumps), "jump instruction has no operand")
+    return [(i.address, i.mnemonic, i.operands[0].imm) for i in jumps]
 
 
 windows = [w for w in load_registry(".")["windows"] if w["target"] == "node115"]
