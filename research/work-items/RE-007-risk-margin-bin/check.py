@@ -130,7 +130,7 @@ def string_data(obj, root, symbol):
         return local.data()
     # The String visitor imports its expectation from serde_core.
     found = []
-    for file in root.glob("fields.serde_core-*.rcgu.o"):
+    for file in sorted(root.glob("fields.serde_core-*.rcgu.o")):
         with file.open("rb") as f:
             unit = ELFFile(f)
             table = unit.get_section_by_name(".symtab")
