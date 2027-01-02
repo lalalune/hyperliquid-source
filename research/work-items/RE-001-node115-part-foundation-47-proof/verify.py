@@ -14,7 +14,8 @@ if not __debug__:
 
 target = Path("artifacts/node/115/hl-node")
 digest = hashlib.sha256(target.read_bytes()).hexdigest()
-assert digest == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+if not (digest == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"):
+    raise AssertionError()
 print("node115", digest, "capstone", cs.__version__, "pyelftools", elftools.__version__)
 decoder = cs.Cs(cs.CS_ARCH_X86, cs.CS_MODE_64)
 decoder.detail = True
@@ -25,23 +26,30 @@ elf = ELFFile(stream)
 def read(section, va, count):
     sec = elf.get_section_by_name(section)
     offset = va - sec["sh_addr"]
-    assert 0 <= offset <= sec["sh_size"] - count
+    if not (0 <= offset <= sec["sh_size"] - count):
+        raise AssertionError()
     stream.seek(sec["sh_offset"] + offset)
     return stream.read(count)
 
 
 def body(fde, cie, start, end, expected):
     size, back, delta, extent = struct.unpack("<IIiI", read(".eh_frame", fde, 16))
-    assert size >= 12 and fde + 4 - back == cie
-    assert read(".eh_frame", cie + 4, 4) == bytes(4)
-    assert fde + 8 + delta == start and start + extent == end
+    if not (size >= 12 and fde + 4 - back == cie):
+        raise AssertionError()
+    if not (read(".eh_frame", cie + 4, 4) == bytes(4)):
+        raise AssertionError()
+    if not (fde + 8 + delta == start and start + extent == end):
+        raise AssertionError()
     code = read(".text", start, extent)
-    assert hashlib.sha256(code).hexdigest() == expected
+    if not (hashlib.sha256(code).hexdigest() == expected):
+        raise AssertionError()
     ins = {i.address: i for i in decoder.disasm(code, start)}
-    assert sum(i.size for i in ins.values()) == extent
+    if not (sum(i.size for i in ins.values()) == extent):
+        raise AssertionError()
     for i in ins.values():
         if i.group(cs.CS_GRP_JUMP) and i.operands[0].type == cs.CS_OP_IMM:
-            assert i.operands[0].imm in ins
+            if not (i.operands[0].imm in ins):
+                raise AssertionError()
     print(f"FDE {fde:#x} CIE {cie:#x} [{start:#x},{end:#x}) {extent} bytes", expected)
     return ins
 
@@ -59,12 +67,14 @@ def at(offset):
 
 lea = at(0x85FF)
 table = lea.address + lea.size + lea.operands[1].mem.disp
-assert table == 0x486238
+if not (table == 0x486238):
+    raise AssertionError()
 
 
 def dispatch(raw):
     destinations = [table + d for d in struct.unpack("<6i", raw)]
-    assert all(x in caller for x in destinations)
+    if not (all(x in caller for x in destinations)):
+        raise AssertionError()
     if destinations[7 - 5] != base + 0x87CC:
         raise ValueError("length seven routed away from name checks")
     return destinations
@@ -80,9 +90,12 @@ else:
     raise AssertionError("corrupt table accepted")
 
 call = at(0x89A6)
-assert call.mnemonic == "call" and call.operands[0].imm == min(leaf)
-assert at(0x89AB).op_str == "ax, ax"
-assert at(0x89AE).mnemonic == "je" and at(0x89AE).operands[0].imm == base + 0x869D
+if not (call.mnemonic == "call" and call.operands[0].imm == min(leaf)):
+    raise AssertionError()
+if not (at(0x89AB).op_str == "ax, ax"):
+    raise AssertionError()
+if not (at(0x89AE).mnemonic == "je" and at(0x89AE).operands[0].imm == base + 0x869D):
+    raise AssertionError()
 for start, end in [(0x85CE, 0x860F), (0x87CC, 0x8814), (0x896C, 0x89D7),
                    (0x869D, 0x86C0), (0x8A16, 0x8A58), (0xB360, 0xB3B5)]:
     for addr, ins in (leaf if start == 0xB360 else caller).items():
@@ -92,7 +105,8 @@ for start, end in [(0x85CE, 0x860F), (0x87CC, 0x8814), (0x896C, 0x89D7),
 
 def immediate(offset, op="cmp"):
     ins = at(offset)
-    assert ins.mnemonic == op and ins.operands[1].type == cs.CS_OP_IMM
+    if not (ins.mnemonic == op and ins.operands[1].type == cs.CS_OP_IMM):
+        raise AssertionError()
     return ins.operands[1].imm
 
 
@@ -103,12 +117,15 @@ def name(*offsets):
 names = [name(0x87D0, 0x8975, 0x897E, 0x8988, 0x8992, 0x8998),
          name(0x87D0, 0x8970, 0x89BF, 0x89C5, 0x89CB, 0x89D1),
          name(0x87D9, 0x87E2, 0x87EC, 0x87F6, 0x8800, 0x880A)]
-assert names == [b":status", b":scheme", b":method"]
+if not (names == [b":status", b":scheme", b":method"]):
+    raise AssertionError()
 print("decoded names", names)
 valid_tag, bad_value, error_tag, bad_name, name_tag = [
     immediate(off, "mov") for off in (0x89B8, 0x869D, 0x86A1, 0x8A16, 0x8A1A)]
-assert at(0x89B4).op_str == "word ptr [r14], ax"
-assert error_tag == name_tag
+if not (at(0x89B4).op_str == "word ptr [r14], ax"):
+    raise AssertionError()
+if not (error_tag == name_tag):
+    raise AssertionError()
 
 # Generate an independent Rust consumer with constants from the caller.
 probe = """
