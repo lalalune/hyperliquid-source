@@ -74,7 +74,7 @@ def main():
             manifest_ok = False
             print("  manifest mismatch:", name)
     packet_files = sorted(
-        f for f in os.listdir(HERE)
+        f for f in sorted(os.listdir(HERE))
         if os.path.isfile(os.path.join(HERE, f)) and f != "MANIFEST.sha256"
     )
     listed = sorted(line.partition("  ")[2] for line in manifest if line.strip())
