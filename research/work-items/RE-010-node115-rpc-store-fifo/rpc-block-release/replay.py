@@ -37,7 +37,7 @@ print("memcpy", hex(0x64df508), get(0x9171a2, 20))
 
 units = {}
 for unit in (1, 2, 3):
-    path, = Path("work/i3922/block").glob(f"cleanup.cleanup.*-cgu.{unit}.rcgu.o")
+    path, = sorted(Path("work/i3922/block").glob(f"cleanup.cleanup.*-cgu.{unit}.rcgu.o"))
     obj = ELFFile(io.BytesIO(path.read_bytes()))
     units[unit] = obj
 
