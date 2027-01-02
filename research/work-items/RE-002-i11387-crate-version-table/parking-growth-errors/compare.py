@@ -60,7 +60,7 @@ def check(folder):
     for key, (_, va, crate, edges) in graph.items():
         if not crate:
             continue
-        obj, = folder.glob('probe.'+crate+'-*.o')
+        obj, = sorted(folder.glob('probe.'+crate+'-*.o'))
         sec, = [s for s in elf.parts(obj) if s.startswith('.text.') and s.endswith(symbols[key])]
         elf.check(obj, sec, va, len(edges)+(2 if va == 0x141e280 else 0), resolve)
         addr, length = probe.symbols[symbols[key]]
