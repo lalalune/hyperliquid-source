@@ -1,8 +1,18 @@
 import json, hashlib
+
+def _strict_object_pairs_266_0034(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
 D = "research/work-items/RE-009-node115-abci-rmp-u64-serialize-field"
 P = "research/byte-windows/fp-abci.json"
-d = json.load(open(P)); W = d["windows"]
-recs = json.load(open(D + "/compiled.json"))["records"]
+d = json.load(open(P), object_pairs_hook=_strict_object_pairs_266_0034); W = d["windows"]
+recs = json.load(open(D + "/compiled.json"), object_pairs_hook=_strict_object_pairs_266_0034)["records"]
 for i, r in enumerate(recs):
     w = dict(id="node115-fp-abci-rmp-u64-serialize-field-%x" % r["start"], component="abci", target="node115", start=r["start"], end=r["end"],
              label="ABCI rmp_serde SerializeStruct::serialize_field for u64 with a 22-byte constant-length key (post_only_until_height / referral_bucket_millis callers) 0x%x" % r["start"],
@@ -17,7 +27,7 @@ for i, r in enumerate(recs):
 W.sort(key=lambda x: x["start"])
 raw = open(P).read()
 open(P, "w").write(json.dumps(d, indent=1, ensure_ascii=False) + "\n" if raw.startswith("{\n") else json.dumps(d, separators=(",", ":"), ensure_ascii=False) + "\n")
-M = "research/byte-windows.json"; m = json.load(open(M))
+M = "research/byte-windows.json"; m = json.load(open(M), object_pairs_hook=_strict_object_pairs_266_0034)
 h = lambda p: hashlib.sha256(open(p, "rb").read()).hexdigest()
 for f in ("bodies.bin", "compiled.json"):
     m["evidence_sha256"][D + "/" + f] = h(D + "/" + f)
