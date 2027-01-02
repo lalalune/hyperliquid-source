@@ -25,6 +25,7 @@ def require(ok, msg):
 
 
 def decode(body, start):
+    require(body, 'empty body')
     code = {i.address: i for i in MD.disasm(body, start)}
     require(sum(i.size for i in code.values()) == len(body), "partial decode")
     for i in code.values():
