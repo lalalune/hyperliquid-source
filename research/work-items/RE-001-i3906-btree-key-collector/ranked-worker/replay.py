@@ -17,7 +17,7 @@ code = base["source"].replace("let hit = lookup(context, *key)?;",
 code = code.replace("&'a u8,", "&'a bool,").replace("flag: u8", "flag: bool")
 code = code.replace("(15, 1, 2, 3, 4)", "(15, true, 2, 3, 4)").replace("&15, &1,", "&15, &true,")
 code += '\nfn main() { std::hint::black_box(project as *const ()); }\n'
-profile = (base["here"] / "profile.toml").read_text().replace('[lib]\ncrate-type=["cdylib"]','[[bin]]\nname="row"')
+profile = (base["here"] / "profile.toml").read_text(encoding="utf-8").replace('[lib]\ncrate-type=["cdylib"]','[[bin]]\nname="row"')
 command = base["command"] + " -Clink-arg=-Wl,--unresolved-symbols=ignore-all"
 test_command = "cargo +1.95.0 test --offline --locked --bin row"
 
@@ -26,9 +26,9 @@ def build(test):
     with tempfile.TemporaryDirectory(dir="work") as tmp:
         root = Path(tmp)/"run"
         root.mkdir()
-        (root/"Cargo.toml").write_text(profile)
+        (root/"Cargo.toml").write_text(profile, encoding="utf-8")
         (root/"Cargo.lock").write_bytes((base["here"]/"deps.lock").read_bytes())
-        (root/"row.rs").write_text(code)
+        (root/"row.rs").write_text(code, encoding="utf-8")
         sp.run(command.split(), cwd=root, check=True)
         out = {}
         for obj in sorted((root/"target/release/deps").glob("row-*.row.*.o")):
@@ -41,7 +41,7 @@ def build(test):
 
 def select(s):
     bridge, = [k for k in s if "24bridge_producer_consumer6helper17" in k]
-    assert s[bridge][0].hex() == (base["here"]/"bridge.hex").read_text().strip()
+    assert s[bridge][0].hex() == (base["here"]/"bridge.hex").read_text(encoding="utf-8").strip()
     def edge(name, off):
         x, = [x for x in s[name][1] if x["offset"] == off]
         return x["symbol"]
@@ -131,9 +131,9 @@ def measure(folder, specs, slots, locations, built):
         files[key+".json"] = json.dumps(obj, indent=2) + "\n"
     for filename, contents in files.items():
         if sys.argv[1:] == ["--emit"]:
-            (folder/filename).write_text(contents)
+            (folder/filename).write_text(contents, encoding="utf-8")
         else:
-            assert (folder/filename).read_text() == contents
+            assert (folder/filename).read_text(encoding="utf-8") == contents
 
 
 def repeat():
