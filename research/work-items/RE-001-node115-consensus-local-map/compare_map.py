@@ -7,6 +7,13 @@ from pathlib import Path
 import struct
 import sys
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent
 ROOT = Path('research/work-items')
 sys.path.insert(0,str(ROOT/'RE-001-node115-consensus-task-drop'))
@@ -132,7 +139,7 @@ def graph(img,ends,previous):
     assert [k for k,d in img.relative.items() if d==ARC]==[LOCAL]
     assert sha(inv.CACHE.read_bytes())==CACHE_SHA
     callers = {TASK:2,POLL:1,0x29f7280:2,0x29f7780:2,0x2aa96b0:4,0x2aac510:4,0x2af8be0:3,0x2af9c10:3}
-    assert all(review[a]['component']=='consensus' for a in callers)
+    assert _strict_all(review[a]['component']=='consensus' for a in callers)
     edges = []
     direct = []
     with inv.CACHE.open() as fp:
@@ -176,7 +183,7 @@ if __name__=='__main__':
     print('node 115',SHA)
     ends = dict(load_fdes(img.data))
     windows = compare(Path(sys.argv[1]),img,ends)
-    assert all(r['full']==[r['start']] for r in windows.values())
+    assert _strict_all(r['full']==[r['start']] for r in windows.values())
     routes = graph(img,ends,Path(sys.argv[2]))
     data = json.dumps(dict(target=SHA,windows=windows,routes=routes),indent=2,sort_keys=True)+'\n'
     path = HERE/'records.json'
