@@ -30,7 +30,7 @@ def compile_fresh(build, root):
     check(digest((build / "harness/Cargo.lock").read_bytes()) ==
           "46f3a0b453e2e1c3cfffc28d50585cb8a8a05bae8252c4e56529fe02e68291c3", "P01 lock")
     worker = build / "target/release/deps"
-    jem, = worker.glob("libtikv_jemallocator-*.rlib")
+    jem, = sorted(worker.glob("libtikv_jemallocator-*.rlib"))
     subprocess.run(["cargo", "+1.95.0", "build", "--offline", "--locked", "--release", "-j1",
                     "--manifest-path", SRC / "Cargo.toml", "--target-dir", root / "target"], check=True)
     deps = root / "target/release/deps"
@@ -38,7 +38,7 @@ def compile_fresh(build, root):
             "-Coverflow-checks=yes", "-Csave-temps", "-Ldependency=" + str(deps)]
     ext = []
     for name in ("futures_channel", "futures_util"):
-        lib, = deps.glob("lib" + name + "-*.rlib")
+        lib, = sorted(deps.glob("lib" + name + "-*.rlib"))
         ext += ["--extern", f"{name}={lib}"]
     subprocess.run([*rust, "--crate-type=rlib", "--crate-name", "probe", "--out-dir", root, *ext, SRC / "lib.rs"], check=True)
     methods = {}
