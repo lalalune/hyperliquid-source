@@ -155,7 +155,7 @@ def build(stride, loop):
 
 if __name__ == "__main__":
     import argparse
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(allow_abbrev=False)
     ap.add_argument("--write", action="store_true", help="write local packet evidence")
     args = ap.parse_args()
     (ROOT / "work").mkdir(exist_ok=True)
