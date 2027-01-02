@@ -149,7 +149,7 @@ def build(image, deps):
     check(image)
     fdes = inventory(image)
     target = deps.parent / "block-table-keys"
-    stem, = [p.name for p in deps.glob("block_table_keys-*") if p.samefile(target)]
+    stem, = [p.name for p in sorted(deps.glob("block_table_keys-*")) if p.samefile(target)]
     functions = {}
     for file in sorted(deps.glob(stem+".block_table_keys.*.o")):
         data = file.read_bytes()
