@@ -531,6 +531,13 @@ class Machine:
 
     def cond(self, cc):
         f = self.f
+        needed = {"o": ("o",), "no": ("o",), "b": ("c",), "ae": ("c",),
+                  "e": ("z",), "ne": ("z",), "be": ("c", "z"), "a": ("c", "z"),
+                  "s": ("s",), "ns": ("s",), "p": ("p",), "np": ("p",),
+                  "l": ("s", "o"), "ge": ("s", "o"),
+                  "le": ("z", "s", "o"), "g": ("z", "s", "o")}[cc]
+        if any(f[k] is None for k in needed):
+            raise Fault("condition read of a flag left undefined by div/idiv")
         return {"o": f["o"], "no": not f["o"], "b": f["c"], "ae": not f["c"], "e": f["z"], "ne": not f["z"],
                 "be": f["c"] or f["z"], "a": not (f["c"] or f["z"]), "s": f["s"], "ns": not f["s"],
                 "p": f["p"], "np": not f["p"],
@@ -710,6 +717,9 @@ class Machine:
                 self.f["z"], self.f["s"] = int(low == 0), int(bool(low & SIGN[w]))
                 self.f["p"] = 1 - bin(low & 0xFF).count("1") % 2
             else:
+                # CF/OF/SF/ZF/PF are all undefined after div/idiv;
+                # condition codes must not read stale values.
+                self.f.update(c=None, z=None, s=None, o=None, p=None)
                 if v == 0:
                     raise Fault("division by zero")
                 if w == 1:
