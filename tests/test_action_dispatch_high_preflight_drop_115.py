@@ -15,10 +15,10 @@ PACKET = ROOT / "research/work-items/RE-010-node115-dispatch-high-preflight-drop
 class PreflightRelease(unittest.TestCase):
     def test_registration(self):
         subprocess.run(["sha256sum", "-c", "MANIFEST.sha256"], cwd=PACKET, check=True)
-        index = json.loads((ROOT / "research/byte-windows.json").read_text())
+        index = json.loads((ROOT / "research/byte-windows.json").read_text(encoding='utf-8'))
         shard = "research/byte-windows/fp-action-dispatch.json"
         self.assertIn(shard, index["shards"])
-        rows = json.loads((ROOT / shard).read_text())["windows"]
+        rows = json.loads((ROOT / shard).read_text(encoding='utf-8'))["windows"]
         row, = [w for w in rows if w["start"] < 0x562659B and w["end"] > 0x5626580]
         self.assertEqual((row["start"], row["end"]), (0x5626580, 0x562659B))
         while "prior_candidate" in row and "relocations" not in row:
@@ -28,8 +28,8 @@ class PreflightRelease(unittest.TestCase):
             path = PACKET / name
             self.assertEqual(ROOT / field, path)
             self.assertEqual(index["evidence_sha256"][field], hashlib.sha256(path.read_bytes()).hexdigest())
-        body = bytes.fromhex((PACKET / "rebuilt.hex").read_text())
-        record = json.loads((PACKET / "records.json").read_text())
+        body = bytes.fromhex((PACKET / "rebuilt.hex").read_text(encoding='utf-8'))
+        record = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))
         self.assertEqual(record["linked"]["body"], body.hex())
         self.assertEqual(hashlib.sha256(body).hexdigest(), row["source"]["body_sha256"])
         self.assertEqual(record["target_sha256"], row["target_body_sha256"])
@@ -41,7 +41,7 @@ class PreflightRelease(unittest.TestCase):
         spec = importlib.util.spec_from_file_location("preflight_release", PACKET / "verify.py")
         check = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(check)
-        link = json.loads((PACKET / "records.json").read_text())["linked"]
+        link = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))["linked"]
         node = check.target()
         self.assertEqual(check.compare(link, node), [13, 14, 15, 22, 23])
         self.assertEqual(check.controls(link, node)["rejected_target_mutations"], 27)
