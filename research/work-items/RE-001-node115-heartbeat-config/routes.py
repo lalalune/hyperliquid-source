@@ -32,7 +32,8 @@ def emit(name, data):
         path.write_bytes(gzip.compress(data, mtime=0) if name.endswith('.gzip') else data)
     else:
         actual = path.read_bytes()
-        assert data == (gzip.decompress(actual) if name.endswith('.gzip') else actual), name
+        if not (data == (gzip.decompress(actual) if name.endswith('.gzip') else actual)):
+            raise AssertionError(name)
     return sha(data)
 
 
@@ -43,7 +44,8 @@ def table(name, rows):
 def run():
     inv.BASE = SNAPSHOT
     image = Image(TARGET.read_bytes())
-    assert sha(image.data) == SHA
+    if not (sha(image.data) == SHA):
+        raise AssertionError()
     ends = dict(load_fdes(image.data))
     registry, outside = inv.registry(image, ends)
     digests, groups = sources(registry)
@@ -51,46 +53,58 @@ def run():
     edges, inc, loc, paths, strings, slots, used, missing, indirect, shape, strict = inv.graph(image, ends, literals)
     for row in json.loads((BASE.parent/'RE-001-node115-error-object-tables/scopes.json').read_bytes())['upcasts']:
         a, pc, base, slot, d = [int(x, 16) for x in row]
-        assert image.relative[slot] == d and image.relative[base+40] in (slot, slot-24)
+        if not (image.relative[slot] == d and image.relative[base+40] in (slot, slot-24)):
+            raise AssertionError()
         edges[a].add((pc, 'upcast', d, slot))
         inc[d].add(a)
         used.add(slot)
     previous = gzip.decompress((BASE/'members.tsv.gzip').read_bytes())
-    assert sha(previous) == json.loads((BASE/'counts.json').read_bytes())['members']['sha256']
+    if not (sha(previous) == json.loads((BASE/'counts.json').read_bytes())['members']['sha256']):
+        raise AssertionError()
     old = {int(r['start'], 16): r for r in csv.DictReader(previous.decode().splitlines(), delimiter='\t')}
     members = {}
     for a, r in old.items():
-        assert ends[a] == int(r['end'], 16) and shape[a] == int(r['shape'], 16)
-        assert strict[a] == int(r['with_targets'], 16)
+        if not (ends[a] == int(r['end'], 16) and shape[a] == int(r['shape'], 16)):
+            raise AssertionError()
+        if not (strict[a] == int(r['with_targets'], 16)):
+            raise AssertionError()
         if a not in registry:
-            assert r['basis'] != 'registry'
+            if not (r['basis'] != 'registry'):
+                raise AssertionError()
             members[a] = (r['component'], r['basis'], r['comparison'], r['window'])
     for a, w in registry.items():
         c = w['component']
         if w.get('dependency') or c not in inv.LANE:
             continue
         if c in ('constants', 'serialization') and a not in old:
-            assert a == 0x268fe60 and c == 'constants' and c not in entries[a]
+            if not (a == 0x268fe60 and c == 'constants' and c not in entries[a]):
+                raise AssertionError()
             continue
         members[a] = (c, 'registry', inv.status(w), w['id'])
     result = json.loads((HERE/'records.json').read_bytes())
-    assert result['sha256'] == SHA
-    assert dict(result['inventory']['readers']) == {a: ends[a] for a in DECODERS}
+    if not (result['sha256'] == SHA):
+        raise AssertionError()
+    if not (dict(result['inventory']['readers']) == {a: ends[a] for a in DECODERS}):
+        raise AssertionError()
     for row in json.loads((HERE/'census.json').read_bytes())['records']:
         a = row['start']
-        assert a not in registry and a in (CACHE, VECTOR) and row['end'] == ends[a]
-        assert row['target_body_sha256'] == sha(read(image, a, ends[a]-a))
+        if not (a not in registry and a in (CACHE, VECTOR) and row['end'] == ends[a]):
+            raise AssertionError()
+        if not (row['target_body_sha256'] == sha(read(image, a, ends[a]-a))):
+            raise AssertionError()
         digests[a] = row['source_body_sha256']
         groups[digests[a]].add(a)
         members[a] = ('foundation', 'reader', 'reloc', 'node115-foundation-config-read-'+format(a, 'x'))
-    assert S not in registry and S not in members
+    if not (S not in registry and S not in members):
+        raise AssertionError()
     members[S] = ('node-runtime', 'heartbeat-output', 'extent', 'records.json')
     # Use one owner for the generic file reader and its adapters. Retain the
     # previous allocations for review and the actual registry IDs for replay.
     adapters = {A, B, C, D}
     for a in adapters | DECODERS.keys():
         c, basis, comparison, window = members[a]
-        assert comparison in ('raw', 'reloc') and c in ('foundation', 'transport', 'node-runtime')
+        if not (comparison in ('raw', 'reloc') and c in ('foundation', 'transport', 'node-runtime')):
+            raise AssertionError()
         if c != 'foundation':
             members[a] = ('foundation', 'reader-from-'+c, comparison, window)
     changes = []
@@ -103,36 +117,50 @@ def run():
     report = dict(target=SHA, snapshot=SNAPSHOT, outside_full_fde=outside, changes=changes, components={})
     def call(src, pc, d):
         raw = read(image, pc, 5)
-        assert src <= pc and pc+5 <= ends[src] and raw[0] == 0xe8 and dest(raw, pc, 1) == d
-        assert (pc, 'call', d, 0) in edges[src]
+        if not (src <= pc and pc+5 <= ends[src] and raw[0] == 0xe8 and dest(raw, pc, 1) == d):
+            raise AssertionError()
+        if not ((pc, 'call', d, 0) in edges[src]):
+            raise AssertionError()
         return [hex(src), hex(ends[src]), hex(pc), raw.hex(), hex(d), hex(ends[d])]
     routes = []
     for a, (j, m) in DECODERS.items():
-        assert not slots[a] and inc[a]
+        if not (not slots[a] and inc[a]):
+            raise AssertionError()
         incoming = [call(x, pc, a) for x in sorted(inc[a]) for pc, k, d, slot in sorted(edges[x]) if d == a]
         outgoing = {d: call(a, pc, d) for pc, k, d, slot in sorted(edges[a]) if k == 'call' and d in adapters | {j, m}}
-        assert outgoing.keys() == adapters | {j, m}
+        if not (outgoing.keys() == adapters | {j, m}):
+            raise AssertionError()
         # The parse branches are identified by the error adapter that follows.
         order = [d for d in outgoing if d not in (A, B)]
-        assert order == [j, D, m, C]
+        if not (order == [j, D, m, C]):
+            raise AssertionError()
         routes.append(dict(reader=hex(a), incoming=incoming, json=outgoing[j], rmp=outgoing[m],
                            errors=[outgoing[d] for d in sorted(adapters)]))
-    assert all(inc[a] == set(DECODERS) for a in adapters)
-    assert len({d for ds in DECODERS.values() for d in ds}) == 22
-    assert sum(len(r['incoming']) for r in routes) == 15
+    if not (all(inc[a] == set(DECODERS) for a in adapters)):
+        raise AssertionError()
+    if not (len({d for ds in DECODERS.values() for d in ds}) == 22):
+        raise AssertionError()
+    if not (sum(len(r['incoming']) for r in routes) == 15):
+        raise AssertionError()
     report['routes'] = routes
-    assert read(image, 0x64b8118+16, 8) == bytes.fromhex('c300000020000000')
-    assert read(image, image.relative[0x64b8118], 14) == b'base/src/fu.rs'
-    assert any(pc == 0x5a96309 and p == 0x64b8118 for pc, p, _ in loc[0x5a96140])
-    assert {0x4ec71b0, 0x595aff0} == inc[CACHE] and inc[VECTOR] == {0x5a96140}
-    assert all(ends[a] <= b for a, b in zip(sorted(members), sorted(members)[1:]))
+    if not (read(image, 0x64b8118+16, 8) == bytes.fromhex('c300000020000000')):
+        raise AssertionError()
+    if not (read(image, image.relative[0x64b8118], 14) == b'base/src/fu.rs'):
+        raise AssertionError()
+    if not (any(pc == 0x5a96309 and p == 0x64b8118 for pc, p, _ in loc[0x5a96140])):
+        raise AssertionError()
+    if not ({0x4ec71b0, 0x595aff0} == inc[CACHE] and inc[VECTOR] == {0x5a96140}):
+        raise AssertionError()
+    if not (all(ends[a] <= b for a, b in zip(sorted(members), sorted(members)[1:]))):
+        raise AssertionError()
     relaxed, report['partitions'], pairs = audit(image, ends, shape, strict, groups, members)
     report['pairs_sha256'] = table('pairs.tsv.gzip', pairs)
     rows = [['start','end','component','basis','comparison','window','shape','with_targets','source_group','group_size',
              'distinct_bindings','branch_only','caller/site/kind/slot','location','string','indirect','unresolved','unused_slots']]
     external = [['caller','site','kind','destination','slot','owner','comparison']]
     supplemental = {0x59f6ce0:'serde_core', 0x5ab1af0:'serde_json', 0x159bf00:'serde_core', JSON:'serde_json', M:'rmp-serde'}
-    assert not supplemental.keys() & (registry.keys() | members.keys())
+    if not (not supplemental.keys() & (registry.keys() | members.keys())):
+        raise AssertionError()
     unresolved = set()
     print('node 115', SHA, SNAPSHOT)
     for c in inv.LANE:
@@ -178,5 +206,6 @@ def run():
 
 
 if __name__ == '__main__':
-    assert __debug__
+    if not (__debug__):
+        raise AssertionError()
     run()
