@@ -66,7 +66,7 @@ def trim(T, nodes, blob, addresses):
 
 def main(pattern, out, addresses):
     T = Target()
-    paths = sorted(p for p in glob.glob(pattern) if 'no-opt' not in p)
+    paths = sorted(p for p in sorted(glob.glob(pattern)) if 'no-opt' not in p)
     objs = [o for o in (Object(p) if open(p, 'rb').read(4) == b'\x7fELF' else None for p in paths) if o]
     globs = {}
     for i, o in enumerate(objs):
