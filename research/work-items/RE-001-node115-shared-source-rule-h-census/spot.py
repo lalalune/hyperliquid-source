@@ -16,7 +16,8 @@ sys.path.insert(0, str(ROOT / "tools"))
 from elf_index import sections
 
 B = (ROOT / "artifacts/node/115/hl-node").read_bytes()
-assert hashlib.sha256(B).hexdigest() == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+if not (hashlib.sha256(B).hexdigest() == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"):
+    raise AssertionError()
 SECS = [s for s in sections(B) if s["address"]]
 PAIRS = [(0x17b14f0, 0x478c440)]
 LENGTH = 455
@@ -55,7 +56,8 @@ def main():
             differ += a[site][2] != b[site][2]
     same_text = sum(x == y for x, y in zip(raw(PAIRS[0][0], LENGTH), raw(PAIRS[0][1], LENGTH)))
     print("equal bytes", same_text, "of", LENGTH, "; sites with different destinations", differ, "of", len(SITES))
-    assert differ == len(SITES)
+    if not (differ == len(SITES)):
+        raise AssertionError()
 
 
 if __name__ == "__main__":
