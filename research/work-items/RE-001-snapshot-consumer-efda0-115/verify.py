@@ -56,7 +56,7 @@ def load_segments(data):
         off = e_phoff + i * e_phentsize
         p_type, _f, p_offset, p_vaddr, _p, p_filesz, _m, _a = \
             struct.unpack_from("<IIQQQQQQ", data, off)
-        if p_type == 1:
+        if p_type == 1 and p_offset + p_filesz <= len(data):
             loads.append((p_offset, p_vaddr, p_filesz))
     return loads
 
