@@ -56,14 +56,14 @@ def compile_model(deps, folder, variant):
         check(text != src.read_text(), "control not applied")
         src = folder / "main.rs"
         src.write_text(text)
-    allocator, = deps.glob("libtikv_jemallocator-*.rlib")
+    allocator, = sorted(deps.glob("libtikv_jemallocator-*.rlib"))
     subprocess.run(["rustc", "+1.95.0", "--edition=2021", "-Copt-level=3",
                     "-Coverflow-checks=yes", "-Crelocation-model=pie", "--crate-name=query",
                     "--emit=obj", "-Clto=thin", "-Ccodegen-units=16",
                     "--extern", f"tikv_jemallocator={allocator}",
                     "--extern", f"heartbeat_order={deps.parent / 'libheartbeat_order.rlib'}",
                     f"-Ldependency={deps}", src], cwd=folder, check=True)
-    objects = [ELFFile(io.BytesIO(p.read_bytes())) for p in folder.glob("query.query.*.o")]
+    objects = [ELFFile(io.BytesIO(p.read_bytes())) for p in sorted(folder.glob("query.query.*.o"))]
     funcs = {s.name: (o, s) for o in objects for s in o.get_section_by_name(".symtab").iter_symbols()
              if s["st_info"]["type"] == "STT_FUNC" and s["st_size"]}
     name, = [n for n in funcs if "4sort9normalize17h" in n]
