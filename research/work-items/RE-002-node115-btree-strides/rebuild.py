@@ -23,7 +23,7 @@ def build(out):
                     "--offline", "--release", "--target-dir", out, "-p", "tikv-jemallocator"],
                    cwd=ROOT, check=True)
     deps = out / "release/deps"
-    jem = only(deps.glob("libtikv_jemallocator-*.rlib"))
+    jem = only(sorted(deps.glob("libtikv_jemallocator-*.rlib")))
     subprocess.run(["rustc", "+1.95.0", "--edition=2024", "-Copt-level=3", "-Crelocation-model=pic",
                     "-Coverflow-checks=off", "-L", f"dependency={deps}", "--extern",
                     f"tikv_jemallocator={jem}", HERE.relative_to(ROOT) / "probe.rs", "-Ccodegen-units=16",
