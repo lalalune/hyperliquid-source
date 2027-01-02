@@ -61,13 +61,16 @@ def objects(label):
         hashes[path.name] = sha(path.read_bytes())
         obj = base.Obj(path)
         for f in obj.funcs:
-            assert f[0] not in functions
+            if not (f[0] not in functions):
+                raise AssertionError()
             functions[f[0]] = obj,f
             for a in ([DROP] if label.startswith("wire-") else [ADD,QUICK,MEDIAN]):
                 if (f[0] == "add" if a == ADD else NAMES[a] in f[0] and len(f[1]) == SIZES[a]):
-                    assert a not in chosen
+                    if not (a not in chosen):
+                        raise AssertionError()
                     chosen[a] = obj,f
-    assert len(hashes) == 16
+    if not (len(hashes) == 16):
+        raise AssertionError()
     return hashes,functions,chosen
 
 
@@ -75,89 +78,121 @@ def data(t, obj, fn, sym, b):
     j = sym["st_shndx"]
     raw = obj.bytes(j)
     if b == 0x7c7c50:
-        assert sym["st_value"] == 0 and raw == bytes(16)
-        assert sorted(obj.relocs[j]) == [0,4,8,12]
+        if not (sym["st_value"] == 0 and raw == bytes(16)):
+            raise AssertionError()
+        if not (sorted(obj.relocs[j]) == [0,4,8,12]):
+            raise AssertionError()
         branches = []
         for off,(k,s,d) in sorted(obj.relocs[j].items()):
-            assert k == 2 and s["st_value"] == 0 and s["st_shndx"] == fn[3]
+            if not (k == 2 and s["st_value"] == 0 and s["st_shndx"] == fn[3]):
+                raise AssertionError()
             target = DROP+d-off
-            assert target == b+struct.unpack("<i",t.read(b+off,4))[0]
-            assert target in v.instructions(t.read(DROP,SIZES[DROP]),DROP)
+            if not (target == b+struct.unpack("<i",t.read(b+off,4))[0]):
+                raise AssertionError()
+            if not (target in v.instructions(t.read(DROP,SIZES[DROP]),DROP)):
+                raise AssertionError()
             branches.append(hex(target))
         return dict(raw=t.read(b,16).hex(),branches=branches)
-    assert sym["st_value"] == 0 and raw == t.read(b,len(raw)) != t.read(b+1,len(raw))
+    if not (sym["st_value"] == 0 and raw == t.read(b,len(raw)) != t.read(b+1,len(raw))):
+        raise AssertionError()
     if b == 0x6484908:
-        assert raw == struct.pack("<QQII",0,86,91,18) and list(obj.relocs[j]) == [0]
+        if not (raw == struct.pack("<QQII",0,86,91,18) and list(obj.relocs[j]) == [0]):
+            raise AssertionError()
         k,s,d = obj.relocs[j][0]
-        assert k == 1 and t.rel[b] == 0x442e47
+        if not (k == 1 and t.rel[b] == 0x442e47):
+            raise AssertionError()
         pos = s["st_value"]+d
         path = obj.bytes(s["st_shndx"])[pos:pos+86]
-        assert path == t.read(t.rel[b],86) and path.endswith(b"/sys/sync/once/futex.rs")
+        if not (path == t.read(t.rel[b],86) and path.endswith(b"/sys/sync/once/futex.rs")):
+            raise AssertionError()
         return dict(raw=raw.hex(),address=hex(t.rel[b]),path=path.decode(),line=91,column=18)
     if b in (0x64840d0,0x64840e8):
-        assert len(raw) == 24 and list(obj.relocs[j]) == [0]
+        if not (len(raw) == 24 and list(obj.relocs[j]) == [0]):
+            raise AssertionError()
         k,s,d = obj.relocs[j][0]
-        assert (k,s["st_value"],d) == (1,0,0) and t.rel[b] == 0x440d59
+        if not ((k,s["st_value"],d) == (1,0,0) and t.rel[b] == 0x440d59):
+            raise AssertionError()
         path = obj.bytes(s["st_shndx"])
-        assert path[-1:] == b"\0"
+        if not (path[-1:] == b"\0"):
+            raise AssertionError()
         path = path[:-1]
-        assert path == t.read(t.rel[b],95) and path.endswith(b"/slice/sort/stable/quicksort.rs")
+        if not (path == t.read(t.rel[b],95) and path.endswith(b"/slice/sort/stable/quicksort.rs")):
+            raise AssertionError()
         line,col = (77,31) if b == 0x64840d0 else (71,23)
-        assert raw == struct.pack("<QQII",0,95,line,col)
+        if not (raw == struct.pack("<QQII",0,95,line,col)):
+            raise AssertionError()
         return dict(raw=raw.hex(),address=hex(t.rel[b]),path=path.decode(),line=line,column=col)
-    assert not obj.relocs.get(j)
-    assert raw == {PRIMARY:struct.pack("<5Q",128,120,136,152,136),
+    if not (not obj.relocs.get(j)):
+        raise AssertionError()
+    if not (raw == {PRIMARY:struct.pack("<5Q",128,120,136,152,136),
                    SECONDARY:struct.pack("<5Q",80,96,96,96,96),
                    0x7c9783:b"internal error: entered unreachable code: invalid Once state",
                    0x4507f0:struct.pack("<QQ",5,0), 0x7c95f1:b"mid > len"}[
-                   {0x7cb9a0:PRIMARY,0x7cb978:SECONDARY}.get(b,b)]
+                   {0x7cb9a0:PRIMARY,0x7cb978:SECONDARY}.get(b,b)]):
+        raise AssertionError()
     return dict(raw=raw.hex())
 
 
 def check(t, image, frames, functions, chosen, a, helpers, tables):
     obj, fn = chosen[a]
-    assert len(fn[1]) == SIZES[a] == t.fde[a]-a
-    assert compare(t,a,chosen[a])["result"] == "qualified"
+    if not (len(fn[1]) == SIZES[a] == t.fde[a]-a):
+        raise AssertionError()
+    if not (compare(t,a,chosen[a])["result"] == "qualified"):
+        raise AssertionError()
     raw = t.read(a,SIZES[a])
-    assert [p for p in t.bylen[SIZES[a]] if t.read(p,len(raw)) == raw] == [a]
+    if not ([p for p in t.bylen[SIZES[a]] if t.read(p,len(raw)) == raw] == [a]):
+        raise AssertionError()
     if a in (ADD,DROP):
         with open(obj.sections[fn[3]].stream.name,"rb") as stream:
             cfi = prior["leaves"]["unwind"](ELFFile(stream),image,frames[a],fn[0])
-        assert cfi["fde_fixed_equal"]
+        if not (cfi["fde_fixed_equal"]):
+            raise AssertionError()
     else:
         cfi = prior["unwind"](obj,fn,image,frames[a])
     fields, bindings = base.rows_for(fn), []
     for row,(x,k,s,d),b in zip(fields,fn[2],DEST[a],strict=True):
         name = s.name or obj.sections[s["st_shndx"]].name.removeprefix(".text.")
-        assert row["offset"] == x and d == -4 and resolve(t,a+x) == b
+        if not (row["offset"] == x and d == -4 and resolve(t,a+x) == b):
+            raise AssertionError()
         target = SLOTS.get(b,b)
         if target not in NAMES:
-            assert k == 2
+            if not (k == 2):
+                raise AssertionError()
             tables[hex(b)] = data(t,obj,fn,s,b)
         else:
-            assert NAMES[target] in name
-            assert k == (9 if b in SLOTS or b in (COPY,MOVE) else 4)
+            if not (NAMES[target] in name):
+                raise AssertionError()
+            if not (k == (9 if b in SLOTS or b in (COPY,MOVE) else 4)):
+                raise AssertionError()
             if b in SLOTS:
-                assert t.rel[b] == target and target in t.fde
+                if not (t.rel[b] == target and target in t.fde):
+                    raise AssertionError()
             if target in (COPY,MOVE,RESUME):
-                assert name == NAMES[target]
+                if not (name == NAMES[target]):
+                    raise AssertionError()
             elif target in (QUICK,MEDIAN):
-                assert name == chosen[target][1][0]
+                if not (name == chosen[target][1][0]):
+                    raise AssertionError()
             elif target in (ENTRY,INSERT,RETAIN,DEDUP,DROP,GROW,SMALL,LARGE,DRIFT,WIRE_A,WIRE_B):
                 pair = functions[name]
                 cmp = compare(t,target,pair)
-                assert cmp["result"] == ("qualified" if target in (SMALL,GROW,WIRE_A) else "extent mismatch")
+                if not (cmp["result"] == ("qualified" if target in (SMALL,GROW,WIRE_A) else "extent mismatch")):
+                    raise AssertionError()
                 rec = dict(start=target,end=t.fde[target],symbol=name,comparison=cmp,
                            source_sha256=sha(pair[1][1]),target_sha256=sha(t.read(target,t.fde[target]-target)))
-                assert helpers.setdefault(hex(target),rec) == rec
+                if not (helpers.setdefault(hex(target),rec) == rec):
+                    raise AssertionError()
         bindings.append([x,name,hex(b)])
     accept = prior["leaves"]["accepted"]
-    assert accept(a,fn[1],raw,bindings) and not accept(a,fn[1],raw[1:],bindings)
-    assert not accept(a,fn[1],t.read(a+1,len(raw)),bindings)
+    if not (accept(a,fn[1],raw,bindings) and not accept(a,fn[1],raw[1:],bindings)):
+        raise AssertionError()
+    if not (not accept(a,fn[1],t.read(a+1,len(raw)),bindings)):
+        raise AssertionError()
     for i in range(len(raw)):
         bad = bytearray(raw)
         bad[i] ^= 1
-        assert not accept(a,fn[1],bad,bindings)
+        if not (not accept(a,fn[1],bad,bindings)):
+            raise AssertionError()
     metrics = base.byte_progress.compare(fn[1],raw,fields)
     print(hex(a),metrics["raw_equal_bytes"],"raw",metrics["non_relocation_bytes"],"fixed",len(raw),"total")
     return dict(start=a,end=t.fde[a],symbol=fn[0],target=raw.hex(),target_sha256=sha(raw),
@@ -169,18 +204,23 @@ def incoming(t,g):
     edges = {}
     for parent,child,sites in [(DRIFT,QUICK,[0x3de7275,0x3de76af,0x3de7726,0x3de79cb]),
                                (QUICK,MEDIAN,[0x424ed18])]:
-        assert g.referrers(child) == {parent}
+        if not (g.referrers(child) == {parent}):
+            raise AssertionError()
         pcs = [pc for b,k,pc in g.sites[parent] if k=="call" and t.rel.get(b,b)==child]
-        assert sorted(pcs) == sites
+        if not (sorted(pcs) == sites):
+            raise AssertionError()
         edges[hex(child)] = [hex(parent),hex(t.fde[parent]),list(map(hex,sites))]
-    assert g.referrers(DROP) == {ADD,0x42119d0}
+    if not (g.referrers(DROP) == {ADD,0x42119d0}):
+        raise AssertionError()
     sites = sorted(pc for parent in g.referrers(DROP) for b,k,pc in g.sites[parent]
                    if k=="call" and b==DROP)
-    assert sites == [0x4212216,0x421222e,0x421241e,0x4212497,0x42124aa]
+    if not (sites == [0x4212216,0x421222e,0x421241e,0x4212497,0x42124aa]):
+        raise AssertionError()
     ops = v.instructions(t.read(DROP,SIZES[DROP]),DROP)
     calls = [pc for pc,op in ops.items() if op.mnemonic=="call" and
              op.op_str in ("r12","qword ptr [rax + 0x20]")]
-    assert calls == [0x4233568,0x42335cb,0x4233603,0x423367b,0x42336b0]
+    if not (calls == [0x4233568,0x42335cb,0x4233603,0x423367b,0x42336b0]):
+        raise AssertionError()
     return dict(drop_incoming=list(map(hex,sites)),drop_indirect=list(map(hex,calls)),paths=caller["sort_paths"],incoming=caller["incoming"][hex(ADD)],sort_callers=edges)
 
 
@@ -203,9 +243,11 @@ def register(rows, paths):
             window["dependency"] = "rust-core"
         hits = [w for w in registry["windows"] if w["target"] == "node115"
                 and w["start"] < r["end"] and a < w["end"]]
-        assert hits == [window] or (not hits and "--register" in sys.argv), hits
+        if not (hits == [window] or (not hits and "--register" in sys.argv)):
+            raise AssertionError(hits)
         if hits:
-            assert window in json.loads(Path(shard).read_bytes())["windows"]
+            if not (window in json.loads(Path(shard).read_bytes())["windows"]):
+                raise AssertionError()
         groups[shard].append(window)
     if "--register" in sys.argv:
         for shard, entries in groups.items():
@@ -215,7 +257,8 @@ def register(rows, paths):
                 path = Path(shard)
                 path.write_text(json.dumps(json.loads(path.read_text()), indent=2)+"\n")
     else:
-        assert pins.items() <= registry["evidence_sha256"].items()
+        if not (pins.items() <= registry["evidence_sha256"].items()):
+            raise AssertionError()
 
 
 def xrefs(g,rows):
@@ -228,7 +271,8 @@ def xrefs(g,rows):
         counts = closure.xrefs(g,members,True)
         raw = (Path(tmp)/"xrefs.tsv").read_bytes()
     header,*lines = raw.decode().splitlines()
-    assert header == old[0] and len(lines)==len(rows)==len(set(lines))
+    if not (header == old[0] and len(lines)==len(rows)==len(set(lines))):
+        raise AssertionError()
     base = set(old[1:])
     delta = [r.split("\t") for r in lines if r not in base]
     closure.HERE = HERE
@@ -240,7 +284,8 @@ def xrefs(g,rows):
 def frontier(g,rows,summary):
     import subprocess
     source = subprocess.check_output(["git","show",REV+":research/catalogue/byte-coverage.json"])
-    assert sha(source) == summary["sha256"]
+    if not (sha(source) == summary["sha256"]):
+        raise AssertionError()
     data = json.loads(source)
     known = {r["start"] for r in data["windows"]+data["extent_mismatches"]
              if r["target"]=="node115" and g.end.get(r["start"])==r["end"]}
@@ -251,7 +296,8 @@ def frontier(g,rows,summary):
         own = {int(r[0],16) for r in rows if r[2] == c}
         paths = closure.walk(g,own,known)
         outside = {a for k,a in paths if k=="f" and a not in allocated and a not in known}
-        assert len(outside) == summary["components"][c]["near"]
+        if not (len(outside) == summary["components"][c]["near"]):
+            raise AssertionError()
         kinds = Counter()
         for a in sorted(outside):
             refs = g.referrers(a)
@@ -271,13 +317,16 @@ def frontier(g,rows,summary):
                 kinds["data_only"] += 1
             trail = [("f",a)]
             while (pred := paths[trail[-1]]) is not None:
-                assert trail[-1] in g.edges[pred]
+                if not (trail[-1] in g.edges[pred]):
+                    raise AssertionError()
                 trail.append(pred)
-            assert trail[-1][1] in own
+            if not (trail[-1][1] in own):
+                raise AssertionError()
             rows_out.append([c,hex(a),hex(g.end[a]),kind,len(local),len(refs),
                              closure.join(loc[a]),closure.join(anchors[a]),closure.join(edges),
                              ">".join(f"{k}{x:x}" for k,x in reversed(trail))])
-        assert kinds["exclusive"]+kinds["shared"]+kinds["transitive"] == len(outside)
+        if not (kinds["exclusive"]+kinds["shared"]+kinds["transitive"] == len(outside)):
+            raise AssertionError()
         stats[c] = kinds
     closure.emit("outside.tsv","component start end referrers local all locations anchors sites path",
                  rows_out,"--write" in sys.argv)
@@ -297,14 +346,18 @@ def inventory(t,g):
         with (Path(tmp)/"members.tsv").open() as f:
             header,*rows = csv.reader(f,delimiter="\t")
     byaddr = {int(row[0],16):row for row in rows}
-    assert len(byaddr) == len(rows) and not {QUICK,MEDIAN,DROP} & byaddr.keys()
-    assert byaddr[ADD][1:4] == ["0x42124bd","evm","open"]
+    if not (len(byaddr) == len(rows) and not {QUICK,MEDIAN,DROP} & byaddr.keys()):
+        raise AssertionError()
+    if not (byaddr[ADD][1:4] == ["0x42124bd","evm","open"]):
+        raise AssertionError()
     byaddr[ADD][3:5] = ["reloc",f"node115-evm-pool-insert-{ADD:x}"]
     byaddr[pool.POOL][4] = "RE-001-node115-evm-pool-count/records.json#pool"
-    assert byaddr[KEEP][2:4] == ["evm","reloc"]
+    if not (byaddr[KEEP][2:4] == ["evm","reloc"]):
+        raise AssertionError()
     for c,s in summary["components"].items():
         s["split"] = Counter(row[3] for row in rows if row[2] == c)
-        assert sum(s["split"].values()) == s["count"]
+        if not (sum(s["split"].values()) == s["count"]):
+            raise AssertionError()
     closure.HERE = HERE
     closure.emit("members.tsv"," ".join(header),rows,"--write" in sys.argv)
     summary["members_sha256"] = sha((HERE/"members.tsv").read_bytes())
@@ -316,23 +369,30 @@ def inventory(t,g):
 
 
 def run():
-    assert __debug__
+    if not (__debug__):
+        raise AssertionError()
     hashes, funcs, chosen = objects("first")
-    assert hashes == objects("second")[0]
+    if not (hashes == objects("second")[0]):
+        raise AssertionError()
     wire_hashes, wire_funcs, wire = objects("wire-first")
-    assert wire_hashes == objects("wire-second")[0]
+    if not (wire_hashes == objects("wire-second")[0]):
+        raise AssertionError()
     chosen.update(wire)
-    assert chosen.keys() == DEST.keys()
-    assert chosen[DROP][1][0] in funcs
+    if not (chosen.keys() == DEST.keys()):
+        raise AssertionError()
+    if not (chosen[DROP][1][0] in funcs):
+        raise AssertionError()
     t = base.Target()
     other, = [(obj,f) for obj,f in objects("order")[1].values()
               if NAMES[QUICK] in f[0] and len(f[1]) > 2000]
     order = compare(t,QUICK,other)
-    assert order["result"] == "extent mismatch" and order["length"] == 2129
+    if not (order["result"] == "extent mismatch" and order["length"] == 2129):
+        raise AssertionError()
     order.update(source=other[1][1].hex(),relocations=base.rows_for(other[1]))
     control = objects("control")[2][ADD]
     miss = compare(t,ADD,control)
-    assert miss["different_unmasked"] == [336,371,472]
+    if not (miss["different_unmasked"] == [336,371,472]):
+        raise AssertionError()
     miss.update(source=control[1][1].hex(),relocations=base.rows_for(control[1]))
     image = Image(t.raw)
     frames = {r["start"]:r for r in eh_frame_records(t.raw)[1] if r["start"] in DEST}
@@ -342,7 +402,8 @@ def run():
         row["source_offset"] = len(blob)
         blob += chosen[a][1][1]
         rows.append(row)
-    assert len(blob) == 3840
+    if not (len(blob) == 3840):
+        raise AssertionError()
     print([(a,r['comparison']['length']) for a,r in helpers.items()])
     g = closure.Graph(t.raw,"--cache" in sys.argv)
     doc = dict(inventory=inventory(t,g),target_sha256=base.SHA,objects=hashes,records=rows,helpers=helpers,tables=tables,
@@ -353,7 +414,8 @@ def run():
     if "--write" in sys.argv:
         evidence.write_bytes(raw)
         source.write_bytes(blob)
-    assert evidence.read_bytes() == raw and source.read_bytes() == blob
+    if not (evidence.read_bytes() == raw and source.read_bytes() == blob):
+        raise AssertionError()
     if "--write" not in sys.argv or "--register" in sys.argv:
         register(rows, (evidence,source))
 
