@@ -23,7 +23,8 @@ EXCERPTS = (
 
 def main():
     node = Path("artifacts/node/115/hl-node").read_bytes()
-    assert hashlib.sha256(node).hexdigest() == NODE
+    if not (hashlib.sha256(node).hexdigest() == NODE):
+        raise AssertionError()
     print("RE-001 foundation", NODE, "capstone", capstone.__version__)
     index = sections(node)
     frames = {r["start"]: r for r in fde_extents(node)[1] if r["section"] == ".text"}
@@ -36,32 +37,41 @@ def main():
     seen = set()
     for row in rows:
         start, end, fde = (int(row[k], 16) for k in ("start", "end", "fde"))
-        assert previous <= start < end
+        if not (previous <= start < end):
+            raise AssertionError()
         previous = end
         frame, entry = frames[start], entries[start]
-        assert frame["fde"] == fde and frame["end"] == entry["end"] == end
-        assert entry["component"] == "foundation"
+        if not (frame["fde"] == fde and frame["end"] == entry["end"] == end):
+            raise AssertionError()
+        if not (entry["component"] == "foundation"):
+            raise AssertionError()
         body = read_va(node, index, start, end - start, True)
-        assert hashlib.sha256(body).hexdigest() == row["body_sha256"] == entry["target_body_sha256"]
+        if not (hashlib.sha256(body).hexdigest() == row["body_sha256"] == entry["target_body_sha256"]):
+            raise AssertionError()
         source = entry["source"]
         with open(source["path"], "rb") as handle:
             handle.seek(source["offset"])
-            assert handle.read(len(body)) == body
+            if not (handle.read(len(body)) == body):
+                raise AssertionError()
         decoded = 0
         for ins in decoder.disasm(body, start):
-            assert ins.address == start + decoded
+            if not (ins.address == start + decoded):
+                raise AssertionError()
             decoded += ins.size
             for lo, hi in EXCERPTS:
                 if lo <= ins.address < hi:
                     seen.add(lo)
                     print(f"{ins.address:#x} {ins.bytes.hex():<22} {ins.mnemonic} {ins.op_str}".rstrip())
-        assert decoded == len(body)
+        if not (decoded == len(body)):
+            raise AssertionError()
         total += decoded
         if row["pull_requests"] != "-":
             primary += 1
             size += decoded
-    assert (primary, size, len(rows)) == (46, 20519, 51)
-    assert seen == {lo for lo, _ in EXCERPTS}
+    if not ((primary, size, len(rows)) == (46, 20519, 51)):
+        raise AssertionError()
+    if not (seen == {lo for lo, _ in EXCERPTS}):
+        raise AssertionError()
     print(primary, "primary FDE ranges,", size, "bytes")
     print(len(rows), "ranges including helpers and siblings,", total, "bytes, raw equality, no masks")
 
