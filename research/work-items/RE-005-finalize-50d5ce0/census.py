@@ -42,7 +42,7 @@ def cfi(path, start):
 
 def extract(directory):
     deps = directory / R.TRIPLE / 'release/deps'
-    binary, = [p for p in deps.glob('alt_action_harness-*') if '.' not in p.name]
+    binary, = [p for p in sorted(deps.glob('alt_action_harness-*')) if '.' not in p.name]
     funcs = {}
     for p in sorted(deps.glob('*.o')):
         if p.read_bytes()[:4] == b'\x7fELF':
