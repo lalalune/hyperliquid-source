@@ -169,6 +169,7 @@ def manifest():
         if not line.strip():
             continue
         digest, rel = line.split(None, 1)
+        assert not os.path.isabs(rel.strip()) and ".." not in rel.strip().split("/"), f"manifest entry escapes packet: {rel}"
         target = os.path.join(P, rel.strip())
         assert os.path.isfile(target), f"manifest target missing: {rel}"
         actual = hashlib.sha256(open(target, "rb").read()).hexdigest()
