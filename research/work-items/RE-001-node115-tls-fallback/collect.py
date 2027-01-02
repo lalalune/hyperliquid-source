@@ -234,6 +234,7 @@ class Image:
         rows={}
         for s in self.sections:
             if s['type']==4:
+                if s['size']%24: raise ValueError('truncated relocation entry')
                 for slot,info,addend in struct.iter_unpack('<QQq',self.data[s['offset']:s['offset']+s['size']]):
                     rows.setdefault(slot,[]).append((info,addend))
         return rows
