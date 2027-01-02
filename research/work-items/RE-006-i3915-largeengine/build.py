@@ -90,7 +90,7 @@ def build(seed, tests=False):
                            check=True)
             print("tests", sorted(l for l in check.stdout.splitlines() if l.endswith("... ok")))
         found = []
-        for p in crate.parent.glob("release/deps/book_counters-*.book_counters.*rcgu.o"):
+        for p in sorted(crate.parent.glob("release/deps/book_counters-*.book_counters.*rcgu.o")):
             elf = ELFFile(io.BytesIO(p.read_bytes()))
             syms = elf.get_section_by_name(".symtab")
             for sym in syms.iter_symbols():
