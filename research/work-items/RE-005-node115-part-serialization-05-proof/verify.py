@@ -80,6 +80,8 @@ class Caller(w.Rig):
 
 
 def inspect(image):
+    if image is None:
+        raise ValueError("inspect requires an image")
     for start, end in [(START, END), (0x5822B90, 0x5822C44),
                        (w.WRITE, 0x5822B90), (w.GROW, 0x5963A9E), (w.FINISH_GROW, 0x5963739)]:
         check(image.exact_fde(start) == (start, end), "FDE")
