@@ -214,7 +214,7 @@ def test_out_must_be_one_element_list():
 
 
 def test_packet_records():
-    records = json.loads((PACKET_DIR / "records.json").read_text())
+    records = json.loads((PACKET_DIR / "records.json").read_text(encoding='utf-8'))
     assert records["task_id"] == "RE-001"
     assert records["artifact"]["sha256"] == \
         "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
