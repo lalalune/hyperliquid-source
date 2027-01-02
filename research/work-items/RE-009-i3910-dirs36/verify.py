@@ -284,7 +284,7 @@ def propose(path, prior, result):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--positive", type=Path, help="fresh main.rs build directory")
     parser.add_argument("--negative", type=Path, help="fresh short.rs build directory")
     parser.add_argument("--export", type=Path, help="write recomputed evidence to this existing directory")
