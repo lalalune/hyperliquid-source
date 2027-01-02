@@ -32,7 +32,8 @@ def main():
     if not __debug__:
         raise SystemExit('Assertions required')
     image = Path('artifacts/node/115/hl-node').read_bytes()
-    assert digest(image) == SHA
+    if not (digest(image) == SHA):
+        raise AssertionError()
     print('Linux x86-64 node #115', SHA)
     elf = ELFFile(io.BytesIO(image))
 
@@ -44,40 +45,57 @@ def main():
     for name, (start, twin, offsets) in CASES.items():
         packet = Path(__file__).resolve().parent.parent / ('RE-001-node115-l1map-' + name)
         doc = json.loads((packet / 'census.json').read_bytes())
-        assert doc['target_sha256'] == SHA
+        if not (doc['target_sha256'] == SHA):
+            raise AssertionError()
         row, = doc['records']
-        assert row['start'] == start and row['status'] == 'relocation-qualified'
+        if not (row['start'] == start and row['status'] == 'relocation-qualified'):
+            raise AssertionError()
         n = row['end'] - start
         body = (packet / 'bodies.bin').read_bytes()
-        assert len(body) == n and digest(body) == row['source_body_sha256']
+        if not (len(body) == n and digest(body) == row['source_body_sha256']):
+            raise AssertionError()
         node, other = read(start, n), read(twin, n)
-        assert digest(node) == row['target_body_sha256']
-        assert sum(x == y for x, y in zip(body, node)) == row['raw_equal']
+        if not (digest(node) == row['target_body_sha256']):
+            raise AssertionError()
+        if not (sum(x == y for x, y in zip(body, node)) == row['raw_equal']):
+            raise AssertionError()
         mask = set()
         checked = []
         for field, dest, symbol in zip(row['relocations'], row['destinations'], row['symbols'], strict=True):
             off = field['offset']
-            assert field['width'] == 4 and field['addend'] == -4
-            assert body[off:off+4] == bytes(4) and operand(node, start, off) == dest
+            if not (field['width'] == 4 and field['addend'] == -4):
+                raise AssertionError()
+            if not (body[off:off+4] == bytes(4) and operand(node, start, off) == dest):
+                raise AssertionError()
             mask.update(range(off, off+4))
             if off not in offsets:
                 continue
-            assert field['kind'] == 4 and node[off-1] == other[off-1] == 0xe8
+            if not (field['kind'] == 4 and node[off-1] == other[off-1] == 0xe8):
+                raise AssertionError()
             old = operand(other, twin, off)
-            assert old != dest
+            if not (old != dest):
+                raise AssertionError()
             helper, = [h for h in row['helpers'] if h['start'] == dest]
-            assert symbol.removeprefix('.text.') == helper['symbol']
-            assert helper['status'] == 'relocation-qualified'
+            if not (symbol.removeprefix('.text.') == helper['symbol']):
+                raise AssertionError()
+            if not (helper['status'] == 'relocation-qualified'):
+                raise AssertionError()
             size = helper['end'] - dest
-            assert size == helper['source_length']
-            assert digest(read(dest, size)) == helper['target_body_sha256']
-            assert calls.setdefault(dest, helper) == helper
+            if not (size == helper['source_length']):
+                raise AssertionError()
+            if not (digest(read(dest, size)) == helper['target_body_sha256']):
+                raise AssertionError()
+            if not (calls.setdefault(dest, helper) == helper):
+                raise AssertionError()
             checked.append(off)
             print(f'{start:#x}+{off:#x} twin {twin:#x} calls {old:#x}, build maps to {dest:#x}',
                   f"raw {helper['raw_equal']}/{size}, fields {len(helper['relocations'])}")
-        assert checked == offsets and len(mask) == 4 * len(row['relocations'])
-        assert all(i in mask or x == y == z for i, (x, y, z) in enumerate(zip(body, node, other)))
-    assert len(calls) == 16
+        if not (checked == offsets and len(mask) == 4 * len(row['relocations'])):
+            raise AssertionError()
+        if not (all(i in mask or x == y == z for i, (x, y, z) in enumerate(zip(body, node, other)))):
+            raise AssertionError()
+    if not (len(calls) == 16):
+        raise AssertionError()
     print('Distinct callee addresses', len(calls), 'distinct compiled bodies',
           len({h['source_body_sha256'] for h in calls.values()}))
 
