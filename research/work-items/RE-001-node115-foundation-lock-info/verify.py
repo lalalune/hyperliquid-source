@@ -73,7 +73,7 @@ def cleanup(decoder, a, raw):
         return [ops[i+1][0]-a+3,ops[i+6][0]-a+3]
     stride = [pc-a+size-1 for pc,size,op,arg in ops if (op,arg)==('imul','rsi, rax, 0x78')]
     require(len(stride)==2 and all(raw[i]==120 for i in stride) and
-            any(op=='call' and arg=='0x23297e0' and ops[j-1][2:]==('mov','rdi, r13')
+            any(op=='call' and arg=='0x23297e0' and j>0 and ops[j-1][2:]==('mov','rdi, r13')
                 for j,(_,_,op,arg) in enumerate(ops)),'row stride')
     return stride
 
