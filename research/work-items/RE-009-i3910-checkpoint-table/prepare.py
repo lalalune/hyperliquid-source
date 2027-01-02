@@ -48,7 +48,7 @@ def prepare(dest, source):
         # Only the source under test differs. Keep all sibling dependencies
         # and manifests available at their original relative paths.
         for directory in [Path('src'), CRATE.parent, CRATE]:
-            for path in directory.iterdir():
+            for path in sorted(directory.iterdir()):
                 if path in (CRATE.parent, CRATE, SRC) or path.name == 'target':
                     continue
                 (root / path).symlink_to(path.resolve())
