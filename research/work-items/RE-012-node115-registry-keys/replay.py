@@ -42,7 +42,7 @@ LOCATIONS = {0x641cc98, 0x6497328, 0x6497390, 0x6497500, 0x6497590}
 class Units:
     def __init__(self, directory, binary):
         deps = directory / 'release/deps'
-        root, = (p.name for p in deps.glob(binary.replace('-', '_') + '-????????????????')
+        root, = (p.name for p in sorted(deps.glob(binary.replace('-', '_') + '-????????????????'))
                  if p.samefile(deps.parent / binary))
         self.group, self.all = [], {}
         self.binary = binary
