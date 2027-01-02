@@ -98,7 +98,7 @@ class StructAnyTest(unittest.TestCase):
             digest, name = line.split('  ', 1)
             names.add(name)
             self.assertEqual(hashlib.sha256((FOLDER / name).read_bytes()).hexdigest(), digest, name)
-        self.assertEqual(names, {p.name for p in FOLDER.iterdir() if p.name != 'MANIFEST.sha256'})
+        self.assertEqual(names, {p.name for p in sorted(FOLDER.iterdir()) if p.name != 'MANIFEST.sha256'})
         summary = json.loads((FOLDER / 'summary.json').read_text())
         self.assertEqual(summary['binary_sha256'], T.SHA256)
         self.assertEqual(summary['mismatches'], 0)
