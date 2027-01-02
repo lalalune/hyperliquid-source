@@ -145,13 +145,15 @@ def encode_vector(xs, encoder):
 
 
 def encode_signature(sig):
-    assert len(sig) == 9
+    if not (len(sig) == 9):
+        raise AssertionError()
     return b''.join(encode_integer(x) for x in sig[:8]) + bytes([sig[8]])
 
 
 def encode_qc(qc):
     fields, digest, rows = qc
-    assert len(fields) == 5
+    if not (len(fields) == 5):
+        raise AssertionError()
     return b''.join(map(encode_integer, fields)) + bytes.fromhex(digest) + encode_vector(rows, lambda r: bytes.fromhex(r[0]) + encode_signature(r[1]))
 
 
