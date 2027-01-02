@@ -112,7 +112,7 @@ def main() -> int:
             "0x6098510 (cited)", "0x60985e0 (cited)", "0x60c1c2e (call site inside the wrapper)",
         ],
     }
-    (HERE / "records.json").write_text(json.dumps(records, indent=2) + "\n")
+    (HERE / "records.json").write_text(json.dumps(records, indent=2, sort_keys=True) + "\n")
     print("records.json written")
     return 0
 
