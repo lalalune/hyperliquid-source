@@ -193,7 +193,7 @@ def compile_thinlto_jemalloc(target_dir: Path | None = None) -> tuple[list[tuple
         tdir = target_dir if target_dir is not None else (root / "target")
         deps = tdir / "release" / "deps"
         if deps.exists():
-            for old_o in list(deps.glob("app-*.o")) + list(deps.glob("storage_abci_extra-*.o")):
+            for old_o in list(sorted(deps.glob("app-*.o"))) + list(sorted(deps.glob("storage_abci_extra-*.o"))):
                 old_o.unlink()
 
         env = os.environ.copy()
