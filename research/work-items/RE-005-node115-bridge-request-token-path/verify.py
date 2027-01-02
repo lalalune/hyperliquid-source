@@ -23,6 +23,8 @@ class Overlay:
         self.sections = image.sections
 
     def get(self, address, size):
+        if isinstance(size, bool) or size <= 0:
+            raise ValueError("overlay size must be positive: %r" % (size,))
         b = bytearray(self.image.get(address, size))
         for i, value in enumerate(self.data):
             j = self.address + i - address
