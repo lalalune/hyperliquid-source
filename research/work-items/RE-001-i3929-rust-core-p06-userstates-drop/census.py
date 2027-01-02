@@ -88,6 +88,7 @@ def verify(doc, blob, objdir=None):
         assert t.fde.get(a) == e and sha(body) == w['source_body_sha256'] and sha(target) == w['target_body_sha256'], hex(a)
         r = bp.compare(body, target, w['relocations'])
         assert r['relocation_qualified'] and r['raw_equal_bytes'] == w['raw_equal_bytes'], hex(a)
+    assert doc['windows_total'] == len(doc['records'])
     assert doc['bytes_total'] == sum(w['end'] - w['start'] for w in doc['records'])
     if objdir:
         hits = found(t, objdir)
