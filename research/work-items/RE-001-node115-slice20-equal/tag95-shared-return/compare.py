@@ -74,7 +74,7 @@ record = dict(component='l1-shared',dependency='rust-core',target='node115',targ
     source_sha256=sha(raw),inputs={f.name:sha(f.read_bytes()) for f in sorted((obj.parent/'src').glob('*.rs'))},
     raw_equal=False,raw_differences=diff(raw),relocations=relocs,masks=[],
     target_body_sha256=sha(target),placed_sha256=sha(linked),placed_equal=True)
-print(json.dumps(record))
-(out/'candidate.json').write_text(json.dumps(record,indent=2)+'\n')
+print(json.dumps(record, sort_keys=True))
+(out/'candidate.json').write_text(json.dumps(record,indent=2, sort_keys=True)+'\n')
 (out/'compiler.hex').write_text(raw.hex()+'\n')
 (out/'placed.hex').write_text(linked.hex()+'\n')
