@@ -103,7 +103,7 @@ def own_crate(p):
 
 
 def control(root, units, crate):
-    objs = glob.glob(os.path.join(root, "release/deps/requests-*-cgu.*.rcgu.o"))
+    objs = sorted(glob.glob(os.path.join(root, "release/deps/requests-*-cgu.*.rcgu.o")))
     objs = sorted(p for p in objs if p + ".rcgu.o" not in objs)
     owner = collections.defaultdict(set)
     for k, p in enumerate(objs):
