@@ -97,7 +97,7 @@ def compare(args):
     table = J["locations"](p)
     rows, raw = census(p, args, facts)
     deps = args.build / "cg16/x86_64-unknown-linux-gnu/release/deps"
-    files = sorted(f for f in deps.glob("hl_w20_sm_bin-*.rcgu.o")
+    files = sorted(f for f in sorted(deps.glob("hl_w20_sm_bin-*.rcgu.o"))
                    if f.name.split(".")[1].startswith(("hl_", "core-", "std-", "alloc-")))
     p.symbols, _ = T["objects"](files)
     compiled, predicted, controls, groups = {}, {}, set(), {}
