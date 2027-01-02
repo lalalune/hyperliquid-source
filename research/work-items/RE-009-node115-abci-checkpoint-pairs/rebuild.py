@@ -57,10 +57,10 @@ def build(root):
         subprocess.run(cmd, check=True, env=env)
         binpath = target/'release/app'
         deps = target/'release/deps'
-        exe, = [x for x in deps.glob('app-????????????????') if x.samefile(binpath)]
+        exe, = [x for x in sorted(deps.glob('app-????????????????')) if x.samefile(binpath)]
         dest = root/name
         dest.mkdir()
-        for p in deps.glob(exe.name+'.*.rcgu.o'):
+        for p in sorted(deps.glob(exe.name+'.*.rcgu.o')):
             shutil.copyfile(p, dest/p.name)
         (dest/'Cargo.toml').write_text(manifest)
     cmd[2] = 'test'
