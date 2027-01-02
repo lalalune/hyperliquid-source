@@ -465,7 +465,7 @@ def rebuild(name, suffix="run1", target_root=None):
                 x
                 for d in ("deps", "examples")
                 for q in patterns
-                for x in glob.glob(str(t / f"{TARGET_TRIPLE}/release/{d}/{q}"))
+                for x in sorted(glob.glob(str(t / f"{TARGET_TRIPLE}/release/{d}/{q}")))
             }
         )
 
@@ -473,7 +473,7 @@ def rebuild(name, suffix="run1", target_root=None):
         for x in files("*.rcgu.*", f"{stem}-*", f"{stem}.*"):
             if os.path.isfile(x):
                 os.remove(x)
-        for x in glob.glob(str(t / f"{TARGET_TRIPLE}/release/deps/rustc??????")):
+        for x in sorted(glob.glob(str(t / f"{TARGET_TRIPLE}/release/deps/rustc??????"))):
             shutil.rmtree(x, ignore_errors=True)
 
     clean()
