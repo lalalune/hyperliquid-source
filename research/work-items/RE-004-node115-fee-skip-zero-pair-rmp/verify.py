@@ -95,6 +95,7 @@ def fields_of(relocs):
         if r['kind'] == PLT32:
             label, = [c for c in CALLEES if c in r['symbol']]
         else:
+            require(r['symbol_bytes'], 'data relocation without bytes')
             label, = [s.decode() for s in STRINGS if r['symbol_bytes'].startswith(s)]
         rows.append(dict(offset=r['offset'], width=4, kind=r['kind'], addend=-4, label=label))
     return rows
