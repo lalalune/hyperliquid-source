@@ -29,6 +29,8 @@ decoder.detail = True
 
 
 def check(ok, detail):
+    if not isinstance(ok, bool):
+        raise ValueError("check condition must be bool: %r" % (ok,))
     if not ok:
         raise ValueError(detail)
 
