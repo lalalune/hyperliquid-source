@@ -24,7 +24,7 @@ def registry(path):
 
 def methods(p,N,deps):
     V = N["VISIT"]
-    files = [f for f in deps.glob("hl_node115_rmp_*.serde_core-*.rcgu.o")
+    files = [f for f in sorted(deps.glob("hl_node115_rmp_*.serde_core-*.rcgu.o"))
              if "anynum" not in f.name and f.read_bytes()[:4]==b"\x7fELF"]
     p.symbols.update(T["objects"](files)[0])
     source,names,ctors = V["load_methods"](None)
