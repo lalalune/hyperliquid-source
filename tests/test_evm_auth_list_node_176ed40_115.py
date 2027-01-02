@@ -21,7 +21,7 @@ class EvmAuthListNode176ed40Test(unittest.TestCase):
         cls.image = packet.Image(packet.TARGET.read_bytes())
         cls.bodies = packet.committed()
         cls.facts = packet.facts(cls.image, cls.bodies)
-        cls.obj = json.loads((PACKET / "object.json").read_text())["object"]["authnode"]
+        cls.obj = json.loads((PACKET / "object.json").read_text(encoding='utf-8'))["object"]["authnode"]
 
     def test_linked_shape_equal(self):
         f = self.facts["authnode"]
