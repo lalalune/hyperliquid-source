@@ -49,7 +49,7 @@ for lo,hi in [(0x4468c51,0x4468c83),(0x44693b0,0x44693da),(0x4469463,0x4469631)]
         print(hex(i.address),i.bytes.hex(),i.mnemonic,i.op_str or '-')
 
 def extract(folder):
-    (path,)=folder.glob("main.main.*.o")
+    (path,)=sorted(folder.glob("main.main.*.o"))
     obj=Object(path.read_bytes())
     (markers,)=[s for s in obj.functions if '12scan_markers17' in s]
     for suffix in ('4scan17','12scan_message17'):
