@@ -56,6 +56,8 @@ def function(image, name):
 
 
 def fields(body, relocations, name):
+    if not name:
+        raise ValueError("fields requires a non-empty struct name")
     expected = ('struct ' + name).encode()
     v.require(len(body) == 25, 'complete 25-byte extent')
     v.require(len(relocations) == 1, 'one relocation')
