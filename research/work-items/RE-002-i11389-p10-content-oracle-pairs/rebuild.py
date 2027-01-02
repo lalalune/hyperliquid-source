@@ -124,7 +124,7 @@ def build(directory, reuse):
     deps = directory / 'target' / TRIPLE / 'release/deps'
     if reuse:
         return Objects(deps)
-    require(not directory.exists() or not any(directory.iterdir()), f'{directory} must be new or empty')
+    require(not directory.exists() or not any(sorted(directory.iterdir())), f'{directory} must be new or empty')
     work = directory / 'harness'
     shutil.copytree(HERE / 'harness', work)
     shutil.copytree(SERDE, work / 'serde')
