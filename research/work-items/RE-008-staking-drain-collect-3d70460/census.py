@@ -57,11 +57,11 @@ def build(directory, deps, source):
     directory.mkdir()
     (directory/'l1_map.rs').write_bytes(util.BASE.read_bytes())
     (directory/'probe.rs').write_bytes(source)
-    jem, = deps.glob('libtikv_jemallocator-*.rlib')
+    jem, = sorted(deps.glob('libtikv_jemallocator-*.rlib'))
     subprocess.run(FLAGS + ['-L', 'dependency='+str(deps), '--extern',
                    'tikv_jemallocator='+str(jem), 'probe.rs', '-o', 'lib.so'], cwd=directory, check=True)
     out = {}
-    for p in directory.glob('lib.probe.*.rcgu.o'):
+    for p in sorted(directory.glob('lib.probe.*.rcgu.o')):
         obj = ELFFile(io.BytesIO(p.read_bytes()))
         syms = obj.get_section_by_name('.symtab')
         for sym in syms.iter_symbols():
