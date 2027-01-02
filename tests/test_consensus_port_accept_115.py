@@ -26,7 +26,7 @@ class ConsensusPortAccept(unittest.TestCase):
         output = io.StringIO()
         with contextlib.redirect_stdout(output):
             placed = accept.validate(self.doc, self.body, self.refs, self.node)
-        self.assertEqual(output.getvalue(), (PACKET / 'offline.log').read_text())
+        self.assertEqual(output.getvalue(), (PACKET / 'offline.log').read_text(encoding='utf-8'))
         self.assertEqual(placed, (PACKET / 'placed.bin').read_bytes())
         self.assertEqual(len(placed), 3659)
         self.assertEqual(hashlib.sha256(placed).hexdigest(),
