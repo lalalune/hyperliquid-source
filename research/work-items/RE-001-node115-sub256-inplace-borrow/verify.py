@@ -50,7 +50,7 @@ def check_readme_counts(record, readme):
 
 def main():
     allowed = {'README.md', 'records.json', 'verify.py', 'MANIFEST.sha256'}
-    subject.demand({p.name for p in HERE.iterdir()} == allowed, 'unexpected packet file')
+    subject.demand({p.name for p in sorted(HERE.iterdir())} == allowed, 'unexpected packet file')
     check_manifest((HERE / 'MANIFEST.sha256').read_text(encoding='utf-8'))
     with tempfile.TemporaryDirectory() as folder:
         record = subject.generate(subject.TARGET, Path(folder))
