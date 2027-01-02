@@ -110,7 +110,7 @@ for first,second in [(1,7),(7,1),(7,7),(2**64-1,9)]:
 src=Path("src/node115-risk-spot-balance-guards/src")
 with tempfile.TemporaryDirectory() as tmp:
     root=Path(tmp)
-    for file in src.glob("*.rs"):
+    for file in sorted(src.glob("*.rs")):
         (root/file.name).write_bytes(file.read_bytes())
     for name,file,old,new in [
         ("base","lib.rs","",""),("repeat","lib.rs","",""),
