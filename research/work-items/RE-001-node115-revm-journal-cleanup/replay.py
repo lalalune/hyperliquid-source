@@ -70,7 +70,7 @@ def run(out):
     evidence = caller(read, fdes)
     subprocess.run(["bash", HERE / "build.sh", out], check=True)
     objs = [ELFFile(io.BytesIO(path.read_bytes())) for path in
-            (out / "obj").glob("journal.journal.*.rcgu.o")]
+            sorted((out / "obj").glob("journal.journal.*.rcgu.o"))]
     symbols = [(o, s) for o in objs for s in o.get_section_by_name(".symtab").iter_symbols()
                if s["st_size"] and s["st_info"]["type"] == "STT_FUNC"]
     matched = {}
