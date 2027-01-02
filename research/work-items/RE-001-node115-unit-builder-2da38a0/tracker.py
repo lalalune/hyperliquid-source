@@ -39,35 +39,45 @@ def paths(t):
     ]:
         edge(t, start, call, dst)
         print(hex(start), hex(call), 'calls', hex(dst))
-    assert t.read(0x280cca1, 6)[-4:] == struct.pack('<I', (1 << 20)//40)
-    assert t.read(A+0x21, 6) == bytes.fromhex('4883fe027345')
-    assert t.read(A+0x6c, 6) == bytes.fromhex('4883fe157332')
-    assert t.read(A+0x72, 10) == bytes.fromhex('48b80100000000000080')
-    assert t.rel[SLOT] == SORT
+    if not (t.read(0x280cca1, 6)[-4:] == struct.pack('<I', (1 << 20)//40)):
+        raise AssertionError()
+    if not (t.read(A+0x21, 6) == bytes.fromhex('4883fe027345')):
+        raise AssertionError()
+    if not (t.read(A+0x6c, 6) == bytes.fromhex('4883fe157332')):
+        raise AssertionError()
+    if not (t.read(A+0x72, 10) == bytes.fromhex('48b80100000000000080')):
+        raise AssertionError()
+    if not (t.rel[SLOT] == SORT):
+        raise AssertionError()
 
 
 def units(directory, prefix='map_rows'):
     files = sorted(directory.glob(prefix+'.*.rcgu.o'))
-    assert len(files) == 5
+    if not (len(files) == 5):
+        raise AssertionError()
     for path in files:
-        assert path.with_suffix('.thin-lto-after-pm.bc').stat().st_size
+        if not (path.with_suffix('.thin-lto-after-pm.bc').stat().st_size):
+            raise AssertionError()
         yield c.Obj(path)
 
 
 def twins(t, f, rel):
     for packet in ('foundation-unit-row-cleanup', 'l1map-unit-rows'):
         data = HERE.parent / ('RE-001-node115-'+packet) / 'bodies.bin'
-        assert data.read_bytes()[:264] == f[1]
+        if not (data.read_bytes()[:264] == f[1]):
+            raise AssertionError()
         print('same source body', packet, sha(f[1]))
     for dst, others in [
         (0x3cbfd70, [0x456b4a0, 0x3da63d0, 0x3d01b90, 0x3d034e0]),
         (0x4dbd600, [0x58076c0, 0x5b4de30, 0x4df1640, 0x4df2600]),
     ]:
         code = t.read(dst, t.fde[dst]-dst)
-        assert c.byte_progress.compare(f[1], code, rel)['relocation_qualified']
+        if not (c.byte_progress.compare(f[1], code, rel)['relocation_qualified']):
+            raise AssertionError()
         targets = linked(dst, code, rel)
         delta = [(r['offset'], d) for r, d, own in zip(rel, targets, EXPECTED, strict=True) if d != own]
-        assert delta == list(zip([0x4a, 0x83, 0xbb, 0xf6], others))
+        if not (delta == list(zip([0x4a, 0x83, 0xbb, 0xf6], others))):
+            raise AssertionError()
         print('rejected twin', hex(dst), [(hex(k), hex(v)) for k, v in delta])
 
 
@@ -86,18 +96,22 @@ def run(root):
         exports = {s.name for s in unit.st.iter_symbols() if s['st_info']['bind'] != 'STB_LOCAL'}
         for fn in unit.funcs:
             if fn[0] in exports:
-                assert fn[0] not in public
+                if not (fn[0] not in public):
+                    raise AssertionError()
                 public[fn[0]] = unit, fn
             if 'UniqueKeyState' in fn[0] and c.demangle([fn[0]])[0] == NAME:
                 models.append((unit, fn))
     [(obj, f)] = models
-    assert frames[A]['end'] == t.fde[A] == A+len(f[1]) == A+264
+    if not (frames[A]['end'] == t.fde[A] == A+len(f[1]) == A+264):
+        raise AssertionError()
     code = t.read(A, len(f[1]))
     rel = c.rows_for(f)
     result = c.byte_progress.compare(f[1], code, rel)
-    assert result['relocation_qualified'] and result['equal_non_relocation_bytes'] == 220
+    if not (result['relocation_qualified'] and result['equal_non_relocation_bytes'] == 220):
+        raise AssertionError()
     counts, bad, _ = c.operand_check(t, obj, f, A)
-    assert not bad and linked(A, code, rel) == EXPECTED
+    if not (not bad and linked(A, code, rel) == EXPECTED):
+        raise AssertionError()
     print(hex(A), hex(t.fde[A]), NAME)
     print(sha(f[1]), sha(code), 'raw', result['raw_equal_bytes'], 'outside 220')
     eh = unwind(t, obj, f, frames[A])
@@ -106,39 +120,46 @@ def run(root):
     twins(t, f, rel)
     helpers = {}
     for r, dst, (_, k, sym, add) in zip(rel, EXPECTED, f[2], strict=True):
-        assert k == (9 if dst in (FREE, SLOT, PANIC) else 4) and add == -4
+        if not (k == (9 if dst in (FREE, SLOT, PANIC) else 4) and add == -4):
+            raise AssertionError()
         r['destination'] = hex(dst)
         if k == 9:
             r['pointee'] = hex(t.rel[dst])
         print(r['offset'], k, add, dst-A-r['offset']-4, hex(dst))
         if dst in FIXED:
-            assert sym.name.endswith(FIXED[dst])
+            if not (sym.name.endswith(FIXED[dst])):
+                raise AssertionError()
             continue
         owner, child = resolve(obj, sym, public)
         name = c.demangle([child[0]])[0]
-        assert 'UniqueKeyState' in name
+        if not ('UniqueKeyState' in name):
+            raise AssertionError()
         r['symbol'] = name
         d = SORT if dst == SLOT else dst
         h = helper(t, owner, child, d)
-        assert h['status'] == ('length' if d == SORT else 'qualified')
+        if not (h['status'] == ('length' if d == SORT else 'qualified')):
+            raise AssertionError()
         print('local', hex(d), h)
         if d == SORT:
-            assert h['compiled'] == 328
+            if not (h['compiled'] == 328):
+                raise AssertionError()
         [(u, g)] = post[child[0]]
         aux = helper(t, u, g, d)
-        assert aux['status'] == 'qualified'
+        if not (aux['status'] == 'qualified'):
+            raise AssertionError()
         if frames[d]['lsda'] is not None:
             aux['unwind'] = unwind(t, u, g, frames[d])
             check_cie(t, u, g, frames[d])
         targets = linked(d, t.read(d, t.fde[d]-d), c.rows_for(g))
-        assert targets == {
+        if not (targets == {
             DROP: [FREE, 0x247cd40, 0x24fd080, FREE, 0x2304f60, RESUME, PANIC],
             SORT: [0x64df498, 0x64df480, 0x3eb96f0, 0x3da63d0, FREE, 0x64df498,
                    FREE, RESUME, 0x36d6e30, RESUME, PANIC],
             VECTOR: [DROP, FREE, FREE, RESUME],
             DEQUE: [0x24af0b0, 0x24af0b0, FREE, 0x24af0b0, FREE, RESUME, PANIC],
             SHRINK: [0x64df508, 0x64df508, 0x64df568, 0x64df588, 0x64df498, FREE, 0x248a140, RESUME],
-        }[d]
+        }[d]):
+            raise AssertionError()
         print('linked', hex(d), aux, *map(hex, targets))
         for (_, _, symbol, _), va in zip(g[2], targets, strict=True):
             if va not in (0x3eb96f0, 0x3da63d0, 0x24af0b0, 0x248a140, 0x2304f60):
@@ -146,24 +167,31 @@ def run(root):
             [(cu, cf)] = post[symbol.name]
             nested = helper(t, cu, cf, va)
             if va == 0x3da63d0:
-                assert nested['compiled'] == 196 and nested['linked'] == 276
+                if not (nested['compiled'] == 196 and nested['linked'] == 276):
+                    raise AssertionError()
             else:
-                assert nested['status'] == 'qualified'
+                if not (nested['status'] == 'qualified'):
+                    raise AssertionError()
             print('nested', hex(va), nested)
         helpers[hex(d)] = dict(local=h, auxiliary=aux)
-    assert len(helpers) == 5
+    if not (len(helpers) == 5):
+        raise AssertionError()
     for delta in (-1, 1):
-        assert not c.byte_progress.compare(f[1], t.read(A+delta, len(code)), rel)['relocation_qualified']
+        if not (not c.byte_progress.compare(f[1], t.read(A+delta, len(code)), rel)['relocation_qualified']):
+            raise AssertionError()
     masked = {r['offset']+j for r in rel for j in range(4)}
     for i in range(len(code)):
         flip = bytearray(code)
         flip[i] ^= 1
-        assert c.byte_progress.compare(f[1], flip, rel)['relocation_qualified'] == (i in masked)
+        if not (c.byte_progress.compare(f[1], flip, rel)['relocation_qualified'] == (i in masked)):
+            raise AssertionError()
         if i in masked:
-            assert linked(A, flip, rel) != EXPECTED
+            if not (linked(A, flip, rel) != EXPECTED):
+                raise AssertionError()
     same = [a for a in t.bylen[len(code)] if 0x2d90000 <= a < 0x2dc0000]
-    assert [a for a in same if c.byte_progress.compare(
-        f[1], t.read(a, len(code)), rel)['relocation_qualified']] == [A]
+    if not ([a for a in same if c.byte_progress.compare(
+        f[1], t.read(a, len(code)), rel)['relocation_qualified']] == [A]):
+        raise AssertionError()
     print('qualified only at', hex(A), 'among', len(same), '264-byte FDEs in [0x2d90000,0x2dc0000)')
     print('rejected two shifts and 264 flips with destination checks')
     row = dict(start=A, end=t.fde[A], component='foundation', dependency=None, caller=hex(CALLS[0][0]),
@@ -181,10 +209,12 @@ if __name__ == '__main__':
     parser.add_argument('root', type=Path)
     parser.add_argument('--write', action='store_true')
     args = parser.parse_args()
-    assert __debug__
+    if not (__debug__):
+        raise AssertionError()
     for file, data in run(args.root).items():
         print(file, sha(data))
         if args.write:
             (HERE / file).write_bytes(data)
         else:
-            assert (HERE / file).read_bytes() == data
+            if not ((HERE / file).read_bytes() == data):
+                raise AssertionError()
