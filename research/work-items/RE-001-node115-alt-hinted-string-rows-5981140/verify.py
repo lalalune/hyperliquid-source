@@ -521,7 +521,7 @@ def controls(node):
 
 
 def pick(built, c):
-    hits = {f['body']: f for nm, l in built.items() if re.search(c['symbol'], nm) for f in l}
+    hits = {(nm, f['body']): f for nm, l in built.items() if re.search(c['symbol'], nm) for f in l}
     if len(hits) > 1:  # several compiled copies: the case is the one with the node's length
         want = int(c['bytes'])
         hits = {b: f for b, f in hits.items() if len(b) == want}
