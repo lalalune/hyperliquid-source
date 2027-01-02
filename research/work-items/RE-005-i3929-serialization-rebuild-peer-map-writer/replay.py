@@ -44,7 +44,7 @@ def build(model=None):
         run(['rustc','+1.95.0',*FLAGS,'--crate-type=rlib','--crate-name=size_model','-Cembed-bitcode=yes','-Ccodegen-units=1','-o','libsize_model.rlib','model.rs'],t)
         run(['rustc','+1.95.0',*FLAGS,'--crate-name=peers','-Clto=thin','-Ccodegen-units=7','-Csave-temps','--extern','size_model=libsize_model.rlib','-o','probe','probe.rs'],t)
         found=[]
-        objects=[base.Obj(path.read_bytes()) for path in t.glob('*.rcgu.o')]
+        objects=[base.Obj(path.read_bytes()) for path in sorted(t.glob('*.rcgu.o'))]
         for obj in objects:
             if any(name=='vec_map' and kind==2 and sec and size for name,kind,sec,value,size in obj.syms):
                 fn=obj.function('^vec_map$'); operands=[]
