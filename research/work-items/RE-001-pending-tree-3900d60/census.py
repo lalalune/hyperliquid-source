@@ -25,6 +25,8 @@ CALLERS = [0x3be7809, 0x3be7d58, 0x3be8195, 0x3be8ce8]
 
 
 def frame(img, start, size):
+    if size <= 0:
+        raise ValueError("frame size must be positive")
     f, = [f for f in img.fdes if f["start"] == start]
     text = img.elf.get_section_by_name(".text")
     require(text["sh_addr"] <= start and f["end"] == start+size <= text["sh_addr"]+text["sh_size"], "extent")
