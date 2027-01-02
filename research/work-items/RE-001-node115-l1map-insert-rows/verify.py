@@ -266,6 +266,8 @@ def tls_fields(body, src, rel):
 def tls_offset(node, va, body, r, by):
     """The thread-pointer offset a relaxed field reaches."""
     o = r['offset']
+    if r['kind'] not in (19, 22, 23):
+        raise ValueError(f"not a TLS relocation kind: {r['kind']}")
     if r['kind'] == 23:
         return r['tls_offset']
     if r['kind'] == 22:
