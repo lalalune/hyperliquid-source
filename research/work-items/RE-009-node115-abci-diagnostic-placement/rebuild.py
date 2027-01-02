@@ -29,7 +29,7 @@ def extract(out):
     subprocess.run(["cargo", "+1.95.0", "build", "--offline", "--release", "--locked",
                     "-j6", "--manifest-path", str(HERE / "probe/Cargo.toml"), "--target-dir", out],
                    env=dict(os.environ, RUSTFLAGS="-C save-temps"), check=True, cwd=ROOT)
-    path, = (out / "release/deps").glob("node115_abci_diagnostic_probe-*.node115_abci_diagnostic_probe.*rcgu.o")
+    path, = sorted((out / "release/deps").glob("node115_abci_diagnostic_probe-*.node115_abci_diagnostic_probe.*rcgu.o"))
     obj = Object(path.read_bytes())
     funcs = {}
     roles = {19: "text", 20: "directory", 421: "integer", 514: "list", 575: "duration"}
