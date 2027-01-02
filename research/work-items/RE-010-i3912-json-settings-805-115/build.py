@@ -14,7 +14,7 @@ def dependencies(root):
     # Stage the existing pinned probe, retaining the target directory for rustc.
     stage = root/'trading-state'
     base['H']['stage']('trading-state', stage)
-    for file in stage.rglob('Cargo.toml'):
+    for file in sorted(stage.rglob('Cargo.toml')):
         text = file.read_text().replace(str(base['VENDOR']/'serde_json-1.0.154'), str(base['JSON']))
         file.write_text(text.replace('"=1.0.154"', '"=1.0.152"'))
     lock = stage/'Cargo.lock'
@@ -45,7 +45,7 @@ def compile_modes(root, target):
     args = ['rustc', '+1.95.0', '--edition=2021', '-O', '-Coverflow-checks=yes',
             '-L', f'dependency={deps}', '-L', f'dependency={host}']
     for name in ['serde', 'serde_json', 'tikv_jemallocator']:
-        lib, = deps.glob(f'lib{name}-*.rlib')
+        lib, = sorted(deps.glob(f'lib{name}-*.rlib'))
         args.extend(['--extern', f'{name}={lib}'])
     subprocess.run([*args, '-Ccodegen-units=16', '-Clto=thin', '-Csave-temps', '-Clinker=true',
                     '-Cllvm-args=-sroa-skip-mem2reg=true', '-Cllvm-args=-static-likely-prob=75',
