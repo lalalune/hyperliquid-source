@@ -27,6 +27,13 @@ import struct
 import sys
 from pathlib import Path
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 BIN = ROOT / "artifacts" / "node" / "115" / "hl-node"
@@ -234,7 +241,7 @@ def main() -> None:
     for tgt, want in EXPECTED_LEA_FULL.items():
         assert leas[tgt] == want, f"lea {tgt:#x}: {leas[tgt]} != {want}"
     for tgt, want in EXPECTED_LEA_IN_PACKET.items():
-        assert all(s in leas[tgt] for s in want), (
+        assert _strict_all(s in leas[tgt] for s in want), (
             f"lea {tgt:#x}: in-packet sites {want} missing from {leas[tgt]}")
 
     # 2. E8 censuses.
@@ -246,7 +253,7 @@ def main() -> None:
         assert got == want, f"E8 callers of {tgt:#x}: {got} != {want}"
     for tgt, want in EXPECTED_E8_IN_PACKET.items():
         got = scan_e8_callers(data, tgt)
-        assert all(s in got for s in want), (
+        assert _strict_all(s in got for s in want), (
             f"E8 {tgt:#x}: in-packet sites {want} missing from {got}")
 
     # 3. E9 jump stub -> initializer.
