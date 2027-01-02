@@ -54,7 +54,7 @@ def build(control=False):
             '-Ccodegen-units=16', '-L', f'dependency={deps}']
     args.extend(['--extern', 'support=libsupport.rlib'])
     for crate in ('jsonrpsee_core', 'http', 'serde_json', 'jsonrpsee_types', 'tikv_jemallocator'):
-        lib, = deps.glob(f'lib{crate}-*.rlib')
+        lib, = sorted(deps.glob(f'lib{crate}-*.rlib'))
         args.extend(['--extern', f'{crate}={lib}'])
     args.extend(['-Clto=thin', '-Clinker=true', '-Csave-temps',
                  '-Cllvm-args=-inline-cold-callsite-threshold=60'])
@@ -72,7 +72,7 @@ def build(control=False):
         (folder/'lookup.rs').write_text(source)
         subprocess.run([*args, 'lookup.rs'], cwd=folder, check=True)
         funcs = {}
-        for path in folder.glob('lookup.lookup.*rcgu.o'):
+        for path in sorted(folder.glob('lookup.lookup.*rcgu.o')):
             o = unwind.Object(path.read_bytes())
             for names, sec, pos, size in o.functions():
                 for a, part in PARTS.items():
