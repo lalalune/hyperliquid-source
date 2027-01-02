@@ -18,12 +18,12 @@ NODE = ROOT / 'artifacts/node/115/hl-node'
 
 class Archives(unittest.TestCase):
     def test_archive_layout_and_hashes(self):
-        for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines():
+        for line in (PACKET / 'MANIFEST.sha256').read_text(encoding='utf-8').splitlines():
             expected, file = line.split()
             self.assertEqual(hashlib.sha256((PACKET / file).read_bytes()).hexdigest(), expected)
-        doc = json.loads((PACKET / 'visit.json').read_text())
+        doc = json.loads((PACKET / 'visit.json').read_text(encoding='utf-8'))
         self.assertEqual(doc['target_sha256'], 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301')
-        self.assertEqual(doc['target_sha256'], json.loads((PACKET / 'drop.json').read_text())['target_sha256'])
+        self.assertEqual(doc['target_sha256'], json.loads((PACKET / 'drop.json').read_text(encoding='utf-8'))['target_sha256'])
         self.assertEqual((PACKET / 'visit-placed.bin').stat().st_size, 1926)
         self.assertEqual((PACKET / 'placed.bin').stat().st_size, 374)
 
@@ -42,8 +42,8 @@ class StaticReplay(unittest.TestCase):
             os.chdir(cwd)
             sys.path[:] = path
         cls.drop = cls.visit['drop']
-        cls.doc = json.loads((PACKET / 'visit.json').read_text())
-        cls.drops = json.loads((PACKET / 'drop.json').read_text())
+        cls.doc = json.loads((PACKET / 'visit.json').read_text(encoding='utf-8'))
+        cls.drops = json.loads((PACKET / 'drop.json').read_text(encoding='utf-8'))
         cls.body = (PACKET / 'visit.bin').read_bytes()
 
     def test_full_replay(self):
@@ -53,7 +53,7 @@ class StaticReplay(unittest.TestCase):
             linked_visit = self.visit['check'](self.doc, self.body)
         self.assertEqual((PACKET / 'placed.bin').read_bytes(), linked_drops)
         self.assertEqual((PACKET / 'visit-placed.bin').read_bytes(), linked_visit)
-        self.assertEqual((PACKET / 'offline.log').read_text(), output.getvalue())
+        self.assertEqual((PACKET / 'offline.log').read_text(encoding='utf-8'), output.getvalue())
 
     def test_candidate_has_original_object_fields(self):
         row = self.doc['rows']['visitor']
