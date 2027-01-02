@@ -1304,7 +1304,7 @@ def stage_check(repo_root: Path, placed_bytes: bytes, summary: dict) -> dict:
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description=__doc__)
+    ap = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     ap.add_argument("--write", action="store_true", help="Discover and write placed.bin and comparison.json")
     ap.add_argument("--check", action="store_true", help="Zero-peeking verification of committed artifacts")
     ap.add_argument("--stage-check", action="store_true", help="Verify staged byte_progress.compare")
