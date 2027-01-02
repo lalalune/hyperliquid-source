@@ -28,7 +28,8 @@ orig = (HERE / "probe/src/main.rs").read_text()
 try:
     for name, edit, real_action in VARIANTS:
         src = edit(orig)
-        assert src != orig or name == "committed probe", name
+        if not (src != orig or name == "committed probe"):
+            raise AssertionError(name)
         (HERE / "probe/src/main.rs").write_text(src)
         probe = dict(b.PROBES[0])
         if not real_action:
