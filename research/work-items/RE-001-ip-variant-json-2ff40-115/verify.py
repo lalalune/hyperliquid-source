@@ -144,22 +144,33 @@ def writer(payload, status=0):
 
 
 buf = mod.Buffer(capacity=64)
-assert mod.write_ip_variant(None, [buf], writer(b'"10.0.0.1"')) == 0
-assert buf.bytes() == b'{"Ip":"10.0.0.1"}'
-assert buf.grow_calls == []
+if not (mod.write_ip_variant(None, [buf], writer(b'"10.0.0.1"')) == 0):
+    raise AssertionError()
+if not (buf.bytes() == b'{"Ip":"10.0.0.1"}'):
+    raise AssertionError()
+if not (buf.grow_calls == []):
+    raise AssertionError()
 
 buf = mod.Buffer(capacity=0)
-assert mod.write_ip_variant(None, [buf], writer(b"")) == 0
-assert buf.bytes() == b'{"Ip":}'
-assert buf.grow_calls == [(1, 1, 1)] * 5
+if not (mod.write_ip_variant(None, [buf], writer(b"")) == 0):
+    raise AssertionError()
+if not (buf.bytes() == b'{"Ip":}'):
+    raise AssertionError()
+if not (buf.grow_calls == [(1, 1, 1)] * 5):
+    raise AssertionError()
 
 buf = mod.Buffer(capacity=64)
-assert mod.write_ip_variant(None, [buf], writer(b'"10.', 7)) == 7
-assert buf.bytes() == b'{"Ip":"10.'
+if not (mod.write_ip_variant(None, [buf], writer(b'"10.', 7)) == 7):
+    raise AssertionError()
+if not (buf.bytes() == b'{"Ip":"10.'):
+    raise AssertionError()
 
 buf = mod.Buffer(capacity=14)
-assert mod.write_ip_variant(None, [buf], writer(b"12345678")) == 0
-assert buf.bytes() == b'{"Ip":12345678}'
-assert buf.grow_calls == [(1, 1, 1)]
+if not (mod.write_ip_variant(None, [buf], writer(b"12345678")) == 0):
+    raise AssertionError()
+if not (buf.bytes() == b'{"Ip":12345678}'):
+    raise AssertionError()
+if not (buf.grow_calls == [(1, 1, 1)]):
+    raise AssertionError()
 
 print("ALL CHECKS PASSED")
