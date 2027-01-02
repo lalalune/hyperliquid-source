@@ -85,6 +85,8 @@ def main():
         cwd=ROOT, capture_output=True, text=True, check=True,
     ).stdout
     for va, want in SAMPLES.items():
+        if len(re.findall(r"^\s*%x:\t" % va, out, re.M)) != 1:
+            fail("sample %s not unique in fresh objdump" % hex(va))
         m = re.search(r"^\s*%x:\t([0-9a-f ]+)\t" % va, out, re.M)
         if not m:
             fail("sample %s missing from fresh objdump" % hex(va))
