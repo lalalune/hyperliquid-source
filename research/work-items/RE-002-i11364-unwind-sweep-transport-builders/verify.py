@@ -74,6 +74,7 @@ def cargo(manifest='$p', options='', rustc=None):
 
 
 def script(text):
+    assert 'EOF' not in text.splitlines(), 'EOF line in script text'
     return "python3 -B - $p $o <<'EOF'\nimport subprocess, sys\nfrom pathlib import Path\n" \
            "packet, out = map(Path, sys.argv[1:])\n" + text + "EOF\n"
 
