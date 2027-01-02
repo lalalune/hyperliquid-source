@@ -61,7 +61,7 @@ def compare(work):
     subprocess.run(['cargo', '+1.95.0', 'build', '--offline', '-j2', '--release',
                     '--target', TRIPLE, '--config', 'source.crates-io.replace-with="inputs"',
                     '--config', 'source.inputs.directory="source"'], cwd=work, check=True)
-    lib, = (work / 'target' / TRIPLE / 'release/deps').glob('libcurve25519_dalek_ng-*.rlib')
+    lib, = sorted((work / 'target' / TRIPLE / 'release/deps').glob('libcurve25519_dalek_ng-*.rlib'))
     objects = {}
     for member in subprocess.check_output(['ar', 't', lib]).splitlines():
         if not member.endswith(b'.o'):
