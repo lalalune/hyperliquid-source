@@ -78,7 +78,7 @@ def elf_sections_and_loads(path: Path) -> tuple[bytes, list[tuple[int, int, int]
             "<IIQQQQ", data, e_shoff + i * e_shentsize
         )
         end = shstr.index(b"\x00", sh_name)
-        name = shstr[sh_name:end].decode("ascii", errors="replace")
+        name = shstr[sh_name:end].decode("ascii")
         secs[name] = (sh_addr, sh_off, sh_size)
     return data, loads, secs
 
