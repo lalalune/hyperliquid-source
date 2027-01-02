@@ -11,5 +11,6 @@ for f in sorted((P/'build-replay/release/deps').glob('w28*.o')):
  for names,b,rels in m.object_functions_xindex(f.read_bytes()):
   if '7element' in names[0]:actual.append((names[0],b.hex(),[list(x) for x in rels]))
 expected=[(r['symbol'],r['hex'],r['relocations']) for r in json.loads((P/'candidates.json').read_text())]
-assert sorted(actual)==sorted(expected)
+if not (sorted(actual)==sorted(expected)):
+    raise AssertionError()
 print('PASS: nine independently rebuilt candidate bodies and relocation records unchanged')
