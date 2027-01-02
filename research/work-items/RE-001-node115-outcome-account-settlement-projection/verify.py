@@ -52,6 +52,7 @@ class Image:
 
     def relocs(self):
         sec, = [s for s in self.sections if s['name'] == '.rela.dyn']
+        require(0 <= sec['offset'] and sec['offset'] + sec['size'] <= len(self.data), 'rela extent')
         require(sec['size'] % 24 == 0, 'partial RELA record')
         result = {}
         for off in range(sec['offset'], sec['offset'] + sec['size'], 24):
