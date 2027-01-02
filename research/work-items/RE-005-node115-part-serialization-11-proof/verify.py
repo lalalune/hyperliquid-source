@@ -38,7 +38,10 @@ def read(section, va, n):
 
 
 def decode(data, va):
-    rows = {i.address: i for i in decoder.disasm(data, va)}
+    decoded = list(decoder.disasm(data, va))
+    rows = {i.address: i for i in decoded}
+    if len(rows) != len(decoded):
+        raise ValueError("duplicate instruction address in decode")
     assert sum(i.size for i in rows.values()) == len(data)
     return rows
 
