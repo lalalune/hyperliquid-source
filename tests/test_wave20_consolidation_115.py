@@ -31,7 +31,7 @@ class Wave20Consolidation115(unittest.TestCase):
     def setUpClass(cls):
         cls.mod = load()
         cls.registry = cls.mod.byte_progress.load_registry(ROOT)
-        cls.records = json.loads((PACKET / 'records.json').read_text())
+        cls.records = json.loads((PACKET / 'records.json').read_text(encoding='utf-8'))
 
     def test_shard_updates_preflight_and_preserve_other_rows(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -44,11 +44,11 @@ class Wave20Consolidation115(unittest.TestCase):
             first = dict(id=self.mod.W20_PREFIX + 'a', target='node115', start=1, end=4,
                          target_body_sha256='1' * 64)
             last = dict(first, id=self.mod.W20_PREFIX + 'b', start=6, end=9)
-            a.write_text(json.dumps(dict(schema_version=1, windows=[baseline, first])))
-            b.write_text(json.dumps(dict(schema_version=1, windows=[{'id': 'untouched'}]), indent=2))
+            a.write_text(json.dumps(dict(schema_version=1, windows=[baseline, first])), encoding='utf-8')
+            b.write_text(json.dumps(dict(schema_version=1, windows=[{'id': 'untouched'}]), indent=2), encoding='utf-8')
             index = dict(schema_version=1, shards=[str(p.relative_to(root)) for p in (a, b)],
                          windows=[last, {'id': 'inline'}], evidence_sha256={'old': 'pin'})
-            path.write_text(json.dumps(index))
+            path.write_text(json.dumps(index), encoding='utf-8')
             saved = [p.read_bytes() for p in (a, b, path)]
             merged = [dict(last, label='last'), dict(first, label='first')]
             for rows in ([], [first], [last, last], [dict(last, end=10)],
@@ -276,7 +276,7 @@ class Wave20Consolidation115(unittest.TestCase):
     def test_skipped_duplicates_match_kept_copy(self):
         windows = {}
         for p in self.records['per_packet']:
-            for w in as_registered(json.loads((ROOT / p['packet'] / 'windows.json').read_text())['windows'], PACKET.name):
+            for w in as_registered(json.loads((ROOT / p['packet'] / 'windows.json').read_text(encoding='utf-8'))['windows'], PACKET.name):
                 windows[w['id']] = w
         for r in self.records['skipped']:
             a, b = windows[r['id']], windows[r['blocking_window']]
@@ -284,14 +284,14 @@ class Wave20Consolidation115(unittest.TestCase):
                              (b['start'], b['end'], b['target_body_sha256'], b.get('dependency'), b['component']))
 
     def test_manifest(self):
-        for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines():
+        for line in (PACKET / 'MANIFEST.sha256').read_text(encoding='utf-8').splitlines():
             digest, name = line.split('  ', 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
 
     def test_reinjected_duplicate_is_rejected(self):
         skipped = self.records['skipped'][0]
         packet = next(p['packet'] for p in self.records['per_packet'] if p['bucket'] == skipped['bucket'])
-        window = next(w for w in as_registered(json.loads((ROOT / packet / 'windows.json').read_text())['windows'], PACKET.name)
+        window = next(w for w in as_registered(json.loads((ROOT / packet / 'windows.json').read_text(encoding='utf-8'))['windows'], PACKET.name)
                       if w['id'] == skipped['id'])
         registry = copy.deepcopy(self.registry)
         registry['windows'].append(window)
