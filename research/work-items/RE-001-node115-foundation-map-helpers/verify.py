@@ -47,6 +47,7 @@ def destinations(image):
 
 
 def data_binding(image, dest, build, section, value):
+    require(0 <= value <= len(build.data[section]), "data binding offset")
     data = build.data[section][value:]
     if section.startswith(".rodata"):
         require(data in (b"index out of bounds", b"assertion failed: idx < CAPACITY",
