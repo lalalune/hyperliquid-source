@@ -9,7 +9,7 @@ for f in ("Cargo.lock", "Cargo.toml", "src/lib.rs", "src/main.rs"):
 target = unwind.load_target()
 size = target.frame(A)["range"]
 found = []
-for path in (d / "target/release/deps").glob("evm_rpc_api-*evm_rpc_api*.rcgu.o.rcgu.o"):
+for path in sorted((d / "target/release/deps").glob("evm_rpc_api-*evm_rpc_api*.rcgu.o.rcgu.o")):
     if "no-opt" in path.name:
         continue
     obj = unwind.Object(path.read_bytes())
