@@ -253,7 +253,7 @@ class HashTests(unittest.TestCase):
                    / "RE-002-node115-vendor-census" / "census.json") as fh:
             census = json.load(fh)["records"]
         by_start = {r["start"]: r for r in census}
-        text = (PACKET / "functions.tsv").read_text().splitlines()
+        text = (PACKET / "functions.tsv").read_text(encoding='utf-8').splitlines()
         self.assertEqual(len(text), 5)  # header + 4 functions
         for line in text[1:]:
             cols = line.split("\t")
@@ -304,7 +304,7 @@ class ReplayTests(unittest.TestCase):
 class LedgerTests(unittest.TestCase):
     def test_cases_tsv_matches_regeneration(self):
         rows = m.cases_tsv_rows()
-        text = (PACKET / "cases.tsv").read_text().splitlines()
+        text = (PACKET / "cases.tsv").read_text(encoding='utf-8').splitlines()
         self.assertEqual(text[0], "id\tkind\tdetail\texpected_outcome"
                          "\tgroup")
         self.assertEqual(len(text) - 1, 2400)
