@@ -31,7 +31,7 @@ def build(_):
         pkg, = [p for p in tomllib.loads((workspace/'Cargo.lock').read_text())['package']
                 if p['name'] == 'tokio']
         assert pkg['version'] == '1.53.1'
-        fp, = (workspace/'target/release/.fingerprint').glob('tokio-*/lib-tokio.json')
+        fp, = sorted((workspace/'target/release/.fingerprint').glob('tokio-*/lib-tokio.json'))
         extra = set(features) if variant != 'full' else {'full','fs','process','io-std'}
         assert set(json.loads(json.loads(fp.read_text())['features'])) == base | extra
         print('workspace lock', hashlib.sha256((workspace/'Cargo.lock').read_bytes()).hexdigest())
