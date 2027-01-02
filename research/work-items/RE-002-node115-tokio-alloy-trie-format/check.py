@@ -37,7 +37,7 @@ TOKENS = {
 
 
 def units(folder):
-    rows = vt.objects(folder.glob("run.liballoy_genesis.*.o"), lambda x: 1 if x.startswith("_") else None)
+    rows = vt.objects(sorted(folder.glob("run.liballoy_genesis.*.o")), lambda x: 1 if x.startswith("_") else None)
     result = {}
     for key, (token, size) in TOKENS.items():
         item, = [(m, code) for m, code in rows if token in m["symbol"] and len(code) == size]
