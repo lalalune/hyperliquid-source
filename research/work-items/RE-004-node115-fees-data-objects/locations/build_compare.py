@@ -115,7 +115,7 @@ def run(tag):
         p.write_text("\n".join(lines))
     (tree / "build").mkdir()
     subprocess.run(["rustc", "+1.95.0", *FLAGS, SRC, "-o", "build/fp"], cwd=tree, check=True)
-    for f in (tree / "build").glob("*.rcgu.o"):
+    for f in sorted((tree / "build").glob("*.rcgu.o")):
         shutil.copy(f, objs / f.name)
     name = "fees-locations-" + tag
     out = subprocess.run([sys.executable, "-B", "compare.py", name, str(objs)], cwd=RE002, check=True,
