@@ -15,7 +15,7 @@ from elf_index import sections  # noqa: E402
 
 class GasTuple(unittest.TestCase):
     def test_complete_function(self):
-        doc = json.loads((HERE / 'comparison.json').read_text())
+        doc = json.loads((HERE / 'comparison.json').read_text(encoding='utf-8'))
         r = doc['record']
         src = (HERE / 'bodies.bin').read_bytes()
         data = (ROOT / 'artifacts/node/115/hl-node').read_bytes()
