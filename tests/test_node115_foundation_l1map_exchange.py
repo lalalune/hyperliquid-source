@@ -62,7 +62,7 @@ class L1MapExchange(unittest.TestCase):
                     packet.compare(self.target, record['start'], code, [*rows[:at], row, *rows[at+1:]], table)
 
     def test_source_lines_carry_the_locations(self):
-        lines = (PACKET/'src/l1_map/entry.rs').read_text().splitlines()
+        lines = (PACKET/'src/l1_map/entry.rs').read_text(encoding='utf-8').splitlines()
         self.assertEqual((lines[59], lines[59].index('[')+1), ('        &map[idx].1', 13))
         self.assertEqual((lines[63], lines[63].index('[')+1), ('        &mut map[idx].1', 17))
 
