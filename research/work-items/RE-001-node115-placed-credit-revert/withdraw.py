@@ -1,8 +1,18 @@
 import json,subprocess,sys
+
+def _strict_object_pairs_264_2334(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
 REV='21befe919'
 def show(rev,p):
     r=subprocess.run(['git','show',rev+':'+p],capture_output=True)
-    return json.loads(r.stdout) if r.returncode==0 else None
+    return json.loads(r.stdout, object_pairs_hook=_strict_object_pairs_264_2334) if r.returncode==0 else None
 def shards(rev):
     reg=show(rev,'research/byte-windows.json')
     return [s if isinstance(s,str) else s.get('path') for s in reg.get('shards',[])]
@@ -18,12 +28,12 @@ a=load(REV+'^1'); b=load(REV)
 ch=[i for i in b if i in a and a[i][1]!=b[i][1] and b[i][1].get('source',{}).get('path','').endswith('linked-code.bin')]
 removed=[i for i in a if i not in b]
 cur={}
-for k,w in enumerate(json.load(open('research/byte-windows.json'))['windows']): cur[w['id']]=('research/byte-windows.json',k)
+for k,w in enumerate(json.load(open('research/byte-windows.json'), object_pairs_hook=_strict_object_pairs_264_2334)['windows']): cur[w['id']]=('research/byte-windows.json',k)
 for p in shards('HEAD'):
-    for k,w in enumerate(json.load(open(p))['windows']): cur[w['id']]=(p,k)
+    for k,w in enumerate(json.load(open(p), object_pairs_hook=_strict_object_pairs_264_2334)['windows']): cur[w['id']]=(p,k)
 files={}
 def f(p):
-    if p not in files: files[p]=json.load(open(p))
+    if p not in files: files[p]=json.load(open(p), object_pairs_hook=_strict_object_pairs_264_2334)
     return files[p]
 stats={'restored':0,'changed_since':[],'gone':[],'readded':0,'removed_skip':[]}
 for i in ch:
