@@ -14,14 +14,14 @@ TARGET = ROOT / "artifacts/node/115/hl-node"
 
 class AgyFeesSolvencyRayonHelper3ebfdb0Test(unittest.TestCase):
     def test_manifest_and_lockfile(self) -> None:
-        for line in (PKT / "MANIFEST.sha256").read_text().splitlines():
+        for line in (PKT / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines():
             digest, rel = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PKT / rel).read_bytes()).hexdigest(), digest, rel)
-        lock = (PKT / "Cargo.lock").read_text()
+        lock = (PKT / "Cargo.lock").read_text(encoding='utf-8')
         self.assertNotIn("registry+", lock)
 
     def test_registry_shard_pins_and_no_overlaps(self) -> None:
-        shard = json.loads(SHARD.read_text())
+        shard = json.loads(SHARD.read_text(encoding='utf-8'))
         self.assertEqual(shard.get("schema_version"), 1)
         self.assertEqual(len(shard["windows"]), 1)
         win = shard["windows"][0]
@@ -35,7 +35,7 @@ class AgyFeesSolvencyRayonHelper3ebfdb0Test(unittest.TestCase):
             cur = cur["prior_candidate"]
         self.assertEqual(cur["source"]["offset"], 0)
         self.assertEqual(cur["source"]["length"], 1185)
-        reg = json.loads(REGISTRY.read_text())
+        reg = json.loads(REGISTRY.read_text(encoding='utf-8'))
         shard_rel = str(SHARD.relative_to(ROOT))
         self.assertIn(shard_rel, reg["shards"])
         bodies_rel = "research/work-items/RE-004-node115-agy-fees-solvency-rayon-helper/bodies.bin"
@@ -43,7 +43,7 @@ class AgyFeesSolvencyRayonHelper3ebfdb0Test(unittest.TestCase):
         for rel in (bodies_rel, records_rel):
             self.assertEqual(reg["evidence_sha256"][rel], hashlib.sha256((ROOT / rel).read_bytes()).hexdigest())
         for sp in reg["shards"]:
-            sd = json.loads((ROOT / sp).read_text())
+            sd = json.loads((ROOT / sp).read_text(encoding='utf-8'))
             for w in sd.get("windows", []):
                 if w.get("id") == win["id"] or w.get("target") != "node115":
                     continue
