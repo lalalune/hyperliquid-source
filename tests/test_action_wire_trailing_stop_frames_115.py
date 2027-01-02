@@ -31,7 +31,7 @@ class TrailingFrames(unittest.TestCase):
         log = io.StringIO()
         with redirect_stdout(log):
             proof.main()
-        self.assertEqual(log.getvalue(), (PACKET/"comparison.log").read_text())
+        self.assertEqual(log.getvalue(), (PACKET/"comparison.log").read_text(encoding='utf-8'))
         self.assertEqual(log.getvalue().count("CFA at calls {128: 48}"), 3)
         self.assertEqual(log.getvalue().count("all 95 regions paired"), 2)
 
