@@ -91,6 +91,8 @@ def resolve(table, data, code):
 
 
 def compare(words, records):
+    if not records:
+        raise ValueError("compare requires at least one record")
     for r in records:
         if words[int(r["variant"])] != int(r["result_word"], 16):
             raise ValueError(f"numeric/name mismatch at {r['wire_name']}")
