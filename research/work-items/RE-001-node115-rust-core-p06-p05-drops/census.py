@@ -45,7 +45,7 @@ def register():
     path = base.ROOT / plan["shard"]
     shard = json.loads(path.read_text())
     for w in shard["windows"]:
-        w["label"] = ("core (rustc 1.95.0) " + re.sub(r"::h[0-9a-f]{16}", "", w["label"]).replace("p05_json::", "")
+        w["label"] = ("core (rustc 1.95.0) " + re.sub(r"::h[0-9a-f]{16}(?![0-9a-f])", "", w["label"]).replace("p05_json::", "")
                       + " [vendored-p05 harness types: layout and drop order equal, node type names not proven]")
     path.write_text(json.dumps(shard, separators=(",", ":")) + "\n", encoding="utf-8")
 
