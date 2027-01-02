@@ -23,7 +23,8 @@ node = Path("artifacts/node/115/hl-node")
 image = node.read_bytes()
 sha = lambda data: hashlib.sha256(data).hexdigest()
 digest = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
-assert sha(image) == digest
+if not (sha(image) == digest):
+    raise AssertionError()
 sec = {s["name"]:s for s in sections(image)}
 decoder = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
 extract = runpy.run_path("research/work-items/RE-001-node115-upper-l1map-drop-variants/build.py")["obj_functions"]
@@ -42,7 +43,8 @@ def build(code):
         return symbols
 def read(va,n,section=".text"):
     s = sec[section]
-    assert s["address"] <= va and va+n <= s["address"]+s["size"]
+    if not (s["address"] <= va and va+n <= s["address"]+s["size"]):
+        raise AssertionError()
     i = va-s["address"]+s["offset"]
     return image[i:i+n]
 
@@ -50,7 +52,8 @@ def read(va,n,section=".text"):
 direct = source.replace("#[inline(never)]\nfn add","fn add")
 model = direct.replace("if (x as i64) < 0 { !x } else { x | (1 << 63) }",
                        "if x & (1 << 63) == 0 { x | (1 << 63) } else { !x }")
-assert source != direct != model
+if not (source != direct != model):
+    raise AssertionError()
 windows = [
     ("3row4fill",0x3d3a190,161),
     ("BTreeMap$LT$K$C$V$C$A$GT$6insert17",0x3900ef0,377),
@@ -66,10 +69,12 @@ def pick(symbols):
 
 def main():
     built = pick(build(model))
-    assert built == pick(build(model))
+    if not (built == pick(build(model))):
+        raise AssertionError()
     _,prior,pr = pick(build(direct))[1]
     before = compare(prior,read(0x3900ef0,377),pr)
-    assert len(before["non_relocation_difference_offsets"])==67
+    if not (len(before["non_relocation_difference_offsets"])==67):
+        raise AssertionError()
     with tempfile.TemporaryDirectory(dir="work") as tmp:
         root = Path(tmp)
         (root/"row.rs").write_text(model)
@@ -85,10 +90,12 @@ def main():
     lines = []
     for slot,val in slots.values():
         line, = [s for s in dyn if s.startswith(f"{slot:016x} ")]
-        assert ("GLOB_DAT" in line and val in line) if "@" in val else (
-            "RELATIVE" in line and line.endswith(" "+val))
+        if not (("GLOB_DAT" in line and val in line) if "@" in val else (
+            "RELATIVE" in line and line.endswith(" "+val))):
+            raise AssertionError()
         lines.append(line)
-    assert read(0x63f0a50,6,".plt").hex()=="ff2522d70f00"
+    if not (read(0x63f0a50,6,".plt").hex()=="ff2522d70f00"):
+        raise AssertionError()
     resume, = [s for s in dyn if s.startswith("00000000064ee178 ") and "_Unwind_Resume@" in s]
     lines.append(resume)
     data = {0x3706460:[0x4585c0,0x6465080],
@@ -96,42 +103,52 @@ def main():
                        0x6465128,0x6465068,0x64650c8,0x797d67,0x6465098,0x4585c0,0x64650b0]}
     records = []
     call = read(0x457c85b,5)
-    assert call == b"\xe8"+struct.pack("<i",0x3d3a190-0x457c860)
+    if not (call == b"\xe8"+struct.pack("<i",0x3d3a190-0x457c860)):
+        raise AssertionError()
     print("RE-001 #3906 node #115",digest,"capstone",capstone.__version__)
     print("Two builds agree. Ranked test passed. Sign-negative-first insert retains 67 differences.")
     for index,((label,a,n),(name,b,rel)) in enumerate(zip(windows,built)):
         frame, = [s for s in frames if " FDE " in s and f"pc={a:016x}..{a+n:016x}" in s]
         t = read(a,n)
-        assert len(b)==n==sum(i.size for i in decoder.disasm(t,a))
+        if not (len(b)==n==sum(i.size for i in decoder.disasm(t,a))):
+            raise AssertionError()
         stats = compare(b,t,rel)
-        assert stats["relocation_qualified"]
+        if not (stats["relocation_qualified"]):
+            raise AssertionError()
         dests = []
         refs = iter(data.get(a,[]))
         fixed = bytearray(b)
         for field in rel:
             j,s,k = (field[q] for q in ("offset","symbol","kind"))
-            assert field["width"]==4 and field["addend"]==-4 and b[j:j+4]==bytes(4)
+            if not (field["width"]==4 and field["addend"]==-4 and b[j:j+4]==bytes(4)):
+                raise AssertionError()
             if k==4:
-                assert b[j-1]==232
+                if not (b[j-1]==232):
+                    raise AssertionError()
                 if s=="_Unwind_Resume":
                     dest=0x63f0a50
                 else:
-                    assert s==built[index+1][0]
+                    if not (s==built[index+1][0]):
+                        raise AssertionError()
                     dest=windows[index+1][1]
             elif k==9:
                 dest, = [v[0] for key,v in slots.items() if key in s]
             else:
-                assert k==2 and "anon" in s
+                if not (k==2 and "anon" in s):
+                    raise AssertionError()
                 dest=next(refs)
             dests.append(hex(dest))
             struct.pack_into("<i",fixed,j,dest-4-a-j)
-        assert next(refs,None) is None and fixed==t
+        if not (next(refs,None) is None and fixed==t):
+            raise AssertionError()
         if index<3:
-            assert dests.count(hex(windows[index+1][1]))==1
+            if not (dests.count(hex(windows[index+1][1]))==1):
+                raise AssertionError()
         for j in range(n):
             bad=fixed.copy()
             bad[j]^=1
-            assert bad!=t
+            if not (bad!=t):
+                raise AssertionError()
         print(hex(a),n,"raw",stats["raw_equal_bytes"],"placed",n,"fields",len(rel))
         records.append(dict(frame=frame,name=name,source=b.hex(),target=t.hex(),rel=rel,
                             dests=dests,comparison=stats))
@@ -141,7 +158,8 @@ def main():
     if sys.argv[1:]==["--emit"]:
         (packet/"records.json").write_text(encoded)
     else:
-        assert (packet/"records.json").read_text()==encoded
+        if not ((packet/"records.json").read_text()==encoded):
+            raise AssertionError()
     print("Rejected single-bit changes at every placed byte, including relocation fields.")
 
 if __name__=="__main__":
