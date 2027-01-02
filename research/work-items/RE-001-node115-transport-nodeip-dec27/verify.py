@@ -54,6 +54,7 @@ class Image:
         self.code, self.next, self.windows = {}, {}, {}
 
     def data(self, p, n):
+        require(n > 0, 'non-positive read length')
         for va, size, off in self.loads:
             if va <= p and p+n <= va+size:
                 return self.raw[off+p-va:off+p-va+n]
