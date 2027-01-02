@@ -119,8 +119,11 @@ def validate(text_va, text, fdes, starts, site, kind, target):
         return None
     start, end = fde
     off = start - text_va
-    md = Cs(CS_ARCH_X86, CS_MODE_64)
-    md.detail = False
+    md = globals().get("_MD")
+    if md is None:
+        md = Cs(CS_ARCH_X86, CS_MODE_64)
+        md.detail = False
+        globals()["_MD"] = md
     for insn in md.disasm(text[off:start - text_va + (end - start)], start):
         if insn.address == site:
             if kind == "call" and insn.mnemonic == "call":
