@@ -62,6 +62,7 @@ def decode(va, prefix=None):
 
 
 def ops(seq, k, *want):
+    check(k >= 0, 'negative sequence index')
     got = [i.mnemonic + ' ' + i.op_str for i in seq[k:k+len(want)]]
     check(got == list(want), f'unexpected sequence at {seq[k].address:#x}: {got}')
 
