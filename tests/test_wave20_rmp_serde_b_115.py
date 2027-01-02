@@ -110,14 +110,14 @@ class Wave20RmpSerdeB115(unittest.TestCase):
             self.assertLessEqual(a[1], b[0])
 
     def test_no_stale_or_personal_files(self):
-        self.assertFalse(list(PACKET.rglob('__pycache__')))
-        self.assertFalse(list(PACKET.rglob('target')))
-        for path in PACKET.rglob('*'):
+        self.assertFalse(list(sorted(PACKET.rglob('__pycache__'))))
+        self.assertFalse(list(sorted(PACKET.rglob('target'))))
+        for path in sorted(PACKET.rglob('*')):
             if path.is_file() and path.suffix in ('.md', '.py', '.rs', '.toml', '.json', '.lock', '.sha256'):
                 # Only the target's embedded panic-Location prefix may name a home directory.
                 self.assertIsNone(re.search(r'/home/(?!ubuntu/hl/)|/Users/', path.read_text()), str(path))
         listed = {l.split('  ', 1)[1] for l in (PACKET / 'MANIFEST.sha256').read_text().splitlines() if l.strip()}
-        on_disk = {p.relative_to(PACKET).as_posix() for p in PACKET.rglob('*') if p.is_file()}
+        on_disk = {p.relative_to(PACKET).as_posix() for p in sorted(PACKET.rglob('*')) if p.is_file()}
         self.assertEqual(on_disk - {'MANIFEST.sha256'}, listed)
 
     def test_manifest(self):
