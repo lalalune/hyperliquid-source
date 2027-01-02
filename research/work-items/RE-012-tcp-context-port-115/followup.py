@@ -41,8 +41,8 @@ def collect(out):
     first.authenticate(data)
     image = first.Image(data)
     # Re-authenticate the producer/constructor/socket route and imported copy contract.
-    first.bindings(image, json.loads((first.PACKET / 'anchors.json').read_text()))
-    anchors = json.loads((first.PACKET / 'followup-anchors.json').read_text())
+    first.bindings(image, json.loads((first.PACKET / 'anchors.json').read_text(encoding="utf-8")))
+    anchors = json.loads((first.PACKET / 'followup-anchors.json').read_text(encoding="utf-8"))
     check(image, anchors)
     fdes = [f for f in image.fdes if f['start'] == START and f['end'] == END]
     first.require(len(fdes) == 1, 'Followup FDE extent')
