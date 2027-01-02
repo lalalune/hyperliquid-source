@@ -26,7 +26,7 @@ def loads(data):
 class ActionWireAltSwitches(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.report = json.loads((PACKET / "records.json").read_text())
+        cls.report = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))
         cls.data = (PACKET / "linked.bin").read_bytes()
         cls.node = NODE.read_bytes()
         cls.segments = loads(cls.node)
@@ -72,7 +72,7 @@ class ActionWireAltSwitches(unittest.TestCase):
     def test_registry_rows(self):
         mine = []
         for path in sorted(glob.glob(str(ROOT / "research/data-windows/*.json"))):
-            for row in json.loads(Path(path).read_text()).get("data_windows", []):
+            for row in json.loads(Path(path).read_text(encoding='utf-8')).get("data_windows", []):
                 if row.get("evidence") == REPORT:
                     mine.append((Path(path).name, row))
         self.assertEqual(len(mine), len(self.report["sections"]))
