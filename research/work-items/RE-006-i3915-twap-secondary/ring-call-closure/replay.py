@@ -43,7 +43,7 @@ def build():
         for src in (SOURCE, MAP):
             shutil.copyfile(src, Path(tmp) / src.name)
         subprocess.run(FLAGS + ["secondary.rs"], cwd=tmp, check=True)
-        for path in Path(tmp).glob("*.rcgu.o"):
+        for path in sorted(Path(tmp).glob("*.rcgu.o")):
             elf = ELFFile(io.BytesIO(path.read_bytes()))
             table = elf.get_section_by_name(".symtab")
             for symbol in table.iter_symbols():
