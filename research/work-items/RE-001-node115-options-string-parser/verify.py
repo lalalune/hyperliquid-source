@@ -62,6 +62,7 @@ class Rig(x.Machine):
         return self
 
     def take(self, size):
+        assert size >= 0, 'negative arena size'
         at = self.top
         self.top += size + 15 & ~15
         return at
