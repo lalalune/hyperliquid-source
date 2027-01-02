@@ -64,7 +64,7 @@ class TestEvmI3918GasToHypeWei115(unittest.TestCase):
         self.assertEqual(sm["reversibility_verified"], 1)
 
     def test_placed_body_matches_node115_modulo_one_open_relocation(self):
-        doc = json.loads((PACKET / "comparison.json").read_text())
+        doc = json.loads((PACKET / "comparison.json").read_text(encoding='utf-8'))
         placed = (PACKET / "placed.bin").read_bytes()
         target = (ROOT / "artifacts/node/115/hl-node").read_bytes()
         ttext = [s for s in sections(target) if s["name"] == ".text"][0]
