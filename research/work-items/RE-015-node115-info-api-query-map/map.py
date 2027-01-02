@@ -19,6 +19,16 @@ import struct
 import sys
 from pathlib import Path
 
+def _strict_object_pairs_267_0104(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path[:0] = [str(ROOT / "tools")]
@@ -127,7 +137,7 @@ def owners():
 
 
 def derive(node, own):
-    arms = json.loads(DISPATCHER.read_text())["arms"]
+    arms = json.loads(DISPATCHER.read_text(), object_pairs_hook=_strict_object_pairs_267_0104)["arms"]
     names = request_names()
     rows = []
     for arm in arms:
@@ -258,7 +268,7 @@ def main():
     if a.extract:
         RECORD.write_text(json.dumps(derive(node, own), indent=1) + "\n")
         print("wrote", RECORD.name)
-    doc = json.loads(RECORD.read_text())
+    doc = json.loads(RECORD.read_text(), object_pairs_hook=_strict_object_pairs_267_0104)
     arms, boxed, chained, read = check(doc, node, own)
     if a.self_test:
         controls(doc, node, own)
