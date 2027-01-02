@@ -189,7 +189,7 @@ def margin_edges(im, fs, addr, rel):
             elif dest in LITERALS:
                 literal = LITERALS[dest]
                 if sym['st_shndx'] == 'SHN_UNDEF':
-                    data, = [shared[v] for path in obj.parent.glob('*.o')
+                    data, = [shared[v] for path in sorted(obj.parent.glob('*.o'))
                              if path.read_bytes()[:4] == b'\x7fELF'
                              for shared in [R.read_object(path)[1]] if v in shared]
                 else:
