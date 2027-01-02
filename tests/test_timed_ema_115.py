@@ -21,7 +21,7 @@ class TimedEma(unittest.TestCase):
     def setUpClass(cls):
         cls.target = v.Target()
         cls.code = (PACKET / "bodies.bin").read_bytes()
-        cls.record = json.loads((PACKET / "records.json").read_text())
+        cls.record = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))
 
     def test_replay_and_mutations(self):
         got = v.check(self.target, self.code, self.record)
@@ -49,9 +49,9 @@ class TimedEma(unittest.TestCase):
 
     def test_registered_extent_and_unwind(self):
         path = PACKET.relative_to(ROOT).as_posix()
-        index = json.loads((ROOT / "research/byte-windows.json").read_text())
+        index = json.loads((ROOT / "research/byte-windows.json").read_text(encoding='utf-8'))
         self.assertEqual(index["shards"].count(path + "/windows.json"), 1)
-        window, = json.loads((PACKET / "windows.json").read_text())["windows"]
+        window, = json.loads((PACKET / "windows.json").read_text(encoding='utf-8'))["windows"]
         self.assertEqual((window["start"], window["end"]), (v.START, v.END))
         self.assertEqual(window["target_body_sha256"], v.sha(self.target.body))
         placed_path = "research/work-items/RE-008-i3926-ema-observe"
@@ -126,7 +126,7 @@ class TimedEma(unittest.TestCase):
                  "src/main.rs", "tests/gates.rs", "typed.log", "verify.py", "windows.json")
         expected = [f"{hashlib.sha256((PACKET / f).read_bytes()).hexdigest()}  "
                     f"{(PACKET / f).relative_to(ROOT).as_posix()}" for f in sorted(files)]
-        self.assertEqual((PACKET / "MANIFEST.sha256").read_text().splitlines(), expected)
+        self.assertEqual((PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines(), expected)
 
 
 if __name__ == "__main__":
