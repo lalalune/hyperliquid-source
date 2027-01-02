@@ -61,7 +61,7 @@ class PacketStaticTests(unittest.TestCase):
         self.assertEqual(len(names), len(set(names)), "duplicate MANIFEST entry")
         # Every committed packet file (except the manifest itself) must be listed.
         listed = set(names)
-        on_disk = {n for n in os.listdir(PACKET) if n != "MANIFEST.sha256"}
+        on_disk = {n for n in sorted(os.listdir(PACKET)) if n != "MANIFEST.sha256"}
         self.assertEqual(on_disk, listed,
                          f"MANIFEST/dir drift: only_disk={on_disk - listed} "
                          f"only_manifest={listed - on_disk}")
