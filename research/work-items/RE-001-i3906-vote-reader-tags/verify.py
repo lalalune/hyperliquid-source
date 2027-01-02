@@ -38,6 +38,8 @@ def sha(data):
 
 
 def encode(value):
+    if isinstance(value, dict):
+        check(all(isinstance(k, str) for k in value), "evidence keys must be strings")
     return (json.dumps(value, ensure_ascii=False, separators=(",", ":")) + "\n").encode()
 
 
