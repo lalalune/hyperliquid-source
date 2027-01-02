@@ -29,9 +29,9 @@ class OracleKindRows(unittest.TestCase):
             with redirect_stdout(out):
                 check(document, bodies)
             return out.getvalue()
-        document = json.loads((PACKET / 'comparison.json').read_text())
+        document = json.loads((PACKET / 'comparison.json').read_text(encoding='utf-8'))
         bodies = (PACKET / 'bodies.bin').read_bytes()
-        self.assertEqual(run(document, bodies), (PACKET / 'offline.log').read_text())
+        self.assertEqual(run(document, bodies), (PACKET / 'offline.log').read_text(encoding='utf-8'))
         with self.assertRaises(Exception):
             run(document, bytes([bodies[0] ^ 1]) + bodies[1:])
         wrong = copy.deepcopy(document)
