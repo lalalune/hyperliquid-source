@@ -34,7 +34,7 @@ def symbols(elf, prefix):
 
 def extract(out):
     hits = []
-    for path in (out / "release/deps").glob("node115_fee_segments-*.node115_fee_segments-*.rcgu.o.rcgu.o"):
+    for path in sorted((out / "release/deps").glob("node115_fee_segments-*.node115_fee_segments-*.rcgu.o.rcgu.o")):
         with path.open("rb") as file:
             elf = ELFFile(file)
             require(elf["e_type"] == "ET_REL" and elf["e_machine"] == "EM_X86_64", "object")
