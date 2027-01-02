@@ -16,10 +16,10 @@ class StableSortsTest(unittest.TestCase):
         self.assertEqual(census["self_test"](doc, blob), 5)
 
     def test_shard_follows_the_census(self):
-        doc = json.loads((PACKET / "census.json").read_text())
-        windows = json.loads(SHARD.read_text())["windows"]
+        doc = json.loads((PACKET / "census.json").read_text(encoding='utf-8'))
+        windows = json.loads(SHARD.read_text(encoding='utf-8'))["windows"]
         self.assertEqual([(w["start"], w["end"], w["id"]) for w in windows], [(r["start"], r["end"], r["id"]) for r in doc["records"]])
-        registry = json.loads((ROOT / "research/byte-windows.json").read_text())
+        registry = json.loads((ROOT / "research/byte-windows.json").read_text(encoding='utf-8'))
         self.assertIn(SHARD.relative_to(ROOT).as_posix(), registry["shards"])
 
 
