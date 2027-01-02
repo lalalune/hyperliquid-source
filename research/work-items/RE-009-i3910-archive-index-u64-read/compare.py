@@ -331,7 +331,7 @@ def run(args):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument("--static", action="store_true")
     parser.add_argument("--write", action="store_true")
     parser.add_argument("deps", nargs="?")
