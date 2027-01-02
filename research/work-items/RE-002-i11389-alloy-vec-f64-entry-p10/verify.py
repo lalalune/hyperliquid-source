@@ -12,7 +12,7 @@ def rows(T, N, blob, addresses):
     L = Linker(T, N, blob)
     out = []
     placed = place(L, addresses)
-    for a in addresses:
+    for a in dict.fromkeys(addresses):
         good = [(n, refs) for n, ok, refs in placed[a] if ok]
         if not good:
             continue
