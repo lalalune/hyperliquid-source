@@ -31,7 +31,7 @@ DIRECT = {SLOW: 'get_or_init_slow', RESUME: '_Unwind_Resume', INNER: 'ArcInner',
 
 def get_create(path):
     funcs = prior['functions'](path)
-    for f in path.glob('node.base.*.rcgu.o'):
+    for f in sorted(path.glob('node.base.*.rcgu.o')):
         obj = uw.Object(f.read_bytes())
         for names, sec, pos, size in obj.functions():
             for name in names:
