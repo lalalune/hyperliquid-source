@@ -64,6 +64,7 @@ def extract(path):
 
 def destinations(image, va, model):
     code = image.read(va, len(model['body']) // 2, '.text')
+    assert all(0 <= f['offset'] <= len(code) - 4 for f in model['fields']), 'field offset outside body'
     return [va + f['offset'] + 4 + struct.unpack_from('<i', code, f['offset'])[0] for f in model['fields']]
 
 
