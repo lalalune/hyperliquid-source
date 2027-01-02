@@ -45,7 +45,7 @@ def build(out):
                     "--manifest-path", HERE / "Cargo.toml", "-j4", "--target-dir", out,
                     "--", "-Csave-temps", "-Clinker=true"], check=True)
     found = {}
-    for path in (out / "release/deps").glob("context_pair-*.secp256k1-*.rcgu.o"):
+    for path in sorted((out / "release/deps").glob("context_pair-*.secp256k1-*.rcgu.o")):
         obj = ELFFile(io.BytesIO(path.read_bytes()))
         symbols = list(obj.get_section_by_name(".symtab").iter_symbols())
         for sym in symbols:
