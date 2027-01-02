@@ -32,15 +32,19 @@ def extract(root):
             if "5L1Map" not in s.name or "6insert" not in s.name:
                 continue
             sec = obj.get_section(s["st_shndx"])
-            assert s["st_value"] == 0 and sec.data_size == s["st_size"]
+            if not (s["st_value"] == 0 and sec.data_size == s["st_size"]):
+                raise AssertionError()
             relas = []
             for r in obj.get_section_by_name(".rela" + sec.name).iter_relocations():
                 off, kind = r["r_offset"], r["r_info_type"]
-                assert kind in (2, 4, 9) and r["r_addend"] == -4
-                assert sec.data()[off:off+4] == bytes(4)
+                if not (kind in (2, 4, 9) and r["r_addend"] == -4):
+                    raise AssertionError()
+                if not (sec.data()[off:off+4] == bytes(4)):
+                    raise AssertionError()
                 relas.append((off, kind, syms.get_symbol(r["r_info_sym"]).name))
             lsda = obj.get_section_by_name(".gcc_except_table." + s.name)
-            assert not obj.get_section_by_name(".rela" + lsda.name)
+            if not (not obj.get_section_by_name(".rela" + lsda.name)):
+                raise AssertionError()
             funcs.append((s.name, sec.data(), relas, lsda.data()))
     result, = funcs
     return result
@@ -48,60 +52,76 @@ def extract(root):
 
 def decode(buf, va):
     insns = list(cs.disasm(buf, va))
-    assert sum(i.size for i in insns) == len(buf)
+    if not (sum(i.size for i in insns) == len(buf)):
+        raise AssertionError()
     return insns
 
 
 def operands(insns, va):
     for i in insns:
         if i.mnemonic == "call" and i.bytes[0] == 0xe8:
-            assert i.imm_size == 4
+            if not (i.imm_size == 4):
+                raise AssertionError()
             yield i.address - va + i.imm_offset, i.operands[0].imm
         elif any(x.type == capstone.CS_OP_MEM and x.mem.base == capstone.x86.X86_REG_RIP
                  for x in i.operands):
-            assert i.disp_size == 4
+            if not (i.disp_size == 4):
+                raise AssertionError()
             yield i.address - va + i.disp_offset, i.address + i.size + i.disp
 
 
 def inspect(mode, va, length, calls, size):
     f = frames[va]
-    assert f["section"] == ".text" and f["end"] == va + length
+    if not (f["section"] == ".text" and f["end"] == va + length):
+        raise AssertionError()
     target = read(va, length)
     print(mode, "FDE", hex(f["fde"]), hex(va), hex(f["end"]), sha(target))
-    assert sorted(layouts.rel32_callers(image, va)) == calls
+    if not (sorted(layouts.rel32_callers(image, va)) == calls):
+        raise AssertionError()
     for pc in calls:
         parent, = [a for a, frame in frames.items() if a <= pc < frame["end"]]
         site = decode(read(parent, pc+5-parent), parent)[-1]
-        assert site.address == pc and site.mnemonic == "call" and site.operands[0].imm == va
+        if not (site.address == pc and site.mnemonic == "call" and site.operands[0].imm == va):
+            raise AssertionError()
         print("caller", hex(parent), hex(pc), site.bytes.hex())
     sources = [{str(p.relative_to(r)): sha(p.read_bytes()) for p in (r/mode).rglob("*.rs")}
                for r in roots]
-    assert sources[0] == sources[1]
+    if not (sources[0] == sources[1]):
+        raise AssertionError()
     print("input", sorted(sources[0].items()))
     result = extract(roots[0]/mode)
-    assert result == extract(roots[1]/mode)
+    if not (result == extract(roots[1]/mode)):
+        raise AssertionError()
     name, code, relas, lsda = result
-    assert len(code) == size
+    if not (len(code) == size):
+        raise AssertionError()
     print("two builds", name, size, sha(code))
     print("LSDA", hex(f["lsda"]), read(f["lsda"], len(lsda)).hex(), "object", lsda.hex())
     target_ops = list(operands(decode(target, va), va))
-    assert [i for i, _ in operands(decode(code, va), va)] == [i for i, _, _ in relas]
-    assert [v for _, v in (target_ops[-5:-1] if mode == "record" else target_ops[-4:])] == [0x5ee15f, 0x642faf0, 0x64df770, 0x63f0a50]
+    if not ([i for i, _ in operands(decode(code, va), va)] == [i for i, _, _ in relas]):
+        raise AssertionError()
+    if not ([v for _, v in (target_ops[-5:-1] if mode == "record" else target_ops[-4:])] == [0x5ee15f, 0x642faf0, 0x64df770, 0x63f0a50]):
+        raise AssertionError()
     for (off, dest), (source, kind, symbol) in zip(target_ops, relas, strict=True):
         print("target", hex(off), hex(dest), "object", hex(source), kind, symbol)
     print("strict equality", code == target)
-    assert code != target
+    if not (code != target):
+        raise AssertionError()
     if size == length:
         # A shifted call operand defeats relocation qualification even at equal size.
         shifts = [(hex(a), hex(b)) for (a, _), (b, _, _) in zip(target_ops, relas) if a != b]
-        assert shifts == [("0x340", "0x346")]
+        if not (shifts == [("0x340", "0x346")]):
+            raise AssertionError()
         print("raw equal", sum(a == b for a, b in zip(target, code)), "/", size, "shift", shifts)
-    assert (lsda == read(f["lsda"], len(lsda))) == (mode == "unit")
+    if not ((lsda == read(f["lsda"], len(lsda))) == (mode == "unit")):
+        raise AssertionError()
     if mode == "split":
         compare_split(target, code, va)
     if mode == "record":
-        assert target[0x4cd:0x4d1].hex() == "c6400c02"
-        assert target[0x2e8:0x2ec].hex() == "486bc038"
+        if not (target[0x4cd:0x4d1].hex() == "c6400c02"):
+            raise AssertionError()
+        if not (target[0x2e8:0x2ec].hex() == "486bc038"):
+            raise AssertionError()
         print("record stride", target[0x2e8:0x2ec].hex(), "niche", target[0x4cd:0x4d1].hex())
 
 
@@ -115,34 +135,42 @@ def compare_split(target, code, va):
     original = listing(target)
     compiled = listing(code)
     copy = original[0x37d]
-    assert copy.mnemonic == "mov" and copy.op_str == "rax, rbx"
+    if not (copy.mnemonic == "mov" and copy.op_str == "rax, rbx"):
+        raise AssertionError()
     print("target-only", hex(0x37d), copy.bytes.hex(), copy.mnemonic, copy.op_str)
 
     def mapped(off):
         return off if off < 0x380 else off - 3
 
     pairs = [(off, mapped(off)) for off in original if off != 0x37d]
-    assert list(compiled) == [b for _, b in pairs]
+    if not (list(compiled) == [b for _, b in pairs]):
+        raise AssertionError()
     branch_count = 0
     registers = []
     for a, b in pairs:
         x, y = original[a], compiled[b]
-        assert x.mnemonic == y.mnemonic and x.size == y.size
+        if not (x.mnemonic == y.mnemonic and x.size == y.size):
+            raise AssertionError()
         if x.group(capstone.CS_GRP_JUMP):
             end = x.operands[0].imm - va
-            assert end in original and end != 0x37d
-            assert mapped(end) == y.operands[0].imm - va
+            if not (end in original and end != 0x37d):
+                raise AssertionError()
+            if not (mapped(end) == y.operands[0].imm - va):
+                raise AssertionError()
             branch_count += 1
         elif x.mnemonic == "call" and x.bytes[0] == 0xe8:
-            assert y.bytes[0] == 0xe8
+            if not (y.bytes[0] == 0xe8):
+                raise AssertionError()
         elif x.disp_size and any(o.type == capstone.CS_OP_MEM and o.mem.base == capstone.x86.X86_REG_RIP
                                 for o in x.operands):
-            assert x.bytes[:x.disp_offset] == y.bytes[:y.disp_offset]
+            if not (x.bytes[:x.disp_offset] == y.bytes[:y.disp_offset]):
+                raise AssertionError()
         elif x.bytes != y.bytes:
             print("registers", hex(a), x.bytes.hex(), x.mnemonic, x.op_str,
                   hex(b), y.bytes.hex(), y.mnemonic, y.op_str)
             registers.append(a)
-    assert registers == [0x34f, 0x357, 0x35f, 0x380]
+    if not (registers == [0x34f, 0x357, 0x35f, 0x380]):
+        raise AssertionError()
     print(len(pairs), "instruction pairs,", branch_count, "local branch destinations checked")
 
     # The two checks both reject index >= len. Test condition and branch target
@@ -154,13 +182,17 @@ def compare_split(target, code, va):
 
     for off, cond, dst in [(0x363, "jb", 0x386), (0x384, "jae", 0x3ac)]:
         raw = target[off:off+2]
-        assert bounds(raw, off, cond, dst)
-        assert not bounds(raw[:-1], off, cond, dst)
-        assert not bounds(raw+b"\0", off, cond, dst)
+        if not (bounds(raw, off, cond, dst)):
+            raise AssertionError()
+        if not (not bounds(raw[:-1], off, cond, dst)):
+            raise AssertionError()
+        if not (not bounds(raw+b"\0", off, cond, dst)):
+            raise AssertionError()
         for bit in range(16):
             bad = bytearray(raw)
             bad[bit//8] ^= 1 << (bit % 8)
-            assert not bounds(bad, off, cond, dst)
+            if not (not bounds(bad, off, cond, dst)):
+                raise AssertionError()
         print("branch", hex(off), raw.hex(), cond, hex(dst), "short, long, 16 flips rejected")
 
 
@@ -168,9 +200,11 @@ if __name__ == "__main__":
     if not __debug__:
         raise SystemExit("Assertions required")
     roots = [Path(s).resolve() for s in sys.argv[1:]]
-    assert len(roots) == len(set(roots)) == 2
+    if not (len(roots) == len(set(roots)) == 2):
+        raise AssertionError()
     image = Path("artifacts/node/115/hl-node").read_bytes()
-    assert sha(image) == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+    if not (sha(image) == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"):
+        raise AssertionError()
     elf = ELFFile(io.BytesIO(image))
 
     def read(va, size):
@@ -184,11 +218,16 @@ if __name__ == "__main__":
     cs = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
     cs.detail = True
     imp, _ = layouts.imports(image)
-    assert read(0x5ee15f, 20) == b"Out of bounds access"
-    assert read(0x642faf0, 24) == struct.pack("<QQII", 0, 24, 64, 17)
-    assert layouts.RELATIVE[0x642faf0] == 0x4402cd
-    assert read(0x4402cd, 24) == b"base/src/l1_map/entry.rs"
-    assert layouts.RELATIVE[0x64df770] == 0x1680bd0
+    if not (read(0x5ee15f, 20) == b"Out of bounds access"):
+        raise AssertionError()
+    if not (read(0x642faf0, 24) == struct.pack("<QQII", 0, 24, 64, 17)):
+        raise AssertionError()
+    if not (layouts.RELATIVE[0x642faf0] == 0x4402cd):
+        raise AssertionError()
+    if not (read(0x4402cd, 24) == b"base/src/l1_map/entry.rs"):
+        raise AssertionError()
+    if not (layouts.RELATIVE[0x64df770] == 0x1680bd0):
+        raise AssertionError()
     print("imports", imp["0x64dfb50"], imp["0x63f0a50"])
     inspect("unit", 0x2dc4330, 996, [0x28b1505], 996)
     inspect("split", 0x2dc4330, 996, [0x28b1505], 993)
