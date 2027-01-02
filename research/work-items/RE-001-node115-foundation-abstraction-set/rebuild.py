@@ -5,6 +5,13 @@ import json
 from pathlib import Path
 import struct
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent
 base = Path('research/work-items/RE-001-node115-foundation-json-trigger-enum')
 spec = importlib.util.spec_from_file_location('orders', base / 'rebuild.py')
@@ -141,7 +148,7 @@ def row(t, frames, objects, negative, symbols, a, offset):
         if k == 2:
             if dest in TABLES:
                 arms = jump(t, obj, fn, a, s, add, dest)
-                assert all(p == q for p, q in arms)
+                assert _strict_all(p == q for p, q in arms)
             else:
                 data(t, objects, symbols, obj, s, dest)
         elif k == 9:
