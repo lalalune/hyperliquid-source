@@ -32,8 +32,8 @@ class RmpFrontEnd115(unittest.TestCase):
             summary, neg, det = tool.generate(pathlib.Path(tmp))
             self.assertEqual(summary["mismatches"], 0)
             self.assertEqual(neg, det)
-            names = sorted(p.name for p in PACKET.iterdir() if p.suffix in (".tsv", ".json"))
-            self.assertEqual(names, sorted(p.name for p in pathlib.Path(tmp).iterdir()))
+            names = sorted(p.name for p in sorted(PACKET.iterdir()) if p.suffix in (".tsv", ".json"))
+            self.assertEqual(names, sorted(p.name for p in sorted(pathlib.Path(tmp).iterdir())))
             for name in names:
                 self.assertEqual((PACKET / name).read_bytes(), (pathlib.Path(tmp) / name).read_bytes(), name)
 
