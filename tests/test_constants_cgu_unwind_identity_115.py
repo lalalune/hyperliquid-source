@@ -24,7 +24,7 @@ class ConstantsCguUnwindIdentity115(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.v = _verify()
-        cls.rec = json.loads((PACKET / "records.json").read_text())
+        cls.rec = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))
         cls.blob = (PACKET / "ours-unwind.bin").read_bytes()
 
     def test_committed_unwind_recheck(self):
