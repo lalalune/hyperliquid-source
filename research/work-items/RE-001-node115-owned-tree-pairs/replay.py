@@ -9,6 +9,13 @@ from pathlib import Path
 
 from elftools.elf.elffile import ELFFile
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent.relative_to(Path.cwd())
 sys.path.insert(0, str(Path("research/work-items") / "RE-001-node115-genesis-account-cleanup"))
 from rebuild import check, prior, sha, fde_extents, load, upsert_windows
@@ -101,7 +108,7 @@ def run(out):
                    (vector, "Vec$LT$$LP$u64$C$pairs.."+value), resume, it, resume, panic]
         fields = operands(obj, sec, targets, links)
         children = {r["destination"]: r["symbol"] for r in fields}
-        assert all(children[r["destination"]] == r["symbol"] for r in fields)
+        assert _strict_all(children[r["destination"]] == r["symbol"] for r in fields)
         helpers = []
         release = (0x64df4a0, "_rjem_sdallocx")
         edges = {drop: [release]*5, cleanup: [nxt, val, nxt], guard: [nxt, val, nxt],
