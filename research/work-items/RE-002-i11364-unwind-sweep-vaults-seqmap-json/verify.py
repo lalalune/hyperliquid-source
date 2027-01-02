@@ -57,6 +57,8 @@ def dec(rec):
     for f in unwind.FIELDS:
         v = rec[f]
         out[f] = bytes.fromhex(v) if f in HEX and isinstance(v, str) else v
+    if isinstance(out['types'], str):
+        raise ValueError('types must be a list')
     if isinstance(out['types'], list):
         out['types'] = tuple(out['types'])  # the reader keeps the type table as a tuple; JSON gives a list
     return out
