@@ -140,7 +140,7 @@ def run(out):
     assert all(ledger[a] == CASES[a][1] for a in LABELS)
     subprocess.run(["bash", HERE / "build.sh", out], check=True)
     objs = {group: [ELFFile(io.BytesIO(path.read_bytes())) for path in
-                    (out / "obj").glob(group+".revm_"+dep+"-*.rcgu.o")]
+                    sorted((out / "obj").glob(group+".revm_"+dep+"-*.rcgu.o"))]
             for group, dep in [("interpreter", "interpreter"), ("provider", "precompile")]}
     matched = {}
     for a, (hint, end, lsda, size, destinations) in CASES.items():
