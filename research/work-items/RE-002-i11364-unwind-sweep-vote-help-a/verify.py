@@ -26,7 +26,11 @@ HEAD = ('start', 'packet', 'prior', 'result', 'record', 'seen', 'literal', 'buil
 
 
 def steps():
-    return {int(a, 16): (packet, case) for a, packet, case in (line.split('\t') for line in (HERE / 'steps.tsv').read_text().splitlines()[1:])}
+    rows = [line.split('\t') for line in (HERE / 'steps.tsv').read_text().splitlines()[1:] if line]
+    out = {int(a, 16): (packet, case) for a, packet, case in rows}
+    if len(out) != len(rows):
+        raise ValueError('duplicate start address in steps.tsv')
+    return out
 
 
 def load():
