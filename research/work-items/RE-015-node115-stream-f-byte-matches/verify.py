@@ -26,6 +26,15 @@ from byte_progress import compare  # noqa: E402
 from census import object_functions  # noqa: E402
 from elf_index import sections  # noqa: E402
 
+def _strict_object_pairs_270_0238(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
 EXPECTED_BINARY_SHA256 = (
     "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 )
@@ -414,7 +423,7 @@ def main() -> int:
         )
         return 0
 
-    recs = json.loads(RECORDS_PATH.read_text(encoding="utf-8"))
+    recs = json.loads(RECORDS_PATH.read_text(encoding="utf-8"), object_pairs_hook=_strict_object_pairs_270_0238)
     verify_records(recs, data, rebuild=True)
     if args.self_test:
         rej = run_negative_controls(recs, data)
