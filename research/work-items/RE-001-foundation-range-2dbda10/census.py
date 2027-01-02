@@ -64,7 +64,8 @@ def compare(a, target, code, fields, expected):
 
 
 def extract(folder):
-    assert (folder / 'probe.rs').read_bytes() == (HERE / 'probe.rs').read_bytes()
+    if not ((folder / 'probe.rs').read_bytes() == (HERE / 'probe.rs').read_bytes()):
+        raise AssertionError()
     objects = [ELFFile(io.BytesIO(path.read_bytes())) for path in sorted(folder.glob('down.down.*.rcgu.o'))]
 
     def find(name):
@@ -76,8 +77,10 @@ def extract(folder):
     def body(name):
         obj, sym = find(name)
         sec = obj.get_section(sym['st_shndx'])
-        assert sym['st_info']['type'] == 'STT_FUNC'
-        assert sym['st_value'] == 0 and sym['st_size'] == sec.data_size
+        if not (sym['st_info']['type'] == 'STT_FUNC'):
+            raise AssertionError()
+        if not (sym['st_value'] == 0 and sym['st_size'] == sec.data_size):
+            raise AssertionError()
         return sec.data()
 
     obj, sym = find('prefix')
@@ -86,18 +89,24 @@ def extract(folder):
     for r in obj.get_section_by_name('.rela.text.prefix').iter_relocations():
         fields.append(dict(offset=r['r_offset'], width=4, kind=r['r_info_type'], addend=r['r_addend']))
         names.append(st.get_symbol(r['r_info_sym']).name)
-    assert 'find_leaf_edges_spanning_range' in names[0] and 'partition_point' in names[1]
-    assert 'slice_index_fail' in names[3]
-    assert [f['kind'] for f in fields] == [4, 4, 2, 9] and all(f['addend'] == -4 for f in fields)
+    if not ('find_leaf_edges_spanning_range' in names[0] and 'partition_point' in names[1]):
+        raise AssertionError()
+    if not ('slice_index_fail' in names[3]):
+        raise AssertionError()
+    if not ([f['kind'] for f in fields] == [4, 4, 2, 9] and all(f['addend'] == -4 for f in fields)):
+        raise AssertionError()
     lo, ls = find(names[2])
     sec = lo.get_section(ls['st_shndx'])
     ptr, = lo.get_section_by_name('.rela'+sec.name).iter_relocations()
-    assert ptr['r_offset'] == ptr['r_addend'] == 0 and ptr['r_info_type'] == 1
+    if not (ptr['r_offset'] == ptr['r_addend'] == 0 and ptr['r_info_type'] == 1):
+        raise AssertionError()
     path = lo.get_section_by_name('.symtab').get_symbol(ptr['r_info_sym'])
     i = path['st_value']
     filename = lo.get_section(path['st_shndx']).data()[i:i+79]
-    assert filename == b'/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/slice/index.rs'
-    assert sec.data() == struct.pack('<QQII',0,79,1020,51)
+    if not (filename == b'/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/slice/index.rs'):
+        raise AssertionError()
+    if not (sec.data() == struct.pack('<QQII',0,79,1020,51)):
+        raise AssertionError()
     loc, = [r['r_offset'] for r in obj.get_section_by_name('.rela.eh_frame').iter_relocations()
             if st.get_symbol(r['r_info_sym'])['st_shndx'] == sym['st_shndx']]
     frame = obj.get_section_by_name('.eh_frame').data()
@@ -115,7 +124,8 @@ def main():
     sys.path.insert(0, str(HERE.parent / 'RE-008-node115-l1map-entry-layouts'))
     from verify import rel32_callers
     image = Path('artifacts/node/115/hl-node').read_bytes()
-    assert sha(image) == SHA
+    if not (sha(image) == SHA):
+        raise AssertionError()
     print(HERE, 'Linux x86-64 node #115', SHA)
     print(sys.version.split()[0], 'capstone', capstone.__version__, 'pyelftools', elftools.__version__)
     print(subprocess.check_output(['rustc', '+1.95.0', '-Vv'], text=True).strip())
@@ -128,60 +138,80 @@ def main():
     by_start = {f['start']: f for f in fde_extents(image)[1]}
     def target(va):
         f = by_start[va]
-        assert f['section'] == '.text'
+        if not (f['section'] == '.text'):
+            raise AssertionError()
         return read(va, f['end']-va)
 
     paths = [Path(p) for p in sys.argv[1:3]]
-    assert paths[0].resolve() != paths[1].resolve()
+    if not (paths[0].resolve() != paths[1].resolve()):
+        raise AssertionError()
     first = extract(paths[0])
-    assert first == extract(paths[1])
+    if not (first == extract(paths[1])):
+        raise AssertionError()
     code, fields, names, location, filename, fde, cie, sizes, priority, address = first
     print('Two builds agree', sha(code))
     for va, candidate in [(0x2dbd590, priority), (0x2dbd7c0, address)]:
         print('Unregistered', hex(va), 'target', len(target(va)), 'compiled', len(candidate), sha(candidate))
     frame = by_start[START]
-    assert frame['end'] == 0x2dbdb1d and frame['lsda'] is None
+    if not (frame['end'] == 0x2dbdb1d and frame['lsda'] is None):
+        raise AssertionError()
     t = target(START)
-    assert compare(START, t, code, fields, DESTS)
-    assert not compare(START, t[:-1], code, fields, DESTS)
-    assert not compare(START, t+b'\0', code, fields, DESTS)
+    if not (compare(START, t, code, fields, DESTS)):
+        raise AssertionError()
+    if not (not compare(START, t[:-1], code, fields, DESTS)):
+        raise AssertionError()
+    if not (not compare(START, t+b'\0', code, fields, DESTS)):
+        raise AssertionError()
     for i in range(len(t)):
         bad = bytearray(t)
         bad[i] ^= 1
-        assert not compare(START, bad, code, fields, DESTS)
+        if not (not compare(START, bad, code, fields, DESTS)):
+            raise AssertionError()
     raw = sum(x == y for x,y in zip(t,code))
     print(hex(START), len(t), 'raw', raw, 'equal outside fields', len(t)-16,
           'rejected short, extended and all single-byte low-bit flips')
     tf = record(image, next(elf.address_offsets(frame['fde'])))
     print('target/source FDE', tf.hex(), fde.hex(), 'CIE', cie.hex())
-    assert read(frame['cie'],len(cie)) == cie
-    assert tf[:4] == fde[:4] and tf[12:] == fde[12:]
-    assert rel32_callers(image, START) == [CALL]
+    if not (read(frame['cie'],len(cie)) == cie):
+        raise AssertionError()
+    if not (tf[:4] == fde[:4] and tf[12:] == fde[12:]):
+        raise AssertionError()
+    if not (rel32_callers(image, START) == [CALL]):
+        raise AssertionError()
     cs = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
     start = 0x2bdf8f0
-    assert by_start[start]['end'] >= CALL+5
+    if not (by_start[start]['end'] >= CALL+5):
+        raise AssertionError()
     for site, va in [(0x2be83c8,0x2dbd7c0),(CALL,START)]:
         ins = list(cs.disasm(read(start,site+5-start),start))[-1]
-        assert ins.address == site and ins.bytes[0] == 0xe8 and destination(ins.bytes,site,1)==va
+        if not (ins.address == site and ins.bytes[0] == 0xe8 and destination(ins.bytes,site,1)==va):
+            raise AssertionError()
         print('caller',hex(start),hex(site),ins.bytes.hex(),hex(va))
     # The boundary predicate lives in the reached helper, outside prefix.
     call, zero, test, flag, add_base, add_flag = cs.disasm(read(0x24c45ee,19),0x24c45ee)
-    assert call.bytes[:2] == b'\xff\x15' and destination(call.bytes, call.address, 2) == 0x64dfb50
+    if not (call.bytes[:2] == b'\xff\x15' and destination(call.bytes, call.address, 2) == 0x64dfb50):
+        raise AssertionError()
     sym, = [elf.get_section_by_name('.dynsym').get_symbol(r['r_info_sym']).name
             for r in elf.get_section_by_name('.rela.dyn').iter_relocations()
             if r['r_offset']==0x64dfb50 and r['r_info_type']==6]
-    assert sym == 'memcmp' and test.op_str == 'eax, eax' and test.mnemonic == 'test'
-    assert flag.mnemonic == 'setle' and flag.op_str == 'cl'
-    assert add_flag.mnemonic == 'add' and add_flag.op_str == 'r14, rcx'
+    if not (sym == 'memcmp' and test.op_str == 'eax, eax' and test.mnemonic == 'test'):
+        raise AssertionError()
+    if not (flag.mnemonic == 'setle' and flag.op_str == 'cl'):
+        raise AssertionError()
+    if not (add_flag.mnemonic == 'add' and add_flag.op_str == 'r14, rcx'):
+        raise AssertionError()
     print('partition tail',hex(call.address),sym,read(0x24c45ee,19).hex(),flag.mnemonic)
     for f,n,v in zip(fields,names,DESTS):
         print(hex(f['offset']),n,'->',hex(v))
     print('helper sizes source',sizes,'target',list(map(lambda a:len(target(a)), DESTS[:2])))
     rel = {r['r_offset']:r['r_addend'] for r in elf.get_section_by_name('.rela.dyn').iter_relocations()
            if r['r_info_type']==8 and r['r_info_sym']==0}
-    assert rel[DESTS[2]] == 0x44d3f6 and read(0x44d3f6,79) == filename
-    assert read(DESTS[2]+8,16)==location[8:] and rel[DESTS[3]]==0x16817e0
-    assert 0x16817e0 in by_start
+    if not (rel[DESTS[2]] == 0x44d3f6 and read(0x44d3f6,79) == filename):
+        raise AssertionError()
+    if not (read(DESTS[2]+8,16)==location[8:] and rel[DESTS[3]]==0x16817e0):
+        raise AssertionError()
+    if not (0x16817e0 in by_start):
+        raise AssertionError()
     print(filename.decode(), '1020:51',location.hex(),'GOT -> 0x16817e0')
     rec = dict(start=START,end=frame['end'],method='range through inclusive 20-byte key',symbol='prefix',
                raw_equal=raw,source_offset=0,source_body_sha256=sha(code),target_body_sha256=sha(t),
@@ -190,7 +220,8 @@ def main():
     for name, data in [('census.json',doc.encode()),('bodies.bin',code)]:
         if '--write' in sys.argv:
             (HERE / name).write_bytes(data)
-        assert (HERE / name).read_bytes()==data
+        if not ((HERE / name).read_bytes()==data):
+            raise AssertionError()
         print(name,sha(data))
 
 
