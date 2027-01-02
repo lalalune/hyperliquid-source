@@ -5,7 +5,7 @@ from pathlib import Path
 
 root = Path(__file__).resolve().parent
 names = ('README.md', 'records.json', 'verify.py')
-actual = {p.name for p in root.iterdir()}
+actual = {p.name for p in sorted(root.iterdir())}
 if actual != set(names) | {'MANIFEST.sha256'}:
     raise SystemExit('unexpected or missing packet files')
 expected = ''.join(hashlib.sha256((root/name).read_bytes()).hexdigest() + '  ' + name + '\n' for name in names)
