@@ -49,7 +49,7 @@ def alternatives(target, first, extra):
     output = {}
     for label, folder in (("4", first/"main"), ("8", extra/"8")):
         earlier = load("extra.json")[label]["units"]
-        same({f.name: digest(f.read_bytes()) for f in folder.glob("*.o")}, earlier)
+        same({f.name: digest(f.read_bytes()) for f in sorted(folder.glob("*.o"))}, earlier)
         rows = refs.windows(folder, target, ENTRIES, None)
         for row in rows:
             row.pop("body")
