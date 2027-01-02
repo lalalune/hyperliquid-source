@@ -31,7 +31,7 @@ def prepare(p, args, lengths):
     p.rows, p.got_options, compiled = {}, {}, {}
     prefixes = (BIN, "hashbrown-", "core-", "alloc-", "foldhash-", "revm_", "alloy_eip7928-", "alloy_trie-",
                 "jsonrpsee_core-", "alloy_primitives-")
-    paths = sorted(f for f in args.deps.glob(BIN+"-*.rcgu.o") if f.name.split(".")[1].startswith(prefixes))
+    paths = sorted(f for f in sorted(args.deps.glob(BIN+"-*.rcgu.o")) if f.name.split(".")[1].startswith(prefixes))
     p.symbols, _ = T["objects"](paths)
     rejected = []
     for w in json.loads(census)["records"]:
