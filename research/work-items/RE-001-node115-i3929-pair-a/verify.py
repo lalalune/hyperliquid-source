@@ -36,6 +36,7 @@ def sha(data):
 
 
 def string(table, off):
+    assert 0 <= off < len(table)
     return table[off:table.index(b"\0", off)].decode()
 
 
