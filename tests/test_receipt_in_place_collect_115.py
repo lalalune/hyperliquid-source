@@ -22,17 +22,17 @@ class TestReceiptInPlaceCollect115(unittest.TestCase):
                              capture_output=True, text=True, check=False)
         self.assertEqual(res.returncode, 0, msg=res.stdout + res.stderr)
         self.assertEqual(res.stdout.count("unmasked equal True"), 2)
-        self.assertIn(res.stdout, (PACKET / "offline.log").read_text())
+        self.assertIn(res.stdout, (PACKET / "offline.log").read_text(encoding='utf-8'))
 
     def test_log_records_object_and_controls(self) -> None:
-        log = (PACKET / "offline.log").read_text()
+        log = (PACKET / "offline.log").read_text(encoding='utf-8')
         self.assertGreaterEqual(log.count("equals rebuilt.bin and named relocations: True"), 2)
         self.assertIn("control unmodified: 0x3d5ce90 [673, 752]/1; 0x3d55320 [512]/1", log)
         self.assertIn("control codegen-units-16: 0x3d5ce90 [202]/0; 0x3d55320 [512]/1", log)
 
     def test_registered_windows(self) -> None:
-        recs = json.loads((PACKET / "match.json").read_text())["records"]
-        shard = json.loads((REPO / "research" / "byte-windows" / "storage-p01-rebuilds.json").read_text())
+        recs = json.loads((PACKET / "match.json").read_text(encoding='utf-8'))["records"]
+        shard = json.loads((REPO / "research" / "byte-windows" / "storage-p01-rebuilds.json").read_text(encoding='utf-8'))
         wins = dict((w["start"], w) for w in shard["windows"] if w["id"].startswith("node115-p01-receipt-in-place-collect-"))
         self.assertEqual(sorted(wins), sorted(s for s, _ in EXTENTS))
         for rec in recs:
