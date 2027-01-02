@@ -162,7 +162,7 @@ class ParkUnparkWriterPacketTests(unittest.TestCase):
 
     def test_packet_records_match(self):
         on_disk = json.loads(
-            (PACKET / 'records.json').read_text())
+            (PACKET / 'records.json').read_text(encoding='utf-8'))
         self.assertEqual(self.records, on_disk)
 
 
@@ -180,7 +180,7 @@ class _B(bytes):
 def _load_read():
     # Extract read by AST with its section lookup stubbed: importing
     # the verifier may run it against the materialised hl-node artifact.
-    src = (_Path(__file__).resolve().parents[1] / "tools" / "park_unpark_writer_static.py").read_text()
+    src = (_Path(__file__).resolve().parents[1] / "tools" / "park_unpark_writer_static.py").read_text(encoding='utf-8')
     tree = _ast.parse(src)
     nodes = [n for n in tree.body
              if isinstance(n, _ast.FunctionDef) and n.name == "read"]
