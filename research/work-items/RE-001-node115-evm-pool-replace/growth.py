@@ -21,45 +21,64 @@ def build(label):
         hashes[path.name] = sha(path.read_bytes())
         obj = base.Obj(path)
         for fn in obj.funcs:
-            assert fn[0] not in functions
+            if not (fn[0] not in functions):
+                raise AssertionError()
             functions[fn[0]] = obj,fn
-    assert len(hashes)==3
+    if not (len(hashes)==3):
+        raise AssertionError()
     return hashes,functions
 
 
 def run():
     t = base.Target()
     hashes,funcs = build("grow-first")
-    assert hashes == build("grow-second")[0]
+    if not (hashes == build("grow-second")[0]):
+        raise AssertionError()
     graph = closure.Graph(t.raw,"--cache" in sys.argv)
-    assert graph.referrers(GROW) == {PARENT}
-    assert t.fde[PARENT] == 0x4212262
+    if not (graph.referrers(GROW) == {PARENT}):
+        raise AssertionError()
+    if not (t.fde[PARENT] == 0x4212262):
+        raise AssertionError()
     calls = [(pc,k) for b,k,pc in graph.sites[PARENT] if t.rel.get(b,b)==GROW]
-    assert calls == [(0x4211ef0,"call")]
-    assert t.read(0x4211ef0,2) == b"\xff\x15" and resolve(t,0x4211ef2) == ENTRY
+    if not (calls == [(0x4211ef0,"call")]):
+        raise AssertionError()
+    if not (t.read(0x4211ef0,2) == b"\xff\x15" and resolve(t,0x4211ef2) == ENTRY):
+        raise AssertionError()
     for slot,dest in SLOTS.items():
-        assert t.rel[slot] == dest and dest in t.fde
-    assert t.rel.get(ENTRY+8) != GROW
+        if not (t.rel[slot] == dest and dest in t.fde):
+            raise AssertionError()
+    if not (t.rel.get(ENTRY+8) != GROW):
+        raise AssertionError()
     ops = insertion.v.instructions(t.read(PARENT,t.fde[PARENT]-PARENT),PARENT)
-    assert ops[0x4211ca4].op_str == "edx, 0x180"
-    assert ops[0x4211e83].op_str == "eax, 0x64" and ops[0x4211e88].mnemonic == "cmovb"
-    assert ops[0x4211f9b].op_str == "r13d, 0x1389" and ops[0x4211fb0].mnemonic == "dec"
-    assert ops[0x4211fe0].op_str.endswith("+ 0x158]") and ops[0x421200a].op_str.endswith("+ 0x164]")
-    assert resolve(t,0x421204b) == 0x4212270
+    if not (ops[0x4211ca4].op_str == "edx, 0x180"):
+        raise AssertionError()
+    if not (ops[0x4211e83].op_str == "eax, 0x64" and ops[0x4211e88].mnemonic == "cmovb"):
+        raise AssertionError()
+    if not (ops[0x4211f9b].op_str == "r13d, 0x1389" and ops[0x4211fb0].mnemonic == "dec"):
+        raise AssertionError()
+    if not (ops[0x4211fe0].op_str.endswith("+ 0x158]") and ops[0x421200a].op_str.endswith("+ 0x164]")):
+        raise AssertionError()
+    if not (resolve(t,0x421204b) == 0x4212270):
+        raise AssertionError()
     sites = {hex(pc):[ops[pc].bytes.hex(),ops[pc].mnemonic,ops[pc].op_str] for pc in (
         0x4211ca4,0x4211e80,0x4211e83,0x4211e88,0x4211eeb,0x4211ef0,0x4211f9b,0x4211fb0,
         0x4211fb3,0x4211fd4,0x4211fd8,0x4211fe0,0x4211fff,0x421200a,0x4212047,0x421204a)}
     grow = names(*funcs["append"])[0]
-    assert "8grow_one" in grow
+    if not ("8grow_one" in grow):
+        raise AssertionError()
     finish,error = names(*funcs[grow])
-    assert "finish_grow" in finish and "handle_error" in error
-    assert names(*funcs[finish]) == ["_rjem_rallocx","_rjem_realloc","_rjem_mallocx","_rjem_malloc"]
+    if not ("finish_grow" in finish and "handle_error" in error):
+        raise AssertionError()
+    if not (names(*funcs[finish]) == ["_rjem_rallocx","_rjem_realloc","_rjem_mallocx","_rjem_malloc"]):
+        raise AssertionError()
     controls = {}
     for key in ("push_tx","push_item","push_id"):
         name = names(*funcs[key])[0]
-        assert "grow_one" in name and names(*funcs[name]) == [finish,error]
+        if not ("grow_one" in name and names(*funcs[name]) == [finish,error]):
+            raise AssertionError()
         result = report(t,GROW,funcs[name])
-        assert result["different_unmasked"] == ([40,46,47] if key=="push_id" else [46])
+        if not (result["different_unmasked"] == ([40,46,47] if key=="push_id" else [46])):
+            raise AssertionError()
         controls[key] = result
     rows = []
     frames = {r["start"]:r for r in eh_frame_records(t.raw)[1] if r["start"] in DEST}
@@ -68,21 +87,28 @@ def run():
     for a,key in ((GROW,grow),(FINISH,finish)):
         obj,fn = funcs[key]
         info = report(t,a,(obj,fn))
-        assert info["result"] == "qualified" and not fn[4] and a+1 not in t.fde
+        if not (info["result"] == "qualified" and not fn[4] and a+1 not in t.fde):
+            raise AssertionError()
         body = fn[1]
         raw = t.read(a,len(body))
-        assert [x for x in t.bylen[len(raw)] if t.read(x,len(raw))==raw] == [a]
+        if not ([x for x in t.bylen[len(raw)] if t.read(x,len(raw))==raw] == [a]):
+            raise AssertionError()
         bindings = []
         for (x,k,s,d),name,b in zip(fn[2],names(obj,fn),DEST[a],strict=True):
-            assert d == -4 and k == (4 if b==FINISH else 9)
-            assert resolve(t,a+x)==b and body[x:x+4] == bytes(4)
+            if not (d == -4 and k == (4 if b==FINISH else 9)):
+                raise AssertionError()
+            if not (resolve(t,a+x)==b and body[x:x+4] == bytes(4)):
+                raise AssertionError()
             bindings.append([x,name,hex(b)])
-        assert accept(a,body,raw,bindings)
-        assert not accept(a,body,raw[:-1],bindings) and not accept(a,body,t.read(a+1,len(raw)),bindings)
+        if not (accept(a,body,raw,bindings)):
+            raise AssertionError()
+        if not (not accept(a,body,raw[:-1],bindings) and not accept(a,body,t.read(a+1,len(raw)),bindings)):
+            raise AssertionError()
         for i in range(len(raw)):
             bad = bytearray(raw)
             bad[i] ^= 1
-            assert not accept(a,body,bad,bindings)
+            if not (not accept(a,body,bad,bindings)):
+                raise AssertionError()
         info.update(start=a, end=t.fde[a], source_offset=0, source_body_sha256=sha(body))
         info.update(target=raw.hex(),bindings=bindings,unwind=plain_unwind(obj,fn,image,frames[a]))
         rows.append(info)
@@ -94,7 +120,8 @@ def run():
     if "--write" in sys.argv:
         evidence.write_bytes(encoded)
         source.write_bytes(funcs[grow][1][1])
-    assert evidence.read_bytes()==encoded and source.read_bytes()==funcs[grow][1][1]
+    if not (evidence.read_bytes()==encoded and source.read_bytes()==funcs[grow][1][1]):
+        raise AssertionError()
     if "--write" in sys.argv and "--register" not in sys.argv:
         return
     pins = {str(p.relative_to(ROOT)):sha(p.read_bytes()) for p in (evidence,source)}
@@ -109,12 +136,15 @@ def run():
     registry = load()
     hits = [w for w in registry["windows"] if w["target"]=="node115" and
             w["start"]<t.fde[GROW] and GROW<w["end"]]
-    assert hits == [window] or (not hits and "--register" in sys.argv),hits
+    if not (hits == [window] or (not hits and "--register" in sys.argv)):
+        raise AssertionError(hits)
     if "--register" in sys.argv:
         upsert_windows([window],shard=prune.ALLOC,evidence=pins)
     else:
-        assert window in json.loads(Path(prune.ALLOC).read_bytes())["windows"]
-        assert pins.items() <= registry["evidence_sha256"].items()
+        if not (window in json.loads(Path(prune.ALLOC).read_bytes())["windows"]):
+            raise AssertionError()
+        if not (pins.items() <= registry["evidence_sha256"].items()):
+            raise AssertionError()
 
 
 if __name__ == "__main__":
