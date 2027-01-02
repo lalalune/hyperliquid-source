@@ -68,32 +68,44 @@ def main() -> None:
     prov = json.loads((ROOT / "provenance" / "artifacts.json").read_text())
     want = next(f["sha256"] for f in prov["files"]
                 if f["path"] == "artifacts/node/115/hl-node")
-    assert want == DIGEST, "provenance digest changed"
-    assert len(DIGEST) == 64, "digest must be the full 64 hex chars"
+    if not (want == DIGEST):
+        raise AssertionError("provenance digest changed")
+    if not (len(DIGEST) == 64):
+        raise AssertionError("digest must be the full 64 hex chars")
 
     data = BIN.read_bytes()
-    assert hashlib.sha256(data).hexdigest() == DIGEST
+    if not (hashlib.sha256(data).hexdigest() == DIGEST):
+        raise AssertionError()
     # ChrootFileSystem typeinfo name (RE-002-node115-rocksdb-fs-chroot-vtable).
-    assert data[0x9732F0:0x9732F0 + 28] == b"N7rocksdb16ChrootFileSystemE"
+    if not (data[0x9732F0:0x9732F0 + 28] == b"N7rocksdb16ChrootFileSystemE"):
+        raise AssertionError()
     # The group name is built from immediates, not a .rodata literal:
     # "chroot_d" (movabs) + "ir" (0x7269) = "chroot_dir", 10 chars.
-    assert bytes.fromhex("6368726f6f745f64") == b"chroot_d"
-    assert bytes.fromhex("6972") == b"ir"
+    if not (bytes.fromhex("6368726f6f745f64") == b"chroot_d"):
+        raise AssertionError()
+    if not (bytes.fromhex("6972") == b"ir"):
+        raise AssertionError()
 
     host = (HERE / "fn-5feeab0-chroot-filesystem-ctor.objdump.txt").read_text()
     init = (HERE / "fn-5fef080-static-initializer.objdump.txt").read_text()
     creator = (HERE / "fn-5fe7870-chroot-creator-invoke.objdump.txt").read_text()
     for label, spot in HOST_SPOTS.items():
-        assert spot in host, f"host excerpt missing: {label} ({spot})"
+        if not (spot in host):
+            raise AssertionError(f"host excerpt missing: {label} ({spot})")
     for label, spot in INIT_SPOTS.items():
-        assert spot in init, f"initializer excerpt missing: {label} ({spot})"
+        if not (spot in init):
+            raise AssertionError(f"initializer excerpt missing: {label} ({spot})")
     for label, spot in CREATOR_SPOTS.items():
-        assert spot in creator, f"creator excerpt missing: {label} ({spot})"
-    assert host.count("call   6099ce0") == 1, "host must call RegisterOptions once"
-    assert creator.count("call   5feeab0") == 1, "creator must call the host once"
+        if not (spot in creator):
+            raise AssertionError(f"creator excerpt missing: {label} ({spot})")
+    if not (host.count("call   6099ce0") == 1):
+        raise AssertionError("host must call RegisterOptions once")
+    if not (creator.count("call   5feeab0") == 1):
+        raise AssertionError("creator must call the host once")
 
     callers = (HERE / "callers.tsv").read_text().splitlines()[1:]
-    assert len(callers) == 37, f"expected 37 caller rows, got {len(callers)}"
+    if not (len(callers) == 37):
+        raise AssertionError(f"expected 37 caller rows, got {len(callers)}")
 
     records = {
         "task": "RE-001",
