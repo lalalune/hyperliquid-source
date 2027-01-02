@@ -12,7 +12,7 @@ PACKET = ROOT / 'research/work-items/RE-009-node115-storage-4of4-dec24-raw-equal
 
 class RawEqual(unittest.TestCase):
     def test_manifest_covers_the_packet(self):
-        rows = [line.split('  ', 1) for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines()]
+        rows = [line.split('  ', 1) for line in (PACKET / 'MANIFEST.sha256').read_text(encoding='utf-8').splitlines()]
         for digest, name in rows:
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
         files = {str(p.relative_to(PACKET)) for p in PACKET.rglob('*') if p.is_file() and '__pycache__' not in p.parts}
@@ -20,11 +20,11 @@ class RawEqual(unittest.TestCase):
 
     def test_lock_files_name_no_registry(self):
         for lock in PACKET.rglob('Cargo.lock'):
-            self.assertNotIn('registry+', lock.read_text(), lock)
+            self.assertNotIn('registry+', lock.read_text(encoding='utf-8'), lock)
 
     @unittest.skipUnless((ROOT / 'artifacts/node/115/hl-node').exists(), 'node #115 binary required')
     def test_placed_bodies_equal_the_node_and_controls_are_rejected(self):
-        self.assertEqual(len(json.loads((PACKET / 'records.json').read_text())), 2)
+        self.assertEqual(len(json.loads((PACKET / 'records.json').read_text(encoding='utf-8'))), 2)
         run = subprocess.run([sys.executable, '-B', PACKET / 'verify.py', '--self-test'], capture_output=True, text=True)
         self.assertEqual(run.returncode, 0, run.stderr)
         self.assertEqual(run.stdout.count('control rejected:'), 13)
