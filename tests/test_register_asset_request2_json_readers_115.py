@@ -23,12 +23,12 @@ class RegisterAssetRequest2JsonReaders(unittest.TestCase):
         cls.meta, cls.bodies, cls.facts = verify.check(cls.target)
 
     def test_manifest_and_lock(self):
-        lines = (PKT / "MANIFEST.sha256").read_text().splitlines()
+        lines = (PKT / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines()
         self.assertEqual(len(lines), 12)
         for line in lines:
             digest, name = line.split("  ", 1)
             self.assertEqual(hashlib.sha256((PKT / name).read_bytes()).hexdigest(), digest, name)
-        self.assertNotIn("registry+", (PKT / "Cargo.lock").read_text())
+        self.assertNotIn("registry+", (PKT / "Cargo.lock").read_text(encoding='utf-8'))
 
     def test_both_readers_equal_outside_relocations(self):
         self.assertEqual([(f["start"], f["end"], f["length"]) for f in self.facts],
@@ -47,7 +47,7 @@ class RegisterAssetRequest2JsonReaders(unittest.TestCase):
         self.assertEqual(len(verify.controls(self.target, self.meta, self.bodies)), 6)
 
     def test_registered_windows_name_these_records(self):
-        windows = json.loads(SHARD.read_text())["windows"]
+        windows = json.loads(SHARD.read_text(encoding='utf-8'))["windows"]
         self.assertEqual(len(windows), 2)
         for window, record in zip(windows, self.meta["records"]):
             self.assertEqual((window["id"], window["start"], window["end"]), (record["id"], record["start"], record["end"]))
@@ -56,7 +56,7 @@ class RegisterAssetRequest2JsonReaders(unittest.TestCase):
                 cur = cur["prior_candidate"]
             self.assertEqual(cur["source"]["body_sha256"], record["body_sha256"])
             self.assertEqual(window["target_body_sha256"], record["target_body_sha256"])
-        index = json.loads((ROOT / "research/byte-windows.json").read_text())
+        index = json.loads((ROOT / "research/byte-windows.json").read_text(encoding='utf-8'))
         self.assertIn(str(SHARD.relative_to(ROOT)), index["shards"])
         for name in ("records.json", "bodies.bin"):
             path = PKT / name
@@ -72,7 +72,7 @@ class RegisterAssetRequest2JsonReaders(unittest.TestCase):
                 verify.main()
             finally:
                 sys.argv = old
-        self.assertEqual(out.getvalue(), (PKT / "offline.log").read_text())
+        self.assertEqual(out.getvalue(), (PKT / "offline.log").read_text(encoding='utf-8'))
 
 
 if __name__ == "__main__":
