@@ -22,7 +22,8 @@ edge(0x5a3a148, "ff15", 0x64df4c0)
 edge(0x63f0a50, "ff25", 0x64ee178)
 for addr, value in [(free, "635de30"), (0x64df4c0, "1680cab"), (0x64ee178, "_Unwind_Resume@GCC_3.0")]:
     line, = [s for s in rel.splitlines() if s.startswith(f"{addr:016x} ")]
-    assert value in line and ("JUMP_SLOT" if addr == 0x64ee178 else "RELATIVE") in line
+    if not (value in line and ("JUMP_SLOT" if addr == 0x64ee178 else "RELATIVE") in line):
+        raise AssertionError()
     print(line)
 
 prefix = (aux/"aux.rs").read_text().split("#[no_mangle]")[0]
@@ -34,14 +35,17 @@ def check(name, start, end, refs):
     target = text(start, end-start)
     body = section(obj, ".text."+name, out)
     print(hex(start), "target", sha(target), target.hex(), "raw", sha(body), body.hex())
-    assert len(body) == len(target)
+    if not (len(body) == len(target)):
+        raise AssertionError()
     symbol, = [s for s in symbols if s.endswith(" "+name)]
-    assert symbol.split()[1:4] == ["0000000000000000", str(len(body)), "FUNC"]
+    if not (symbol.split()[1:4] == ["0000000000000000", str(len(body)), "FUNC"]):
+        raise AssertionError()
     print(symbol)
     tf = record(frames, start, end)
     sf = record(run("readelf", "-wf", obj), 0, len(body))
     print(cfi(tf))
-    assert cfi(tf) == cfi(sf)
+    if not (cfi(tf) == cfi(sf)):
+        raise AssertionError()
     binds = [(8, ".text.")]
     if start == row:
         binds.append((17, ".gcc_except_table."))
@@ -49,30 +53,39 @@ def check(name, start, end, refs):
         lsda = p + struct.unpack_from("<i", elf, p)[0]
         data = section(obj, ".gcc_except_table."+name, out)
         print("LSDA", hex(lsda), data.hex())
-        assert elf[p-1] == 4 and len(data) == 32 and data == elf[lsda:lsda+32]
+        if not (elf[p-1] == 4 and len(data) == 32 and data == elf[lsda:lsda+32]):
+            raise AssertionError()
     else:
-        assert all("Augmentation data" not in f for f in (tf, sf))
+        if not (all("Augmentation data" not in f for f in (tf, sf))):
+            raise AssertionError()
     for offset, kind in binds:
         line, = [s for s in reloc.splitlines() if s.endswith(" "+kind+name+" + 0")]
         print(line)
-        assert int(line.split()[0], 16) == int(sf.split()[0], 16)+offset
+        if not (int(line.split()[0], 16) == int(sf.split()[0], 16)+offset):
+            raise AssertionError()
     fields = reloc.split("'.rela.text."+name+"'")[1].split("\n\n")[0].splitlines()[2:]
-    assert len(fields) == len(refs)
+    if not (len(fields) == len(refs)):
+        raise AssertionError()
     placed = bytearray(body)
     for line, (offset, dest, pattern) in zip(fields, refs):
         print(line, "=>", hex(dest))
         at, _, kind, _, sym, sign, add = line.split()
-        assert int(at, 16) == offset and sign+add == "-4" and re.fullmatch(pattern, sym)
-        assert kind == ("R_X86_64_GOTPCREL" if dest >= 0x6400000 else "R_X86_64_PLT32")
-        assert not any(body[offset:offset+4])
+        if not (int(at, 16) == offset and sign+add == "-4" and re.fullmatch(pattern, sym)):
+            raise AssertionError()
+        if not (kind == ("R_X86_64_GOTPCREL" if dest >= 0x6400000 else "R_X86_64_PLT32")):
+            raise AssertionError()
+        if not (not any(body[offset:offset+4])):
+            raise AssertionError()
         struct.pack_into("<i", placed, offset, dest-4-start-offset)
     print("placed", sha(placed), placed.hex())
     print("raw/placed/total", *(sum(a == b for a,b in zip(x,target)) for x in (body,placed)),len(body))
-    assert placed == target
+    if not (placed == target):
+        raise AssertionError()
     for i in range(len(body)):
         bad = placed.copy()
         bad[i] ^= 1
-        assert bad != target
+        if not (bad != target):
+            raise AssertionError()
     print("rejected one flipped bit per byte", len(body))
     return body
 
@@ -107,6 +120,8 @@ for root in map(Path, sys.argv[1:]):
         run(*compiler, "--extern", f"hashbrown={hb}", src, "-o", out/"negative.o")
         wrong = section(out/"negative.o", ".text.release", out)
         print("negative", after, len(wrong), sha(wrong), wrong.hex())
-        assert wrong != a and len(wrong) == len(a)
+        if not (wrong != a and len(wrong) == len(a)):
+            raise AssertionError()
     src.write_text(source)
-assert len(runs) == 2 and runs[0] == runs[1]
+if not (len(runs) == 2 and runs[0] == runs[1]):
+    raise AssertionError()
