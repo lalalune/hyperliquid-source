@@ -65,7 +65,7 @@ CREATOR_SPOTS = {
 
 
 def main() -> None:
-    prov = json.loads((ROOT / "provenance" / "artifacts.json").read_text())
+    prov = json.loads((ROOT / "provenance" / "artifacts.json").read_text(encoding="utf-8"))
     want = next(f["sha256"] for f in prov["files"]
                 if f["path"] == "artifacts/node/115/hl-node")
     assert want == DIGEST, "provenance digest changed"
@@ -80,9 +80,9 @@ def main() -> None:
     assert bytes.fromhex("6368726f6f745f64") == b"chroot_d"
     assert bytes.fromhex("6972") == b"ir"
 
-    host = (HERE / "fn-5feeab0-chroot-filesystem-ctor.objdump.txt").read_text()
-    init = (HERE / "fn-5fef080-static-initializer.objdump.txt").read_text()
-    creator = (HERE / "fn-5fe7870-chroot-creator-invoke.objdump.txt").read_text()
+    host = (HERE / "fn-5feeab0-chroot-filesystem-ctor.objdump.txt").read_text(encoding="utf-8")
+    init = (HERE / "fn-5fef080-static-initializer.objdump.txt").read_text(encoding="utf-8")
+    creator = (HERE / "fn-5fe7870-chroot-creator-invoke.objdump.txt").read_text(encoding="utf-8")
     for label, spot in HOST_SPOTS.items():
         assert spot in host, f"host excerpt missing: {label} ({spot})"
     for label, spot in INIT_SPOTS.items():
@@ -92,7 +92,7 @@ def main() -> None:
     assert host.count("call   6099ce0") == 1, "host must call RegisterOptions once"
     assert creator.count("call   5feeab0") == 1, "creator must call the host once"
 
-    callers = (HERE / "callers.tsv").read_text().splitlines()[1:]
+    callers = (HERE / "callers.tsv").read_text(encoding="utf-8").splitlines()[1:]
     assert len(callers) == 37, f"expected 37 caller rows, got {len(callers)}"
 
     records = {
@@ -294,7 +294,7 @@ def main() -> None:
             "Which code reads the group name at runtime (the map serializer 0x6097630 and apply loop 0x609c8c0 read only element+0x20/+0x28, per #4372).",
         ],
     }
-    (HERE / "records.json").write_text(json.dumps(records, indent=1) + "\n")
+    (HERE / "records.json").write_text(json.dumps(records, indent=1) + "\n", encoding="utf-8")
     print("wrote records.json")
 
 
