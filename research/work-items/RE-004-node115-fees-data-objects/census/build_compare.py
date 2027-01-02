@@ -77,7 +77,7 @@ def build(tag, kind, path, args):
         objs.mkdir()
         subprocess.run(['rustc', '+1.95.0', '--edition=2021', *args, str(ROOT / path), '-o', str(b / 'fp')], cwd=b,
                        check=True)
-        for f in b.glob('*.rcgu.o'):
+        for f in sorted(b.glob('*.rcgu.o')):
             shutil.copy(f, objs / f.name)
     return compare('fees-census-' + tag, objs)
 
