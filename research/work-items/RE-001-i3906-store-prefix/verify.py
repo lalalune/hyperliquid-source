@@ -58,6 +58,7 @@ shift = sec[".text"]["offset"] - sec[".text"]["address"]
 
 
 def data(s):
+    check(s + shift >= 0, "function start before ELF")
     return elf[s+shift:ends[s]+shift]
 
 
