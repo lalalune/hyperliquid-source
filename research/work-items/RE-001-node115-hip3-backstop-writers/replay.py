@@ -82,7 +82,7 @@ def run(out):
         if a == OWN:
             assert native[0x68:0x70] == TEXT[KEY][7:] and native[0x77:0x7f] == TEXT[KEY][:8]
         defs = {}
-        for path in (out / f"deposits{limit}").glob("replies.*.rcgu.o"):
+        for path in sorted((out / f"deposits{limit}").glob("replies.*.rcgu.o")):
             obj = ELFFile(io.BytesIO(path.read_bytes()))
             for sym in obj.get_section_by_name(".symtab").iter_symbols():
                 if sym["st_size"] and sym["st_info"]["type"] == "STT_FUNC":
