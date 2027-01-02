@@ -652,7 +652,7 @@ def check_registry():
 
 
 def main():
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument('--write', action='store_true')
     parser.add_argument('--registry', action='store_true')
     parser.add_argument('--probes', type=Path, default=HERE / 'probes.json')
