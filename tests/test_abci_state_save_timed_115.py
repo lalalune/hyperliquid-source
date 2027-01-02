@@ -320,11 +320,11 @@ class CommittedEvidence(Base):
     def setUpClass(cls):
         super().setUpClass()
         import json
-        cls.summary = json.loads((EVIDENCE / "summary.json").read_text())
-        cls.measure = json.loads((EVIDENCE / "measure.json").read_text())
+        cls.summary = json.loads((EVIDENCE / "summary.json").read_text(encoding='utf-8'))
+        cls.measure = json.loads((EVIDENCE / "measure.json").read_text(encoding='utf-8'))
 
     def rows(self, name):
-        lines = (EVIDENCE / name).read_text().splitlines()
+        lines = (EVIDENCE / name).read_text(encoding='utf-8').splitlines()
         return [line.split("\t") for line in lines[1:]]
 
     def test_measure_matches_summary(self):
@@ -371,7 +371,7 @@ class CommittedEvidence(Base):
 
     def test_manifest_hashes_match_files(self):
         import hashlib
-        for line in (EVIDENCE / "MANIFEST.sha256").read_text().splitlines():
+        for line in (EVIDENCE / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines():
             digest, name = line.split("  ")
             self.assertEqual(hashlib.sha256((EVIDENCE / name).read_bytes()).hexdigest(), digest, name)
 
