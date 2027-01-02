@@ -16,13 +16,13 @@ PACKET = ROOT / NAME
 
 class ContentRelocations(unittest.TestCase):
     def test_manifest(self):
-        rows = [line.split("  ", 1) for line in (PACKET / "MANIFEST.sha256").read_text().splitlines()]
+        rows = [line.split("  ", 1) for line in (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines()]
         self.assertEqual({r[1] for r in rows}, {p.name for p in PACKET.iterdir() if p.is_file()} - {"MANIFEST.sha256"})
         for digest, name in rows:
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
 
     def test_registry_uses_the_placed_bodies(self):
-        records = json.loads((PACKET / "records.json").read_text())["records"]
+        records = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))["records"]
         here = {}
         for w in load_registry(ROOT)["windows"]:
             cur = w
