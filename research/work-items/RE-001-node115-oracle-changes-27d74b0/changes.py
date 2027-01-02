@@ -44,13 +44,18 @@ def run(args):
         (0x1e11970, 0x1e126d2, 0x6422798, vote), (0x213e700, 0x213ece7, 0x642bdd8, vote),
         (0x1ecafc0, 0x1ecb7e3, 0x64222b8, change), (0x2062270, 0x206238a, 0x642b818, change)
     ]:
-        assert start <= site < t.fde[start] and lea(t, site) == descriptor
-        assert t.read(descriptor+8, 8) == struct.pack('<Q', len(label))
-        assert t.read(t.rel[descriptor], len(label)) == label
+        if not (start <= site < t.fde[start] and lea(t, site) == descriptor):
+            raise AssertionError()
+        if not (t.read(descriptor+8, 8) == struct.pack('<Q', len(label))):
+            raise AssertionError()
+        if not (t.read(t.rel[descriptor], len(label)) == label):
+            raise AssertionError()
         print('label', hex(site), hex(descriptor), hex(t.rel[descriptor]), label)
     cap = (1 << 20) // 72
-    assert t.read(0x27d1286, 7) == bytes.fromhex('4881fa') + struct.pack('<I', cap)
-    assert t.read(0x5f7454, 13) == b'duplicate key'
+    if not (t.read(0x27d1286, 7) == bytes.fromhex('4881fa') + struct.pack('<I', cap)):
+        raise AssertionError()
+    if not (t.read(0x5f7454, 13) == b'duplicate key'):
+        raise AssertionError()
     frames = {f['start']: f for f in fde_extents.eh_frame_records(t.raw)[1]}
     objects = [c.Obj(p) for p in c.objects(args.deps, 'map_rows')]
 
@@ -68,19 +73,23 @@ def run(args):
         return result
 
     def compare(a, n, contains, selected=None):
-        assert frames[a]['end'] == t.fde[a] == a + n
+        if not (frames[a]['end'] == t.fde[a] == a + n):
+            raise AssertionError()
         if selected is None:
             [selected] = [(o, f) for o in objects for f in o.funcs
                           if len(f[1]) == n and contains in f[0] and 'UnvalidatedReferenceOracleConfigChange' in f[0]]
         obj, fn = selected
-        assert len(fn[1]) == n and contains in fn[0]
+        if not (len(fn[1]) == n and contains in fn[0]):
+            raise AssertionError()
         name = c.demangle([fn[0]])[0]
         target = t.read(a, n)
         counts, bad, literals = c.operand_check(t, obj, fn, a)
-        assert not bad
+        if not (not bad):
+            raise AssertionError()
         rel = c.rows_for(fn)
         result = c.byte_progress.compare(fn[1], target, rel)
-        assert result['relocation_qualified']
+        if not (result['relocation_qualified']):
+            raise AssertionError()
         frame = frames[a]
         eh = unwind(t, obj, fn, frame) if frame['lsda'] else frame_check(t, frame, obj, fn)
         print(hex(a), hex(a+n), name)
@@ -100,12 +109,14 @@ def run(args):
     def follow(owner, fn, body, addr, dest, n, tag):
         off = [off for off, _, _, add in fn[2]
                if addr + off - add + struct.unpack_from('<i', body, off)[0] == dest]
-        assert off
+        if not (off):
+            raise AssertionError()
         for pos in off:
             [sym] = [sym for i, k, sym, add in fn[2] if i == pos and k == 4 and add == -4]
             actual = resolve(owner, sym)
             if dest in selected:
-                assert actual == selected[dest]
+                if not (actual == selected[dest]):
+                    raise AssertionError()
             else:
                 selected[dest] = actual
                 compare(dest, n, tag, actual)
@@ -117,27 +128,34 @@ def run(args):
         [sym] = [sym for off, k, sym, add in fn[2] if k == 4 and add == -4 and
                  a + off + 4 + struct.unpack('<i', t.read(a+off, 4))[0] == dst]
         _, other = resolve(owner, sym)
-        assert tag in other[0]
+        if not (tag in other[0]):
+            raise AssertionError()
         expected = t.read(dst, t.fde[dst]-dst)
-        assert len(other[1]) != len(expected)
+        if not (len(other[1]) != len(expected)):
+            raise AssertionError()
         print('unmatched', hex(dst), tag, 'source', len(other[1]), sha(other[1]),
               'target', len(expected), sha(expected))
 
     for a, n, caller, site, seed, length, access, stride, branch, vt in CASES:
         edge(t, caller, site, a)
         obj, fn, name, target, rel, result, eh, counts, literals = compare(a, n, 'visit_seq')
-        assert PAIR in name and access in name and b'duplicate key' in literals
-        assert t.read(stride, 4) == bytes.fromhex('4983c648')
-        assert t.read(branch-3, 5) == bytes.fromhex('4885f67edc') and branch+2-36 == stride
+        if not (PAIR in name and access in name and b'duplicate key' in literals):
+            raise AssertionError()
+        if not (t.read(stride, 4) == bytes.fromhex('4983c648')):
+            raise AssertionError()
+        if not (t.read(branch-3, 5) == bytes.fromhex('4885f67edc') and branch+2-36 == stride):
+            raise AssertionError()
         want = [0x64df480, 0x64df498] if access == CONTENT else []
         want += [GROW, seed, FREE, FREE, BUILD, 0x5f7454, CUSTOM,
                  ROW, VECTOR, RESUME, VECTOR, RESUME]
         bound = bindings(t, obj, fn, a, target, want)
         for dst in [GROW, seed, BUILD, ROW, VECTOR]:
-            assert PAIR in bound[want.index(dst)]['symbol']
+            if not (PAIR in bound[want.index(dst)]['symbol']):
+                raise AssertionError()
         for r in bound:
             if r['destination'] == hex(FREE):
-                assert r['symbol'] == '_rjem_sdallocx'
+                if not (r['symbol'] == '_rjem_sdallocx'):
+                    raise AssertionError()
         grow = resolve(obj, fn[2][want.index(GROW)][2])
         compare(SLOTS[GROW], 100, 'grow_one', grow)
         for dst, size in [(ROW, 53), (VECTOR, 144)]:
@@ -162,27 +180,34 @@ def run(args):
             follow(own, elem, reader, seed, dest, size, tag)
         tables = [sym['st_shndx'] for pos, k, sym, add in elem[2]
                   if k == 2 and seed + pos - add + struct.unpack_from('<i', reader, pos)[0] == vt]
-        assert len(tables) == 3 and len(set(tables)) == 1
+        if not (len(tables) == 3 and len(set(tables)) == 1):
+            raise AssertionError()
         table = tables[0]
-        assert own.bytes(table) == t.read(vt, 32) == struct.pack('<4Q', 0, 0, 1, 0)
+        if not (own.bytes(table) == t.read(vt, 32) == struct.pack('<4Q', 0, 0, 1, 0)):
+            raise AssertionError()
         [(pos, (kind, method, add))] = own.relocs[table].items()
-        assert (pos, kind, add, t.rel[vt+24]) == (24, 1, 0, 0x26a13d0)
+        if not ((pos, kind, add, t.rel[vt+24]) == (24, 1, 0, 0x26a13d0)):
+            raise AssertionError()
         method_fn = resolve(own, method)
-        assert b'a tuple of size 2' in compare(0x26a13d0, 25, 'TupleVisitor', method_fn)[-1]
+        if not (b'a tuple of size 2' in compare(0x26a13d0, 25, 'TupleVisitor', method_fn)[-1]):
+            raise AssertionError()
         print('tuple table', hex(vt), 'slot +24', hex(t.rel[vt+24]))
         for shifted in (a-1, a+1):
-            assert not c.byte_progress.compare(fn[1], t.read(shifted, n), rel)['relocation_qualified']
+            if not (not c.byte_progress.compare(fn[1], t.read(shifted, n), rel)['relocation_qualified']):
+                raise AssertionError()
         probes = [0, stride+3-a, branch-a, len(target)-5]
         if access == CONTENT:
             probes.append(0x27d1289-a)
         for off in probes:
             corrupt = bytearray(target)
             corrupt[off] ^= 1
-            assert not c.byte_progress.compare(fn[1], corrupt, rel)['relocation_qualified']
+            if not (not c.byte_progress.compare(fn[1], corrupt, rel)['relocation_qualified']):
+                raise AssertionError()
         for r in rel:
             corrupt = bytearray(target)
             corrupt[r['offset']] ^= 1
-            assert c.byte_progress.compare(fn[1], corrupt, rel)['relocation_qualified']
+            if not (c.byte_progress.compare(fn[1], corrupt, rel)['relocation_qualified']):
+                raise AssertionError()
             try:
                 bindings(t, obj, fn, a, corrupt, want)
             except AssertionError:
@@ -202,7 +227,8 @@ def run(args):
         if args.write:
             (HERE / file).write_bytes(data)
         else:
-            assert (HERE / file).read_bytes() == data
+            if not ((HERE / file).read_bytes() == data):
+                raise AssertionError()
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('deps', type=Path)
