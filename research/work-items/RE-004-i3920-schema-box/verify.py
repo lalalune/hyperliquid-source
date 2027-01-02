@@ -42,7 +42,11 @@ def encode(value):
 
 
 def slots(body, s, rel):
-    return [s + r["offset"] + 4 + struct.unpack_from("<i", body, r["offset"])[0] for r in rel]
+    out = []
+    for r in rel:
+        check(0 <= r["offset"] <= len(body) - 4, "slot extent")
+        out.append(s + r["offset"] + 4 + struct.unpack_from("<i", body, r["offset"])[0])
+    return out
 
 
 check(sys.argv[1:] in ([], ["--emit"]), "expected optional --emit")
