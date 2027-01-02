@@ -54,39 +54,52 @@ def main():
     for start in MOVES:
         row = moved[start]
         me = owner(start)
-        assert me and me['start'] == start and me['id'] == row['window_id'], hex(start)
+        if not (me and me['start'] == start and me['id'] == row['window_id']):
+            raise AssertionError(hex(start))
         sites = sorted(int(base + o) for o in op[dest == start])
         print(f'{start:#x} {row["window_id"]} {row["old_component"]}->{row["new_component"]}: {len(sites)} direct call/jmp site(s)')
-        assert sites, hex(start)
+        if not (sites):
+            raise AssertionError(hex(start))
         for s in sites:
             w = owner(s)
             print(f'    site {s:#x} in {w["id"] if w else None} [{w["component"] if w else None}] {w["label"][:70] if w else ""}')
-            assert w and w['component'] == row['new_component'], hex(s)
-        assert me['component'] == row['new_component'] and me.get('dependency', '') == row['new_dependency']
+            if not (w and w['component'] == row['new_component']):
+                raise AssertionError(hex(s))
+        if not (me['component'] == row['new_component'] and me.get('dependency', '') == row['new_dependency']):
+            raise AssertionError()
     with gzip.open(HERE / 'owners.tsv.gz', 'rt') as fh:
         owners = {int(r['start_va'], 16): r for r in csv.DictReader(fh, delimiter='\t')}
     for start in HOP_MOVES:
         row = moved[start]
         me = owner(start)
-        assert me and me['start'] == start and me['id'] == row['window_id'], hex(start)
+        if not (me and me['start'] == start and me['id'] == row['window_id']):
+            raise AssertionError(hex(start))
         sites = sorted(int(base + o) for o in op[dest == start])
         print(f'{start:#x} {row["window_id"]} {row["old_component"]}->{row["new_component"]}: {len(sites)} direct call/jmp site(s)')
-        assert sites, hex(start)
+        if not (sites):
+            raise AssertionError(hex(start))
         for s in sites:
             w = owner(s)
-            assert w and w['component'] == 'foundation', hex(s)
+            if not (w and w['component'] == 'foundation'):
+                raise AssertionError(hex(s))
             up = sorted(int(base + o) for o in op[dest == w['start']])
             print(f'    site {s:#x} in {w["id"]} [foundation] called from {len(up)} site(s)')
-            assert up, hex(s)
+            if not (up):
+                raise AssertionError(hex(s))
             for u in up:
-                assert owner(u) is None, hex(u)
+                if not (owner(u) is None):
+                    raise AssertionError(hex(u))
                 fn = max(k for k in owners if k <= u)
                 o = owners[fn]
-                assert int(o['end_va'], 16) > u, hex(u)
+                if not (int(o['end_va'], 16) > u):
+                    raise AssertionError(hex(u))
                 print(f'        site {u:#x} in unregistered {fn:#x}: {o["class"]} {o["owner"]} {o["rule"]} {o["evidence"]}')
-                assert o['class'] == 'proved' and o['rule'] == 'own-location', hex(u)
-                assert o['owner'] == 'component:' + row['new_component'], hex(u)
-        assert me['component'] == row['new_component'] and me.get('dependency', '') == row['new_dependency']
+                if not (o['class'] == 'proved' and o['rule'] == 'own-location'):
+                    raise AssertionError(hex(u))
+                if not (o['owner'] == 'component:' + row['new_component']):
+                    raise AssertionError(hex(u))
+        if not (me['component'] == row['new_component'] and me.get('dependency', '') == row['new_dependency']):
+            raise AssertionError()
     print('OK', len(MOVES) + len(HOP_MOVES), 'moves')
 
 
