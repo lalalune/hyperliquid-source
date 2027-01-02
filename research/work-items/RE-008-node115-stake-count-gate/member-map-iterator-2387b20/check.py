@@ -25,7 +25,7 @@ print('target', sha(data))
 _, records = eh_frame_records(data, sections(data))
 elf = ELFFile(target.open('rb'))
 root = Path('work/member_joint')
-a, b = [next((root / i).glob('probe.probe.*.rcgu.o')) for i in ('a', 'b')]
+a, b = [next(sorted((root / i).glob('probe.probe.*.rcgu.o'))) for i in ('a', 'b')]
 check(a.read_bytes() == b.read_bytes())
 print('identical objects', sha(a.read_bytes()))
 obj = ELFFile(a.open('rb'))
