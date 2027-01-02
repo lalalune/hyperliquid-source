@@ -55,7 +55,8 @@ def main():
     if hashlib.sha256(data).hexdigest() != DIGEST:
         fail("binary digest mismatch")
     prov = json.loads((ROOT / "provenance/artifacts.json").read_text())
-    digests = [f["sha256"] for f in prov["files"]]
+    digests = [f["sha256"] for f in prov["files"]
+               if f["path"] == "artifacts/node/115/hl-node"]
     if DIGEST not in digests:
         fail("digest not present in provenance/artifacts.json")
     # 2. manifest
