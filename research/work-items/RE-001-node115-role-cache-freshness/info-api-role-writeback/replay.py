@@ -13,7 +13,7 @@ digest = sha256(elf).hexdigest()
 assert __debug__ and digest == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 print("RE-012 #3921 #115", digest, sys.version.split()[0], capstone.__version__)
 print(check_output(["rustc", "-V"], text=True).strip())
-index = Path("work/index/node-115-fde.tsv").read_text().splitlines()
+index = Path("work/index/node-115-fde.tsv").read_text(encoding="utf-8").splitlines()
 md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
 md.detail = True
 ops = {}
@@ -69,16 +69,16 @@ for tag,n,second,fraction,new in product(range(miss+1),[0,59,60,61,maximum-1,max
     record[tail:tail+8] = fresh[13:]
     expected.extend(bytes([3])+fresh+key+record)
 print("rows",len(inputs)//82,"reuse",hits,"writes",len(inputs)//82-hits)
-src = Path("src/info-api/src/role_cache.rs").read_text()
-driver = Path(__file__).with_name("check.rs").read_text()
+src = Path("src/info-api/src/role_cache.rs").read_text(encoding="utf-8")
+driver = Path(__file__).with_name("check.rs").read_text(encoding="utf-8")
 with TemporaryDirectory() as tmp:
     path = Path(tmp)
-    (path/"check.rs").write_text(driver.replace("../../../../src/info-api/src/", ""))
+    (path/"check.rs").write_text(driver.replace("../../../../src/info-api/src/", ""), encoding="utf-8")
     for before,after in [("", ""),("record[20] == 5","record[20] == 4"),
                          ("count.saturating_add","count.wrapping_add"),
                          ("&self.role);","&[0; 21]);")]:
         assert not before or src.count(before)==1
-        (path/"role_cache.rs").write_text(src.replace(before,after))
+        (path/"role_cache.rs").write_text(src.replace(before,after), encoding="utf-8")
         run(["rustc","--edition=2021","-O",path/"check.rs","-o",path/"probe"],check=True)
         result = check_output([path/"probe"],input=inputs)
         assert len(result)==len(expected)
