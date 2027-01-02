@@ -53,5 +53,5 @@ class WriterNative(unittest.TestCase):
         with self.assertRaises(ValueError): v.verify(report)
 
     def test_rr03(self):
-        for lock in P.rglob('Cargo.lock'):
+        for lock in sorted(P.rglob('Cargo.lock')):
             self.assertNotIn('registry+', lock.read_text())
