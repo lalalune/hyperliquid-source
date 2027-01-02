@@ -171,7 +171,7 @@ def run(args):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument("--root", type=Path, default=HERE.parents[2])
     parser.add_argument("--rebuilt", type=Path)
     parser.add_argument("--emit", action="store_true")
