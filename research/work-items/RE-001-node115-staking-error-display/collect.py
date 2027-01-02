@@ -100,6 +100,7 @@ def instructions(objdump):
 
 
 def classify(rows, targets, read):
+    require(len(set(targets)) == len(targets), 'duplicate arm target')
     by_addr = {addr: index for index, (addr, _) in enumerate(rows)}
     arms = []
     for index, target in enumerate(targets):
