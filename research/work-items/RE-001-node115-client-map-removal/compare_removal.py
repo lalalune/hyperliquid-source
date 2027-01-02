@@ -6,6 +6,13 @@ from pathlib import Path
 import struct
 import sys
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, "research/work-items/RE-001-node115-client-value-drops")
 import compare_values as v
@@ -212,7 +219,7 @@ def main(root):
     assert v.sha(src.read_bytes())=="078e5d6b1a638c2642d48f4c360d5cdb114a634bb6e99f8783a0caa649743fdf"
     print("node 115",v.SHA)
     ends = dict(v.load_fdes(img.data))
-    assert all(img.relative[d]==p and p in ends for d,p in slots.items())
+    assert _strict_all(img.relative[d]==p and p in ends for d,p in slots.items())
     elf = ELFFile(io.BytesIO(img.data))
     dyn = elf.get_section_by_name(".rela.dyn")
     for d in (COPY,MOVE):
