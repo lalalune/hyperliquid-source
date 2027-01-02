@@ -119,7 +119,7 @@ def candidate(folder, im):
             if "SerializeTupleVariantAsMapValue" in s.name
             and "PrettyFormatter" in s.name and s["st_size"] > 1000]
     section = ".text." + sym.name
-    obj, = [words.arms.ELFFile(words.arms.BytesIO(p.read_bytes())) for p in folder.glob("*.rcgu.o")
+    obj, = [words.arms.ELFFile(words.arms.BytesIO(p.read_bytes())) for p in sorted(folder.glob("*.rcgu.o"))
             if (section + "\0").encode() in p.read_bytes()]
     tab = obj.get_section_by_name(".rela" + section)
     symbols_table = obj.get_section(tab["sh_link"])
