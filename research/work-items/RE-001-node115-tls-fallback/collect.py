@@ -223,7 +223,7 @@ class Image:
     def __init__(self,data,sections,fdes,cies):
         self.data,self.sections,self.fdes,self.cies=data,sections,fdes,cies
     def offset(self,va,length):
-        spans=[s for s in self.sections if s['type']!=8 and s['address']<=va<va+length<=s['address']+s['size']]
+        spans=[s for s in self.sections if s['type']!=8 and s['address']<=va<=va+length<=s['address']+s['size']]
         if len(spans)!=1:
             raise ValueError('Non-unique mapped bytes')
         return spans[0]['offset']+va-spans[0]['address']
