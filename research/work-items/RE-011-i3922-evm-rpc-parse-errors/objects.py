@@ -92,7 +92,7 @@ def extract(directory, binary, wanted):
     """Read only the object family of this link, even when Cargo retained older builds."""
     deps = directory / "release/deps"
     link = directory / "release" / binary
-    executable, = [p for p in deps.glob(binary + "-????????????????") if p.samefile(link)]
+    executable, = [p for p in sorted(deps.glob(binary + "-????????????????")) if p.samefile(link)]
     found, objects = {}, {}
     for path in sorted(deps.glob(executable.name + ".*.rcgu.o")):
         if not any(s.encode() in path.read_bytes() for s in wanted):
