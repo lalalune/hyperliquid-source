@@ -125,7 +125,7 @@ if __name__ == "__main__":
     assert (body, doc) == inspect(Path(sys.argv[2]), image, node)
     print("Linux x86-64 #115", h.SHA256)
     tree["check_twins"](image, doc, body, 1)
-    for name, data in [(SRC, body), (EV, (json.dumps(doc, indent=1)+"\n").encode())]:
+    for name, data in [(SRC, body), (EV, (json.dumps(doc, indent=1, sort_keys=True)+"\n").encode())]:
         if "--write" in sys.argv:
             Path(name).write_bytes(data)
         assert Path(name).read_bytes() == data
