@@ -11,7 +11,8 @@ sys.dont_write_bytecode = True
 with redirect_stdout(io.StringIO()) as log:
     chain = runpy.run_path(str(here.parent/'i3928-profile-output/chain.py'))
 lines = log.getvalue().splitlines()
-assert lines[8:] == (here.parent/'i3928-profile-output/offline.log').read_text().splitlines()[8:]
+if not (lines[8:] == (here.parent/'i3928-profile-output/offline.log').read_text().splitlines()[8:]):
+    raise AssertionError()
 print(*lines[:8],lines[-10],sep='\n')
 x, image, Search, leaf, source = (chain[k] for k in ('x','image','Search','leaf','source'))
 for f in ['profiles/consume.rs','profile_build/release.rs']:
@@ -47,24 +48,30 @@ class Caller(Search):
         pc,trace = 0x44d800b,''
         for _ in range(100000):
             if pc in (0x393469a,0x3934815,0x393484f):
-                assert r[x.RDX]==0
+                if not (r[x.RDX]==0):
+                    raise AssertionError()
                 if pc!=0x393484f:
-                    assert r[x.R12]==0x635de30
+                    if not (r[x.R12]==0x635de30):
+                        raise AssertionError()
                 trace+=f'D{r[x.RDI]:x}/{r[x.RSI]}'
                 pc=self.pop() if pc==0x393484f else pc+3
             elif pc==0x44d80c1:
-                assert (r[x.RDI],r[x.RCX],r[x.R8])==(base+512+0x128,base,1)
+                if not ((r[x.RDI],r[x.RCX],r[x.R8])==(base+512+0x128,base,1)):
+                    raise AssertionError()
                 trace+=f'S{r[x.RSI]}/'+m.bytes_at(r[x.RDX],33).hex()
                 r[x.RAX]=response
                 pc+=5
             elif pc==0x44d8105:
-                assert (r[x.RSI],r[x.RCX],r[x.R8])==(base+512+0xf0,1,0)
-                assert m.read(base+88,8)==r[x.RDX]
+                if not ((r[x.RSI],r[x.RCX],r[x.R8])==(base+512+0xf0,1,0)):
+                    raise AssertionError()
+                if not (m.read(base+88,8)==r[x.RDX]):
+                    raise AssertionError()
                 trace+=f'N{r[x.RDX]}'
                 m.write(r[x.RDI],8,0)
                 pc+=5
             elif pc==0x44d832c:
-                assert r[x.RSP]==sp
+                if not (r[x.RSP]==sp):
+                    raise AssertionError()
                 return trace+f'={m.read(base+128,2)}/{m.read(base+88,8)}'
             else:
                 pc=self.advance(pc)
@@ -119,7 +126,8 @@ alternate = bytearray(twelve)
 top = 40+unpack_from('<Q',twelve,8)[0]-leaf
 left,right = (40+a-leaf for a in unpack_from('<QQ',twelve,top+0x220))
 n = unpack_from('<H',twelve,left+0x21a)[0]
-assert n in (5,6)
+if not (n in (5,6)):
+    raise AssertionError()
 rows = twelve[left:left+48*n]+twelve[top:top+48]+twelve[right:right+48*(11-n)]
 pivot = 11-n
 alternate[left:left+48*pivot] = rows[:48*pivot]
@@ -136,13 +144,16 @@ for pos in (0,root):
 machine=Caller(image)
 expected=[machine.run(c) for c in cases]
 actual=sys.modules['replay'].probe(b''.join(cases),here)
-assert len(actual)==len(expected)
+if not (len(actual)==len(expected)):
+    raise AssertionError()
 for i,(a,e) in enumerate(zip(actual,expected)):
-    assert a==e,(i,a,e)
+    if not (a==e):
+        raise AssertionError((i,a,e))
     print(i,e)
 for at,v,i in [(0x44d8069,56,-1),(0x44d80c9,2,437),(0x392bd64,0,437)]:
     changed=Caller(image,{at:v}).run(cases[i])
-    assert changed!=expected[i],hex(at)
+    if not (changed!=expected[i]):
+        raise AssertionError(hex(at))
     print('detected',hex(at),v,i,changed)
 from collections import Counter
 print('matched',len(actual),Counter(s.split('=')[1].split('/')[0] for s in actual))
