@@ -29,14 +29,14 @@ def target_bytes():
 
 class ConsensusErrorDisplay(unittest.TestCase):
     def test_manifest(self):
-        listed = dict(reversed(line.split('  ', 1)) for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines())
+        listed = dict(reversed(line.split('  ', 1)) for line in (PACKET / 'MANIFEST.sha256').read_text(encoding='utf-8').splitlines())
         present = {p.relative_to(PACKET).as_posix() for p in PACKET.rglob('*') if p.is_file() and '__pycache__' not in p.parts}
         self.assertEqual(set(listed), present - {'MANIFEST.sha256'})
         for path, expected in listed.items():
             self.assertEqual(sha((PACKET / path).read_bytes()), expected, path)
 
     def test_window_equal_outside_fields(self):
-        report = json.loads((PACKET / 'records.json').read_text())
+        report = json.loads((PACKET / 'records.json').read_text(encoding='utf-8'))
         row, = report['records']
         code = (PACKET / 'rebuilt.bin').read_bytes()
         native = target_bytes()
@@ -53,7 +53,7 @@ class ConsensusErrorDisplay(unittest.TestCase):
         self.assertEqual(row['component'], 'consensus')
 
     def test_registered_once(self):
-        windows = json.loads(SHARD.read_text())['windows']
+        windows = json.loads(SHARD.read_text(encoding='utf-8'))['windows']
         self.assertEqual([(w['start'], w['end'], w['component']) for w in windows], [(START, END, 'consensus')])
         w, = windows
         orig = w
@@ -61,7 +61,7 @@ class ConsensusErrorDisplay(unittest.TestCase):
             orig = orig['prior_candidate']
         self.assertEqual(orig['source']['body_sha256'], sha((PACKET / 'rebuilt.bin').read_bytes()))
         self.assertEqual(w['target_body_sha256'], sha(target_bytes()))
-        index = json.loads((ROOT / 'research/byte-windows.json').read_text())
+        index = json.loads((ROOT / 'research/byte-windows.json').read_text(encoding='utf-8'))
         self.assertIn(SHARD.relative_to(ROOT).as_posix(), index['shards'])
         for name in ('rebuilt.bin', 'records.json'):
             self.assertEqual(index['evidence_sha256'][REL + '/' + name], sha((PACKET / name).read_bytes()))
