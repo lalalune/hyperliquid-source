@@ -35,7 +35,8 @@ def edges(i):
         return []
     fall=i.address+i.size
     if i.mnemonic.startswith('j'):
-        assert i.operands[0].type==2
+        if not (i.operands[0].type==2):
+            raise AssertionError()
         return [i.operands[0].imm]+([] if i.mnemonic=='jmp' else [fall])
     return [fall]
 
@@ -47,19 +48,22 @@ def partition(body,rows,k,base):
     while todo:
         x,name=todo.pop()
         if x in labels:
-            assert labels[x]==name
+            if not (labels[x]==name):
+                raise AssertionError()
             continue
         labels[x]=name
         for y in edges(body[x]):
             if y not in seeds and y not in labels:
                 todo.append((y,name))
             elif y not in seeds and labels[y]!='errors':
-                assert labels[y]==name,(hex(x),hex(y),name,labels[y])
+                if not (labels[y]==name):
+                    raise AssertionError((hex(x),hex(y),name,labels[y]))
     lengths=Counter()
     links=Counter()
     for pc,i in body.items():
         if pc not in labels:
-            assert i.mnemonic=='nop',(hex(pc),i.mnemonic)
+            if not (i.mnemonic=='nop'):
+                raise AssertionError((hex(pc),i.mnemonic))
             labels[pc]='padding'
         name=labels[pc]
         lengths[name]+=i.size
@@ -79,17 +83,22 @@ def check_exit(sym,t,c):
     pairs=[]
     while a<end:
         u,v=t[a],c[b]
-        assert u.mnemonic==v.mnemonic
+        if not (u.mnemonic==v.mnemonic):
+            raise AssertionError()
         if u.mnemonic.startswith('j'):
-            assert u.bytes[0]==v.bytes[0] and jump[u.operands[0].imm]==v.operands[0].imm
+            if not (u.bytes[0]==v.bytes[0] and jump[u.operands[0].imm]==v.operands[0].imm):
+                raise AssertionError()
         elif sym=='4same':
-            assert u.op_str.replace('rdi','rdx')==v.op_str
+            if not (u.op_str.replace('rdi','rdx')==v.op_str):
+                raise AssertionError()
         else:
-            assert u.op_str.replace('r12','temp').replace('r15','r12').replace('temp','r15')==v.op_str
+            if not (u.op_str.replace('r12','temp').replace('r15','r12').replace('temp','r15')==v.op_str):
+                raise AssertionError()
         pairs.append((u,v))
         a+=u.size
         b+=v.size
-    assert (a,b)==(end,stop)
+    if not ((a,b)==(end,stop)):
+        raise AssertionError()
     return pairs
 
 
@@ -117,10 +126,12 @@ for sym,base,target,rust in images(Path(sys.argv[1])):
     print('queue',sym,len(pairs),sum(u.bytes==v.bytes for u,v in pairs),controls)
     left,l=partition(t,regions[sym],0,base)
     right,r=partition(c,regions[sym],1,0)
-    assert sum(left.values())==len(target) and sum(right.values())==len(rust)
+    if not (sum(left.values())==len(target) and sum(right.values())==len(rust)):
+        raise AssertionError()
     for name in sorted(left.keys()|right.keys()):
         print('extent',sym,name,left[name],right[name],left[name]-right[name])
-    assert l==r
+    if not (l==r):
+        raise AssertionError()
     print("edges",sym,len(l),sum(l.values()))
     for edge in sorted(l.keys()|r.keys()):
         print('link',sym,*edge,l[edge],r[edge])
