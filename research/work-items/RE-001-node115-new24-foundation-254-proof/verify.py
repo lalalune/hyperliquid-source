@@ -36,7 +36,8 @@ def run(*args):
 def read(va, n):
     image.seek(next(elf.address_offsets(va, n)))
     data = image.read(n)
-    assert len(data) == n
+    if not (len(data) == n):
+        raise AssertionError()
     return data
 
 
@@ -45,21 +46,26 @@ def native():
     code = {}
     for start, end, fde, digest in ROWS:
         delta, size = struct.unpack('<iI', read(fde + 8, 8))
-        assert (fde + 8 + delta, size) == (start, end - start)
+        if not ((fde + 8 + delta, size) == (start, end - start)):
+            raise AssertionError()
         data = read(start, size)
-        assert sha(data) == digest
+        if not (sha(data) == digest):
+            raise AssertionError()
         ins = list(md.disasm(data, start))
-        assert ins[-1].address + ins[-1].size == end
+        if not (ins[-1].address + ins[-1].size == end):
+            raise AssertionError()
         code.update((i.address, i) for i in ins)
         print('FDE', hex(fde), hex(start), hex(end), digest)
 
     calls = [a for a, i in code.items() if i.mnemonic == 'call' and i.op_str == hex(REMOTE)]
-    assert calls == [0x2e7cf35, 0x2e7d0a5, 0x2e7d1d4, 0x2e7d252]
+    if not (calls == [0x2e7cf35, 0x2e7d0a5, 0x2e7d1d4, 0x2e7d252]):
+        raise AssertionError()
     # Check branch destinations and retain the actual surrounding argument moves.
     for a, dest in [(0x2e7cf04, 0x2e7cf50), (0x2e7da0c, 0x2e7daed),
                     (0x15aeb3e, 0x15aec3e), (0x15aecd6, 0x15aecf4),
                     (0x15aed0e, 0x15aed6f), (0x15aee55, 0x15aef11)]:
-        assert code[a].mnemonic.startswith('j') and code[a].op_str == hex(dest) and dest in code
+        if not (code[a].mnemonic.startswith('j') and code[a].op_str == hex(dest) and dest in code):
+            raise AssertionError()
     ranges = [
         (0x2e7c13c, 0x2e7c145), (0x2e7cef6, calls[0]), (0x2e7d078, calls[1]),
         (0x2e7d19e, calls[2]), (0x2e7d22f, calls[3]), (REMOTE+11, 0x2e7da0c),
@@ -77,35 +83,43 @@ def native():
             lo += i.size
 
     for table, dest in [(0x468720, 0x15aeb15), (0x468730, 0x15aee40)]:
-        assert table + struct.unpack('<i', read(table, 4))[0] == dest
+        if not (table + struct.unpack('<i', read(table, 4))[0] == dest):
+            raise AssertionError()
         print('state 0', hex(table), '->', hex(dest))
     entry, = (t for a, t, v in struct.iter_unpack('<QQq', elf.get_section_by_name('.rela.dyn').data())
               if a == 0x64df508)
-    assert entry & 0xffffffff == 6
-    assert elf.get_section_by_name('.dynsym').get_symbol(entry >> 32).name == 'memcpy'
+    if not (entry & 0xffffffff == 6):
+        raise AssertionError()
+    if not (elf.get_section_by_name('.dynsym').get_symbol(entry >> 32).name == 'memcpy'):
+        raise AssertionError()
     print('GLOB_DAT 0x64df508 memcpy')
     slots = {0x64e14a8: 0x2e7db50, 0x64df770: 0x1680bd0, 0x645a230: 0x448bd0}
     rel = {a: v for a, t, v in struct.iter_unpack('<QQq', elf.get_section_by_name('.rela.dyn').data())
            if t == 8 and a in slots}
-    assert rel == slots
+    if not (rel == slots):
+        raise AssertionError()
     for a, v in slots.items():
         print('RELATIVE', hex(a), hex(v))
     for a, va in [(0x15aeb05, 0x468720), (0x15aee30, 0x468730), (0x15aedfa, 0x64df508),
                   (0x15aedda, 0x64e14a8), (0x2e7db00, 0x64df770),
                   (0x2e7daed, 0x620b69), (0x2e7daf4, 0x645a230)]:
         i = code[a]
-        assert a + i.size + struct.unpack('<i', i.bytes[-4:])[0] == va
+        if not (a + i.size + struct.unpack('<i', i.bytes[-4:])[0] == va):
+            raise AssertionError()
     size, line, col = struct.unpack('<QII', read(0x645a238, 16))
     path = read(slots[0x645a230], size)
-    assert path.endswith(b'hyper-fork/src/client/connect/http.rs') and (line, col) == (546, 55)
+    if not (path.endswith(b'hyper-fork/src/client/connect/http.rs') and (line, col) == (546, 55)):
+        raise AssertionError()
     msg = read(0x620b69, 53)
-    assert msg == b'divide by zero error when dividing duration by scalar'
+    if not (msg == b'divide by zero error when dividing duration by scalar'):
+        raise AssertionError()
     print(path.decode(), line, col, msg.decode())
     return read(REMOTE, 367)
 
 
 def compare(obj, target):
-    assert obj[:242] == target[:242] and obj[241] == 0xc3
+    if not (obj[:242] == target[:242] and obj[241] == 0xc3):
+        raise AssertionError()
 
 
 def regression(directory):
@@ -121,7 +135,8 @@ def regression(directory):
     exe = directory / 'base'
     run('rustc', '+1.95.0', '--edition=2024', '--test', '-O', unit, '-o', exe)
     failure = subprocess.run([exe, name], capture_output=True, text=True)
-    assert failure.returncode == 101 and 'did not panic as expected' in failure.stdout
+    if not (failure.returncode == 101 and 'did not panic as expected' in failure.stdout):
+        raise AssertionError()
     print('base', BASE, name, 'did not panic as expected (exit 101)')
 
 
@@ -132,7 +147,8 @@ def rebuilt(directory, target):
     print(*cmd, '--out-dir <scratch>', SRC / 'lib.rs')
     run(*cmd, '--out-dir', directory, SRC / 'lib.rs')
     tests = run(directory / 'hyper_fork', '--test-threads=1')
-    assert '10 passed; 0 failed' in tests
+    if not ('10 passed; 0 failed' in tests):
+        raise AssertionError()
     print(tests.split('; finished in')[0].strip())
     with (directory / 'hyper_fork.o').open('rb') as stream:
         obj = ELFFile(stream)
@@ -140,9 +156,11 @@ def rebuilt(directory, target):
         sym, = (s for s in symbols.iter_symbols() if 'with_timeout' in s.name and s['st_info']['type'] == 'STT_FUNC')
         idx = sym['st_shndx']
         body = obj.get_section(idx).data()
-        assert sym['st_value'] == 0 and sym['st_size'] == len(body) == len(target)
+        if not (sym['st_value'] == 0 and sym['st_size'] == len(body) == len(target)):
+            raise AssertionError()
         print('object', sha(body), body.hex())
-        assert sha(body) == '64b60ab1e7954cbbb5252407808f29f67d2d94d5bb4aa58230021119633efd9b'
+        if not (sha(body) == '64b60ab1e7954cbbb5252407808f29f67d2d94d5bb4aa58230021119633efd9b'):
+            raise AssertionError()
         rela, = (s for s in obj.iter_sections() if s['sh_type'] == 'SHT_RELA' and s['sh_info'] == idx)
         for r in rela.iter_relocations():
             ref = symbols.get_symbol(r['r_info_sym'])
@@ -151,15 +169,18 @@ def rebuilt(directory, target):
                 name = 'expect_failed' if 'expect_failed' in name else '__rust_dealloc'
             name = re.sub(r'\.Lanon\..*', '.Lanon', name)
             print('RELA', hex(r['r_offset']), describe_reloc_type(r['r_info_type'], obj), name, r['r_addend'])
-            assert r['r_offset'] >= 242
+            if not (r['r_offset'] >= 242):
+                raise AssertionError()
             if r['r_offset'] == 0x11c:
-                assert obj.get_section(ref['st_shndx']).data() == read(0x620b69, 53)
+                if not (obj.get_section(ref['st_shndx']).data() == read(0x620b69, 53)):
+                    raise AssertionError()
     compare(body, target)
     diff = [i for i, (x, y) in enumerate(zip(body, target)) if x != y]
     print('raw equal', len(target)-len(diff), '/', len(target), 'no masks. differing offsets', *diff)
     print('target tail +242', target[242:].hex())
     corrupt = bytearray(body)
-    assert corrupt[0x29] == 5
+    if not (corrupt[0x29] == 5):
+        raise AssertionError()
     corrupt[0x29] = 4
     try:
         compare(corrupt, target)
@@ -171,7 +192,8 @@ def rebuilt(directory, target):
 
 if not __debug__:
     raise RuntimeError('assertions required')
-assert sha(NODE.read_bytes()) == DIGEST
+if not (sha(NODE.read_bytes()) == DIGEST):
+    raise AssertionError()
 print('RE-001 #3906', DIGEST, run('rustc', '+1.95.0', '-V').strip(), capstone.__version__, elftools.__version__)
 with NODE.open('rb') as image, tempfile.TemporaryDirectory(dir='work') as scratch:
     elf = ELFFile(image)
