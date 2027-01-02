@@ -37,7 +37,8 @@ def compile_debug(out):
     (obj, sym), = [(o, s) for o, s in funcs if "Nibbles" in s.name and "Debug" in s.name]
     (unit, helper), = [(o, s) for o, s in funcs if "LowerHex" in s.name and "ruint" in s.name]
     text = obj.get_section(sym["st_shndx"])
-    assert sym["st_value"] == 0 and sym["st_size"] == text.data_size == END-A
+    if not (sym["st_value"] == 0 and sym["st_size"] == text.data_size == END-A):
+        raise AssertionError()
     rels = obj.get_section_by_name(".rela"+text.name)
     syms = obj.get_section(rels["sh_link"])
     fields = []
@@ -46,20 +47,26 @@ def compile_debug(out):
         name = s.name or obj.get_section(s["st_shndx"]).name
         dest, kind = {0xed: (0x5bd39f0, 2), 0x10e: (0x940a3c, 2),
                       0x119: (0x64df6f0, 9), 0x137: (0x940a31, 2)}[r["r_offset"]]
-        assert r["r_info_type"] == kind and r["r_addend"] == -4
+        if not (r["r_info_type"] == kind and r["r_addend"] == -4):
+            raise AssertionError()
         f = dict(offset=r["r_offset"], width=4, addend=-4, symbol=name, kind=kind, destination=dest)
         if dest == 0x5bd39f0:
-            assert name.removeprefix(".text.") == helper.name
+            if not (name.removeprefix(".text.") == helper.name):
+                raise AssertionError()
         elif kind == 9:
-            assert name.endswith("4core3fmt5write")
+            if not (name.endswith("4core3fmt5write")):
+                raise AssertionError()
         else:
             literal = obj.get_section(s["st_shndx"]).data()
-            assert s["st_value"] == 0 and b"Nibbles(0x" in literal
+            if not (s["st_value"] == 0 and b"Nibbles(0x" in literal):
+                raise AssertionError()
             f["literal"] = literal.hex()
         fields.append(f)
-    assert len(fields) == 4
+    if not (len(fields) == 4):
+        raise AssertionError()
     h = unit.get_section(helper["st_shndx"])
-    assert helper["st_value"] == 0 and helper["st_size"] == h.data_size
+    if not (helper["st_value"] == 0 and helper["st_size"] == h.data_size):
+        raise AssertionError()
     rels = unit.get_section_by_name(".rela"+h.name)
     hfields = [dict(offset=r["r_offset"], kind=r["r_info_type"], width=4, addend=r["r_addend"])
                for r in rels.iter_relocations()]
@@ -67,18 +74,22 @@ def compile_debug(out):
 
 
 def qualify(raw, native, fields):
-    assert len(raw) == len(native), "length"
+    if not (len(raw) == len(native)):
+        raise AssertionError("length")
     m = compare(raw, native, fields)
-    assert m["relocation_qualified"], "literal"
+    if not (m["relocation_qualified"]):
+        raise AssertionError("literal")
     for r in fields:
         off = r["offset"]
-        assert A+off+4+struct.unpack_from("<i", native, off)[0] == r["destination"], "destination"
+        if not (A+off+4+struct.unpack_from("<i", native, off)[0] == r["destination"]):
+            raise AssertionError("destination")
     return m
 
 
 def run(out):
     image = Path("artifacts/node/115/hl-node").read_bytes()
-    assert sha(image) == SHA
+    if not (sha(image) == SHA):
+        raise AssertionError()
     elf = ELFFile(io.BytesIO(image))
 
     def read(a, n):
@@ -86,21 +97,29 @@ def run(out):
         return image[pos:pos+n]
 
     fdes = {r["start"]: r["end"] for r in fde_extents(image)[1]}
-    assert fdes[A] == END and fdes[0x5bcc1b0] == 0x5bcc3ac
-    assert read(0x5bcc2aa, 3) == b"\x48\x8d\x05"
-    assert 0x5bcc2b1+struct.unpack("<i", read(0x5bcc2ad, 4))[0] == A
-    assert read(0x440cf6, 13) == b"add_leaf key "
-    assert (0x64df6f0, 8, 0x1680500) in struct.iter_unpack("<QQq", elf.get_section_by_name(".rela.dyn").data())
+    if not (fdes[A] == END and fdes[0x5bcc1b0] == 0x5bcc3ac):
+        raise AssertionError()
+    if not (read(0x5bcc2aa, 3) == b"\x48\x8d\x05"):
+        raise AssertionError()
+    if not (0x5bcc2b1+struct.unpack("<i", read(0x5bcc2ad, 4))[0] == A):
+        raise AssertionError()
+    if not (read(0x440cf6, 13) == b"add_leaf key "):
+        raise AssertionError()
+    if not ((0x64df6f0, 8, 0x1680500) in struct.iter_unpack("<QQq", elf.get_section_by_name(".rela.dyn").data())):
+        raise AssertionError()
     raw, name, fields, h, hfields = compile_debug(out)
     size = len(h)
-    assert size == fdes[0x5bd39f0]-0x5bd39f0
+    if not (size == fdes[0x5bd39f0]-0x5bd39f0):
+        raise AssertionError()
     helper_check = compare(h, read(0x5bd39f0, size), hfields)
-    assert helper_check["relocation_qualified"]
+    if not (helper_check["relocation_qualified"]):
+        raise AssertionError()
     print("uncredited LowerHex", sha(h), helper_check)
     for r in fields:
         if "literal" in r:
             literal = bytes.fromhex(r["literal"])
-            assert read(r["destination"], len(literal)) == literal
+            if not (read(r["destination"], len(literal)) == literal):
+                raise AssertionError()
     native = read(A, END-A)
     metrics = qualify(raw, native, fields)
     print(SHA, hex(A), hex(END), sha(raw), name)
@@ -115,7 +134,8 @@ def run(out):
         try:
             qualify(raw, bad, fields)
         except AssertionError as e:
-            assert str(e) == why
+            if not (str(e) == why):
+                raise AssertionError()
             print("rejected", off, why)
         else:
             raise AssertionError("corruption accepted")
@@ -126,14 +146,16 @@ def run(out):
 
 def main():
     mode, out = sys.argv[1:]
-    assert mode in ("--record", "--register", "--check")
+    if not (mode in ("--record", "--register", "--check")):
+        raise AssertionError()
     raw, doc = run(out)
     record = (json.dumps(doc, indent=2)+"\n").encode()
     if mode == "--record":
         BIN.write_bytes(raw)
         DOC.write_bytes(record)
         return
-    assert BIN.read_bytes() == raw and DOC.read_bytes() == record
+    if not (BIN.read_bytes() == raw and DOC.read_bytes() == record):
+        raise AssertionError()
     w = dict(id="node115-nybbles-debug-5bcc570", component="foundation", target="node115",
              dependency="vendored-crates", start=A, end=END, target_body_sha256=doc["target_body_sha256"],
              label="nybbles 0.4.9 with ruint 1.20.0 Nibbles Debug::fmt (0x5bcc570)",
@@ -145,10 +167,12 @@ def main():
     reg = load()
     hits = [v for v in reg["windows"] if v["target"] == "node115" and v["start"] < END and A < v["end"]]
     if mode == "--register":
-        assert hits in ([], [w])
+        if not (hits in ([], [w])):
+            raise AssertionError()
         upsert_windows([w], shard="research/byte-windows/dep-vendored-crates-06.json", evidence=pins)
     else:
-        assert hits == [w] and pins.items() <= reg["evidence_sha256"].items()
+        if not (hits == [w] and pins.items() <= reg["evidence_sha256"].items()):
+            raise AssertionError()
 
 
 if __name__ == "__main__":
