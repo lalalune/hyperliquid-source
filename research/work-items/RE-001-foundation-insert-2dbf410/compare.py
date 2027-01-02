@@ -68,10 +68,12 @@ def extract(root):
 
     def body(name):
         obj, sec, code = section(name)
-        assert sec.name == '.text.' + name and len(code) == sec.data_size
+        if not (sec.name == '.text.' + name and len(code) == sec.data_size):
+            raise AssertionError()
         fields, names = [], []
         for off, kind, add, ref in relas(obj, sec):
-            assert kind in (2, 4, 9) and add == -4
+            if not (kind in (2, 4, 9) and add == -4):
+                raise AssertionError()
             fields.append(dict(offset=off, kind=kind, width=4, addend=add))
             names.append(ref)
         return code, fields, names
@@ -80,19 +82,25 @@ def extract(root):
     code, fields, names = body(symbol)
     obj, sec, _ = section(symbol)
     lsda = obj.get_section_by_name('.gcc_except_table.' + symbol)
-    assert not obj.get_section_by_name('.rela' + lsda.name)
+    if not (not obj.get_section_by_name('.rela' + lsda.name)):
+        raise AssertionError()
     frame = obj.get_section_by_name('.eh_frame')
     pc, = [off for off, kind, add, name in relas(obj, frame) if name == symbol]
     fde = record(frame.data(), pc-8)
     cie = record(frame.data(), pc-4-struct.unpack_from('<I', fde, 4)[0])
     for i in (10,13):
-        assert section(names[i])[2] == b'Out of bounds access'
+        if not (section(names[i])[2] == b'Out of bounds access'):
+            raise AssertionError()
         obj, sec, loc = section(names[i+1])
-        assert loc == struct.pack('<QQII', 0, 24, 64, 17)
+        if not (loc == struct.pack('<QQII', 0, 24, 64, 17)):
+            raise AssertionError()
         (off, kind, add, ref), = relas(obj, sec)
-        assert (off, kind, add) == (0, 1, 0)
-        assert section(ref)[2].rstrip(b'\0') == b'base/src/l1_map/entry.rs'
-    assert names[17].endswith('6nested') and names[19].endswith('5views')
+        if not ((off, kind, add) == (0, 1, 0)):
+            raise AssertionError()
+        if not (section(ref)[2].rstrip(b'\0') == b'base/src/l1_map/entry.rs'):
+            raise AssertionError()
+    if not (names[17].endswith('6nested') and names[19].endswith('5views')):
+        raise AssertionError()
     extra = {name: len(section(name)[2]) for name in names if name in defs}
     return code, fields, symbol, names, lsda.data(), cie, fde, extra
 
@@ -105,18 +113,22 @@ def main():
     sys.path.insert(0, 'research/work-items/RE-008-node115-l1map-entry-layouts')
     import verify
     image = Path('artifacts/node/115/hl-node').read_bytes()
-    assert sha(image) == SHA
+    if not (sha(image) == SHA):
+        raise AssertionError()
     print(HERE, 'Linux x86-64 node #115', SHA)
     print(sys.version.split()[0], 'capstone', capstone.__version__, 'pyelftools', elftools.__version__)
     print(subprocess.check_output(['rustc', '+1.95.0', '-Vv'], text=True).strip())
     roots = [Path(x).resolve() for x in sys.argv[1:3]]
-    assert roots[0] != roots[1]
+    if not (roots[0] != roots[1]):
+        raise AssertionError()
     for path in sorted(roots[0].rglob('*.rs')):
         rel = path.relative_to(roots[0])
-        assert path.read_bytes() == (roots[1] / rel).read_bytes()
+        if not (path.read_bytes() == (roots[1] / rel).read_bytes()):
+            raise AssertionError()
         print(rel, sha(path.read_bytes()))
     first = extract(roots[0])
-    assert first == extract(roots[1])
+    if not (first == extract(roots[1])):
+        raise AssertionError()
     code, fields, symbol, names, lsda, cie, fde, extra = first
     print('Two builds agree', symbol, sha(code))
     elf = ELFFile(io.BytesIO(image))
@@ -127,41 +139,56 @@ def main():
 
     imp, _ = verify.imports(image)
     for slot, addr in [(PANIC, 0x1680cab), (EXPECT, 0x1680bd0), (LOCATION, 0x4402cd)]:
-        assert verify.RELATIVE[slot] == addr
+        if not (verify.RELATIVE[slot] == addr):
+            raise AssertionError()
         print(hex(slot), 'RELATIVE', hex(addr))
-    assert read(MESSAGE, 20) == b'Out of bounds access'
-    assert read(LOCATION, 24) == struct.pack('<QQII', 0, 24, 64, 17)
-    assert read(0x4402cd, 24) == b'base/src/l1_map/entry.rs'
+    if not (read(MESSAGE, 20) == b'Out of bounds access'):
+        raise AssertionError()
+    if not (read(LOCATION, 24) == struct.pack('<QQII', 0, 24, 64, 17)):
+        raise AssertionError()
+    if not (read(0x4402cd, 24) == b'base/src/l1_map/entry.rs'):
+        raise AssertionError()
     print(imp[hex(RESUME)], read(MESSAGE, 20), read(LOCATION, 24).hex(), read(0x4402cd, 24))
     frames = fde_extents(image)[1]
     by_start = {f['start']: f for f in frames}
     frame = by_start[START]
-    assert frame['end'] == END and frame['lsda'] and frame['section'] == '.text'
+    if not (frame['end'] == END and frame['lsda'] and frame['section'] == '.text'):
+        raise AssertionError()
     target = read(START, END-START)
     tf = read(frame['fde'], 4 + int.from_bytes(read(frame['fde'], 4), 'little'))
     tc = read(frame['cie'], len(cie))
     print('CIE', tc.hex(), cie.hex(), 'FDE', tf.hex(), fde.hex(), 'LSDA', lsda.hex())
-    assert tc[:19] == cie[:19] and tc[23:] == cie[23:] and tc[18] == 0x9b
-    assert tf[12:17] == fde[12:17] and tf[16] == 4
-    assert read(frame['lsda'], len(lsda)) == lsda
+    if not (tc[:19] == cie[:19] and tc[23:] == cie[23:] and tc[18] == 0x9b):
+        raise AssertionError()
+    if not (tf[12:17] == fde[12:17] and tf[16] == 4):
+        raise AssertionError()
+    if not (read(frame['lsda'], len(lsda)) == lsda):
+        raise AssertionError()
     print('FDE', hex(frame['fde']), 'LSDA equal at', hex(frame['lsda']))
     target_cfi, source_cfi = (f[21:].rstrip(b'\0') for f in (tf, fde))
     cfi_diff = [i for i, (x,y) in enumerate(zip(target_cfi, source_cfi, strict=True)) if x != y]
-    assert len(cfi_diff) == 2
+    if not (len(cfi_diff) == 2):
+        raise AssertionError()
     for i in cfi_diff:
-        assert target_cfi[i-1:i+2] == bytes.fromhex('0ea002')
-        assert source_cfi[i-1:i+2] == bytes.fromhex('0ec002')
+        if not (target_cfi[i-1:i+2] == bytes.fromhex('0ea002')):
+            raise AssertionError()
+        if not (source_cfi[i-1:i+2] == bytes.fromhex('0ec002')):
+            raise AssertionError()
     print('CFA offset differences at CFI offsets', cfi_diff, 'target 288 source 320')
     call, = verify.rel32_callers(image, START)
-    assert call == 0x262b74a
+    if not (call == 0x262b74a):
+        raise AssertionError()
     parent, = [f['start'] for f in frames if f['start'] <= call < f['end']]
     cs = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
     inst = list(cs.disasm(read(parent, call+5-parent), parent))[-1]
-    assert inst.address == call and inst.mnemonic == 'call' and inst.bytes[0] == 0xe8
-    assert destination(inst.bytes, call, 1) == START
+    if not (inst.address == call and inst.mnemonic == 'call' and inst.bytes[0] == 0xe8):
+        raise AssertionError()
+    if not (destination(inst.bytes, call, 1) == START):
+        raise AssertionError()
     print('caller', hex(parent), 'site', hex(call), read(call, 23).hex())
     print('target', hex(START), hex(END), sha(target), len(target))
-    assert len(code) == len(target) == 1493
+    if not (len(code) == len(target) == 1493):
+        raise AssertionError()
     dests = [0x2377c50, 0x2481490, 0x24caea0, 0x23acc00, 0x24bf8d0, 0x2500360,
              0x64df4a0, 0x2481490, 0x64dfb50, 0x26da620, MESSAGE, LOCATION, EXPECT,
              MESSAGE, LOCATION, EXPECT, 0x64df4a0, DROPS[0], PANIC, DROPS[1], RESUME, PANIC]
@@ -169,25 +196,31 @@ def main():
     bindings = {}
     for f, n, addr in zip(fields, names, dests, strict=True):
         i = f['offset']
-        assert code[i:i+4] == bytes(4) and destination(target, START, i) == addr
-        assert bindings.setdefault(n, addr) == addr
+        if not (code[i:i+4] == bytes(4) and destination(target, START, i) == addr):
+            raise AssertionError()
+        if not (bindings.setdefault(n, addr) == addr):
+            raise AssertionError()
         mask.update(range(i, i+4))
         if f['kind'] == 4 and addr != RESUME:
-            assert addr in by_start
+            if not (addr in by_start):
+                raise AssertionError()
             info = (by_start[addr]['end']-addr, extra.get(n))
         elif f['kind'] == 9:
             info = hex(verify.RELATIVE[addr]) if addr in (EXPECT, PANIC) else imp[hex(addr)]
         else:
             info = 'data' if f['kind'] == 2 else imp[hex(addr)]
         print(hex(i), f['kind'], hex(addr), info, n)
-    assert len(mask) == 88
+    if not (len(mask) == 88):
+        raise AssertionError()
     expected = [13, 14, 1202, 1228, 1244, 1252, 1273, 1274]
 
     def differences(t):
         return [i for i in range(len(code)) if i not in mask and code[i] != t[i]]
 
-    assert differences(target) == expected
-    assert not compare(START, target, code, fields, dests)
+    if not (differences(target) == expected):
+        raise AssertionError()
+    if not (not compare(START, target, code, fields, dests)):
+        raise AssertionError()
     print('raw equal', sum(a == b for a,b in zip(target,code)), 'of', len(code),
           'equal outside relocations', len(code)-len(mask)-len(expected), 'of', len(code)-len(mask))
     for label, buf in [('target', target), ('compiled', code)]:
@@ -198,13 +231,16 @@ def main():
     # Exercise strict equality on a separate, self-consistent positive control.
     # No target bytes or target displacements are used to manufacture a candidate.
     own = [destination(code, START, f['offset']) for f in fields]
-    assert compare(START, code, code, fields, own)
+    if not (compare(START, code, code, fields, own)):
+        raise AssertionError()
     for bad in [code[:-1], code+b'\0']:
-        assert not compare(START, bad, code, fields, own)
+        if not (not compare(START, bad, code, fields, own)):
+            raise AssertionError()
     for i in range(len(code)):
         bad = bytearray(code)
         bad[i] ^= 1
-        assert not compare(START, bad, code, fields, own)
+        if not (not compare(START, bad, code, fields, own)):
+            raise AssertionError()
     print('control accepted identical object, rejected short, extended and 1493 low-bit flips')
     print('target REJECTED: 8 non-relocation differences and different CFI; no registration')
 
