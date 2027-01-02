@@ -46,6 +46,8 @@ def rel(pos):
 
 
 def decode(data, addr=0):
+    if not data:
+        raise ValueError("decode requires non-empty data")
     ins = list(md.disasm(bytes(data), addr))
     assert ins[-1].address + ins[-1].size == addr + len(data)
     return ins
