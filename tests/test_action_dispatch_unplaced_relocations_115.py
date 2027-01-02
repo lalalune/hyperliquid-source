@@ -17,11 +17,11 @@ class UnplacedRelocations(unittest.TestCase):
         b.main([])
 
     def test_windows_point_at_unplaced_bodies(self):
-        doc = json.loads((HERE / "relocations.json").read_text())
-        shard = {w["id"]: w for w in json.loads(b.SHARD.read_text())["windows"]}
+        doc = json.loads((HERE / "relocations.json").read_text(encoding='utf-8'))
+        shard = {w["id"]: w for w in json.loads(b.SHARD.read_text(encoding='utf-8'))["windows"]}
         self.assertEqual(len(doc["records"]), 17)
         for i, r in enumerate(doc["records"]):
-            body = bytes.fromhex((HERE / "bodies" / ("%x.hex" % r["start"])).read_text())
+            body = bytes.fromhex((HERE / "bodies" / ("%x.hex" % r["start"])).read_text(encoding='utf-8'))
             self.assertEqual(b.digest(body), r["source_body_sha256"])
             self.assertEqual(b.digest(body), r["rebuilt_sha256"])
             for f in r["relocations"]:
@@ -41,10 +41,10 @@ class UnplacedRelocations(unittest.TestCase):
     def test_wave1_placements_recover_the_same_unplaced_bodies(self):
         wave = HERE.parent / "RE-010-i3924-action-dispatch-relocations-wave1"
         comparison = wave / "comparison.json"
-        rows = json.loads(comparison.read_text())["records"]
+        rows = json.loads(comparison.read_text(encoding='utf-8'))["records"]
         placed = (wave / "placed.bin").read_bytes()
-        shard = {w["id"]: w for w in json.loads(b.SHARD.read_text())["windows"]}
-        records = {r["id"]: r for r in json.loads((HERE / "relocations.json").read_text())["records"]}
+        shard = {w["id"]: w for w in json.loads(b.SHARD.read_text(encoding='utf-8'))["windows"]}
+        records = {r["id"]: r for r in json.loads((HERE / "relocations.json").read_text(encoding='utf-8'))["records"]}
         promoted = set()
         for i, row in enumerate(rows):
             if row["id"] not in records:
@@ -64,7 +64,7 @@ class UnplacedRelocations(unittest.TestCase):
             self.assertEqual(b.digest(body), row["source_body_sha256"])
             self.assertEqual(b.digest(b.unplace(body, r["relocations"])), r["rebuilt_sha256"])
             # The surviving fields must still be zero and point to the new comparison.
-            original = bytes.fromhex((ROOT / r["placed_source"]).read_text())
+            original = bytes.fromhex((ROOT / r["placed_source"]).read_text(encoding='utf-8'))
             remaining = []
             for field in r["relocations"]:
                 off = field["offset"]
@@ -83,7 +83,7 @@ class UnplacedRelocations(unittest.TestCase):
         self.assertEqual(promoted, {0x58693a0, 0x58c08c0, 0x532fc60, 0x58c39e0, 0x52562e0})
 
     def test_replay_rejects_missing_or_mismatched_prior(self):
-        active = next(w for w in json.loads(b.SHARD.read_text())["windows"] if w["start"] == 0x532fc60)
+        active = next(w for w in json.loads(b.SHARD.read_text(encoding='utf-8'))["windows"] if w["start"] == 0x532fc60)
         prior = active["prior_candidate"]
         promoted_again = dict(active, evidence="later/comparison.json", prior_candidate=active)
         self.assertIs(b.original_window(promoted_again), b.original_window(active))
@@ -94,9 +94,9 @@ class UnplacedRelocations(unittest.TestCase):
                 b.original_window(dict(active, prior_candidate={**prior, key: None}))
 
     def test_wrong_body_rejected(self):
-        doc = json.loads((HERE / "relocations.json").read_text())
+        doc = json.loads((HERE / "relocations.json").read_text(encoding='utf-8'))
         r = doc["records"][0]
-        body = bytearray.fromhex((HERE / "bodies" / ("%x.hex" % r["start"])).read_text())
+        body = bytearray.fromhex((HERE / "bodies" / ("%x.hex" % r["start"])).read_text(encoding='utf-8'))
         body[0] ^= 1
         self.assertNotEqual(b.digest(bytes(body)), r["rebuilt_sha256"])
 
