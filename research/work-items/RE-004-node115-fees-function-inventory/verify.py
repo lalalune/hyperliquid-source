@@ -30,6 +30,9 @@ def check(rows, F, callers):
         if va not in F.by or F.by[va][1] != end:
             bad.append(('not an FDE extent', r['start_va']))
             continue
+        if r['set'] not in ('A', 'B', 'M', 'C'):
+            bad.append(('unknown set', r['start_va']))
+            continue
         n = collections.Counter(F.component[p[0]] for p in F.locations[va] if p[0] in F.component)
         if r['set'] == 'B':
             others = {k: v for k, v in n.items() if k != ME}
