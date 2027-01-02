@@ -235,7 +235,7 @@ def main():
             for v in o:
                 scan(v, excluded)
 
-    for rp in globmod.glob(os.path.join(root, "research", "work-items", "*", "records.json")):
+    for rp in sorted(globmod.glob(os.path.join(root, "research", "work-items", "*", "records.json"))):
         if PACKET in rp:
             continue
         try:
