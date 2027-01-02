@@ -67,7 +67,7 @@ def extract(directory, root):
     for unit, symbols in SPEC.items():
         pattern = (f"deps_newtype-*.deps_newtype.*-cgu.{unit}.rcgu.o" if unit.isdecimal()
                    else f"deps_newtype-*.{unit}-*rcgu.o")
-        [p] = directory.glob(pattern)
+        [p] = sorted(directory.glob(pattern))
         obj = u.Object(p.read_bytes())
         objects[unit] = dict(path=p.name, sha256=sha(obj.data))
         functions = list(obj.functions())
