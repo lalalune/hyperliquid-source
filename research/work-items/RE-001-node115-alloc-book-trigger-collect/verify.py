@@ -79,6 +79,8 @@ def build(log, cgu=None):
 
 
 def pick(funcs, fam, key, size):
+    if not fam or not key or not isinstance(size, int) or size <= 0:
+        raise ValueError("pick requires non-empty family/key and a positive size")
     out = [(n, v) for n, v in funcs.items() if fam in n and key in n and len(v[0]) == size]
     if len(out) != 1:
         raise SystemExit("ambiguous or missing instance %s %s: %d" % (fam, key, len(out)))
