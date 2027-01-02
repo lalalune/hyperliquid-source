@@ -22,6 +22,7 @@ SLOTS = {0x64e0b18: 0x150b310, 0x64e0120: 0x1688720, 0x64df6f0: 0x1680500}
 
 
 def check(image, start, source, fields):
+    require(start in EDGES, "unknown start")
     _, end = image.exact_fde(start)
     target = read(image, start, end-start)
     result = v["compare"](source, target, fields)
