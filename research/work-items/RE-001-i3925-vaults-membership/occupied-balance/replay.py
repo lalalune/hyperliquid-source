@@ -41,8 +41,10 @@ def fixture(vm, credit, selected, tree, spare, index, old, units, position):
     reports = []
 
     def report(m):
-        assert m.regs[RDI] == 0
-        assert m.regs[RSI] == (0x648b9c0 if credit else 0x648ba50)
+        if not (m.regs[RDI] == 0):
+            raise AssertionError()
+        if not (m.regs[RSI] == (0x648b9c0 if credit else 0x648ba50)):
+            raise AssertionError()
         reports.append(bytes([1])+mem.bytes_at(row+72, 8)+mem.bytes_at(CTX+0x138, 8))
 
     mem.put_bytes(USER, key(selected))
@@ -78,7 +80,8 @@ def fixture(vm, credit, selected, tree, spare, index, old, units, position):
     allocations = []
 
     def allocate(m):
-        assert m.regs[RDI] == spare[len(allocations)]
+        if not (m.regs[RDI] == spare[len(allocations)]):
+            raise AssertionError()
         m.regs[RAX] = addr(len(tree)+len(allocations))
         allocations.append(m.regs[RDI])
 
@@ -88,7 +91,8 @@ def fixture(vm, credit, selected, tree, spare, index, old, units, position):
         m.regs[RAX] = dst
 
     def compare(m):
-        assert m.regs[RDX] == 20
+        if not (m.regs[RDX] == 20):
+            raise AssertionError()
         a, b = (mem.bytes_at(m.regs[i], 20) for i in (RDI, RSI))
         m.regs[RAX] = ((a > b)-(a < b)) & 0xffffffff
 
@@ -96,7 +100,8 @@ def fixture(vm, credit, selected, tree, spare, index, old, units, position):
     mem.statics.update({slot: slot for slot in vm.slots})
     mem.statics[0x64df480] = 0x6355830
     vm.run(0x4472ea0 if credit else 0x447db40, {RDI: CTX, RSI: USER, RDX: units})
-    assert allocations == spare and len(reports) <= 1
+    if not (allocations == spare and len(reports) <= 1):
+        raise AssertionError()
     event = reports[0] if reports else bytes(17)
     return inp, event+mem.bytes_at(ROW,456)+bytes([mem.read(CTX+0x138, 8) != n])+snapshot(False)
 
@@ -106,18 +111,23 @@ def check(cases, patches):
     inputs, outputs = zip(*(fixture(vm, *case) for case in cases))
     expected = b''.join(outputs)
     actual = subprocess.check_output(['work/vleaf/probe'], input=b''.join(inputs))
-    assert actual == expected, next((i for i, pair in enumerate(zip(actual, expected))
-                                     if pair[0] != pair[1]), 'length')
-    assert {0x44730a3, 0x447dd43, 0x3709013, 0x3709089} <= vm.seen
-    assert {0x4473267, 0x447df09, 0x4717f6d, 0x4717f88} <= vm.seen
+    if not (actual == expected):
+        raise AssertionError(next((i for i, pair in enumerate(zip(actual, expected))
+                                     if pair[0] != pair[1]), 'length'))
+    if not ({0x44730a3, 0x447dd43, 0x3709013, 0x3709089} <= vm.seen):
+        raise AssertionError()
+    if not ({0x4473267, 0x447df09, 0x4717f6d, 0x4717f88} <= vm.seen):
+        raise AssertionError()
     print(sum(o[0] for o in outputs), 'overflow reports')
     print(cpu.SHA256, len(cases), 'cases', len(actual), 'equal bytes',
           hashlib.sha256(expected).hexdigest())
     for va, old, new in patches:
-        assert vm.read_code(va, 1) == bytes([old])
+        if not (vm.read_code(va, 1) == bytes([old])):
+            raise AssertionError()
         mutant = machine({va: new})
         changes = sum(fixture(mutant, *case)[1] != output for case, output in zip(cases, outputs))
-        assert changes
+        if not (changes):
+            raise AssertionError()
         print(hex(va), hex(old), '->', hex(new), 'changed', changes, 'snapshots')
 
 
