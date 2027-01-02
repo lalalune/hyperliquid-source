@@ -100,6 +100,7 @@ def inputs(directory):
         for (name, sec, v), (_, info, _, _, _, size) in zip(
                 b.symbols, struct.iter_unpack('<IBBHQQ', b.data['.symtab']), strict=True):
             if name and sec:
+                require(name not in symbols, 'duplicate symbol')
                 symbols[name] = b, sec, v, size
                 if info & 15 == 2 and sec.startswith('.text.') and not v and size == len(b.data[sec]):
                     index[name] = b, sec
