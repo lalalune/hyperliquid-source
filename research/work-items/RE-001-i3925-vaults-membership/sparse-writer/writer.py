@@ -51,7 +51,8 @@ def analyze(inputs,patches=None):
         mem.put_bytes(dest,bytes([m.regs[RSI]&255])*m.regs[RDX])
         m.regs[RAX] = dest
     def grow(m):
-        assert m.regs[RDI]==ROW and m.regs[RSI]==304*n
+        if not (m.regs[RDI]==ROW and m.regs[RSI]==304*n):
+            raise AssertionError()
         mem.put_bytes(NEW_ROWS,mem.bytes_at(ROW,8512))
         m.regs[RAX] = NEW_ROWS
     vm.slots = {0x64df480:alloc,0x64df750:fill,0x64df588:grow,0x64dfb50:compare,
@@ -73,12 +74,14 @@ def analyze(inputs,patches=None):
         vm.run(0x4472ea0 if credit else 0x447db40,{RDI:CTX,RSI:USER,RDX:units})
         new = mem.read(CTX+104,8)
         counts[bool(sizes),new==NEW_ROWS] += 1
-        assert not sizes
+        if not (not sizes):
+            raise AssertionError()
         index = mem.bytes_at(INDEX,sizes[0]) if sizes else mem.bytes_at(CTRL-size*8,size*9+16)
         yield (bytes([mem.read(CTX+312,8)!=1])+mem.bytes_at(CTX,320)
                +mem.bytes_at(new,8512)+index+mem.bytes_at(ROOT,232))
     if not patches:
-        assert {0x44730cd,0x447dd6d,0x3ec8400,0x3edb9ba,0x3ec8420,0x3ec85d7,0x3ec8454,0x3ec8644} <= vm.seen
+        if not ({0x44730cd,0x447dd6d,0x3ec8400,0x3edb9ba,0x3ec8420,0x3ec85d7,0x3ec8454,0x3ec8644} <= vm.seen):
+            raise AssertionError()
         print('index relocated, rows relocated',sorted(counts.items()))
 
 inputs = list(fixtures())
@@ -94,15 +97,19 @@ for data,result in zip(inputs,raw):
 print("reserve",sum(struct.unpack_from("<Q",r,137)[0]>0 for r in raw))
 print("reserve by credit and row relocation",sorted(Counter((data[0],struct.unpack_from("<Q",r,105)[0]==NEW_ROWS) for data,r in zip(inputs,raw,strict=True) if struct.unpack_from("<Q",r,137)[0]).items()))
 old = subprocess.check_output(["work/vold"],input=b"".join(inputs))
-assert old == bytes(struct.unpack_from("<Q",r,137)[0]==0 for r in raw)
+if not (old == bytes(struct.unpack_from("<Q",r,137)[0]==0 for r in raw)):
+    raise AssertionError()
 print("prior writer",old.count(0),"stopped",old.count(1),"returned")
 actual = subprocess.check_output(['work/vwriter'],input=b''.join(inputs))
 for name,data in [('inputs',b''.join(inputs)),('static',b''.join(raw)),('masked',expected),('Rust',actual)]:
     print(name,len(inputs),len(data),hashlib.sha256(data).hexdigest())
 print('raw differences',sum(a!=b for a,b in zip(actual,b''.join(raw),strict=True)))
-assert actual==expected, next((i,a,b) for i,(a,b) in enumerate(zip(actual,expected)) if a!=b)
+if not (actual==expected):
+    raise AssertionError(next((i,a,b) for i,(a,b) in enumerate(zip(actual,expected)) if a!=b))
 for va,old,new in [(0x3ec85d2,57,58),(0x3edb903,57,58)]:
-    assert cpu.Machine(IMAGE).read_code(va,1)==bytes([old])
+    if not (cpu.Machine(IMAGE).read_code(va,1)==bytes([old])):
+        raise AssertionError()
     changed = sum(x!=y for x,y in zip(raw,analyze(inputs,{va:new}),strict=True))
-    assert changed
+    if not (changed):
+        raise AssertionError()
     print(hex(va),old,'->',new,changed,'changed')
