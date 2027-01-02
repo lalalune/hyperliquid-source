@@ -36,7 +36,7 @@ def build(folder, group):
         cmd = ['rustc','--crate-type=staticlib','--emit=obj','-Clto=thin',
                '-Coverflow-checks=yes','-Csave-temps',*opts,'layout.rs']
         subprocess.run(cmd, cwd=root, check=True)
-        obj, = root.glob('*layout*-cgu.*.rcgu.o')
+        obj, = sorted(root.glob('*layout*-cgu.*.rcgu.o'))
         def section(name):
             dest = root/'out'
             run('objcopy','--dump-section',name+'='+str(dest),obj)
