@@ -43,7 +43,7 @@ def load(deps,folder):
                 require(va not in rows and tables[va]["id"]==record["id"],"caller identity")
                 rows[va] = record
     require(len(rows)==867 and rows.keys()==tables.keys(),"dispatcher cohort")
-    paths = [f for f in deps.glob("*.rcgu.o") if any(tag in f.name for tag in
+    paths = [f for f in sorted(deps.glob("*.rcgu.o")) if any(tag in f.name for tag in
              (".hl_node115_rmp_",".rmp_serde-",".core-",".alloc-")) and f.read_bytes()[:4]==b"\x7fELF"]
     p = S["Placement"](deps)
     p.symbols,_ = T["objects"](paths)
