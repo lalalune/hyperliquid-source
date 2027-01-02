@@ -16,6 +16,16 @@ import json
 import sys
 from pathlib import Path
 
+def _strict_object_pairs_267_0104(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 _spec = importlib.util.spec_from_file_location("re015_cgu_unwind", ROOT / "research/work-items/RE-015-node115-constants-cgu-unwind-identity/verify.py")
@@ -64,7 +74,7 @@ def h(x):
 def windows():
     ws = []
     for f in sorted(glob.glob(str(ROOT / "research/byte-windows/*.json"))) + [str(ROOT / "research/byte-windows.json")]:
-        d = json.load(open(f))
+        d = json.load(open(f), object_pairs_hook=_strict_object_pairs_267_0104)
         for w in (d if isinstance(d, list) else d.get("windows", [])):
             if isinstance(w, dict) and w.get("target") == "node115" and (
                     w.get("component") == "constants" and not CGU[0] <= h(w["start"]) < CGU[1] or h(w["start"]) in MOVED):
@@ -127,7 +137,7 @@ def analyse():
 
 
 def check_committed():
-    rec = json.loads((HERE / "records.json").read_text())
+    rec = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_267_0104)
     blob = (HERE / "ours-cfa.bin").read_bytes()
     node = V.Img(U.D.NODE)
     _, nf = F.eh_frame_records(node.data)
@@ -147,8 +157,8 @@ def check_committed():
 
 def overlap_with_codec_unwind(rec=None):
     """Windows of this packet whose unwind RE-015-node115-constants-codec-unwind already compared (linked-unwind.json)."""
-    rec = rec or json.loads((HERE / "records.json").read_text())
-    prior = json.loads((ROOT / "research/work-items/RE-015-node115-constants-codec-unwind/linked-unwind.json").read_text())
+    rec = rec or json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_267_0104)
+    prior = json.loads((ROOT / "research/work-items/RE-015-node115-constants-codec-unwind/linked-unwind.json").read_text(), object_pairs_hook=_strict_object_pairs_267_0104)
     prev = set(x["start"] for x in prior["records"])
     mine = sorted(set(int(p["node_va"], 16) for p in rec["pairs"]))
     return [hex(m) for m in mine if m in prev], [hex(m) for m in mine if m not in prev]
