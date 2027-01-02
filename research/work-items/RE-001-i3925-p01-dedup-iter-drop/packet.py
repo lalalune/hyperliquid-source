@@ -28,7 +28,8 @@ class Target:
     def __init__(self):
         path = ROOT / "artifacts/node/115/hl-node"
         self.raw = path.read_bytes()
-        assert sha(self.raw) == SHA, "wrong target"
+        if not (sha(self.raw) == SHA):
+            raise AssertionError("wrong target")
         with path.open("rb") as f:
             elf = ELFFile(f)
             self.sec = dict((s.name, (s["sh_addr"], s["sh_offset"], s["sh_size"], s["sh_type"])) for s in elf.iter_sections())
@@ -245,7 +246,8 @@ def write(pkt, objdir):
         target = t.read(a, len(body))
         rel = [dict(offset=r[0], type=r[1], addend=r[2]) for r in rows]
         result = byte_progress.compare(body, target, rel)
-        assert result["relocation_qualified"]
+        if not (result["relocation_qualified"]):
+            raise AssertionError()
         one = collections.defaultdict(set)
         for r in rows:
             if "function" in r[5]:
@@ -261,7 +263,8 @@ def write(pkt, objdir):
         for r in rows:
             if "differs" in r[5] or "not in build" in r[5]:
                 print("   ", hex(r[0]), strip(r[3])[:110], hex(r[4]), r[5])
-    assert ok, "packet incomplete"
+    if not (ok):
+        raise AssertionError("packet incomplete")
     (pkt / "bodies.bin").write_bytes(pool)
     doc = dict(target_sha256=SHA, windows_total=len(windows), bytes_total=sum(w["end"] - w["start"] for w in windows),
                raw_equal_bytes=sum(w["raw_equal_bytes"] for w in windows), windows=windows)
@@ -272,15 +275,19 @@ def write(pkt, objdir):
 def verify(pkt, objdir=None):
     t, doc = Target(), json.loads((pkt / "census.json").read_text())
     pool, plan = (pkt / "bodies.bin").read_bytes(), json.loads((pkt / "plan.json").read_text())
-    assert [w["start"] for w in doc["windows"]] == [int(i["start"], 16) for i in plan["windows"]]
+    if not ([w["start"] for w in doc["windows"]] == [int(i["start"], 16) for i in plan["windows"]]):
+        raise AssertionError()
     raw = controls = 0
     for w in doc["windows"]:
         size = w["end"] - w["start"]
-        assert t.fde[w["start"]] == w["end"], "not a complete unwind range"
+        if not (t.fde[w["start"]] == w["end"]):
+            raise AssertionError("not a complete unwind range")
         body, target = pool[w["offset"]:w["offset"] + size], t.read(w["start"], size)
-        assert sha(body) == w["body_sha256"] and sha(target) == w["target_body_sha256"]
+        if not (sha(body) == w["body_sha256"] and sha(target) == w["target_body_sha256"]):
+            raise AssertionError()
         result = byte_progress.compare(body, target, w["relocations"])
-        assert result["relocation_qualified"] and result["raw_equal_bytes"] == w["raw_equal_bytes"]
+        if not (result["relocation_qualified"] and result["raw_equal_bytes"] == w["raw_equal_bytes"]):
+            raise AssertionError()
         raw += w["raw_equal_bytes"]
         rel = [(r["offset"],) for r in w["relocations"]]
         for r, ref in zip(w["relocations"], w["references"]):
@@ -288,21 +295,25 @@ def verify(pkt, objdir=None):
             if ref["verdict"].startswith("got "):
                 d -= 4 + r["addend"]
                 d = t.rel.get(d, d)
-            assert d == ref["destination"] and "!" not in ref["verdict"], (hex(w["start"]), r)
+            if not (d == ref["destination"] and "!" not in ref["verdict"]):
+                raise AssertionError((hex(w["start"]), r))
         fields, want = set(o + k for o, in rel for k in range(4)), masked(body, rel)
         for i in range(size):
             if i not in fields:
                 bad = bytearray(target)
                 bad[i] ^= 1
-                assert masked(bad, rel) != want
+                if not (masked(bad, rel) != want):
+                    raise AssertionError()
                 controls += 1
-    assert raw == doc["raw_equal_bytes"]
+    if not (raw == doc["raw_equal_bytes"]):
+        raise AssertionError()
     print("verified", doc["windows_total"], "windows", doc["bytes_total"], "bytes", raw, "raw-equal;", controls, "one-bit changes rejected")
     if objdir:
         build = Build(objdir)
         for item, w in zip(plan["windows"], doc["windows"]):
             a, best = pick(t, build, item)
-            assert best and not best[0][0] and sha(best[1][1]) == w["body_sha256"], ("rebuild differs", hex(a))
+            if not (best and not best[0][0] and sha(best[1][1]) == w["body_sha256"]):
+                raise AssertionError(("rebuild differs", hex(a)))
         print("rebuild gives the same", len(doc["windows"]), "bodies")
 
 
@@ -318,7 +329,8 @@ def register(pkt):
     starts = [a for a, _ in taken]
     for i, w in enumerate(doc["windows"]):
         k = bisect.bisect_left(starts, w["end"])
-        assert not any(e > w["start"] for _, e in taken[max(0, k - 2):k]), ("already registered", hex(w["start"]))
+        if not (not any(e > w["start"] for _, e in taken[max(0, k - 2):k])):
+            raise AssertionError(("already registered", hex(w["start"])))
         row = dict(id="%s%x" % (plan["prefix"], w["start"]), label="%s (%#x)" % (w["label"], w["start"]), component=w["component"])
         if w["dependency"]:
             row["dependency"] = w["dependency"]
