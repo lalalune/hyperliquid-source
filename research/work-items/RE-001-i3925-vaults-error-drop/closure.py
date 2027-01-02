@@ -13,7 +13,8 @@ from byte_progress import load_registry
 v = runpy.run_path(str(items / "RE-001-i3925-vaults-vault-rmp-serialize/verify.py"))
 data = v["load_target"]()
 scope = json.loads((items / "RE-007-node115-vaults-closure/records.json").read_text())
-assert scope["target_binary"]["sha256"] == v["sha"](data)
+if not (scope["target_binary"]["sha256"] == v["sha"](data)):
+    raise AssertionError()
 print("Upper RE-007 vaults", v["sha"](data))
 floor = 0x3800000
 bounds = {r["start"]: r["end"] for r in v["fde_extents"](data)[1] if r["section"] == ".text"}
@@ -26,10 +27,12 @@ for key in ("vaults_location_fdes", "vaults_business_fdes"):
         start, end = int(row["start"], 16), int(row["end"], 16)
         if start < floor:
             continue
-        assert bounds[start] == end and (start, end) not in extents
+        if not (bounds[start] == end and (start, end) not in extents):
+            raise AssertionError()
         extents.add((start, end))
         code = list(decode.disasm_lite(v["va_bytes"](data, start, end-start), start))
-        assert code[-1][0] + code[-1][1] == end
+        if not (code[-1][0] + code[-1][1] == end):
+            raise AssertionError()
         for pc, n, op, arg in code:
             if op != "call" or n != 5 or not arg.startswith("0x"):
                 continue
