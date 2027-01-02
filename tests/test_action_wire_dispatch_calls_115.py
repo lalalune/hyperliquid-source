@@ -19,7 +19,7 @@ class DispatcherCalls(unittest.TestCase):
         cls.image = data.model.load_image(data.NODE, data.SHA)
         cls.report, cls.archive, cls.lines = calls.analyze(cls.image)
         cls.rows = cls.report['records']
-        cls.older = bytes.fromhex((calls.DATA/'placed.hex').read_text())
+        cls.older = bytes.fromhex((calls.DATA/'placed.hex').read_text(encoding='utf-8'))
         cls.prev = json.loads((calls.DATA/'comparison.json').read_bytes())['records']
         cls.inputs, cls.sites, cls.symbols, cls.templates = calls.compiler()
 
