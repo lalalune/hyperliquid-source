@@ -51,7 +51,7 @@ def matches_target(fr: dict, tfr: dict, expected_result: str) -> bool:
     if expected_result == "equal":
         return fr["cfa"] == tfr["cfa"]
     if expected_result == "padding":
-        return fr["cfa"].rstrip(b"\x00") == tfr["cfa"].rstrip(b"\x00")
+        return abs(len(fr["cfa"]) - len(tfr["cfa"])) <= 4 and fr["cfa"].rstrip(b"\x00") == tfr["cfa"].rstrip(b"\x00")
     return False
 
 
