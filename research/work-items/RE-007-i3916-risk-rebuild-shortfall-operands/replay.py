@@ -48,7 +48,7 @@ def build(where):
     (where/'home').mkdir()
     run(['cargo','+1.95.0','rustc','--offline','--locked','--release','--manifest-path',str(CRATE/'Cargo.toml'),'--bin','risk_initial_shortfall','--','-Clinker=true'],env=env,cwd=ROOT)
     found=[]
-    for p in (where/'target/release/deps').glob('*.margin-*.rcgu.o.rcgu.o'):
+    for p in sorted((where/'target/release/deps').glob('*.margin-*.rcgu.o.rcgu.o')):
         e=elf(p.read_bytes()); sy=e.get_section_by_name('.symtab')
         for s in sy.iter_symbols():
             if 'initial_shortfall' not in s.name or s['st_info']['type']!='STT_FUNC': continue
