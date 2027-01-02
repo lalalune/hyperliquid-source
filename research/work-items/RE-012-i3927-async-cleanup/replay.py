@@ -49,7 +49,7 @@ def build(control=False):
         (root / "delay.rs").write_text(source)
         for command in (DEP, MAIN):
             subprocess.run(command, cwd=root, check=True)
-        path, = root.glob("delay.delay.*.o")
+        path, = sorted(root.glob("delay.delay.*.o"))
         obj = Object(path.read_bytes())
         for names, sec, off, size in obj.functions():
             for name in names:
