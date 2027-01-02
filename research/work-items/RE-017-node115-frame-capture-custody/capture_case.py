@@ -4,6 +4,16 @@ import hashlib
 import json
 import subprocess
 
+def _strict_object_pairs_267_0104(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
+
 
 def require(condition, message):
     if not condition:
@@ -31,7 +41,7 @@ def run(manifest, digest, scratch, frame_probe, linked, linked_ops):
     payload_dir = scratch / "frame-payloads"
     payload_dir.mkdir(exist_ok=True)
     report = subprocess.check_output([frame_probe, scratch / original["path"], payload_dir])
-    observed = [json.loads(line) for line in report.splitlines()]
+    observed = [json.loads(line, object_pairs_hook=_strict_object_pairs_267_0104) for line in report.splitlines()]
     require(len(declared) == len(observed), "capture frame count differs from supplied references")
 
     offset = 0
