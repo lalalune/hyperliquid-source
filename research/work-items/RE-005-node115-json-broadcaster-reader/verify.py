@@ -181,6 +181,9 @@ def build(change=None):
 
 
 def fields(rels):
+    for r in rels:
+        if isinstance(r[0], bool) or r[0] < 0:
+            raise ValueError("relocation offset must be non-negative: %r" % (r,))
     return [dict(offset=r[0], type=r[1], width=4, addend=0) for r in rels]
 
 
