@@ -22,7 +22,7 @@ root = Path("work/i3918/dispatch")
 root.mkdir(exist_ok=True)
 src = root / "dispatch.rs"
 src.write_bytes((v["crate"] / "probes/dispatch.rs").read_bytes())
-archive, = (Path.home()/".cargo/registry/cache").glob("*/rmp-0.8.14.crate")
+archive, = sorted((Path.home()/".cargo/registry/cache").glob("*/rmp-0.8.14.crate"))
 assert sha(archive.read_bytes()) == "228ed7c16fa39782c3b3468e974aec2795e9089153cd08ee2e9aefb3613334c4"
 with tarfile.open(archive) as t:
     marker = t.extractfile("rmp-0.8.14/src/marker.rs").read()
@@ -51,7 +51,7 @@ print("plain", len(display(plain).data()), display(plain).data().hex())
 assert len(display(plain).data()) == 448
 
 def build():
-    for path in root.glob("dispatch.*.rcgu.o"):
+    for path in sorted(root.glob("dispatch.*.rcgu.o")):
         path.unlink()
     subprocess.run([*args, "-Csave-temps", "-Clto=thin", "-Ccodegen-units=16",
                     "--out-dir", root, src], check=True)
