@@ -34,8 +34,8 @@ class TestActionDispatchAgentSendAsset115(unittest.TestCase):
         self.assertEqual(summary["swap_controls"], 3)
 
     def test_registry_shard_matches_records(self) -> None:
-        shard = json.loads(SHARD.read_text())["windows"]
-        records = json.loads((PACKET / "records.json").read_text())
+        shard = json.loads(SHARD.read_text(encoding='utf-8'))["windows"]
+        records = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))
         self.assertEqual(len(shard), 3)
         self.assertEqual(
             [w["id"] for w in shard],
