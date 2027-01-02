@@ -13,8 +13,8 @@ spec.loader.exec_module(sample)
 
 class SamplerKey(unittest.TestCase):
     def setUp(self):
-        row, = json.loads((PACKET / 'records.json').read_text())['records']
-        self.source = bytes.fromhex((PACKET / 'compiled.hex').read_text())
+        row, = json.loads((PACKET / 'records.json').read_text(encoding='utf-8'))['records']
+        self.source = bytes.fromhex((PACKET / 'compiled.hex').read_text(encoding='utf-8'))
         self.target = bytes.fromhex(row['raw_target'])
         self.base = row['compiled_va']
         self.refs = row['relocations']
