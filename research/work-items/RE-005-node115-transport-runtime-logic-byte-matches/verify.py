@@ -618,6 +618,8 @@ fn main() {
 
 
 def _parse_int(v) -> int:
+    if isinstance(v, bool):
+        raise AssertionError(f"Cannot parse integer from {v!r}")
     if isinstance(v, int):
         return v
     if isinstance(v, str):
