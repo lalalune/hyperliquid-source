@@ -11,7 +11,9 @@ def read(va, n):
     # This artifact maps virtual address 0x1000 above the file offset.
     raw = TARGET.read_bytes()
     off = int(va, 16) - 0x1000
-    return raw[off:off+n].hex()
+    out = raw[off:off+n]
+    assert len(out) == n, 'short read'
+    return out.hex()
 
 actual = hashlib.sha256(TARGET.read_bytes()).hexdigest()
 assert actual == SHA, (actual, SHA)
