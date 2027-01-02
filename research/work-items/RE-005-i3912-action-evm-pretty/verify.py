@@ -45,6 +45,8 @@ LANES = (49, 57, 230, 238)
 
 
 def location(path, line, col):
+    if line < 0 or col < 0:
+        raise ValueError('negative location coordinate: %r %r' % (line, col))
     # Preserve the crate, relative source file and coordinates, excluding build roots.
     for crate, suffix in [('serde_json', 'src/ser.rs'), ('serde', 'src/private/ser.rs')]:
         if path.endswith('/'+suffix) and path.split('/'+suffix)[0].split('/')[-1].split('-')[0] == crate:
