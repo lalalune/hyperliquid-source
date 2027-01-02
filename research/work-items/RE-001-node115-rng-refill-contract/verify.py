@@ -39,6 +39,7 @@ class Overlay:
 
 
 def check_facts(image, relocations, packet, decoder):
+    require(packet["facts"], "empty fact list")
     for fact in packet["facts"]:
         address = int(fact["address"], 16)
         kind = fact["kind"]
