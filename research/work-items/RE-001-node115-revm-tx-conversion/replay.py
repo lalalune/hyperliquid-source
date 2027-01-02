@@ -43,7 +43,7 @@ def run(out):
     assert links[ERROR] == OUTDROP and links[SITE] == 0x4313e9
     subprocess.run(["bash", HERE / "build.sh", out], check=True)
     objects = [ELFFile(io.BytesIO(path.read_bytes())) for path in
-               (out / "obj").glob("convert.convert.*.rcgu.o")]
+               sorted((out / "obj").glob("convert.convert.*.rcgu.o"))]
     obj, = [o for o in objects if o.get_section_by_name(".text.convert")]
     sym, = obj.get_section_by_name(".symtab").get_symbol_by_name("convert")
     raw = obj.get_section(sym["st_shndx"]).data()
