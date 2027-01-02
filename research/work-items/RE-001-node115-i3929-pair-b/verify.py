@@ -10,6 +10,13 @@ from pathlib import Path
 
 import capstone as cs
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 if not __debug__:
     raise SystemExit("run without -O")
 HERE = Path(__file__).resolve().parent
@@ -236,7 +243,7 @@ def run():
         mask = {x['offset']+j for x in fields for j in range(4)}
         assert len(mask) == 4*len(fields)
         result['outside_equal'] = n-len(mask)
-        assert all(target[i] == src[i] for i in range(n) if i not in mask)
+        assert _strict_all(target[i] == src[i] for i in range(n) if i not in mask)
 
     # Verify each switch in tag order, including the error arm (tag 4).
     for base, jt, stack in [(J, 0x5f2998, 0x58), (M, 0x5f29ac, 0x78)]:
