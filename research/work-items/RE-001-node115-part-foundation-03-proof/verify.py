@@ -15,7 +15,8 @@ target = Path("artifacts/node/115/hl-node")
 crate = Path("src/node115-nonce-text")
 sha = lambda data: hashlib.sha256(data).hexdigest()
 digest = sha(target.read_bytes())
-assert digest == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+if not (digest == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"):
+    raise AssertionError()
 print("node115", digest, "capstone", cs.__version__)
 md = cs.Cs(cs.CS_ARCH_X86, cs.CS_MODE_64)
 md.detail = True
@@ -38,16 +39,20 @@ with target.open("rb") as f:
         length, back, delta, size = struct.unpack_from("<IIiI", frame, off)
         cie = off + 4 - back
         # Known zR and zPLR CIEs, R = pcrel | sdata4.
-        assert frame[cie+4:cie+17].hex() == "00000000017a5200017810011b" or (
+        if not (frame[cie+4:cie+17].hex() == "00000000017a5200017810011b" or (
             frame[cie+4:cie+19].hex() == "00000000017a504c5200017810079b"
-            and frame[cie+24] == 0x1b)
-        assert length >= 12 and fde+8+delta == start and start+size == end
+            and frame[cie+24] == 0x1b)):
+            raise AssertionError()
+        if not (length >= 12 and fde+8+delta == start and start+size == end):
+            raise AssertionError()
         f.seek(text["sh_offset"] + start - text["sh_addr"])
         ins = list(md.disasm(f.read(size), start))
-        assert sum(i.size for i in ins) == size
+        if not (sum(i.size for i in ins) == size):
+            raise AssertionError()
         local = {i.address for i in ins}
         jumps = [i for i in ins if i.group(cs.CS_GRP_JUMP) and i.operands[0].type == cs.CS_OP_IMM]
-        assert all(i.operands[0].imm in local for i in jumps)
+        if not (all(i.operands[0].imm in local for i in jumps)):
+            raise AssertionError()
         print(f"FDE {fde:x} {start:x}..{end:x} bytes={size} ins={len(ins)} direct-jumps={len(jumps)}")
         ops.update((i.address, i) for i in ins)
 
@@ -124,7 +129,8 @@ for line in expected.strip().splitlines():
     got = i.mnemonic + " " + i.op_str
     print(addr, i.bytes.hex(), got)
     checks[i.address] = want
-    assert matches(i, want), (addr, got, want)
+    if not (matches(i, want)):
+        raise AssertionError((addr, got, want))
 
 # Change the immediate in the actual decoded trailing-comma store.
 def trailing_store(raw):
@@ -133,7 +139,8 @@ def trailing_store(raw):
 
 raw = bytes(ops[0x1dbe817].bytes)
 bad = raw[:-4] + struct.pack("<I", 7)
-assert trailing_store(raw) and not trailing_store(bad)
+if not (trailing_store(raw) and not trailing_store(bad)):
+    raise AssertionError()
 print("rejected trailing code mutation", bad.hex())
 
 build = Path("work/foundation03")
@@ -148,5 +155,6 @@ prior = packet.parent / "RE-001-node115-nonce-text-rust"
 data, want = [gzip.decompress((prior / (name+".tsv.gz")).read_bytes())
               for name in ("inputs", "expected")]
 got = subprocess.check_output([build/"release/nonce-text-client"], input=data)
-assert got == want and len(got.splitlines()) == 71175
+if not (got == want and len(got.splitlines()) == 71175):
+    raise AssertionError()
 print("legacy input", sha(data), "output", sha(got), "exact rows=71175")
