@@ -140,6 +140,7 @@ def lsda_rows(data, ops):
         nonlocal pos
         result = shift = 0
         while True:
+            assert pos < len(data), 'truncated LSDA'
             b = data[pos]
             pos += 1
             result |= (b & 127) << shift
