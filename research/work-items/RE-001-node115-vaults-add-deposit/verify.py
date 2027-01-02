@@ -110,6 +110,7 @@ class Obj:
         return self.b[o:self.b.index(0, o)].decode()
 
     def data(self, i):
+        assert 0 <= i < len(self.sh), 'section index out of range'
         return b'' if self.sh[i][1] == 8 else self.b[self.sh[i][4]:self.sh[i][4] + self.sh[i][5]]
 
     def ref(self, sec, at):
