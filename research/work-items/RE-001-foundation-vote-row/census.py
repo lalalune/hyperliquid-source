@@ -11,6 +11,13 @@ import tempfile
 import elftools
 from elftools.elf.elffile import ELFFile
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 ROOT = Path(__file__).resolve().parents[3]
 PACKET = Path(__file__).resolve().parent.relative_to(ROOT)
 SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
@@ -102,7 +109,7 @@ def inspect(raw, image, fde):
         source_groups.append(r["r_addend"] - i*4)
     target_groups = [signed(image, 0x5ee708+4*i)+0x5ee708-dispatch for i in range(110)]
     assert len(source_groups) == 110 and all(0 <= x < 793 for x in target_groups)
-    assert all(0 <= x < len(key_code) for x in source_groups)
+    assert _strict_all(0 <= x < len(key_code) for x in source_groups)
     different = [i for i in range(110) if source_groups.index(source_groups[i]) != target_groups.index(target_groups[i])]
     assert different == [12, 14, 102, 109]
     print("Unmatched key drop 758 vs 793. Switch group counts", len(set(source_groups)),
