@@ -22,7 +22,7 @@ DEALLOC, ENTRY, ITER = 0x64df4a0, 0x23023a0, 0x24432e0
 
 def get(root):
     matches = []
-    for obj in (root/"target/release/deps").glob("node_runtime*.rcgu.o"):
+    for obj in sorted((root/"target/release/deps").glob("node_runtime*.rcgu.o")):
         data = obj.read_bytes()
         if data.startswith(b"\x7fELF"):
             for sym, code, ops in reader.Object(data).functions():
