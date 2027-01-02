@@ -11,6 +11,16 @@ import unittest
 
 from compare_lanes import compare
 
+def _strict_object_pairs_267_0104(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
+
 H = 1196590000
 NAMES = ("accounts_hash", "contracts_hash", "storage_hash")
 
@@ -70,11 +80,11 @@ class MaterializedLtHashTests(unittest.TestCase):
             for name in NAMES:
                 command.extend(["--" + name.split("_")[0] + "-sha256", self.digests[name]])
             result = subprocess.run(command, check=True, capture_output=True, text=True)
-            self.assertTrue(json.loads(result.stdout)["matches"])
+            self.assertTrue(json.loads(result.stdout, object_pairs_hook=_strict_object_pairs_267_0104)["matches"])
             command[-1] = "0" * 64
             result = subprocess.run(command, check=False, capture_output=True, text=True)
             self.assertEqual(result.returncode, 1)
-            self.assertFalse(json.loads(result.stdout)["matches"])
+            self.assertFalse(json.loads(result.stdout, object_pairs_hook=_strict_object_pairs_267_0104)["matches"])
 
 
 if __name__ == "__main__":
