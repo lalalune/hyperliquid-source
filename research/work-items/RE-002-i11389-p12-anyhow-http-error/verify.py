@@ -218,6 +218,8 @@ def fields(rels):
 def zeroed(body, rels):
     out = bytearray(body)
     for r in rels:
+        if not 0 <= r[0] <= len(out) - 4:
+            raise ValueError('relocation offset out of range')
         out[r[0]:r[0] + 4] = bytes(4)
     return bytes(out)
 
