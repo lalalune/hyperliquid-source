@@ -22,7 +22,8 @@ md.detail = True
 
 def decode(data, start):
     ins = list(md.disasm(data, start))
-    assert sum(i.size for i in ins) == len(data)
+    if not (sum(i.size for i in ins) == len(data)):
+        raise AssertionError()
     return ins
 
 
@@ -32,16 +33,20 @@ def show(i):
 
 def edge(at, dest):
     i = decode(read(at - 4096, 5), at)[0]
-    assert i.mnemonic == "call" and i.operands[0].type == cs.CS_OP_IMM
-    assert i.operands[0].imm == dest
+    if not (i.mnemonic == "call" and i.operands[0].type == cs.CS_OP_IMM):
+        raise AssertionError()
+    if not (i.operands[0].imm == dest):
+        raise AssertionError()
     show(i)
 
 
 def body(start, end, rec):
     size, back, delta, length = struct.unpack("<IIiI", read(rec, 16))
     cie = rec + 4 - back
-    assert size == 80 and read(cie+8, 6) == b"\x01zPLR\0" and read(cie+24, 1) == b"\x1b"
-    assert (rec+8+delta, length) == (start, end-start)
+    if not (size == 80 and read(cie+8, 6) == b"\x01zPLR\0" and read(cie+24, 1) == b"\x1b"):
+        raise AssertionError()
+    if not ((rec+8+delta, length) == (start, end-start)):
+        raise AssertionError()
     data = read(start-4096, length)
     print(f"FDE {rec:x} VA {start:x}..{end:x}", length, hashlib.sha256(data).hexdigest())
     return decode(data, start)
@@ -51,34 +56,43 @@ def profile(ins):
     # Key tag comparison to next call. Include the speculative pre-branch load.
     k, = [j for j,i in enumerate(ins) if i.mnemonic == "cmp"
           and i.op_str.startswith("byte ptr [rsp") and i.op_str.endswith(", 9")]
-    assert ins[k-1].mnemonic == "call"
+    if not (ins[k-1].mnemonic == "call"):
+        raise AssertionError()
     base = ins[k].operands[0].mem.disp
     v = next(j for j in range(k+1,len(ins)) if ins[j].mnemonic == "call")
     block = ins[k:v]
     for i in ins[k-1:v+4]:
         show(i)
     loads = [i for i in block if i.mnemonic == "movzx"]
-    assert len(loads) == 12
-    assert all(i.operands[1].size == 1 and i.reg_name(i.operands[1].mem.base) == 'rsp'
-               for i in loads)
+    if not (len(loads) == 12):
+        raise AssertionError()
+    if not (all(i.operands[1].size == 1 and i.reg_name(i.operands[1].mem.base) == 'rsp'
+               for i in loads)):
+        raise AssertionError()
     order = [i.operands[1].mem.disp-base-1 for i in loads]
-    assert sorted(order) == list(range(12))
-    assert any(i.mnemonic == "mov" and i.op_str.endswith(f"qword ptr [rsp + {base+13:#x}]")
-               for i in block)
+    if not (sorted(order) == list(range(12))):
+        raise AssertionError()
+    if not (any(i.mnemonic == "mov" and i.op_str.endswith(f"qword ptr [rsp + {base+13:#x}]")
+               for i in block)):
+        raise AssertionError()
     j, = [j for j,i in enumerate(block) if i.mnemonic == "jne"]
     run = block[j+1:j+11]
     data = b"".join(i.bytes for i in run)
     test = ins[v+1]
     if test.mnemonic == "cmp":
-        assert test.operands[1].imm == 1 and ins[v+2].mnemonic == "je"
+        if not (test.operands[1].imm == 1 and ins[v+2].mnemonic == "je"):
+            raise AssertionError()
         gate = (test.operands[0],1)
     else:
-        assert test.mnemonic == "mov" and ins[v+2].mnemonic == "test"
+        if not (test.mnemonic == "mov" and ins[v+2].mnemonic == "test"):
+            raise AssertionError()
         reg = test.operands[0].reg
-        assert all(o.reg == reg for o in ins[v+2].operands) and ins[v+3].mnemonic == "je"
+        if not (all(o.reg == reg for o in ins[v+2].operands) and ins[v+3].mnemonic == "je"):
+            raise AssertionError()
         gate = (test.operands[1],0)
     op, flag = gate
-    assert op.size == 4 and test.reg_name(op.mem.base) == "rsp"
+    if not (op.size == 4 and test.reg_name(op.mem.base) == "rsp"):
+        raise AssertionError()
     cap, = [i for i in ins[:k] if i.mnemonic == "cmp" and i.operands[1].type == cs.CS_OP_IMM
             and i.operands[1].imm in (0x38e3,0x4924)]
     show(cap)
@@ -99,20 +113,27 @@ def compile_case(tmp, evm):
         elf = ELFFile(f)
         data = elf.get_section_by_name(".text.reader").data()
         sym, = elf.get_section_by_name(".symtab").get_symbol_by_name("reader")
-        assert sym["st_size"] == len(data) and sym["st_value"] == 0
+        if not (sym["st_size"] == len(data) and sym["st_value"] == 0):
+            raise AssertionError()
         layout = struct.unpack("<6Q",elf.get_section_by_name(".rodata.LAYOUT").data())
-        assert layout == ((56,24,32,40,32,32) if evm else (72,24,48,48,32,32))
+        if not (layout == ((56,24,32,40,32,32) if evm else (72,24,48,48,32,32))):
+            raise AssertionError()
         print("layout", layout, "extent", len(data), "sha256", hashlib.sha256(data).hexdigest())
         result = profile(decode(data,0))
         if not evm:
-            assert data[0x21e:0x24b] == result[1]
+            if not (data[0x21e:0x24b] == result[1]):
+                raise AssertionError()
             rel = elf.get_section_by_name(".rela.text.reader")
-            assert rel["sh_info"] == sym["st_shndx"]
+            if not (rel["sh_info"] == sym["st_shndx"]):
+                raise AssertionError()
             for r in rel.iter_relocations():
-                assert r["r_info_type"] in (2,4,9)
-                assert r["r_offset"]+4 <= 0x21e or r["r_offset"] >= 0x24b
+                if not (r["r_info_type"] in (2,4,9)):
+                    raise AssertionError()
+                if not (r["r_offset"]+4 <= 0x21e or r["r_offset"] >= 0x24b):
+                    raise AssertionError()
             print("reader relocations",rel.num_relocations(),"in run 0")
-        assert result[0][0] == 1048576 // layout[0]
+        if not (result[0][0] == 1048576 // layout[0]):
+            raise AssertionError()
         return result
 
 
@@ -126,12 +147,15 @@ def compare(label, built, target):
 
 print("RE-001 #3906 node115",sha,"capstone",cs.__version__,"pyelftools",elftools.__version__)
 version = subprocess.check_output(["rustc","-V"],text=True).strip()
-assert version == "rustc 1.95.0 (59807616e 2026-04-14)"
+if not (version == "rustc 1.95.0 (59807616e 2026-04-14)"):
+    raise AssertionError()
 print(version)
 with (root/"artifacts/node/115/hl-node").open("rb") as f:
-    assert hashlib.file_digest(f,"sha256").hexdigest() == sha
+    if not (hashlib.file_digest(f,"sha256").hexdigest() == sha):
+        raise AssertionError()
     text = ELFFile(f).get_section_by_name(".text")
-    assert text["sh_addr"]-text["sh_offset"] == 4096
+    if not (text["sh_addr"]-text["sh_offset"] == 4096):
+        raise AssertionError()
 
     def read(offset,n):
         f.seek(offset)
@@ -148,13 +172,16 @@ with (root/"artifacts/node/115/hl-node").open("rb") as f:
     for at,name in [(0x596c7a1,b"User"),(0x4974057,b"Time"),(0x497409c,b"Time"),
                     (0x49740e2,b"Ntli")]:
         i, = decode(read(at-4096,7),at)
-        assert i.mnemonic == "lea" and i.op_str.startswith("rdx, [rip")
-        assert read(at+7+i.disp,len(name)) == name
+        if not (i.mnemonic == "lea" and i.op_str.startswith("rdx, [rip")):
+            raise AssertionError()
+        if not (read(at+7+i.disp,len(name)) == name):
+            raise AssertionError()
         show(i)
         print(name)
     vault = profile(body(0x596c600,0x596caf5,0x1391e2c))
     sibling = profile(body(0x5973d20,0x5974265,0x1392954))
-    assert read(0x596c7c1-4096,45) == vault[1]
+    if not (read(0x596c7c1-4096,45) == vault[1]):
+        raise AssertionError()
     for at,n in [(0x49740b6,0x12),(0x4974c95,0x22),(0x596c750,0x11),
                  (0x596c6ac,9),(0x596c6e2,5),(0x5973e13,15)]:
 
@@ -173,22 +200,32 @@ with tempfile.TemporaryDirectory() as directory:
         (tmp/name).write_text(part)
     print("BASELINE")
     old = compile_case(tmp,True)
-    assert compare("EVM vs focus", old,vault) == (False,False)
-    assert compare("EVM vs sibling", old,sibling)[0]
-    assert not any(a == b for a,b in zip(old[2],vault[2]))
+    if not (compare("EVM vs focus", old,vault) == (False,False)):
+        raise AssertionError()
+    if not (compare("EVM vs sibling", old,sibling)[0]):
+        raise AssertionError()
+    if not (not any(a == b for a,b in zip(old[2],vault[2]))):
+        raise AssertionError()
     print("CANDIDATE")
     new = compile_case(tmp,False)
-    assert compare("vault vs focus",new,vault) == (True,True)
-    assert [idx for idx,a,b in zip(new[0][3],new[2],vault[2]) if a != b] == [1,0,7]
-    assert len(new[1]) == 45
-    assert vault[0][:3] == (14563,36,0) and sibling[0][:3] == (18724,0,1)
-    assert not compare("vault vs sibling",new,sibling)[0]
+    if not (compare("vault vs focus",new,vault) == (True,True)):
+        raise AssertionError()
+    if not ([idx for idx,a,b in zip(new[0][3],new[2],vault[2]) if a != b] == [1,0,7]):
+        raise AssertionError()
+    if not (len(new[1]) == 45):
+        raise AssertionError()
+    if not (vault[0][:3] == (14563,36,0) and sibling[0][:3] == (18724,0,1)):
+        raise AssertionError()
+    if not (not compare("vault vs sibling",new,sibling)[0]):
+        raise AssertionError()
     # Control the key order independently of the tag and capacity.
     order = list(new[0][3])
     order[6:8] = reversed(order[6:8])
-    assert not compare("swapped key indices", ((*new[0][:3],order),new[1],new[2]),vault)[0]
+    if not (not compare("swapped key indices", ((*new[0][:3],order),new[1],new[2]),vault)[0]):
+        raise AssertionError()
     for i in range(45):
         bad = bytearray(new[1])
         bad[i] ^= 1
-        assert bad != vault[1]
+        if not (bad != vault[1]):
+            raise AssertionError()
     print("45 single-byte mutations rejected by raw equality")
