@@ -976,7 +976,7 @@ def analyze(data):
 
 
 def manifest_lines():
-    names = sorted(p.name for p in OUT.iterdir()
+    names = sorted(p.name for p in sorted(OUT.iterdir())
                    if p.is_file() and p.name != 'MANIFEST.sha256')
     lines = []
     for name in names:
