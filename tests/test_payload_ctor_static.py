@@ -112,7 +112,7 @@ class PayloadCtorTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             out = Path(td) / 'packet'
             subject.generate(subject.TARGET, out)
-            got = json.loads((out / 'records.json').read_text())
+            got = json.loads((out / 'records.json').read_text(encoding='utf-8'))
             self.assertEqual(got['verdict'], self.report['verdict'])
             self.assertTrue((out / 'payload_ctor_objdump.txt').is_file())
             self.assertTrue((out / 'frames.txt').is_file())
@@ -121,7 +121,7 @@ class PayloadCtorTests(unittest.TestCase):
         committed = PACKET / 'records.json'
         if not committed.is_file():
             raise unittest.SkipTest('packet not generated yet')
-        got = json.loads(committed.read_text())
+        got = json.loads(committed.read_text(encoding='utf-8'))
         self.assertEqual(got, self.report)
 
 
@@ -185,7 +185,7 @@ class _B(bytes):
 def _load_slot_call():
     # Extract require/_slot_call by AST: importing the verifier may
     # run it against the materialised hl-node artifact.
-    src = (_Path(__file__).resolve().parents[1] / "tools" / "payload_ctor_static.py").read_text()
+    src = (_Path(__file__).resolve().parents[1] / "tools" / "payload_ctor_static.py").read_text(encoding='utf-8')
     tree = _ast.parse(src)
     nodes = [n for n in tree.body
              if isinstance(n, _ast.FunctionDef) and n.name == "_slot_call"]
@@ -206,7 +206,7 @@ class _S(str):
 def _load_pin():
     # Extract _pin() by AST: importing the verifier may run it
     # against the materialised hl-node artifact.
-    src = (_Path(__file__).resolve().parents[1] / "tools" / "payload_ctor_static.py").read_text()
+    src = (_Path(__file__).resolve().parents[1] / "tools" / "payload_ctor_static.py").read_text(encoding='utf-8')
     tree = _ast.parse(src)
     nodes = [n for n in tree.body
              if isinstance(n, _ast.FunctionDef) and n.name == "_pin"]
