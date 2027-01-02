@@ -97,6 +97,7 @@ def model(buf, dst, flag, trace):
     # Prior packet proves arithmetic for any four loaded qwords. Reconstruct
     # those words from the evolving memory, including the preliminary stores.
     value = 0
+    assert 0 <= dst <= len(buf) - 32, 'destination outside buffer'
     for j, (base, off, width, _) in enumerate(trace):
         if base == "rsi":
             word = buf[48 + off:48 + off + width][::-1]
