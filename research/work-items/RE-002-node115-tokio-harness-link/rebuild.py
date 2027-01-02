@@ -51,7 +51,7 @@ def load(args):
     e.report["tokio_archive"] = tokio
     e.helpers, e.alts = {}, {}
     d = args.target_dir/"x86_64-unknown-linux-gnu/release/deps"
-    path, = d.glob("taskguard.tokio-*-cgu.00.rcgu.o.rcgu.o")
+    path, = sorted(d.glob("taskguard.tokio-*-cgu.00.rcgu.o.rcgu.o"))
     e.executable = e.objects[A]
     obj = e.objects[A] = db.Object(path.read_bytes())
     for i in (*BLOCKS[0][-1], 25):
