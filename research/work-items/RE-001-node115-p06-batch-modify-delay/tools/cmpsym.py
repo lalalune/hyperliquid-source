@@ -4,7 +4,7 @@ from elftools.elf.elffile import ELFFile
 B='artifacts/node/115/hl-node'
 a=int(sys.argv[2],16); n=int(sys.argv[3])
 f=open(B,'rb'); e=ELFFile(f); t=e.get_section_by_name('.text'); f.seek(a-t['sh_addr']+t['sh_offset']); node=f.read(n)
-for p in glob.glob(sys.argv[1]+'/*.o'):
+for p in sorted(glob.glob(sys.argv[1]+'/*.o')):
     e2=ELFFile(open(p,'rb')); st=e2.get_section_by_name('.symtab')
     if not st: continue
     for s in st.iter_symbols():
