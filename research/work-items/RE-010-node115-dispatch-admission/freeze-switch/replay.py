@@ -39,60 +39,81 @@ def build(d):
     stores = [(i.operands[0].mem.disp,i.operands[1].imm)
               for i in md.disasm(encoder,0) if i.mnemonic=='mov'
               and i.operands[0].type==3 and i.operands[1].type==2]
-    assert stores == list(zip(range(0,96,16), (0,1,2,4,5,6)))
+    if not (stores == list(zip(range(0,96,16), (0,1,2,4,5,6)))):
+        raise AssertionError()
     print("encoding probe",encoder.hex(),stores)
     name, = names
     rel = v.symbols(obj, name)
-    assert fields == [r[:3] for r in rel]
+    if not (fields == [r[:3] for r in rel]):
+        raise AssertionError()
     sections = v.sections(obj)
     data = {s['name']:v.part(obj,s) for s in sections}
     syms = list(struct.iter_unpack('<IBBHQQ', data['.symtab']))
     jumps = []
     for pos, info, add in struct.iter_unpack('<QQq',data['.rela.rodata.'+name]):
-        assert sections[syms[info >> 32][3]]['name'] == '.text.'+name
-        assert pos == 4*len(jumps) and info & 0xffffffff == 2
+        if not (sections[syms[info >> 32][3]]['name'] == '.text.'+name):
+            raise AssertionError()
+        if not (pos == 4*len(jumps) and info & 0xffffffff == 2):
+            raise AssertionError()
         jumps.append(add-pos)
     return body, rel, jumps
 
 
 def check(target, table, body, rel, jumps):
-    assert jumps == [112,632,722,112,112]
+    if not (jumps == [112,632,722,112,112]):
+        raise AssertionError()
     v.switch(table, TABLE, v.TABLES[TABLE])
-    assert len(body)==1017 and len(target)==1019
-    assert [r[1:3] for r in rel] == [(k,-4) for k in (2,2,9,9,2,9,2,9)]
-    assert [r[0] for r in rel] == [545,613,672,869,990,996,1003,1009]
-    assert rel[0][3] == rel[1][3] and 'rodata.' in rel[0][3]
-    assert '4Spot4pair' in rel[2][3] and rel[3][3]=='memcmp'
-    assert 'unwrap_failed' in rel[5][3] == rel[7][3]
+    if not (len(body)==1017 and len(target)==1019):
+        raise AssertionError()
+    if not ([r[1:3] for r in rel] == [(k,-4) for k in (2,2,9,9,2,9,2,9)]):
+        raise AssertionError()
+    if not ([r[0] for r in rel] == [545,613,672,869,990,996,1003,1009]):
+        raise AssertionError()
+    if not (rel[0][3] == rel[1][3] and 'rodata.' in rel[0][3]):
+        raise AssertionError()
+    if not ('4Spot4pair' in rel[2][3] and rel[3][3]=='memcmp'):
+        raise AssertionError()
+    if not ('unwrap_failed' in rel[5][3] == rel[7][3]):
+        raise AssertionError()
     operands = [(VA+p,v.signed_target(VA,target,p)) for p in
                 (0x211,0x255,0x292,0x355,0x3e0,0x3e6,0x3ed,0x3f3)]
-    assert [a for _,a in operands] == [TABLE,TABLE,0x64e7a88,0x64dfb50,
-                                         0x64768d8,0x64df830,0x642fbc0,0x64df830]
+    if not ([a for _,a in operands] == [TABLE,TABLE,0x64e7a88,0x64dfb50,
+                                         0x64768d8,0x64df830,0x642fbc0,0x64df830]):
+        raise AssertionError()
     # Both key dispatches use the same unsigned niche adjustment.
     for code in (target,body):
-        assert code.count(bytes.fromhex('4883ee02ba01000000480f42f2'))==1
-        assert code.count(bytes.fromhex('4883ef0241b801000000490f42f8'))==1
+        if not (code.count(bytes.fromhex('4883ee02ba01000000480f42f2'))==1):
+            raise AssertionError()
+        if not (code.count(bytes.fromhex('4883ef0241b801000000490f42f8'))==1):
+            raise AssertionError()
     for tag in (0,1,2,4,5,6):
         slot = 1 if tag < 2 else tag-2
         if slot == 1:
-            assert target[0x268:0x26e] == bytes.fromhex('4883f8010f85')
-            assert body[632:636] == bytes.fromhex('a8010f84')
-            assert (tag == 1) == bool(tag & 1)
+            if not (target[0x268:0x26e] == bytes.fromhex('4883f8010f85')):
+                raise AssertionError()
+            if not (body[632:636] == bytes.fromhex('a8010f84')):
+                raise AssertionError()
+            if not ((tag == 1) == bool(tag & 1)):
+                raise AssertionError()
     # 20-byte copy, pair argument registers and call opcode, up to disp32.
-    assert target[0x272:0x292] == body[640:672]
-    assert target[0x2c2:0x2c9] == body[722:729] == bytes.fromhex('493b96b8000000')
+    if not (target[0x272:0x292] == body[640:672]):
+        raise AssertionError()
+    if not (target[0x2c2:0x2c9] == body[722:729] == bytes.fromhex('493b96b8000000')):
+        raise AssertionError()
     return operands
 
 
 def run():
     image = v.load_image()
     print('RE-010 #115',v.SHA256,sp.check_output(['rustc','+1.95.0','-V'],text=True).strip())
-    assert image.exact_fde(VA) == (VA,VA+1019)
+    if not (image.exact_fde(VA) == (VA,VA+1019)):
+        raise AssertionError()
     target = v.read(image,VA,1019)
     table = v.read(image,TABLE,20)
     with tempfile.TemporaryDirectory() as a, tempfile.TemporaryDirectory() as b:
         first = build(Path(a))
-        assert first == build(Path(b))
+        if not (first == build(Path(b))):
+            raise AssertionError()
     body, rel, jumps = first
     operands = check(target,table,*first)
     controls=[]
