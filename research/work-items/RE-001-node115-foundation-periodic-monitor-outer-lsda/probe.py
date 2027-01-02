@@ -37,7 +37,7 @@ def load(name, path):
 
 
 def one(pattern, directory):
-    hits = list(directory.glob(pattern))
+    hits = list(sorted(directory.glob(pattern)))
     assert len(hits) == 1, (pattern, hits)
     return str(hits[0])
 
