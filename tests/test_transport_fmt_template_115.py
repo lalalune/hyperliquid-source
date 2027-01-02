@@ -189,8 +189,8 @@ class Reproduction(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / 'out'
             tool.build(BINARY, out)
-            names = sorted(p.name for p in out.iterdir())
-            committed = sorted(p.name for p in PACKET.iterdir() if p.name not in ('README.md', 'MANIFEST.sha256'))
+            names = sorted(p.name for p in sorted(out.iterdir()))
+            committed = sorted(p.name for p in sorted(PACKET.iterdir()) if p.name not in ('README.md', 'MANIFEST.sha256'))
             self.assertEqual(names, committed)
             for name in names:
                 self.assertEqual((out / name).read_bytes(), (PACKET / name).read_bytes(), name)
