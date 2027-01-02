@@ -204,7 +204,7 @@ def controls(base, image):
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__)
+    ap = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     ap.add_argument("--work", type=Path, help="fresh build directory from build.sh")
     ap.add_argument("--output", type=Path, help="export a new snapshot to a fresh directory")
     ap.add_argument("--self-test", action="store_true")
