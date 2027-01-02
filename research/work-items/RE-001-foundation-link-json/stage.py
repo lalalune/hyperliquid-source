@@ -5,7 +5,8 @@ subprocess.run([sys.executable,'-B','research/work-items/RE-001-foundation-map-j
 p=h/'l/src/lib.rs'
 s=p.read_text()
 mark='#[inline(never)]\npub fn exercise_all(b: &[u8]) {'
-assert s.count(mark)==1
+if not (s.count(mark)==1):
+    raise AssertionError()
 p.write_text(s.replace(mark,'''#[derive(De)]
 pub enum StakingLink {
     Requested { staking_user: User },
@@ -36,7 +37,8 @@ if '--control' not in sys.argv:
         # Keep the 226 tags and the 240-byte maximum. Give some arms
         # nontrivial cleanup, without asserting a recovered payload.
         tags = (ref/'action_variants.rs').read_text().split('{')[1].split('}')[0].split()
-        assert len(tags) == 226
+        if not (len(tags) == 226):
+            raise AssertionError()
         variants = [f'{tag}([u64; 29])' for tag in tags]
         for i, payload in enumerate(['String', 'Vec<User>', 'BTreeMap<User, String>',
                                      'Vec<Vec<String>>', 'Vec<Withdrawal>'], 135):
