@@ -125,7 +125,7 @@ def main():
         [sys.executable, "tests/test_hash64_61c38a0_115.py"],
         cwd=ROOT, capture_output=True, text=True,
     )
-    if test.returncode != 0:
+    if test.returncode != 0 or "failed" in test.stdout.lower():
         fail("model tests failed:\n%s%s" % (test.stdout, test.stderr))
     print("ALL CHECKS PASSED")
     return 0
