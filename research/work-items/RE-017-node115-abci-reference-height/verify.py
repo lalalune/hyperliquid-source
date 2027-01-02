@@ -6,6 +6,15 @@ import sys
 
 from references import read_references
 
+def _strict_object_pairs_270_0238(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 
@@ -27,7 +36,7 @@ def main():
         (records[:1], "no raw ABCI reference"),
         (records + records[-1:], "duplicate reference"),
         ([records[0], records[1].replace("abci_digest", "l1_digest")], "invalid raw"),
-        ([json.dumps(json.loads(records[0]) | {"abci_digest": "0x00"}), records[1]],
+        ([json.dumps(json.loads(records[0], object_pairs_hook=_strict_object_pairs_270_0238) | {"abci_digest": "0x00"}), records[1]],
          "invalid raw"),
     ):
         try:
