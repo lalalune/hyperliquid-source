@@ -22,9 +22,11 @@ DRIVER_SHA = "6791575648e65e8ef4fe42536b7327f85c57327cb2423255b598fb2b1d83828f"
 
 def native():
     data = Path("artifacts/node/115/hl-node").read_bytes()
-    assert hashlib.sha256(data).hexdigest() == TARGET
+    if not (hashlib.sha256(data).hexdigest() == TARGET):
+        raise AssertionError()
     row = bind(data)["slots"][SLOT]
-    assert (int(row["box_field"], 16), int(row["method_0"], 16)) == (0x3830, 0x44F3030)
+    if not ((int(row["box_field"], 16), int(row["method_0"], 16)) == (0x3830, 0x44F3030)):
+        raise AssertionError()
     sections, header = unwind_index(data)
     _, frames = eh_frame_records(data, sections)
     indexed = {(row["start"], row["fde"]) for row in header}
@@ -32,13 +34,16 @@ def native():
                if (row["start"], row["fde"]) in indexed]
 
     def verify_bytes(va, raw):
-        assert any(start <= va and va + len(raw) <= end for start, end in extents), hex(va)
-        assert read_va(data, va, len(raw)) == raw, hex(va)
+        if not (any(start <= va and va + len(raw) <= end for start, end in extents)):
+            raise AssertionError(hex(va))
+        if not (read_va(data, va, len(raw)) == raw):
+            raise AssertionError(hex(va))
 
     for va, literal in ((0x567762D, b"hil"), (0x56776B7, b"m"), (0x56776DE, b"x"),
                         (0x56776E7, b"e"), (0x56776F0, b"d"), (0x5677715, b"half_life"),
                         (0x5677799, b"max_slippage"), (0x56777EA, b"max_n_depositors")):
-        assert read_va(data, rip_target(data, va, b"\x48\x8d\x35", 7), len(literal)) == literal
+        if not (read_va(data, rip_target(data, va, b"\x48\x8d\x35", 7), len(literal)) == literal):
+            raise AssertionError()
     for va, raw in {
         0x5481558: "498d9730380000", 0x567765A: "ba04000000", 0x56776AB: "410fb66f20",
         0x56776D5: "85ed740e83fd017512", 0x5677733: "41833f017527", 0x5677739: "f2410f104708",
@@ -61,15 +66,19 @@ def native():
         (0x4514D85, "488d0d", 0x648EE90), (0x4514DA4, "488d0d", 0x648E5D8), (0x4514DBF, "488d0d", 0x648E5E8),
     ):
         op = bytes.fromhex(prefix)
-        assert rip_target(data, va, op, len(op) + 4) == target, hex(va)
+        if not (rip_target(data, va, op, len(op) + 4) == target):
+            raise AssertionError(hex(va))
     reloc = relative_relocations(data)
     for at, target in {0x648DA50: 0x44EBE70, 0x648DA78: 0x4514D70, 0x648C8B8: 0x1419900,
                        0x6488150: 0x14199B0, 0x648EEA8: 0x1603EC0, 0x64DF538: 0x14199B0,
                        0x64DF4D0: 0x1419900, 0x648E5E0: 0x648E1F0, 0x648E5F0: 0x648E1F0,
                        0x648E208: 0x14199B0}.items():
-        assert reloc[at] == target
-    assert read_va(data, reloc[0x648E5D8], 8) == bytes.fromhex("0100000000000000")
-    assert read_va(data, reloc[0x648E5E8], 8) == bytes(8)
+        if not (reloc[at] == target):
+            raise AssertionError()
+    if not (read_va(data, reloc[0x648E5D8], 8) == bytes.fromhex("0100000000000000")):
+        raise AssertionError()
+    if not (read_va(data, reloc[0x648E5E8], 8) == bytes(8)):
+        raise AssertionError()
     print(f"PASS: node #115 SHA-256 {TARGET}")
     print("PASS: slot 51 four-field writer, mode tags, optional child, binary64 and word visitor")
 
@@ -77,7 +86,8 @@ def native():
 def driver(folder, rustc, tmp):
     source = folder / "RE-009-node115-context-root-isolation/hash_tree.rs"
     data = source.read_bytes()
-    assert hashlib.sha256(data).hexdigest() == DRIVER_SHA
+    if not (hashlib.sha256(data).hexdigest() == DRIVER_SHA):
+        raise AssertionError()
     staged = tmp / source.name
     staged.write_bytes(data)
     library = tmp / "libnode115_abci_blake3.rlib"
@@ -126,14 +136,18 @@ def controls(folder, rustc, tmp):
             exact = [[0, [[0, encoded]]], [1, optional], [2, max_slip], [3, max_depositors]]
             source = checkpoint("ordinary.rmp", mode, duration)
             good = compare(kit, helper, height, *source, *reference("ordinary.json", exact))
-            assert good["ordered_hil_slot_matches"] and all(good["fields"].values())
+            if not (good["ordered_hil_slot_matches"] and all(good["fields"].values())):
+                raise AssertionError()
 
     wrong = exact[:2] + [[2, zero], exact[3]]
     mismatch = compare(kit, helper, height, *source, *reference("mismatch.json", wrong))
-    assert not mismatch["ordered_hil_slot_matches"]
-    assert [key for key, ok in mismatch["fields"].items() if not ok] == ["max_slippage"]
+    if not (not mismatch["ordered_hil_slot_matches"]):
+        raise AssertionError()
+    if not ([key for key, ok in mismatch["fields"].items() if not ok] == ["max_slippage"]):
+        raise AssertionError()
     reversed_rows = compare(kit, helper, height, *source, *reference("reversed.json", exact[::-1]))
-    assert not reversed_rows["ordered_hil_slot_matches"] and all(reversed_rows["fields"].values())
+    if not (not reversed_rows["ordered_hil_slot_matches"] and all(reversed_rows["fields"].values())):
+        raise AssertionError()
     correct = reference("correct.json", exact)
     for candidate, raw, expected in (
         (checkpoint("binary32.rmp", "d", -0.0, use_single_float=True), correct, "binary64"),
@@ -143,13 +157,15 @@ def controls(folder, rustc, tmp):
         try:
             compare(kit, helper, height, *candidate, *raw)
         except ValueError as error:
-            assert expected in str(error), error
+            if not (expected in str(error)):
+                raise AssertionError(error)
         else:
             raise AssertionError(expected)
     cmd = [sys.executable, "-B", Path(__file__).with_name("compare_hil.py"), folder, helper,
            str(height), *source, *reference("cli.json", wrong)]
     run = subprocess.run(cmd, check=False, capture_output=True)
-    assert run.returncode == 1 and json.loads(run.stdout) == mismatch
+    if not (run.returncode == 1 and json.loads(run.stdout) == mismatch):
+        raise AssertionError()
     print(f"PASS: msgpack {msgpack.__version__}; all three modes × nil or signed binary64 zero")
     print("PASS: complete ordered subtree, one-field mismatch, binary32 rejection and stale digest rejection")
 
