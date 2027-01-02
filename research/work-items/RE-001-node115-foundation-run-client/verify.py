@@ -79,6 +79,8 @@ class Elf:
 
 
 def relocs(h, va, n):
+    if n < 0:
+        raise ValueError('relocation extent')
     i = bisect.bisect_left(h.rela, (va, 0, -1 << 62))
     out = []
     while i < len(h.rela) and h.rela[i][0] < va + n:
