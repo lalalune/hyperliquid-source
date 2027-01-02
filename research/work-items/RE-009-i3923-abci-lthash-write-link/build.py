@@ -25,7 +25,7 @@ def build(p):
     subprocess.run(c.CARGO.split(), cwd=p, check=True)
 
     def lib(folder, name):
-        path, = (p/folder).glob(f"lib{name}-*.rlib")
+        path, = sorted((p/folder).glob(f"lib{name}-*.rlib"))
         return name+"="+str(path.relative_to(p))
 
     wave = "w2/target/x86_64-unknown-linux-gnu/release/deps"
@@ -45,7 +45,7 @@ def build(p):
     lock = tomllib.loads((p/"w2/Cargo.lock").read_text())
     item, = [v for v in lock["package"] if v["name"] == "bitvec"]
     name = "bitvec-"+item["version"]
-    path, = Path.home().glob(f".cargo/registry/cache/index.crates.io-*/{name}.crate")
+    path, = sorted(Path.home().glob(f".cargo/registry/cache/index.crates.io-*/{name}.crate"))
     require(sha(path.read_bytes()) == item["checksum"], name)
     with tarfile.open(path) as f:
         f.extractall(p, filter="data")
