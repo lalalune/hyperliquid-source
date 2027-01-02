@@ -16,7 +16,7 @@ TARGET = ROOT / "artifacts/node/115/hl-node"
 class ActionTrackerDrop(unittest.TestCase):
     def test_manifest(self):
         files = {p.name for p in PACKET.iterdir() if p.is_file()} - {"MANIFEST.sha256"}
-        rows = [line.split() for line in (PACKET / "MANIFEST.sha256").read_text().splitlines()]
+        rows = [line.split() for line in (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines()]
         self.assertEqual(files, {name for _, name in rows})
         for sha, name in rows:
             self.assertEqual(sha, hashlib.sha256((PACKET / name).read_bytes()).hexdigest())
@@ -62,7 +62,7 @@ class ActionTrackerDrop(unittest.TestCase):
         self.assertEqual(bytes(obj), placed)
 
     def test_recorded_controls(self):
-        log = (PACKET / "offline.log").read_text()
+        log = (PACKET / "offline.log").read_text(encoding='utf-8')
         self.assertEqual(log.count("matches the saved record"), 2)
         self.assertIn("NEGATIVE ordinary 456 bytes", log)
         self.assertIn("NEGATIVE wide_key 520 bytes", log)
