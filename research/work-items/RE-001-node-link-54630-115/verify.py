@@ -166,7 +166,8 @@ def main():
         o.__setitem__(1, None), a.__setitem__(0, "v")))
     holder.chain_head = head
     node = mod.link_node(holder, 0x41, 1)
-    assert node is not None and node.f40 == 0x41 and holder.count == 1
+    if not (node is not None and node.f40 == 0x41 and holder.count == 1):
+        raise AssertionError()
     spec2 = importlib.util.spec_from_file_location(
         "test_node_link_54630_115",
         ROOT / "tests/test_node_link_54630_115.py")
