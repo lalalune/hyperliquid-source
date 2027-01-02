@@ -40,8 +40,10 @@ def xrefs(t):
         for sec, slot, kind, name in [('.rela.dyn', 0x64df508, 6, 'memcpy'),
                                       ('.rela.plt', 0x63f0a56+v.i32(t.read(0x63f0a50, 6), 2), 7, '_Unwind_Resume')]:
             r, = [r for r in elf.get_section_by_name(sec).iter_relocations() if r['r_offset'] == slot]
-            assert r['r_info_type'] == kind and r['r_addend'] == 0
-            assert elf.get_section_by_name('.dynsym').get_symbol(r['r_info_sym']).name == name
+            if not (r['r_info_type'] == kind and r['r_addend'] == 0):
+                raise AssertionError()
+            if not (elf.get_section_by_name('.dynsym').get_symbol(r['r_info_sym']).name == name):
+                raise AssertionError()
             print(hex(slot), name)
     for base, pc, dst in [
         (0x1f4a3a0, 0x1f4a654, 0x2d672f0), (0x1f4a3a0, 0x1f4a8a5, 0x2d672f0),
@@ -57,13 +59,19 @@ def xrefs(t):
         (0x279a000, 0x279a0f4, 0x1dba5d0), (0x27e3ec0, 0x27e3f6f, 0x1dd1c10),
         (0x1dba5d0, 0x1dba65d, 0x1f1e190), (0x1dd1c10, 0x1dd1d7b, 0x1f1e190),
     ]:
-        assert base <= pc <= t.fde[base]-5 and dst in t.fde
-        assert t.read(pc, 5) == b'\xe8' + struct.pack('<i', dst-pc-5)
+        if not (base <= pc <= t.fde[base]-5 and dst in t.fde):
+            raise AssertionError()
+        if not (t.read(pc, 5) == b'\xe8' + struct.pack('<i', dst-pc-5)):
+            raise AssertionError()
         print(hex(base), hex(pc), 'calls', hex(dst))
-    assert t.read(0x27d5830, 7) == bytes.fromhex('4969fe10010000')
-    assert t.read(0x27d5928, 7) == t.read(0x27d5a07, 7) == bytes.fromhex('4869f010010000')
-    assert t.read(0x27ca318, 4) == bytes.fromhex('48c1e105')
-    assert t.read(0x27ca533, 4) == t.read(0x27ca64c, 4) == bytes.fromhex('48c1e605')
+    if not (t.read(0x27d5830, 7) == bytes.fromhex('4969fe10010000')):
+        raise AssertionError()
+    if not (t.read(0x27d5928, 7) == t.read(0x27d5a07, 7) == bytes.fromhex('4869f010010000')):
+        raise AssertionError()
+    if not (t.read(0x27ca318, 4) == bytes.fromhex('48c1e105')):
+        raise AssertionError()
+    if not (t.read(0x27ca533, 4) == t.read(0x27ca64c, 4) == bytes.fromhex('48c1e605')):
+        raise AssertionError()
     for site, addr, text in [
         (0x1f4a843, 0x5d35f5, b'round_to_val'), (0x1f4a902, 0x5d35e8, b'initial_round'),
         (0x1f4916e, 0x6422998, b'struct RawSignatureTracker with 3 elements'),
@@ -71,11 +79,15 @@ def xrefs(t):
         (0x1f7bf56, 0x5d3f2d, b'user_to_id_to_waiting'),
         (0x1f1e567, 0x6422168, b'struct WaitingTwap with 4 elements'),
     ]:
-        assert t.read(site+1, 1) == b'\x8d' and site+7+v.i32(t.read(site, 7), 3) == addr
-        assert t.read(t.rel.get(addr, addr), len(text)) == text
+        if not (t.read(site+1, 1) == b'\x8d' and site+7+v.i32(t.read(site, 7), 3) == addr):
+            raise AssertionError()
+        if not (t.read(t.rel.get(addr, addr), len(text)) == text):
+            raise AssertionError()
         print(hex(site), hex(addr), text.decode())
-    assert t.read(0x27cdd65, 4) == bytes.fromhex('486bcb38')
-    assert t.read(0x27cdf51, 4) == t.read(0x27ce028, 4) == bytes.fromhex('486bf038')
+    if not (t.read(0x27cdd65, 4) == bytes.fromhex('486bcb38')):
+        raise AssertionError()
+    if not (t.read(0x27cdf51, 4) == t.read(0x27ce028, 4) == bytes.fromhex('486bf038')):
+        raise AssertionError()
 
 
 def inspect(t, frames, objs, a, market):
@@ -88,29 +100,37 @@ def inspect(t, frames, objs, a, market):
                   and (a in tags or ('4User' in f[0]) == outer)]
     b = fn[1]
     code = t.read(a, t.fde[a]-a)
-    assert len(b) == len(code) == frames[a]['end']-a
+    if not (len(b) == len(code) == frames[a]['end']-a):
+        raise AssertionError()
     rel = census.rows_for(fn)
     result = census.byte_progress.compare(b, code, rel)
-    assert result['relocation_qualified']
-    assert not census.operand_check(t, obj, fn, a)[1]
+    if not (result['relocation_qualified']):
+        raise AssertionError()
+    if not (not census.operand_check(t, obj, fn, a)[1]):
+        raise AssertionError()
     name, = census.demangle([fn[0]])
     print(hex(a), name, len(code), result['raw_equal_bytes'], result['equal_non_relocation_bytes'])
     refs = []
     for (off, kind, sym, add), d, r in zip(fn[2], EDGES[a], rel, strict=True):
-        assert add == -4 and kind in (2, 4, 9) and a+off+4+v.i32(code, off) == d
+        if not (add == -4 and kind in (2, 4, 9) and a+off+4+v.i32(code, off) == d):
+            raise AssertionError()
         label = sym.name or obj.sections[sym['st_shndx']].name
         dst = d
         if d == 0x64df508:
-            assert kind == 9 and label == 'memcpy'
+            if not (kind == 9 and label == 'memcpy'):
+                raise AssertionError()
         elif kind == 9:
             dst = t.rel[d]
-            assert dst == GOT[d] and dst in t.fde
+            if not (dst == GOT[d] and dst in t.fde):
+                raise AssertionError()
         elif kind == 2:
             m.data(t, obj, sym, d, objs[0])
         elif d == 0x63f0a50:
-            assert label == '_Unwind_Resume'
+            if not (label == '_Unwind_Resume'):
+                raise AssertionError()
         else:
-            assert d in t.fde
+            if not (d in t.fde):
+                raise AssertionError()
         helpers = m.child(t, objs, label, dst) if dst in t.fde and outer else []
         refs.append(dict(slot=hex(d), resolved=hex(dst), symbol=label, helpers=helpers))
         r.pop('symbol', None)
@@ -124,29 +144,37 @@ def inspect(t, frames, objs, a, market):
                 and all(a+r['offset']+4+v.i32(data, r['offset']) == d
                         for r, d in zip(rel, EDGES[a], strict=True)))
 
-    assert accept(code) and not accept(code[:-1]) and not accept(code+b'\0')
+    if not (accept(code) and not accept(code[:-1]) and not accept(code+b'\0')):
+        raise AssertionError()
     for shift in (-1, 1):
-        assert not accept(t.read(a+shift, len(b)))
+        if not (not accept(t.read(a+shift, len(b)))):
+            raise AssertionError()
     for i in range(len(b)):
-        assert not accept(code[:i] + bytes([code[i]^1]) + code[i+1:])
+        if not (not accept(code[:i] + bytes([code[i]^1]) + code[i+1:])):
+            raise AssertionError()
     print('rejected low bit at every byte, shifts and length changes', hex(a))
     if a in tags:
         ix, other = (2, 0x1dbe580) if a == ROUND else (1, 0x1dbd1f0)
         pos = rel[ix]['offset']
         changed = bytearray(code)
         struct.pack_into('<i', changed, pos, other-a-pos-4)
-        assert other in t.fde and census.byte_progress.compare(b, changed, rel)['relocation_qualified']
-        assert not accept(changed)
+        if not (other in t.fde and census.byte_progress.compare(b, changed, rel)['relocation_qualified']):
+            raise AssertionError()
+        if not (not accept(changed)):
+            raise AssertionError()
         print('rejected redirected reader', hex(other))
     for other in ([0x278fb60, 0x27a4270, 0x27a9270, 0x27aa8a0] if a == START else []):
         alt = t.read(other, t.fde[other]-other)
-        assert census.byte_progress.compare(b, alt, rel)['relocation_qualified']
+        if not (census.byte_progress.compare(b, alt, rel)['relocation_qualified']):
+            raise AssertionError()
         pos = rel[2]['offset']
         reader = other+pos+4+v.i32(alt, pos)
-        assert reader in t.fde and reader != 0x2d93eb0
+        if not (reader in t.fde and reader != 0x2d93eb0):
+            raise AssertionError()
         changed = bytearray(code)
         struct.pack_into('<i', changed, pos, reader-a-pos-4)
-        assert not accept(changed) and not accept(alt)
+        if not (not accept(changed) and not accept(alt)):
+            raise AssertionError()
         print('rejected same layout and redirected reader', hex(other), hex(reader))
     return b, dict(start=a, end=a+len(b), offset=0, component='foundation', dependency=None,
                    symbol=name, body_sha256=v.sha(b), target_body_sha256=v.sha(code),
@@ -158,15 +186,18 @@ def main():
     parser.add_argument('root', type=Path)
     parser.add_argument('--write', action='store_true')
     args = parser.parse_args()
-    assert __debug__
+    if not (__debug__):
+        raise AssertionError()
     t = census.Target()
-    assert v.sha(t.raw) == census.SHA
+    if not (v.sha(t.raw) == census.SHA):
+        raise AssertionError()
     print('node115', census.SHA)
     xrefs(t)
     frames = {f['start']: f for f in v.eh_frame_records(t.raw)[1]}
     objects = m.load(args.root / '1', args.root / '2')
     for a in (0x279a000, 0x27e3ec0):
-        assert inspect(t, frames, objects, a, 'PerpMarket') == inspect(t, frames, objects, a, 'SpotMarket')
+        if not (inspect(t, frames, objects, a, 'PerpMarket') == inspect(t, frames, objects, a, 'SpotMarket')):
+            raise AssertionError()
     b, rows = b'', []
     for a in (ROUND, START, VOTE):
         code, row = inspect(t, frames, objects, a, 'PerpMarket')
@@ -178,7 +209,8 @@ def main():
     for name, data in [('bodies.bin', b), ('census.json', json.dumps(doc, indent=2).encode()+b'\n')]:
         if args.write:
             (HERE / name).write_bytes(data)
-        assert (HERE / name).read_bytes() == data
+        if not ((HERE / name).read_bytes() == data):
+            raise AssertionError()
         print(name, v.sha(data))
     census.HERE = HERE
     census.verify()
