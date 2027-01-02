@@ -9,6 +9,13 @@ import runpy
 import struct
 import sys
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -110,7 +117,7 @@ def index_helpers(image, measured):
 def helper_sites(index, region, body, offsets):
     """Scan all other FDEs of this size and prefix in the independently selected region."""
     text, base, idx = index
-    assert all(p >= 4 and body[p:p+4] == bytes(4) for p in offsets)
+    assert _strict_all(p >= 4 and body[p:p+4] == bytes(4) for p in offsets)
     sites = []
     for a in idx.get((region, len(body), body[:4]), []):
         trial = bytearray(text[a-base:a-base+len(body)])
