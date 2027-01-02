@@ -115,7 +115,7 @@ def verify_location(obj, syms, section, dest):
 
 def functions(directory, tree):
     out = {}
-    for path in directory.glob('lib.probe.*.rcgu.o'):
+    for path in sorted(directory.glob('lib.probe.*.rcgu.o')):
         obj = ELFFile(io.BytesIO(path.read_bytes()))
         syms = obj.get_section_by_name('.symtab')
         for sym in syms.iter_symbols():
@@ -145,7 +145,7 @@ def build(directory, deps, source, tree=False):
     directory.mkdir()
     (directory / 'base.rs').write_bytes(BASE.read_bytes())
     (directory / 'probe.rs').write_bytes(source)
-    jem, = deps.glob('libtikv_jemallocator-*.rlib')
+    jem, = sorted(deps.glob('libtikv_jemallocator-*.rlib'))
     flags = [f.replace('units=5', 'units=4') for f in FLAGS] if tree else FLAGS
     subprocess.run(flags + ['-L', 'dependency=' + str(deps), '--extern',
                    'tikv_jemallocator=' + str(jem), 'probe.rs', '-o', 'lib.so'], cwd=directory, check=True)
