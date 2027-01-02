@@ -11,8 +11,10 @@ VA, SIZE = 0x3D19AA0, 1477
 
 def build_delta(records, bodies_sha, census_sha):
     r = records[0]
-    assert r["start"] == VA and r["end"] == VA + SIZE and r["comparison"]["relocation_qualified"]
-    assert r["source_body_sha256"] == bodies_sha
+    if not (r["start"] == VA and r["end"] == VA + SIZE and r["comparison"]["relocation_qualified"]):
+        raise AssertionError()
+    if not (r["source_body_sha256"] == bodies_sha):
+        raise AssertionError()
     code, evidence = [str(HERE.relative_to(ROOT) / f) for f in ("bodies.bin", "census.json")]
     w = dict(id=WINDOW_PREFIX + format(VA, "x"), label="Paired spot route (0x3d19aa0)",
              component="assets", target="node115", start=VA, end=VA + SIZE,
