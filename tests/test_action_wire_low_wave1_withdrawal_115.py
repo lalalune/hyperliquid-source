@@ -17,7 +17,7 @@ class WithdrawalTests(unittest.TestCase):
     def setUpClass(cls):
         cls.node = M.V.Image(ROOT / 'artifacts/node/115/hl-node', True)
         cls.blob = (ROOT / M.BASE / 'placed.bin').read_bytes()
-        cls.row = json.loads((PATH.parent / 'records.json').read_text())['records'][0]
+        cls.row = json.loads((PATH.parent / 'records.json').read_text(encoding='utf-8'))['records'][0]
 
     def test_replay(self):
         M.verify()
