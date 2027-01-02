@@ -59,6 +59,7 @@ def place(image, source, fields):
                 and field["addend"] == -4, "relocation")
         require(0 <= off <= len(body)-4 and body[off:off+4] == bytes(4), "placeholder")
         delta = row["destination"] + field["addend"] - (START + off)
+        require(-2**31 <= delta < 2**31, "displacement range")
         struct.pack_into("<i", body, off, delta)
         row.update(field, displacement=delta)
     return bytes(body), entries
