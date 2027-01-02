@@ -4,6 +4,16 @@ import hashlib
 import json
 import subprocess
 
+def _strict_object_pairs_267_0104(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
+
 
 def require(condition, message):
     if not condition:
@@ -32,7 +42,7 @@ def run(manifest, digest, scratch, compare_links, run_sequence, wire_case, toolk
     for prior, current in zip(staged, staged[1:]):
         result = json.loads(subprocess.check_output([
             compare_links.resolve(), scratch / prior["path"], scratch / current["path"],
-        ]))
+        ]), object_pairs_hook=_strict_object_pairs_267_0104)
         index = len(checks) + 1
         if result["expected_identity"] != result["observed_identity"]:
             raise ValueError(f"retained identity mismatch at positions {index - 1} -> {index}")
