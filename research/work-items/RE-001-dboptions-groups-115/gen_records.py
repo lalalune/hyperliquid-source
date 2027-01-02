@@ -42,7 +42,7 @@ HELPER_SPOTS = {
 
 
 def main() -> None:
-    prov = json.loads((ROOT / "provenance" / "artifacts.json").read_text())
+    prov = json.loads((ROOT / "provenance" / "artifacts.json").read_text(encoding="utf-8"))
     want = next(f["sha256"] for f in prov["files"]
                 if f["path"] == "artifacts/node/115/hl-node")
     assert want == DIGEST, "provenance digest changed"
@@ -53,15 +53,15 @@ def main() -> None:
     assert data[0x4541E0:0x4541F0] == b"MutableDBOptions"
     assert data[0x450AA0:0x450AB0] == b"ImmutableDBOptio"
 
-    host = (HERE / "fn-60a47f0-dboptions-configurable-ctor.objdump.txt").read_text()
-    helper = (HERE / "fn-6099ce0-register-options.objdump.txt").read_text()
+    host = (HERE / "fn-60a47f0-dboptions-configurable-ctor.objdump.txt").read_text(encoding="utf-8")
+    helper = (HERE / "fn-6099ce0-register-options.objdump.txt").read_text(encoding="utf-8")
     for label, spot in HOST_SPOTS.items():
         assert spot in host, f"host excerpt missing: {label} ({spot})"
     for label, spot in HELPER_SPOTS.items():
         assert spot in helper, f"helper excerpt missing: {label} ({spot})"
     assert host.count("call   6099ce0") == 2, "host must call RegisterOptions twice"
 
-    callers = (HERE / "callers.tsv").read_text().splitlines()[1:]
+    callers = (HERE / "callers.tsv").read_text(encoding="utf-8").splitlines()[1:]
     assert len(callers) == 37, f"expected 37 caller rows, got {len(callers)}"
 
     records = {
@@ -201,7 +201,7 @@ def main() -> None:
             "The contents of the .bss maps at 0x6506dc0 / 0x6506d80 beyond their entry counts from #4237 (file-unbacked; only addresses are pinned).",
         ],
     }
-    (HERE / "records.json").write_text(json.dumps(records, indent=1) + "\n")
+    (HERE / "records.json").write_text(json.dumps(records, indent=1) + "\n", encoding="utf-8")
     print("wrote records.json")
 
 
