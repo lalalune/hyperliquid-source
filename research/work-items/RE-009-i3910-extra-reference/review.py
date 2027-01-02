@@ -80,7 +80,7 @@ def initializer(engine, obj, index):
 
 
 def extract(folder, label, wanted, library, cells):
-    paths = sorted(p for p in folder.glob('*.o') if 'no-opt' not in p.name)
+    paths = sorted(p for p in sorted(folder.glob('*.o')) if 'no-opt' not in p.name)
     require(len({p.name.split('.')[0] for p in paths}) == 1, 'one program per object folder')
     build = refs.placer.Build([p.read_bytes() for p in paths], library)
     engine, out = Symbols(build), {}
