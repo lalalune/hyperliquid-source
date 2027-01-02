@@ -13,6 +13,15 @@ from tempfile import TemporaryDirectory
 
 from oracle import DOMAIN, fixture
 
+def _strict_object_pairs_271_0239(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
 PACKET = Path(__file__).resolve().parent
 BASE = "2da45cb0a761cff6b478e40421699857d87a94df"
 RETAINED = "2b54931ef56fc4dc97814f1b9e4d77616fb9f5ed"
@@ -128,7 +137,7 @@ def test(probe):
     for name in ("next.bin", "changed-digest.bin", "changed-identity.bin"):
         result = json.loads(subprocess.check_output(
             [probe, PACKET / "previous.bin", PACKET / name],
-        ))
+        ), object_pairs_hook=_strict_object_pairs_271_0239)
         require(result["previous_variant_zero"] == canonical.hex() and
                 result["expected_predecessor"] == expected.hex(), "canonical projection or Keccak differs")
         require(result["expected_identity"] == 41 and
