@@ -1608,7 +1608,7 @@ def read_packet(directory):
     directory = Path(directory)
     require(directory.is_dir() and not directory.is_symlink(),
             'packet directory does not exist')
-    entries = {entry.name: entry for entry in directory.iterdir()}
+    entries = {entry.name: entry for entry in sorted(directory.iterdir())}
     declared = set(_PACKET_HEADERS) | set(_PACKET_JSON)
     # A committed packet also carries README.md + MANIFEST.sha256; the
     # pair is either both present (and the manifest digests are checked)
