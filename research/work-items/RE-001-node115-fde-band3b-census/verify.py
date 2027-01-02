@@ -80,6 +80,7 @@ def instruction_count(start, end):
 
 
 def records(rows, section_address, section_offset, section_size):
+    assert len({r[0] for r in rows}) == len(rows), 'duplicate FDE start'
     result = []
     with TARGET.open("rb") as source:
         for start, end, _ in rows:
