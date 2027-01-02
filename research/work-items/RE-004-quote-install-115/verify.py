@@ -57,6 +57,8 @@ def exception_info(obj, image, fde, frame, lsda):
 
 
 def definitions(path, wanted):
+    if not wanted:
+        raise ValueError("no wanted definitions")
     for file in sorted(path.glob("quote.quote.*.o")):
         with file.open("rb") as stream:
             obj = ELFFile(stream)
