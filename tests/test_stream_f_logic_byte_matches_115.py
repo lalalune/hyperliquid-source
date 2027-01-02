@@ -29,9 +29,9 @@ class StreamFLogicByteMatches115Test(unittest.TestCase):
         self.assertIn("4/4 negative controls rejected", proc.stdout)
 
     def test_records_schema_and_purity(self) -> None:
-        src = LIB_RS.read_text()
+        src = LIB_RS.read_text(encoding='utf-8')
         self.assertIn("#![forbid(unsafe_code)]", src)
-        data = json.loads(RECORDS_JSON.read_text())
+        data = json.loads(RECORDS_JSON.read_text(encoding='utf-8'))
         summary = data["summary"]
         self.assertEqual(summary["total_fdes"], 23)
         self.assertEqual(summary["total_bytes"], 20833)
