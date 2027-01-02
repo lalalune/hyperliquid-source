@@ -24,6 +24,7 @@ def objdump_bytes():
         match = pattern.match(line)
         if match:
             rows[int(match.group(1), 16)] = bytes.fromhex(match.group(2))
+    assert list(rows) == sorted(rows), 'objdump rows out of order'
     return rows
 
 
