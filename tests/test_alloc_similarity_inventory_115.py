@@ -26,7 +26,7 @@ class AllocSimilarityInventory(unittest.TestCase):
         self.assertEqual(len(rows('allocated.tsv')), 1793)
 
     def test_candidates_add_up_to_the_snapshot(self):
-        snapshot = json.loads((PACKET / 'snapshot.json').read_text())
+        snapshot = json.loads((PACKET / 'snapshot.json').read_text(encoding='utf-8'))
         bands = snapshot['bands']
         found = rows('candidates.tsv')
         for low, high in zip(bands, bands[1:] + [{'from': 2}]):
@@ -38,8 +38,8 @@ class AllocSimilarityInventory(unittest.TestCase):
             self.assertEqual(sum(r['allocated'] == 'yes' for r in alloc), low['listed_named_alloc'])
 
     def test_log_holds_the_snapshot(self):
-        log = (PACKET / 'offline.log').read_text()
-        self.assertEqual(json.loads(log[log.index('{'):]), json.loads((PACKET / 'snapshot.json').read_text()))
+        log = (PACKET / 'offline.log').read_text(encoding='utf-8')
+        self.assertEqual(json.loads(log[log.index('{'):]), json.loads((PACKET / 'snapshot.json').read_text(encoding='utf-8')))
 
 
 if __name__ == '__main__':
