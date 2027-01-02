@@ -63,7 +63,7 @@ def load(args):
     for unit in [T]+U+["num_cpus-0", "words-std", "words-core", "words-alloc"]:
         a, b = unit.split("-")
         pattern = b+"-*" if a == "words" else a+"-*-cgu."+b
-        file, = d.glob("poolwords-*."+pattern+".rcgu.o.rcgu.o")
+        file, = sorted(d.glob("poolwords-*."+pattern+".rcgu.o.rcgu.o"))
         obj = e.objects[unit] = db.Object(file.read_bytes())
         for s, _, i, v in obj.syms:
             if s and i:
