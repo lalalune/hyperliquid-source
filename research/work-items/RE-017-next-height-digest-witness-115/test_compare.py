@@ -6,6 +6,16 @@ import unittest
 
 from compare import U64_MAX, compare
 
+def _strict_object_pairs_267_0104(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
+
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
 WITNESS = FIXTURES / "witness.jsonl"
 LOCAL = FIXTURES / "local.jsonl"
@@ -20,7 +30,7 @@ class CompareTest(unittest.TestCase):
         self.assertEqual(result["expected"], "0x" + "11" * 32)
 
     def test_mismatches_use_every_byte_and_ignore_exchange_hash(self):
-        original = json.loads(LOCAL.read_bytes().splitlines()[1])
+        original = json.loads(LOCAL.read_bytes().splitlines()[1], object_pairs_hook=_strict_object_pairs_267_0104)
         with TemporaryDirectory() as tmp:
             other = Path(tmp) / "local"
             for position in range(32):
