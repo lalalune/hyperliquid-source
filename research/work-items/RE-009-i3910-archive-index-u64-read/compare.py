@@ -13,6 +13,16 @@ ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 from elf_index import sections, unwind_index  # noqa: E402
 
+def _strict_object_pairs_265_0004(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
+
 TARGET = os.path.join(ROOT, "artifacts/node/115/hl-node")
 TARGET_SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 START, END = 0x2698B20, 0x2698F31
@@ -38,7 +48,7 @@ def sha(data):
 
 def load_json(path):
     with open(path) as stream:
-        return json.load(stream)
+        return json.load(stream, object_pairs_hook=_strict_object_pairs_265_0004)
 
 
 def objdump(args):
