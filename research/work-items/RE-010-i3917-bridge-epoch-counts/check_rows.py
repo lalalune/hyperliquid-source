@@ -17,7 +17,7 @@ def tests(d):
     args = ['rustc', '+1.95.0', '--edition=2021', '--test', '-L', 'dependency='+str(deps),
             '--extern', 'base='+str(d/'libbase.rlib')]
     for name in ('anyhow', 'bytes', 'rmp_serde', 'serde_json', 'tikv_jemallocator'):
-        lib, = deps.glob('lib'+name+'-*.rlib')
+        lib, = sorted(deps.glob('lib'+name+'-*.rlib'))
         args.extend(['--extern', name+'='+str(lib)])
     exe = d/'epoch_tests'
     subprocess.run([*args, str(test), '-o', str(exe)], check=True)
