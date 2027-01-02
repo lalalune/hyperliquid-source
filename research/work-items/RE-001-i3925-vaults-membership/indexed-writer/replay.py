@@ -24,7 +24,8 @@ class Writer(cpu.Machine):
 
 
 def compare(m):
-    assert m.regs[RDX] == 20
+    if not (m.regs[RDX] == 20):
+        raise AssertionError()
     a, b = (m.memory.bytes_at(m.regs[i], 20) for i in (RDI, RSI))
     m.regs[RAX] = ((a > b)-(a < b)) & 0xffffffff
 
@@ -92,8 +93,10 @@ def execute(inputs, patches=None):
         event = bytearray(17)
 
         def report(m):
-            assert not event[0] and m.regs[RDI] == 0
-            assert m.regs[RSI] == (0x648b9c0 if credit else 0x648ba50)
+            if not (not event[0] and m.regs[RDI] == 0):
+                raise AssertionError()
+            if not (m.regs[RSI] == (0x648b9c0 if credit else 0x648ba50)):
+                raise AssertionError()
             row = ROW+152*((units-1)%3)
             event[:] = b'\1'+mem.bytes_at(row+72, 8)+mem.bytes_at(CTX+312, 8)
 
@@ -110,15 +113,19 @@ def execute(inputs, patches=None):
 
 inputs = list(build())
 expected, vm = execute(inputs)
-assert {0x47175aa, 0x3ee6851, 0x4717f88, 0x44730cd, 0x447dd6d} <= vm.seen
+if not ({0x47175aa, 0x3ee6851, 0x4717f88, 0x44730cd, 0x447dd6d} <= vm.seen):
+    raise AssertionError()
 actual = subprocess.check_output(['work/vleaf/indexed'], input=b''.join(inputs))
-assert actual == b''.join(expected)
+if not (actual == b''.join(expected)):
+    raise AssertionError()
 print(cpu.SHA256, len(inputs), 'cases', len(actual), 'equal bytes', hashlib.sha256(actual).hexdigest())
 print('duplicate, inserted, vacant stops', [sum(o[0] == s for o in expected) for s in range(3)])
 print('overflow events', sum(o[1] for o in expected))
 for va, old, new in [(0x4472ed9, 0x98, 0xa0), (0x447db80, 0xa0, 0x98)]:
-    assert vm.read_code(va, 1) == bytes([old])
+    if not (vm.read_code(va, 1) == bytes([old])):
+        raise AssertionError()
     mutant, _ = execute(inputs, {va:new})
     changed = sum(a != b for a,b in zip(expected, mutant))
-    assert changed
+    if not (changed):
+        raise AssertionError()
     print(hex(va), hex(old), '->', hex(new), changed, 'different snapshots')
