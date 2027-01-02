@@ -42,6 +42,7 @@ def check_facts(image, relocations, packet, decoder):
     for fact in packet["facts"]:
         address = int(fact["address"], 16)
         kind = fact["kind"]
+        require(kind in ("bytes", "relative_word", "import", "literal", "relocation", "instruction", "direct", "rip"), "unknown fact kind")
         if kind == "bytes":
             expected = bytes.fromhex(fact["hex"])
             require(image.get(address, len(expected)) == expected, fact["label"])
