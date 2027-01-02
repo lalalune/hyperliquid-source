@@ -11,6 +11,16 @@
 """
 import collections, glob, hashlib, json, pickle, sys
 from pathlib import Path
+
+def _strict_object_pairs_267_0104(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
 ROOT = Path(__file__).resolve().parents[3]
 PKT = Path(__file__).resolve().parent
 RE002 = ROOT / 'research/work-items/RE-002-node115-data-objects'
@@ -52,7 +62,7 @@ def collect():
         for key, row in pickle.load(path.open('rb'))['ranges'].items():
             if key not in best or RANK[row[0]] > RANK[best[key][0][0]]:
                 best[key] = (row, tag)
-    obs = json.loads((PKT / 'observations.json').read_text())
+    obs = json.loads((PKT / 'observations.json').read_text(), object_pairs_hook=_strict_object_pairs_267_0104)
     rows = []
     for o in obs['objects']:
         key = (int(o['va'], 16), o['size'])
@@ -70,14 +80,14 @@ def check():
     rel = node.relocations()
     starts = set()
     for p in glob.glob(str(ROOT / 'research/byte-windows/*.json')):
-        for w in json.load(open(p))['windows']:
+        for w in json.load(open(p), object_pairs_hook=_strict_object_pairs_267_0104)['windows']:
             if w.get('target') == 'node115':
                 starts.add(w['start'])
-    for w in json.load(open(ROOT / 'research/byte-windows.json')).get('windows', []):
+    for w in json.load(open(ROOT / 'research/byte-windows.json'), object_pairs_hook=_strict_object_pairs_267_0104).get('windows', []):
         if w.get('target') == 'node115':
             starts.add(w['start'])
     path = Path(sys.argv[sys.argv.index('--file') + 1]) if '--file' in sys.argv else OUT
-    data = json.loads(path.read_text())
+    data = json.loads(path.read_text(), object_pairs_hook=_strict_object_pairs_267_0104)
     summary = collections.defaultdict(lambda: collections.Counter())
     bad = []
     for r in data['objects']:
