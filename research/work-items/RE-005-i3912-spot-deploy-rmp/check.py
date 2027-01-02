@@ -75,7 +75,7 @@ def prepare(tree, bare):
     """Keep the historic RE-010 crate and all its evidence untouched."""
     shutil.copytree(ROOT / PKG, tree / PKG, ignore=shutil.ignore_patterns('target'))
     shutil.copytree(ROOT / HARNESS, tree / HARNESS, ignore=shutil.ignore_patterns('target'))
-    for src in (ROOT / 'src').iterdir():
+    for src in sorted((ROOT / 'src').iterdir()):
         if src.is_dir() and src.name != PKG.name:
             (tree / 'src' / src.name).symlink_to(src)
     itoa = Path('research/work-items/RE-012-node115-tuple-line-writers')
