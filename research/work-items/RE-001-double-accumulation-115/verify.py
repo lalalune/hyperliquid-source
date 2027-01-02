@@ -25,6 +25,15 @@ import struct
 import subprocess
 import sys
 
+def _strict_object_pairs_272_0240(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 BIN = os.path.join(ROOT, "work", "hl-node-115.bin")
@@ -77,7 +86,7 @@ def check_digest():
     h = hashlib.sha256(open(BIN, "rb").read()).hexdigest()
     if h != DIGEST:
         fail("binary digest mismatch: " + h)
-    prov = json.load(open(os.path.join(ROOT, "provenance", "artifacts.json")))
+    prov = json.load(open(os.path.join(ROOT, "provenance", "artifacts.json")), object_pairs_hook=_strict_object_pairs_272_0240)
     digests = [f.get("sha256") for f in prov.get("files", [])]
     if DIGEST not in digests:
         fail("digest not bound in provenance/artifacts.json")
@@ -137,7 +146,7 @@ def check_frames():
             init4, rng4 = struct.unpack_from("<ii", data, off + 8)
             found[(off + 8 + init4) & 0xFFFFFFFFFFFFFFFF] = rng4
         off += total
-    records = json.load(open(os.path.join(HERE, "records.json")))
+    records = json.load(open(os.path.join(HERE, "records.json")), object_pairs_hook=_strict_object_pairs_272_0240)
     for name, (start, stop, _) in WINDOWS.items():
         if found.get(start) != stop - start:
             fail("FDE range mismatch: " + name)
@@ -153,7 +162,7 @@ def check_census():
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     data = open(BIN, "rb").read()
-    records = json.load(open(os.path.join(HERE, "records.json")))
+    records = json.load(open(os.path.join(HERE, "records.json")), object_pairs_hook=_strict_object_pairs_272_0240)
     for name, target in (("main", 0x5F6C750), ("helper", 0x5F6B720),
                          ("leaf", 0x5F6C740)):
         calls, tails = mod.scan_calls(data, target)
