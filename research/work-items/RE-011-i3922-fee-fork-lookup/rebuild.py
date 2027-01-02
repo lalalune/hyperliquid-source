@@ -71,7 +71,7 @@ def build(t, control):
     else:
         flags.append("-Cllvm-args=-inline-cold-callsite-threshold=80")
     for name in ("tikv_jemallocator",):
-        lib, = deps.glob(f"lib{name}-*.rlib")
+        lib, = sorted(deps.glob(f"lib{name}-*.rlib"))
         flags.extend(["--extern", f"{name}={lib}"])
     with tempfile.TemporaryDirectory(dir=ROOT/"work") as tmp:
         path = Path(tmp)
