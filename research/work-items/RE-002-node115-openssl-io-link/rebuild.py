@@ -29,7 +29,7 @@ def data(args):
     e = SimpleNamespace(slots=defaultdict(list), helpers={}, report={}, code={})
     for crate in ("tlsprobe", "std", "alloc", "core"):
         pattern = "tlsprobe.tlsprobe.*-cgu.0.rcgu.o" if crate == "tlsprobe" else f"tlsprobe.{crate}-*-cgu.0.rcgu.o.rcgu.o"
-        file, = args.io_dir.glob(pattern)
+        file, = sorted(args.io_dir.glob(pattern))
         setattr(e, crate, db.Object(file.read_bytes()))
     e.registry = json.loads(db.checked(args.registry, ssl.REGISTRY))["windows"]
     node = db.checked(db.ROOT / "artifacts/node/115/hl-node", db.prior.TARGET)
