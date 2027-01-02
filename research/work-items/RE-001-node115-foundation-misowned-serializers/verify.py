@@ -31,6 +31,8 @@ class Node:
         self.secs = [struct.unpack_from("<IIQQQQIIQQ", self.b, so + i * 64) for i in range(n)]
 
     def read(self, va, k):
+        if k < 0:
+            raise ValueError("read length")
         for s in self.secs:
             if s[3] and s[3] <= va < s[3] + s[5] and s[1] != 8:
                 o = va - s[3] + s[4]
