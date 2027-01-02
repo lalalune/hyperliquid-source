@@ -5,13 +5,23 @@ ROOT=HERE.parents[2]
 sys.path.insert(0,str(ROOT/'tools')); sys.path.insert(0,str(HERE.parent/'RE-009-node115-abci-maintenance-identity'))
 import byte_progress as bp
 from dispatch import Target, operands
+
+def _strict_object_pairs_266_0034(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
 W=bp.load_registry(ROOT)['windows']; byid={w['id']:w for w in W}
 starts={}
 for w in W: starts.setdefault(w['start'],[]).append(w['id'])
 t=Target()
 def relocs(w):
   r=w['relocations']
-  d=json.load(open(ROOT/r['path']))
+  d=json.load(open(ROOT/r['path']), object_pairs_hook=_strict_object_pairs_266_0034)
   for p in r['pointer']: d=d[p]
   return d
 wid=sys.argv[1]; copy=int(sys.argv[2],16); w=byid[wid]
