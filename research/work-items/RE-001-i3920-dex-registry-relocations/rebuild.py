@@ -190,7 +190,7 @@ def parse_target(root: Path) -> tuple[bytes, dict[str, dict], dict[int, int], di
             sym_idx = ri >> 32
             st_name = struct.unpack_from("<I", blob, dynsym["offset"] + sym_idx * 24)[0]
             end = blob.find(b"\x00", dynstr["offset"] + st_name)
-            name = blob[dynstr["offset"] + st_name : end].decode("ascii", "replace")
+            name = blob[dynstr["offset"] + st_name : end].decode("ascii")
             glob_dat.setdefault(name, []).append(ro)
     return blob, secs, rela, glob_dat
 
@@ -212,7 +212,7 @@ def build_dr_indices(
                 if va + 24 <= dr_end and s.endswith(b".rs"):
                     line, col = struct.unpack_from("<II", blob, dr_off + (va - dr_start) + 16)
                     if 0 < line < 100000 and 0 < col < 10000:
-                        loc_entries.setdefault((s.decode("ascii", "replace"), line, col), []).append(va)
+                        loc_entries.setdefault((s.decode("ascii"), line, col), []).append(va)
     return str_entries, loc_entries
 
 
