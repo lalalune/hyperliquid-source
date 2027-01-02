@@ -40,7 +40,11 @@ FUNCTIONS_HEADER = "start\tend\tbytes\trole\towner\tinstructions\texecuted\tveri
 
 def inventory():
     with INVENTORY.open() as f:
-        return [(int(r["start"], 16), int(r["end"], 16), r["role"], r["owner"]) for r in csv.DictReader(f, delimiter="\t")]
+        rows = [(int(r["start"], 16), int(r["end"], 16), r["role"], r["owner"]) for r in csv.DictReader(f, delimiter="\t")]
+    starts = [r[0] for r in rows]
+    if len(set(starts)) != len(starts):
+        raise ValueError("duplicate inventory start")
+    return rows
 
 
 def layout(img, functions):
