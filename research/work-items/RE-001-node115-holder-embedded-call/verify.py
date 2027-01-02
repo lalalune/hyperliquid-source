@@ -15,6 +15,8 @@ END = 0x5D5B4B7
 
 
 def check_edges(code):
+    if len(code) != END - START:
+        raise ValueError('holder body length')
     # mov 0x160(%rdi), %rdi / test %rdi,%rdi / je short
     assert code[13:24] == bytes.fromhex("488bbf600100004885ff74")
     branch = 25 + int.from_bytes(code[24:25], "little", signed=True)
