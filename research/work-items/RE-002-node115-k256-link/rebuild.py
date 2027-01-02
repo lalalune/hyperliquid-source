@@ -36,7 +36,7 @@ def reference_rows():
 
 
 def sources(args, rows):
-    rlib, = args.rlib.glob("libk256-*.rlib")
+    rlib, = sorted(args.rlib.glob("libk256-*.rlib"))
     objects = list(archive_objects(rlib))
     for number,deps in ((1,args.sv1),(2,args.sv2)):
         paths = sorted(deps.glob(f"thinlto_sv{number}-*.k256-*.k256.*.rcgu.o.rcgu.o"))
@@ -72,7 +72,7 @@ def imports(text, ro, base, slots, slot_for, frames):
     # Independently locate the mul/neg overflow paths in the core library.
     fmt, = [v for k,v in bindings.items() if k.endswith("9panic_fmt")]
     libdir = Path(subprocess.check_output(["rustc","+1.95.0","--print","target-libdir"],text=True).strip())
-    core, = libdir.glob("libcore-*.rlib")
+    core, = sorted(libdir.glob("libcore-*.rlib"))
     require(digest(core.read_bytes())==P["CORE"],"sysroot archive")
     for _,obj in archive_objects(core):
         for sym in obj.get_section_by_name(".symtab").iter_symbols():
