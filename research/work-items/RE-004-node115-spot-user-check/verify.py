@@ -129,6 +129,7 @@ def bind(im, va, field, callees, loc_va, target):
     """Name the #115 destination of the RELA field at window offset field['offset']."""
     off, sym, kind = field["offset"], field["symbol"], field["kind"]
     check(field["addend"] == -4 or kind == 2, "addend")
+    check(0 <= off <= len(target) - 4, "field extent")
     dest = va + off + 4 + struct.unpack_from("<i", target, off)[0]
     for name, (slot, func) in GOT.items():
         if name in sym:
