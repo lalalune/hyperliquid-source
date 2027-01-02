@@ -55,6 +55,7 @@ def source_location(obj, section):
     (p, k, addend, (_, path, offset)), = obj.operands(section)
     require((zero, p, k, column) == (0, 0, 1, 13), "source Location")
     at = offset + addend
+    require(0 <= at and at + length <= len(obj.data[path]), 'source path bounds')
     name = obj.data[path][at:at+length].decode()
     driver = HERE / "driver.rs"
     require(name == str(driver.relative_to(ROOT)) and
