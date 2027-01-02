@@ -26,6 +26,8 @@ sections = [elf.get_section_by_name(s) for s in (".text", ".rodata", ".eh_frame"
 
 
 def read(va, size):
+    if isinstance(size, bool) or size <= 0:
+        raise ValueError("read size must be positive")
     for section in sections:
         offset = va - section["sh_addr"]
         if 0 <= offset <= section["sh_size"] - size:
