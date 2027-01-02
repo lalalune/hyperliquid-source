@@ -4,6 +4,13 @@ from pathlib import Path
 import struct
 import sys
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path[:0] = ["tools", str(HERE.parent / "RE-001-node115-consensus-timeout-chain")]
@@ -79,7 +86,7 @@ def run(root):
     print("node 115", c.SHA)
     ends = dict(c.load_fdes(img.data))
     frames = {r["start"]: r for r in c.eh_frame_records(img.data)[1] if r["start"] in LINKS}
-    assert all(img.relative[p] == a and a in ends for p, a in SLOTS.items())
+    assert _strict_all(img.relative[p] == a and a in ends for p, a in SLOTS.items())
     node = c.load(c.TARGET)
     symbols = imports(node)
     assert symbols[COPY] == (6, "memcpy")
@@ -128,7 +135,7 @@ def run(root):
             fields.append(dict(offset=o, kind=k, addend=add, symbol=name, node=d, linked=x))
         metrics = compare(b, t, fields)
         assert metrics["relocation_qualified"] and compare(y, t, fields)["relocation_qualified"]
-        assert all(not compare(b, t, fields[:i]+fields[i+1:])["relocation_qualified"] for i in range(len(fields)))
+        assert _strict_all(not compare(b, t, fields[:i]+fields[i+1:])["relocation_qualified"] for i in range(len(fields)))
         mask = {f["offset"]+i for f in fields for i in range(4)}
 
         def vector(z, start):
