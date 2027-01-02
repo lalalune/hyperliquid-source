@@ -43,7 +43,7 @@ def build(label, units=7, variant=None, net_target=None):
 
     libs = {'location': base/'liblocation.rlib'}
     for name in ('node115_base', 'chrono', 'serde', 'serde_json', 'itoa'):
-        libs[name], = net.glob('lib'+name+'-*.rlib')
+        libs[name], = sorted(net.glob('lib'+name+'-*.rlib'))
     if net_target:
         # Keep all Rust dependency identities consistent with the new profile.
         source = out/'location.rs'
@@ -53,7 +53,7 @@ def build(label, units=7, variant=None, net_target=None):
         libs['location'] = out/'liblocation.rlib'
     compile_unit('report_rows', units, libs, ['-Clinker-plugin-lto', '--crate-type=rlib',
                                          '--out-dir', str(out)], out/'report_rows.rs')
-    jemalloc, = alloc.glob('libtikv_jemallocator-*.rlib')
+    jemalloc, = sorted(alloc.glob('libtikv_jemallocator-*.rlib'))
     compile_unit('report_driver', 16, {'report_rows': out/'libreport_rows.rlib',
                                        'tikv_jemallocator': jemalloc},
                  ['-L', 'dependency='+str(out if net_target else base), '-Clto=thin', '-o', str(out/'driver')],
