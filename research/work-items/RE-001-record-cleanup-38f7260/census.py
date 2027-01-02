@@ -39,6 +39,8 @@ SITES = {
 def build_delta(records, bodies_sha, census_sha):
     packet = "research/work-items/" + HERE.name + "/"
     src, doc = packet + "bodies.bin", packet + "census.json"
+    if len({row['start'] for row in records}) != len(records):
+        raise ValueError('duplicate record start')
     windows = []
     for i, row in enumerate(records):
         start = row["start"]
