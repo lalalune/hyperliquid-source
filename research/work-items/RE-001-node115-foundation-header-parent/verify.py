@@ -4,6 +4,13 @@ from pathlib import Path
 import subprocess
 import sys
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent.relative_to(Path.cwd())
 sys.path.insert(0, str(HERE.with_name("RE-001-node115-foundation-header-index")))
 import verify as index
@@ -51,7 +58,7 @@ def main():
         pc = seen[r["start"]]
         assert src.body(pc) == repeat.body(pc)
         assert index.metadata(src, pc) == index.metadata(repeat, pc)
-        assert all(src.fields[pc+f["offset"]] == repeat.fields[pc+f["offset"]] for f in r["relocations"])
+        assert _strict_all(src.fields[pc+f["offset"]] == repeat.fields[pc+f["offset"]] for f in r["relocations"])
     for _, va, _ in (RING, TIMEOUT, ITER):
         pc = seen[va]
         x, y = src.body(pc), target.body(va)
@@ -93,7 +100,7 @@ def main():
         arc.upsert_windows([row], shard=arc.SHARD, evidence=pins)
     else:
         assert overlaps == [row] and all(path.read_bytes() == data for path, data in files.items())
-        assert all(registry["evidence_sha256"][k] == v for k, v in pins.items())
+        assert _strict_all(registry["evidence_sha256"][k] == v for k, v in pins.items())
     print("one rust-core FDE", len(a), "raw", rec["raw_equal_bytes"], "outside", rec["unmasked_equal_bytes"])
 
 
