@@ -26,8 +26,8 @@ def label(role, start):
 
 def main():
     out = Path(sys.argv[sys.argv.index("--out") + 1]) if "--out" in sys.argv else PACKET
-    rec = {r["start"]: r for r in json.loads(SRC.read_text())["records"]}
-    shard = json.loads(SHARD.read_text())
+    rec = {r["start"]: r for r in json.loads(SRC.read_text(encoding="utf-8"))["records"]}
+    shard = json.loads(SHARD.read_text(encoding="utf-8"))
     rows, new = [], {}
     for w in shard["windows"]:
         if not w["id"].startswith(PREFIX):
@@ -39,7 +39,7 @@ def main():
                      "role": r["role"], "model": r["model"], "label": lab})
         new[w["id"]] = lab
     dup_rows = []
-    dups = json.loads(DUPS.read_text())
+    dups = json.loads(DUPS.read_text(encoding="utf-8"))
     for w in dups["windows"]:
         for wid, lab in new.items():
             for old in ("same-destination duplicate of %s: %s (" % (wid, TITLE), "same-destination duplicate of %s: %s" % (wid, lab)):
@@ -50,10 +50,10 @@ def main():
         for w in shard["windows"]:
             if w["id"] in new:
                 w["label"] = new[w["id"]]
-        SHARD.write_text(json.dumps(shard, separators=(",", ":")) + "\n")
+        SHARD.write_text(json.dumps(shard, separators=(",", ":")) + "\n", encoding="utf-8")
         for w, lab in dup_rows:
             w["label"] = lab
-        DUPS.write_text(json.dumps(dups, separators=(",", ":")) + "\n")
+        DUPS.write_text(json.dumps(dups, separators=(",", ":")) + "\n", encoding="utf-8")
     cols = ["window_id", "start", "size", "role", "model", "label"]
     with (out / "review.tsv").open("w", newline="") as fh:
         wr = csv.DictWriter(fh, cols, delimiter="\t", lineterminator="\n")
@@ -68,7 +68,7 @@ def main():
     summary = {"windows": len(rows), "bytes": sum(r["size"] for r in rows),
                "by_role": dict(sorted(roles.items(), key=lambda kv: -kv[1][0])),
                "duplicate_labels": sorted(w["id"] for w, _ in dup_rows)}
-    (out / "summary.json").write_text(json.dumps(summary, indent=1) + "\n")
+    (out / "summary.json").write_text(json.dumps(summary, indent=1) + "\n", encoding="utf-8")
     print(json.dumps(summary))
 
 
