@@ -11,7 +11,8 @@ for path in [source.parent/'profiles/vote/store.rs',source.parent/'profiles/vote
     print(path.name,sha256(path.read_bytes()).hexdigest())
 functions=[(0x3ccef30,0x3ccf376),(0x3f14910,0x3f14a4b),
            (0x3ccf380,0x3ccf5c2),(0x3f17f20,0x3f1807a),(0x45596d0,0x4559807)]
-assert image.exact_fde(0x368b9d0)==(0x368b9d0,0x368c5ab)
+if not (image.exact_fde(0x368b9d0)==(0x368b9d0,0x368c5ab)):
+    raise AssertionError()
 dump(0x368c02f,0x368c0b9,False)
 for f in functions:
     dump(*f)
@@ -36,7 +37,8 @@ class Acquire(Search):
         def make_tree(at):
             # Height one, 5..11 keys per child.
             children=(n+12)//12
-            assert children>=2
+            if not (children>=2):
+                raise AssertionError()
             put(at,root,1,n)
             def node(addr,ids):
                 m.write(addr+0x21a,2,len(ids))
@@ -71,43 +73,53 @@ class Acquire(Search):
         for _ in range(5000):
             a,b,c=r[x.RDI],r[x.RSI],r[x.RDX]
             if pc==0x3ccefe5:
-                assert get(b+64)==n
+                if not (get(b+64)==n):
+                    raise AssertionError()
                 make_ring(a)
                 put(a+16,n)
             elif pc==0x3ccf04b:
-                assert not get(a)
+                if not (not get(a)):
+                    raise AssertionError()
             elif pc==0x3ccf0cf:
-                assert m.bytes_at(b,32)==pack('<4Q',68,ring,head,n)
+                if not (m.bytes_at(b,32)==pack('<4Q',68,ring,head,n)):
+                    raise AssertionError()
                 make_tree(a)
             elif pc in (0x3ccf1c6,0x3ccf1d1):
-                assert b==0
+                if not (b==0):
+                    raise AssertionError()
             elif pc==0x3f149eb:
-                assert a==base and b<=n
+                if not (a==base and b<=n):
+                    raise AssertionError()
                 rows.insert(b,m.bytes_at(c,48))
                 head=0
                 n+=1
                 make_ring(base)
             elif pc==0x3f14984:
-                assert get(b)==base+8 and get(b+8)==key
+                if not (get(b)==base+8 and get(b+8)==key):
+                    raise AssertionError()
                 ids=ranks[get(b+16)+96]
                 rank=ids[0]+get(b+32)
-                assert get(b+24)==0 and get(b+32)<=len(ids)
+                if not (get(b+24)==0 and get(b+32)<=len(ids)):
+                    raise AssertionError()
                 put(a,base+17200,0,0)
                 m.put_bytes(base+17296,m.bytes_at(c,40))
                 put(base+24,n+1)
                 ranks[base+17296]=[rank]
             elif pc==0x3f18022:
-                assert a==r[x.RBP] and b==0 and get(a+24)==0
+                if not (a==r[x.RBP] and b==0 and get(a+24)==0):
+                    raise AssertionError()
                 put(a,1,base+17000,0,1)
                 m.put_bytes(base+17000,m.bytes_at(c,64))
             elif pc==0x368c0b9:
-                assert r[x.RSP]==sp
+                if not (r[x.RSP]==sp):
+                    raise AssertionError()
                 value=r[x.RBP]
                 if get(base)==tree:
                     rank,=[ids[(value-addr)//40] for addr,ids in ranks.items()
                            if addr<=value<addr+40*len(ids) and (value-addr)%40==0]
                 else:
-                    assert get(value-8)==key
+                    if not (get(value-8)==key):
+                        raise AssertionError()
                     rank=((value-ring-8)//48-get(base+16))%68
                 return ' '.join(map(str,[m.read(value+32,1),*[get(r[x.R13]+8*i) for i in range(8)],
                                          int(get(base)==tree),get(base+24),rank]))
@@ -126,11 +138,13 @@ if __name__=='__main__':
     actual=probe(b''.join(cases),here)
     for i,(case,line) in enumerate(zip(cases,actual,strict=True)):
         expected=machine.run(case)
-        assert line==expected,(i,case,line,expected)
+        if not (line==expected):
+            raise AssertionError((i,case,line,expected))
         print(case.hex(),expected)
     for addr,new,case in [(0x3ccef62,31,[1,31,0,0,0]),(0x3ccf093,64,[0,64,0,1,0]),
                           (0x3f14941,0,[0,0,0,0,0]),(0x3f17f5a,2,[0,0,0,0,0])]:
         changed=Acquire(image,{addr:new}).run(case)
-        assert changed!=machine.run(case)
+        if not (changed!=machine.run(case)):
+            raise AssertionError()
         print('detected',hex(addr),new,case,changed)
     print('matched',len(cases))
