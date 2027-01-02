@@ -166,13 +166,17 @@ def main():
         "minmax_model", ROOT / "tools/minmax_scan_52380_115.py")
     model = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(model)
-    assert model.quotient(1) == 1
-    assert model.quotient(12345) == 124
-    assert model.scan_list(
+    if not (model.quotient(1) == 1):
+        raise AssertionError()
+    if not (model.quotient(12345) == 124):
+        raise AssertionError()
+    if not (model.scan_list(
         {"root": {"next": "n1", "a": 0, "b": 0, "flag": 0},
-         "n1": {"next": "root", "a": 10, "b": 3, "flag": 0}}, "root") == (10, 10)
-    assert model.walk_chain(
-        {"h": {"kind": 3, "nxt": None, "down": None}}, "h", "s") == ("found", "h")
+         "n1": {"next": "root", "a": 10, "b": 3, "flag": 0}}, "root") == (10, 10)):
+        raise AssertionError()
+    if not (model.walk_chain(
+        {"h": {"kind": 3, "nxt": None, "down": None}}, "h", "s") == ("found", "h")):
+        raise AssertionError()
     spec = importlib.util.spec_from_file_location(
         "minmax_tests", ROOT / "tests/test_minmax_scan_52380_115.py")
     tests = importlib.util.module_from_spec(spec)
