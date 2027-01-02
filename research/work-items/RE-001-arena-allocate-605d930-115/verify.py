@@ -146,7 +146,7 @@ def main():
                                       "test_arena_allocate_605d930_115.py")],
         cwd=ROOT, capture_output=True, text=True, check=True,
     ).stdout
-    if "failed" in tests and "0 failed" not in tests:
+    if re.search(r"[1-9]\d* failed", tests):
         fail("model tests failed:\n%s" % tests)
     print("ALL CHECKS PASSED")
     return 0
