@@ -162,9 +162,12 @@ def load_segments(data):
 
 
 def va_to_off(segments, va):
-    for vaddr, offset, filesz in segments:
-        if vaddr <= va < vaddr + filesz:
-            return va - vaddr + offset
+    hits = [va - vaddr + offset for vaddr, offset, filesz in segments
+            if vaddr <= va < vaddr + filesz]
+    if len(hits) > 1:
+        fail("address %#x in multiple LOAD segments" % va)
+    if hits:
+        return hits[0]
     fail("address %#x not in a file-backed segment" % va)
 
 
