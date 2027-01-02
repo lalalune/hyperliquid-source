@@ -11,7 +11,7 @@ class TierSelector(unittest.TestCase):
  @classmethod
  def tearDownClass(cls):cls.im.close()
  def test_frozen_files(self):
-  d=json.loads((P/'proof.json').read_text())
+  d=json.loads((P/'proof.json').read_text(encoding='utf-8'))
   for name,key in [('inputs.jsonl','input_sha256'),('expected.jsonl','expected_sha256')]:self.assertEqual(hashlib.sha256((P/name).read_bytes()).hexdigest(),d[key])
   self.assertEqual(d['rows'],4015);self.assertEqual((d['selected_bytes'],d['selected_instructions']),(682,192))
  def test_global_priority_and_initializer_boundary(self):
@@ -34,11 +34,11 @@ class TierSelector(unittest.TestCase):
   # unknownness, rather than quietly treating inactive storage as zero.
   m=n.Machine(self.im,0,16);self.assertIsNone(m.load(n.RING+8*72,4))
  def test_controls_and_real_bindings(self):
-  controls=json.loads((P/'native-controls.json').read_text());self.assertEqual(len(controls['output_changes']),24);self.assertEqual(len(controls['rejections']),6)
+  controls=json.loads((P/'native-controls.json').read_text(encoding='utf-8'));self.assertEqual(len(controls['output_changes']),24);self.assertEqual(len(controls['rejections']),6)
   for c in controls['output_changes']:self.assertNotEqual(c['original'],c['changed'])
-  calls=json.loads((P/'proof.json').read_text())['actual_calls'];self.assertTrue(calls[0]['evaluated']);self.assertEqual(calls[0]['actual_call_rows'],2264);self.assertTrue(all(not c['evaluated'] for c in calls[1:]))
+  calls=json.loads((P/'proof.json').read_text(encoding='utf-8'))['actual_calls'];self.assertTrue(calls[0]['evaluated']);self.assertEqual(calls[0]['actual_call_rows'],2264);self.assertTrue(all(not c['evaluated'] for c in calls[1:]))
   with self.assertRaisesRegex(ValueError,'unqualified'):n.Machine(self.im,0,0).call(0x5c87d50,0x3c432d9)
  def test_frozen_sample_replay(self):
-  rows=(P/'inputs.jsonl').read_text().splitlines();gold=(P/'expected.jsonl').read_text().splitlines()
+  rows=(P/'inputs.jsonl').read_text(encoding='utf-8').splitlines();gold=(P/'expected.jsonl').read_text(encoding='utf-8').splitlines()
   for i in sorted({0,len(rows)-1,*range(0,len(rows),max(1,len(rows)//40))}):self.assertEqual(n.evaluate(self.im,json.loads(rows[i]))[0],json.loads(gold[i]))
 if __name__=='__main__':unittest.main()
