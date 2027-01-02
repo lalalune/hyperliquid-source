@@ -43,9 +43,9 @@ class ThresholdBindTests(unittest.TestCase):
         cls.file.close()
 
     def test_regeneration_and_readme_counts(self):
-        self.assertEqual(self.record, json.loads((PACKET/'records.json').read_text()))
-        self.assertEqual(bind.readme(self.record), (PACKET/'README.md').read_text())
-        readme = (PACKET/'README.md').read_text()
+        self.assertEqual(self.record, json.loads((PACKET/'records.json').read_text(encoding='utf-8')))
+        self.assertEqual(bind.readme(self.record), (PACKET/'README.md').read_text(encoding='utf-8'))
+        readme = (PACKET/'README.md').read_text(encoding='utf-8')
         self.assertIn(f"is {self.record['window']['size']} bytes", readme)
         self.assertIn(f"The {len(self.record['instructions'])} instructions", readme)
         self.assertIn(f"callee count {len(self.record['callees'])}", readme)
@@ -63,10 +63,10 @@ class ThresholdBindTests(unittest.TestCase):
             bind.emit(out, self.record)
             check = lambda: subprocess.run([sys.executable,str(out/'verify.py')], capture_output=True)
             self.assertEqual(check().returncode, 0)
-            (out/'unexpected').write_text('extra')
+            (out/'unexpected').write_text('extra', encoding='utf-8')
             self.assertNotEqual(check().returncode, 0)
             (out/'unexpected').unlink()
-            (out/'records.json').write_text('{}\n')
+            (out/'records.json').write_text('{}\n', encoding='utf-8')
             self.assertNotEqual(check().returncode, 0)
 
     def test_digest_is_fail_closed_before_output(self):
