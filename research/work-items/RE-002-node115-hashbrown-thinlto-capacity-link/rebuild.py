@@ -148,7 +148,7 @@ def members(p, args, lane, units, facts, prior):
     require(facts["locks"][lane] == LOCKS[name], "locked program")
     prefixes = (lane, "core-", "alloc-", "foldhash-", "hashbrown-", "log4rs-", "alloy_rpc_types_eth-",
                 "regex_automata-", "regex_syntax-", "revm_context-", "revm_precompile-", "jsonrpsee_core-", "indexmap-")
-    paths = sorted(f for f in args.build.glob(lane+"-*.rcgu.o") if f.name.split(".")[1].startswith(prefixes))
+    paths = sorted(f for f in sorted(args.build.glob(lane+"-*.rcgu.o")) if f.name.split(".")[1].startswith(prefixes))
     p.symbols, _ = T["objects"](paths)
     for w, row, code in units:
         v = w["start"]
