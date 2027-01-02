@@ -129,7 +129,7 @@ class Regeneration(unittest.TestCase):
             self.assertEqual(s['total_mismatches'], 0)
             self.assertEqual(s['model_mutants_killed'], s['model_mutants_total'])
             self.assertEqual(s['image_mutants_killed'], s['image_mutants_total'])
-            names = sorted(p.name for p in Path(d).iterdir())
+            names = sorted(p.name for p in sorted(Path(d).iterdir()))
             for name in names:
                 self.assertEqual((Path(d) / name).read_bytes(), (PACKET / name).read_bytes(), name)
         manifest = {}
