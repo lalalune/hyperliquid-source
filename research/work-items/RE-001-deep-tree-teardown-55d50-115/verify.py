@@ -169,8 +169,10 @@ def main():
                  heap_string=True, capacity=7)
     mod.teardown(r, events)
     names = [e[1] for e in events if e[0] == "delete_node"]
-    assert names == ["C", "B", "R"], names
-    assert ("delete_string", 8) in events
+    if not (names == ["C", "B", "R"]):
+        raise AssertionError(names)
+    if not (("delete_string", 8) in events):
+        raise AssertionError()
     head = mod.Node("N0")
     cur = head
     for i in range(1, 12):
@@ -179,7 +181,8 @@ def main():
         cur = nxt
     events = []
     mod.teardown(head, events)
-    assert len(events) == 12, len(events)
+    if not (len(events) == 12):
+        raise AssertionError(len(events))
     spec2 = importlib.util.spec_from_file_location(
         "test_deep_tree_teardown_55d50_115",
         ROOT / "tests/test_deep_tree_teardown_55d50_115.py")
