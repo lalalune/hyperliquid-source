@@ -16,7 +16,8 @@ epoch = Path('src/node115-validator-epoch-ring/src/lib.rs')
 for path in [source, source.with_name('profile_build.rs'),source.with_name('profile_insert.rs'),epoch]:
     print(path.name,sha256(path.read_bytes()).hexdigest())
 print("growth.rs",sha256((source.parent/'profile_build/growth.rs').read_bytes()).hexdigest())
-assert image.exact_fde(0x351b730)==(0x351b730,0x351c1dd)
+if not (image.exact_fde(0x351b730)==(0x351b730,0x351c1dd)):
+    raise AssertionError()
 dump(0x351b7de,0x351b9d2,False)
 dump(0x351bdef,0x351bee4,False)
 for line in check_output(['readelf','-Wr','artifacts/node/115/hl-node'], text=True).splitlines():
@@ -42,9 +43,11 @@ class Chain(Search):
         pc, allocated = 0x36c7b30, 0
         for _ in range(200000):
             if pc in (0,0x36c7f35):
-                assert self.memory.bytes_at(base,len(arena)) == arena
+                if not (self.memory.bytes_at(base,len(arena)) == arena):
+                    raise AssertionError()
                 if not pc:
-                    assert self.regs[x.RAX] == out and self.regs[x.RSP] == sp+8
+                    if not (self.regs[x.RAX] == out and self.regs[x.RSP] == sp+8):
+                        raise AssertionError()
                     h = self.memory.bytes_at(out+8,24)
                     if not self.memory.read(out+8,8):
                         h = h[:8]+bytes(8)+h[16:]
@@ -54,13 +57,15 @@ class Chain(Search):
                 return prefix+' '+self.memory.bytes_at(leaf,capacity).hex()
             if pc in (0x37102b0,0x351b843,0x351be18):
                 size = 640 if pc==0x351be18 else 544
-                assert self.regs[x.RDI] == size and allocated+size<=capacity
+                if not (self.regs[x.RDI] == size and allocated+size<=capacity):
+                    raise AssertionError()
                 self.regs[x.RAX] = leaf+allocated
                 allocated += size
                 pc += 6
             elif pc in (0x351b795,0x351b8cf,0x351b964,0x351bf25,0x351bf65):
                 dst, src, size = [self.regs[i] for i in (x.RDI,x.RSI,x.RDX)]
-                assert 0 < size <= 480
+                if not (0 < size <= 480):
+                    raise AssertionError()
                 self.memory.copy(dst,src,size)
                 self.regs[x.RAX] = dst
                 pc += 6
@@ -124,14 +129,18 @@ with TemporaryDirectory() as tmp:
     check_output(['rustc', '--edition=2024', '-O', here/'probe.rs', *args, '-o', exe])
     inputs = b''.join(pack('<I', len(data))+data for data, k in cases)
     actual = check_output([exe], input=inputs).decode().splitlines()
-assert len(actual)==len(expected)
+if not (len(actual)==len(expected)):
+    raise AssertionError()
 for i,(u,v) in enumerate(zip(expected,actual)):
-    assert u==v,(i,u[:180],v[:180])
+    if not (u==v):
+        raise AssertionError((i,u[:180],v[:180]))
 from collections import Counter
 print(len(actual),Counter(r.split()[0] for r in actual),sha256('\n'.join(actual).encode()).hexdigest())
 print("parent occupancy, insertion edge",sorted(edges))
-assert edges == {(n,e) for n in range(1,11) for e in range(n+1)}
+if not (edges == {(n,e) for n in range(1,11) for e in range(n+1)}):
+    raise AssertionError()
 for va,value,i in [(0x351bfac+4,0x1c,0),(0x351c01f+3,0x1c,15),(0x351bf42,0,3)]:
     changed=Chain(image,{va:value}).run(cases[i][0])
-    assert actual[i]!=changed
+    if not (actual[i]!=changed):
+        raise AssertionError()
     print(hex(va),value,'detected',i,next((j,u,v) for j,(u,v) in enumerate(zip(actual[i],changed)) if u!=v))
