@@ -32,7 +32,7 @@ CALLS = {ROW: [0x2cd3b89]}
 
 def objects(path):
     result = {}
-    for p in path.glob("rows.rows*.rcgu.o"):
+    for p in sorted(path.glob("rows.rows*.rcgu.o")):
         obj = ELFFile(io.BytesIO(p.read_bytes()))
         for sym in obj.get_section_by_name(".symtab").iter_symbols():
             if sym["st_info"]["type"] != "STT_FUNC" or not sym["st_size"]:
