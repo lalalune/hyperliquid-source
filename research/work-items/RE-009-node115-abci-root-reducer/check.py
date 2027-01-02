@@ -40,8 +40,8 @@ FLAGS = "-O -Coverflow-checks=true -Cllvm-args=-threads=2 -Csymbol-mangling-vers
 
 def build(out, variant="sv1", test=False):
     lib, deps = [out/n/"release/deps" for n in (variant,"deps")]
-    blake, = lib.glob("libblake3-*.rlib")
-    jem, = deps.glob("libtikv_jemallocator-*.rlib")
+    blake, = sorted(lib.glob("libblake3-*.rlib"))
+    jem, = sorted(deps.glob("libtikv_jemallocator-*.rlib"))
     cmd = ["rustc","+1.95.0","--edition=2024",*FLAGS,"-L",f"dependency={lib}",
            "-L",f"dependency={deps}","--extern",f"blake3={blake}","--extern",f"tikv_jemallocator={jem}"]
     with tempfile.TemporaryDirectory(dir="work") as tmp:
@@ -58,7 +58,7 @@ def build(out, variant="sv1", test=False):
                        cwd=d,check=True)
         subprocess.run(cmd+["-Clinker=true","-Clto=thin","-Ccodegen-units=16","--extern",
                             "producer=libproducer.rlib","main.rs"],cwd=d,check=True)
-        objs = [uw.Object(p.read_bytes()) for p in d.glob("main.producer*.rcgu.o")]
+        objs = [uw.Object(p.read_bytes()) for p in sorted(d.glob("main.producer*.rcgu.o"))]
         funcs = {n:(o,s,k,z) for o in objs for names,s,k,z in o.functions() for n in names}
         obj,sec,pos,n = funcs["reduce"]
         code = obj.body(sec,pos,n)[0]
