@@ -1926,11 +1926,11 @@ def check_disjoint():
     its own, so its JSON is exact-spelled, not exact-typed."""
     total = 0
     overlaps = []
-    paths = glob.glob(os.path.join(
-        str(ROOT), "research/work-items/*/records.json"))
-    paths += glob.glob(
+    paths = sorted(glob.glob(os.path.join(
+        str(ROOT), "research/work-items/*/records.json")))
+    paths += sorted(glob.glob(
         "/home/hatch/workspace/hl-wt-calls*/research/work-items/"
-        "*/records.json")
+        "*/records.json"))
     ranges = [(start, stop, name)
               for name, start, stop, _s in EXCERPTS]
     for path in sorted(set(paths)):
