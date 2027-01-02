@@ -29,7 +29,8 @@ def rebuild():
     x = Features(decode.Image(), decode.load())
     rows = {int(r['start_va'], 16): r for r in csv.DictReader(stored('owners.tsv').splitlines(), delimiter='\t')}
     for r in READERS:
-        assert x.callers[r] and all(x.types[c] == {'RawSignatureTracker'} for c in x.callers[r])
+        if not (x.callers[r] and all(x.types[c] == {'RawSignatureTracker'} for c in x.callers[r])):
+            raise AssertionError()
     called_by = lambda a: ' '.join(f'{c:#x}={rows[c]["owner"] or "unknown"}' + ''.join(f'[{t}]' for t in sorted(x.types[c])) for c in sorted(x.callers.get(a, ()))[:4])
     suspects = [(f'{a:#x}', x.size[a], rows[a]['registered_as'], rows[a]['inventories'], rows[a]['class'], rows[a]['owner'], rows[a]['rule'], owner, why, called_by(a))
                 for a, (owner, why) in SUSPECTS.items()]
