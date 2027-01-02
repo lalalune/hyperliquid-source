@@ -82,7 +82,8 @@ def reloc_at(addr):
 
 
 def main():
-    assert hashlib.sha256(_BINARY_DATA).hexdigest() == DIGEST
+    if not (hashlib.sha256(_BINARY_DATA).hexdigest() == DIGEST):
+        raise AssertionError()
     records = {
         "artifact": {
             "path": "artifacts/node/115/hl-node",
