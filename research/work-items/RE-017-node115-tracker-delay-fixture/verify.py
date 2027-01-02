@@ -62,15 +62,18 @@ SPANS = {
 
 
 def main():
-    assert __debug__, "run without -O"
+    if not (__debug__):
+        raise AssertionError("run without -O")
     image = Path(TARGET).read_bytes()
-    assert sha256(image).hexdigest() == TARGET_SHA256
+    if not (sha256(image).hexdigest() == TARGET_SHA256):
+        raise AssertionError()
     sections = {section["name"]: section for section in parse_sections(image)}
 
     def read(name, address, size):
         section = sections[name]
         offset = address - section["va"]
-        assert 0 <= offset <= offset + size <= section["size"]
+        if not (0 <= offset <= offset + size <= section["size"]):
+            raise AssertionError()
         start = section["offset"] + offset
         return image[start:start + size]
 
@@ -80,27 +83,37 @@ def main():
     for fde, spans in SPANS.items():
         for address, encoded in spans.items():
             raw = bytes.fromhex(encoded)
-            assert fde <= address < address + len(raw) <= bounds[fde]
-            assert read(".text", address, len(raw)) == raw, hex(address)
+            if not (fde <= address < address + len(raw) <= bounds[fde]):
+                raise AssertionError()
+            if not (read(".text", address, len(raw)) == raw):
+                raise AssertionError(hex(address))
 
     def end_disp(address, size, displacement_width=4):
         raw = read(".text", address, size)
         return address + size + int.from_bytes(raw[-displacement_width:], "little", signed=True)
 
-    assert end_disp(0x33b2d86, 5) == 0x46f3cb0
-    assert end_disp(0x3423296, 2, 1) == 0x34232ec
-    assert end_disp(0x46f3d9f, 2, 1) == 0x46f3dd9
+    if not (end_disp(0x33b2d86, 5) == 0x46f3cb0):
+        raise AssertionError()
+    if not (end_disp(0x3423296, 2, 1) == 0x34232ec):
+        raise AssertionError()
+    if not (end_disp(0x46f3d9f, 2, 1) == 0x46f3dd9):
+        raise AssertionError()
     table = end_disp(0x3423131, 7)
-    assert table == 0x77b6c8
-    assert table + int.from_bytes(read(".rodata", table + (0xcb - 0xc0) * 4, 4),
-                                  "little", signed=True) == 0x342328a
+    if not (table == 0x77b6c8):
+        raise AssertionError()
+    if not (table + int.from_bytes(read(".rodata", table + (0xcb - 0xc0) * 4, 4),
+                                  "little", signed=True) == 0x342328a):
+        raise AssertionError()
     rela = sections[".rela.dyn"]
     slot = end_disp(0x46f3d39, 6)
-    assert slot == 0x64e2228
-    assert (slot, 8, 0x3423120) in iter_unpack(
+    if not (slot == 0x64e2228):
+        raise AssertionError()
+    if not ((slot, 8, 0x3423120) in iter_unpack(
         "<QQq", read(".rela.dyn", rela["va"], rela["size"]),
-    )
-    assert 0x2330 + 0x88 == 0x23b8 and 0x3e50 + 0x88 == 0x3ed8
+    )):
+        raise AssertionError()
+    if not (0x2330 + 0x88 == 0x23b8 and 0x3e50 + 0x88 == 0x3ed8):
+        raise AssertionError()
 
     u64 = (1 << 64) - 1
     magnitude_mask = (1 << 63) - 1
@@ -116,10 +129,13 @@ def main():
         try:
             projected = delay_bytes(token)
         except ValueError:
-            assert not (zero_or_subnormal or normal), hex(bits)
+            if not (not (zero_or_subnormal or normal)):
+                raise AssertionError(hex(bits))
         else:
-            assert zero_or_subnormal or normal, hex(bits)
-            assert projected == bits.to_bytes(8, "little")
+            if not (zero_or_subnormal or normal):
+                raise AssertionError(hex(bits))
+            if not (projected == bits.to_bytes(8, "little")):
+                raise AssertionError()
     print(f"PASS: #115 {TARGET_SHA256}, {sum(map(len, SPANS.values()))} ELF spans across {len(SPANS)} FDEs")
     print(f"PASS: float64 dispatch, three direct targets, relocation, copy and {len(cases)} bit-pattern controls")
 
