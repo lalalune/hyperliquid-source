@@ -40,7 +40,7 @@ def prepare(p, args):
             [digest((W6 / BIN / name).read_bytes()) for name in ("Cargo.lock", "Cargo.toml", "src/main.rs")] ==
             [LOCK, MANIFEST, MAIN], "Wave 6 inputs")
     names = ("w6_log4rs", "hashbrown-", "log4rs-", "core-", "alloc-")
-    paths = [f for f in args.wave6.glob(BIN+"-*.rcgu.o") if f.name.split(".")[1].startswith(names)]
+    paths = [f for f in sorted(args.wave6.glob(BIN+"-*.rcgu.o")) if f.name.split(".")[1].startswith(names)]
     p.symbols, _ = T["objects"](paths)
     archived = {}
     for r in json.loads(data)["records"]:
