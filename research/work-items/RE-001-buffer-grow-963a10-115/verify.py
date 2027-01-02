@@ -169,13 +169,20 @@ spec = importlib.util.spec_from_file_location(
 mod = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(mod)
 
-assert mod.min_capacity(1) == 8
-assert mod.min_capacity(0x400) == 4
-assert mod.min_capacity(0x401) == 1
-assert mod.new_capacity(0, 0, 1, 1) == 8
-assert mod.new_capacity(16, 16, 1, 1) == 32
-assert mod.new_capacity(4, 4, 100, 1) == 104
-assert mod.new_capacity(1 << 63, 5, 1, 1) == 8
+if not (mod.min_capacity(1) == 8):
+    raise AssertionError()
+if not (mod.min_capacity(0x400) == 4):
+    raise AssertionError()
+if not (mod.min_capacity(0x401) == 1):
+    raise AssertionError()
+if not (mod.new_capacity(0, 0, 1, 1) == 8):
+    raise AssertionError()
+if not (mod.new_capacity(16, 16, 1, 1) == 32):
+    raise AssertionError()
+if not (mod.new_capacity(4, 4, 100, 1) == 104):
+    raise AssertionError()
+if not (mod.new_capacity(1 << 63, 5, 1, 1) == 8):
+    raise AssertionError()
 for bad in ((0, 0, 1, 0), (0, (1 << 64) - 1, 1, 1)):
     try:
         mod.new_capacity(*bad)
@@ -185,15 +192,19 @@ for bad in ((0, 0, 1, 0), (0, (1 << 64) - 1, 1, 1)):
         raise AssertionError(f"no failure for {bad}")
 
 buf = mod.Buffer(capacity=3, data_ptr=0x1000, length=3)
-assert mod.grow(buf, 3, 1, 1, 1, lambda c, p, n, f: (0, 0x9000, 0)) == 8
-assert (buf.capacity, buf.data_ptr, buf.length) == (8, 0x9000, 3)
+if not (mod.grow(buf, 3, 1, 1, 1, lambda c, p, n, f: (0, 0x9000, 0)) == 8):
+    raise AssertionError()
+if not ((buf.capacity, buf.data_ptr, buf.length) == (8, 0x9000, 3)):
+    raise AssertionError()
 buf = mod.Buffer(capacity=3, data_ptr=0x1000, length=3)
 try:
     mod.grow(buf, 3, 1, 1, 1, lambda c, p, n, f: (1, 0xAA, 0xBB))
 except mod.AllocFailure as exc:
-    assert (exc.word1, exc.word2) == (0xAA, 0xBB)
+    if not ((exc.word1, exc.word2) == (0xAA, 0xBB)):
+        raise AssertionError()
 else:
     raise AssertionError("allocator error did not raise")
-assert (buf.capacity, buf.data_ptr) == (3, 0x1000)
+if not ((buf.capacity, buf.data_ptr) == (3, 0x1000)):
+    raise AssertionError()
 
 print("ALL CHECKS PASSED")
