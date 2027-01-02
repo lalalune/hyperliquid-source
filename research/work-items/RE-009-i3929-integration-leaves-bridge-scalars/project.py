@@ -4,6 +4,16 @@ import math
 import struct
 import sys
 
+def _strict_object_pairs_265_0004(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
+
 
 def project(fields):
     def u64(name):
@@ -27,5 +37,5 @@ def project(fields):
 
 
 if __name__ == '__main__':
-    fields = json.load(sys.stdin)
+    fields = json.load(sys.stdin, object_pairs_hook=_strict_object_pairs_265_0004)
     print(json.dumps([{'path': path, 'preimage_hex': raw.hex()} for path, raw in project(fields)], indent=2))
