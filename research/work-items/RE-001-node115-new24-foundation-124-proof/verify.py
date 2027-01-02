@@ -110,6 +110,7 @@ lengths, pointers = rip(code[0x5bd51d5]), rip(code[0x5bd51e0])
 
 
 def name(key):
+    assert key >= 0, 'name key'
     n, = struct.unpack("<Q", read(lengths + key * 8, 8, ".rodata"))
     return read(relative[pointers + key * 8], n, ".rodata").decode("ascii")
 
