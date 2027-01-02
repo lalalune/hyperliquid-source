@@ -5,6 +5,13 @@ import runpy
 import subprocess
 import sys
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 ROOT = Path.cwd()
 PACKET = Path(__file__).resolve().parent.relative_to(ROOT)
 prior = runpy.run_path('research/work-items/RE-001-foundation-map-promotion/census.py')
@@ -115,7 +122,7 @@ def main(root):
         assert stats['relocation_qualified']
         sites = guard['incoming'](text, base, a, frames)
         assert [(s['caller'], s['site']) for s in sites] == callers
-        assert all(s['opcode'] == 'call' for s in sites)
+        assert _strict_all(s['opcode'] == 'call' for s in sites)
         print(hex(a), size, method, 'raw', stats['raw_equal_bytes'], 'calls', sites)
         tables = unwind(obj, fn, t, frame)
         assert tables['object_lsda'] == tables['target_lsda'] and len(tables['object_lsda']) == {BULK: 104, RING: 32, QUEUE: 56, VECTOR: 56}[a]
@@ -182,7 +189,7 @@ def main(root):
         assert fields(control) == rels and len(control[1]) == size
         delta = [(i, old, new) for i, (old, new) in enumerate(zip(code, control[1])) if old != new]
         assert [i for i, _, _ in delta] == changes[a]
-        assert all(new == old + 1 and old in (2, 3) for _, old, new in delta)
+        assert _strict_all(new == old + 1 and old in (2, 3) for _, old, new in delta)
         assert v.compare(control[1], raw, rels)['relocation_qualified'] == (a == RING)
         print('three-variant control differences', delta)
         records.append(dict(three_variant_delta=delta, start=a, end=a+size, frame=frame, symbol=name, callers=sites,
