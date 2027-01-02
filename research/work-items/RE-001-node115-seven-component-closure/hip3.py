@@ -51,16 +51,21 @@ def compare(t, start, pair):
                 raw_equal_bytes=check['raw_equal_bytes'], relocation_bytes=check['relocation_bytes'],
                 different_unmasked=check['non_relocation_difference_offsets'], operands=dict(counts), bad=bad)
     if len(src) == 17:
-        assert [(x, k, ad) for x, k, s, ad in fn[2]] == [(3, 2, -4), (13, 4, -4)]
-        assert b'Hip3Deployer' in text and body[8:12] == (12).to_bytes(4, 'little')
+        if not ([(x, k, ad) for x, k, s, ad in fn[2]] == [(3, 2, -4), (13, 4, -4)]):
+            raise AssertionError()
+        if not (b'Hip3Deployer' in text and body[8:12] == (12).to_bytes(4, 'little')):
+            raise AssertionError()
         info.update(source=src.hex(), target=body.hex(), relocations=relocations)
-        assert not base.byte_progress.compare(src, body, [])['raw_equal']
+        if not (not base.byte_progress.compare(src, body, [])['raw_equal']):
+            raise AssertionError()
         for i in range(17):
             corrupt = bytearray(body)
             corrupt[i] ^= 1
-            assert base.byte_progress.compare(src, corrupt, relocations)['relocation_qualified'] == (
-                3 <= i < 7 or 13 <= i < 17)
-        assert not base.byte_progress.compare(src, t.read(start + 1, 17), relocations)['relocation_qualified']
+            if not (base.byte_progress.compare(src, corrupt, relocations)['relocation_qualified'] == (
+                3 <= i < 7 or 13 <= i < 17)):
+                raise AssertionError()
+        if not (not base.byte_progress.compare(src, t.read(start + 1, 17), relocations)['relocation_qualified']):
+            raise AssertionError()
     return info
 
 
@@ -68,39 +73,52 @@ def run(t, folder, chains):
     funcs = functions(folder)
     rows = []
     for a, site, f, literal, helper in chains:
-        assert t.read(site, 1) == b'\xe8' and resolve(t, site + 1) == f
-        assert t.fde[f] == f + 17 and t.read(f + 12, 1) == b'\xe9'
-        assert resolve(t, f + 3) == literal and t.read(literal, 12) == b'Hip3Deployer'
-        assert resolve(t, f + 13) == helper and helper in t.fde
-        assert t.read(literal + 1, 12) != b'Hip3Deployer' and helper + 1 not in t.fde
+        if not (t.read(site, 1) == b'\xe8' and resolve(t, site + 1) == f):
+            raise AssertionError()
+        if not (t.fde[f] == f + 17 and t.read(f + 12, 1) == b'\xe9'):
+            raise AssertionError()
+        if not (resolve(t, f + 3) == literal and t.read(literal, 12) == b'Hip3Deployer'):
+            raise AssertionError()
+        if not (resolve(t, f + 13) == helper and helper in t.fde):
+            raise AssertionError()
+        if not (t.read(literal + 1, 12) != b'Hip3Deployer' and helper + 1 not in t.fde):
+            raise AssertionError()
         (caller,) = [v for k, v in funcs.items() if 'Hip3Schema' in k and
                      'any_inner' in k and len(v[1][1]) > 10000]
         (edge, symbol) = next((x, s.name) for x, k, s, ad in caller[1][2]
                               if k == 4 and ad == -4 and 'Hip3Deployer' in s.name
                               and s.name in funcs and len(funcs[s.name][1][1]) == 17)
         if a != 0x339a0a0:
-            assert edge == site + 1 - a
+            if not (edge == site + 1 - a):
+                raise AssertionError()
         reader = funcs[symbol]
         callee = funcs[reader[1][2][1][2].name]
         r = dict(site=hex(site), literal=hex(literal), caller=compare(t, a, caller),
                  reader=compare(t, f, reader), helper=compare(t, helper, callee))
         r['compiled_call_operand_offset'] = edge
-        assert r['reader']['result'] == 'qualified'
+        if not (r['reader']['result'] == 'qualified'):
+            raise AssertionError()
         if a == 0x339a0a0:
             packet = HERE.parent / 'RE-007-node115-dex-registry-identity-batch-12'
             old = json.loads((packet / 'census.json').read_text())
             (w,) = [w for w in old['windows'] if w['start'] == a]
             old_body = (packet / 'bodies.bin').read_bytes()[w['offset']:w['offset'] + w['end'] - a]
-            assert sha(old_body) == w['body_sha256'] and w['end'] == t.fde[a]
-            assert dict(offset=site + 1 - a, type=4, addend=-4) in w['relocations']
+            if not (sha(old_body) == w['body_sha256'] and w['end'] == t.fde[a]):
+                raise AssertionError()
+            if not (dict(offset=site + 1 - a, type=4, addend=-4) in w['relocations']):
+                raise AssertionError()
             check = base.byte_progress.compare(old_body, t.read(a, len(old_body)), w['relocations'])
-            assert check['relocation_qualified']
+            if not (check['relocation_qualified']):
+                raise AssertionError()
             r['archived_caller'] = dict(length=len(old_body), raw_equal_bytes=check['raw_equal_bytes'],
                                         source_sha256=sha(old_body), result='qualified')
         else:
-            assert r['caller']['result'] == 'qualified'
-        assert 'Hip3Deployer as ' in r['reader']['symbol']
-        assert 'deserialize_newtype_struct' in r['helper']['symbol']
+            if not (r['caller']['result'] == 'qualified'):
+                raise AssertionError()
+        if not ('Hip3Deployer as ' in r['reader']['symbol']):
+            raise AssertionError()
+        if not ('deserialize_newtype_struct' in r['helper']['symbol']):
+            raise AssertionError()
         rows.append(r)
     return rows
 
@@ -109,13 +127,15 @@ if __name__ == '__main__':
     t = base.Target()
     roots = [base.ROOT / 'work' / ('hip3-' + label) / 'release/deps' for label in ('a', 'b', '12')]
     rows = run(t, roots[0], CHAINS[::2])
-    assert rows == run(t, roots[1], CHAINS[::2])
+    if not (rows == run(t, roots[1], CHAINS[::2])):
+        raise AssertionError()
     print('batch 9 matched both runs', flush=True)
     rows.extend(run(t, roots[2], CHAINS[1:2]))
     doc = json.dumps(dict(sha256=base.SHA, comparisons=rows), sort_keys=True, indent=2) + '\n'
     path = HERE / 'hip3.json'
     if '--write' in sys.argv:
         path.write_text(doc)
-    assert path.read_text() == doc
+    if not (path.read_text() == doc):
+        raise AssertionError()
     for row in rows:
         print(row['reader']['start'], row['reader']['result'], row['helper']['length'], row['helper']['result'])
