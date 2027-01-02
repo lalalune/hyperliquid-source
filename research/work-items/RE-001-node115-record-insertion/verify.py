@@ -35,7 +35,7 @@ def parse_manifest(text):
 
 def verify(packet=Path(__file__).resolve().parent):
     expected_files = {'README.md', 'records.json', 'verify.py', 'MANIFEST.sha256'}
-    if {p.name for p in packet.iterdir()} != expected_files:
+    if {p.name for p in sorted(packet.iterdir())} != expected_files:
         raise ValueError('unexpected or missing packet file')
     expected = parse_manifest((packet / 'MANIFEST.sha256').read_text(encoding='ascii'))
     for name, digest in expected.items():
