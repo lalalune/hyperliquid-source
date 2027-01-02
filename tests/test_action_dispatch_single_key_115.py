@@ -14,7 +14,7 @@ SPEC.loader.exec_module(handlers)
 class SingleKeyHandlers(unittest.TestCase):
     def test_registered_bodies_and_bindings(self):
         handlers.verify()
-        packet = json.loads((PACKET / "records.json").read_text())
+        packet = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))
         self.assertEqual(len({r["start"] for r in packet["records"]}), 11)
         self.assertEqual(packet["totals"], {
             "bytes": 13569, "raw_equal_bytes": 12855,
@@ -22,8 +22,8 @@ class SingleKeyHandlers(unittest.TestCase):
         })
 
     def test_call_and_frame_corruption(self):
-        packet = json.loads((PACKET / "records.json").read_text())
-        raw = bytes.fromhex((PACKET / "rebuilt.hex").read_text())
+        packet = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))
+        raw = bytes.fromhex((PACKET / "rebuilt.hex").read_text(encoding='utf-8'))
         with handlers.d.NODE.open("rb") as node:
             for row in packet["records"]:
                 index, start = row["index"], row["start"]
