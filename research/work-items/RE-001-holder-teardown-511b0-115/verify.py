@@ -63,6 +63,8 @@ def main():
     seen = {}
     for line in manifest:
         digest, name = line.split("  ")
+        if name in seen:
+            fail(f"duplicate manifest path: {name}")
         seen[name] = digest
     actual = {p.name for p in PACKET.iterdir() if p.name != "MANIFEST.sha256"}
     if set(seen) != actual:
