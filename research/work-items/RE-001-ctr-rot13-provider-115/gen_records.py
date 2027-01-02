@@ -18,7 +18,8 @@ ROOT = HERE.parents[2]
 BIN = ROOT / "artifacts" / "node" / "115" / "hl-node"
 
 DIGEST = hashlib.sha256(BIN.read_bytes()).hexdigest()
-assert DIGEST == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+if not (DIGEST == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"):
+    raise AssertionError()
 
 RECORDS = {
     "task": "RE-001",
