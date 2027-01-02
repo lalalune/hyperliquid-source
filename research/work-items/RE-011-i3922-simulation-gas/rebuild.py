@@ -32,7 +32,7 @@ def dependencies(folder):
     home = Path(os.environ.get("CARGO_HOME", Path.home()/".cargo"))
     macro = "ruint-macro-1.2.1.crate"
     sha = "48fd7bd8a6377e15ad9d42a8ec25371b94ddc67abe7c8b9127bec79bebaaae18"
-    archive = next(p for p in (home/"registry/cache").glob("*/"+macro)
+    archive = next(p for p in sorted((home/"registry/cache").glob("*/"+macro))
                    if digest(p.read_bytes()) == sha)
     packages = [(archive, sha), (RUINT/"ruint-1.20.0.crate",
                 "f5e99bff0393163bb25029a6af25d3d8d202ba5b5438a74d1bd8789f5c822970")]
