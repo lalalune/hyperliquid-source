@@ -20,7 +20,7 @@ MESSAGE = 0x46e992
 def core():
     lib = Path(subprocess.check_output(["rustc", "+1.95.0", "--print", "target-libdir"],
                                        text=True).strip())
-    archive, = lib.glob("libcore-*.rlib")
+    archive, = sorted(lib.glob("libcore-*.rlib"))
     digest = r.digest(archive.read_bytes())
     assert digest == "ab33e4effb345047ed8302d2d278518b04ab70d53f21cc9924066394bfc8d4e2"
     member, = [s for s in subprocess.check_output(["ar", "t", archive], text=True).splitlines()
