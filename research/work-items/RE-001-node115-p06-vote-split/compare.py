@@ -24,7 +24,8 @@ EXPECT = {
     "_Unwind_Resume": (0x63F0A50, "_Unwind_Resume@plt 0x63f0a50"),
 }
 data = open(NODE, "rb").read()
-assert hashlib.sha256(data).hexdigest() == SHA
+if not (hashlib.sha256(data).hexdigest() == SHA):
+    raise AssertionError()
 node = ELFFile(open(NODE, "rb"))
 def off(va):
     for seg in node.iter_segments():
@@ -98,12 +99,14 @@ for pat, start, end in FUNCS:
                 ok = ours[:n] == theirs
                 what = "data %s bytes %s equal to node bytes at %s" % (name[:40], ours[:n].hex(), hex(base))
             print("  +%d kind %d %s %s %s" % (o, kind, name[:70], how, "ok" if ok else "MISMATCH"))
-            assert ok, name
+            if not (ok):
+                raise AssertionError(name)
             rows.append({"offset": o, "width": 4, "kind": kind, "addend": addend, "symbol": name, "destination": dest, "note": what})
     result.append((pat, start, end, s.name, code, target, same, rows))
 if "--write" in sys.argv:
     pat, start, end, name, code, target, same, rows = result[0]
-    assert same
+    if not (same):
+        raise AssertionError()
     open(os.path.join(HERE, "bodies.bin"), "wb").write(code)
     doc = {"schema_version": 1, "target_sha256": SHA, "rustc": "rustc 1.95.0",
            "build": "build.sh: median-rate probe (RE-001-node115-median-rate-bucket-run build.sh, thin LTO, 16 codegen units) with split.rs and up_push.rs",
