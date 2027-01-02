@@ -33,32 +33,43 @@ VAULT = rig['VM_VAULT']
 
 def inspect(target):
     frame = target.frame(START)
-    assert frame['range'] == END - START and frame['lsda_va'] == 0x33ba38
-    assert frame['personality'] == 'rust_eh_personality' and not frame['types']
-    assert len(frame['sites']) == 8
+    if not (frame['range'] == END - START and frame['lsda_va'] == 0x33ba38):
+        raise AssertionError()
+    if not (frame['personality'] == 'rust_eh_personality' and not frame['types']):
+        raise AssertionError()
+    if not (len(frame['sites']) == 8):
+        raise AssertionError()
     print('FDE', hex(frame['fde']), 'LSDA', hex(frame['lsda_va']), frame['lsda'].hex())
     cs = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
     code = list(cs.disasm(target.body(START, END - START), START))
-    assert code[-1].address + code[-1].size == END
+    if not (code[-1].address + code[-1].size == END):
+        raise AssertionError()
     calls = {i.address: i for i in code if i.mnemonic == 'call'}
     pads = {}
     for off, size, landing, action in frame['sites']:
-        assert not action
+        if not (not action):
+            raise AssertionError()
         for pc, op in calls.items():
             if START + off <= pc + op.size - 1 < START + off + size and landing:
-                assert pc not in pads
+                if not (pc not in pads):
+                    raise AssertionError()
                 pads[pc] = START + landing
                 print(hex(pc), op.bytes.hex(), op.op_str, '->', hex(pads[pc]))
-    assert pads == PADS
-    assert calls[0x44ad9cf].op_str == '0x63f0a50'
+    if not (pads == PADS):
+        raise AssertionError()
+    if not (calls[0x44ad9cf].op_str == '0x63f0a50'):
+        raise AssertionError()
     elf = ELFFile(io.BytesIO(target.data))
     plt = elf.get_section_by_name('.plt')
     off = 0x63f0a50 - plt['sh_addr']
-    assert plt.data()[off:off+6] == bytes.fromhex('ff2522d70f00')
+    if not (plt.data()[off:off+6] == bytes.fromhex('ff2522d70f00')):
+        raise AssertionError()
     rela = elf.get_section_by_name('.rela.plt')
     entry, = [r for r in rela.iter_relocations() if r['r_offset'] == 0x64ee178]
-    assert entry['r_info_type'] == 7 and entry['r_addend'] == 0
-    assert elf.get_section(rela['sh_link']).get_symbol(entry['r_info_sym']).name == '_Unwind_Resume'
+    if not (entry['r_info_type'] == 7 and entry['r_addend'] == 0):
+        raise AssertionError()
+    if not (elf.get_section(rela['sh_link']).get_symbol(entry['r_info_sym']).name == '_Unwind_Resume'):
+        raise AssertionError()
     return pads, {op.address for op in code if op.address >= 0x44ad959}
 
 
@@ -78,14 +89,16 @@ class Fault(rig['ModifyRig']):
             self.regs[x.RDX] = 0
             return self.pad
         if op.va == 0x44ad9cf:
-            assert self.cleaning and self.regs[x.RDI] == EXCEPTION
+            if not (self.cleaning and self.regs[x.RDI] == EXCEPTION):
+                raise AssertionError()
             raise Resumed
         return super().step(op)
 
     def on_dealloc(self, m):
         if not self.cleaning:
             return super().on_dealloc(m)
-        assert m.regs[x.RDX] == 0
+        if not (m.regs[x.RDX] == 0):
+            raise AssertionError()
         ptr, cap = m.regs[x.RDI], m.regs[x.RSI]
         self.drops.append({(rig['VM_NEW_NAME_PTR'], 32): 'N',
                            (rig['VM_NEW_DESC_PTR'], 64): 'D'}.get((ptr, cap), '!'))
@@ -102,11 +115,13 @@ class Fault(rig['ModifyRig']):
             self.eval_case(case)
         except Resumed:
             if site == ASSIGN:
-                assert [self.memory.read(VAULT + i, 8) for i in (0, 8, 24)] == [2, 0, 0]
+                if not ([self.memory.read(VAULT + i, 8) for i in (0, 8, 24)] == [2, 0, 0]):
+                    raise AssertionError()
             if late:
                 for off, cap, key in [(0x28, ncap, 'VM_NEW_NAME_PTR'), (0x40, dcap, 'VM_NEW_DESC_PTR')]:
                     if cap:
-                        assert self.memory.read(VAULT + off, 8) == rig[key]
+                        if not (self.memory.read(VAULT + off, 8) == rig[key]):
+                            raise AssertionError()
             parent = self.memory.read(VAULT, 8) == 2
             return str(int(parent)) + ':' + ''.join(self.drops)
         raise AssertionError(f'call {site:#x} not reached')
@@ -124,21 +139,27 @@ def build():
 
 def main():
     target = unwind.load_target()
-    assert unwind.SHA256 == 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
+    if not (unwind.SHA256 == 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'):
+        raise AssertionError()
     print('RE-001-i3925-vaults-modify-unwind', unwind.SHA256, 'capstone', capstone.__version__)
     pads, tail = inspect(target)
     image = x.Image(target.data)
-    assert image.exact_fde(START) == (START, END)
-    assert image.relative()[0x64df4a0] == 0x635de30
-    assert image.exact_fde(0x635de30) == (0x635de30, 0x635ded5)
+    if not (image.exact_fde(START) == (START, END)):
+        raise AssertionError()
+    if not (image.relative()[0x64df4a0] == 0x635de30):
+        raise AssertionError()
+    if not (image.exact_fde(0x635de30) == (0x635de30, 0x635ded5)):
+        raise AssertionError()
     vm = Fault(image)
     vm.site, vm.cleaning = None, False
     vm.eval_case(rig['vm_base_case'](convert=True, act_name_len=5, act_desc_len=15))
-    assert ASSIGN not in vm.seen and vm.drop_rel_calls == 0
+    if not (ASSIGN not in vm.seen and vm.drop_rel_calls == 0):
+        raise AssertionError()
     print('normal conversion skips 0x44ad217')
     vm.seen.clear()
     digest, raw = build()
-    assert (digest, raw) == build()
+    if not ((digest, raw) == build()):
+        raise AssertionError()
     print('two equal probes', digest)
     cases = []
     for site, pad in sorted(pads.items()):
@@ -148,18 +169,23 @@ def main():
                 continue  # length rejection precedes late calls
             got = vm.observe(site, pad, n, d)
             want = raw.splitlines()[stage * 9 + i]
-            assert got == want, (site, n, d, got, want)
+            if not (got == want):
+                raise AssertionError((site, n, d, got, want))
             print(hex(site), n, d, got)
             cases.append(((site, pad, n, d), want))
-    assert vm.seen >= tail and len(tail) == 31 and len(cases) == 60
-    assert sum(args[0] == ASSIGN for args, _ in cases) == 9
+    if not (vm.seen >= tail and len(tail) == 31 and len(cases) == 60):
+        raise AssertionError()
+    if not (sum(args[0] == ASSIGN for args, _ in cases) == 9):
+        raise AssertionError()
     print(len(cases), 'outcomes matched,', len(tail), 'cleanup instructions including forced assignment')
     for address in (0x44ad998, 0x44ad9b8):
-        assert target.body(address, 1) == b'\x74'
+        if not (target.body(address, 1) == b'\x74'):
+            raise AssertionError()
         mutant = Fault(image, {address: 0x75})
         diffs = sum(mutant.observe(*args) != expect for args, expect in cases)
         print('reversed branch', hex(address), 'changed', diffs)
-        assert diffs == len(cases)
+        if not (diffs == len(cases)):
+            raise AssertionError()
 
 
 if __name__ == '__main__':
