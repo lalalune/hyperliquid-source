@@ -73,7 +73,7 @@ def check(path):
     frames = unwind.Image(t.b,unwind.TARGET_NAMES)
     with (ITEMS/"RE-001-node115-fde-residual-ledger-s3/residual.tsv").open() as f:
         ledger = {int(row[0],16):row for row in csv.reader(f,delimiter="\t") if row[0].startswith("0x")}
-    file, = (path/"release/deps").glob("alloy_signed_hash_probe-*.uses-*.rcgu.o")
+    file, = sorted((path/"release/deps").glob("alloy_signed_hash_probe-*.uses-*.rcgu.o"))
     obj = reader.Object(file.read_bytes())
     funcs = {n:(b,ops) for n,b,ops in obj.functions()}
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
