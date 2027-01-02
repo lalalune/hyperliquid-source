@@ -17,7 +17,7 @@ import byte_progress  # noqa: E402
 class SelectorFrame115Tests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.doc = json.loads((PACKET / "records.json").read_text())
+        cls.doc = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))
         cls.record = cls.doc["record"]
         cls.placed = (PACKET / "placed.bin").read_bytes()
         cls.target = (ROOT / "artifacts/node/115/hl-node").read_bytes()
@@ -67,7 +67,7 @@ class SelectorFrame115Tests(unittest.TestCase):
             self.assertNotEqual(self.placed[:length], captured)
 
     def test_registered_raw_equal_coverage(self):
-        components = json.loads((ROOT / "research/components.json").read_text())["components"]
+        components = json.loads((ROOT / "research/components.json").read_text(encoding='utf-8'))["components"]
         coverage = byte_progress.load_coverage(ROOT, "research/byte-windows.json", components)
         rows = [w for w in coverage["windows"] if w["id"] == WINDOW_ID]
         self.assertEqual(len(rows), 1)
@@ -80,7 +80,7 @@ class SelectorFrame115Tests(unittest.TestCase):
         self.assertEqual(row["non_relocation_difference_offsets"], [])
 
     def test_manifest(self):
-        lines = (PACKET / "MANIFEST.sha256").read_text().splitlines()
+        lines = (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines()
         self.assertEqual(len(lines), 7)
         for line in lines:
             expected, name = line.split("  ", 1)
