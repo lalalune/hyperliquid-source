@@ -10,7 +10,8 @@ prev = root.parent / "driver-thread-5ce7c90"
 log = io.StringIO()
 with contextlib.redirect_stdout(log):
     t = runpy.run_path(str(prev / "replay.py"))
-assert log.getvalue() == (prev / "offline.txt").read_text()
+if not (log.getvalue() == (prev / "offline.txt").read_text()):
+    raise AssertionError()
 h = t["h"]
 print(t["ctx"]["digest"], "thread replay", hashlib.sha256(log.getvalue().encode()).hexdigest())
 elf = h["probe"](root, "driver")
@@ -29,11 +30,13 @@ def exceptions(name, address):
     data = elf.get_section_by_name(".gcc_except_table"+name[5:]).data()
     raw, rows = t["ctx"]["lsda"](address)
     print(hex(address), "object LSDA", data.hex(), "target", raw.hex())
-    assert data == raw
+    if not (data == raw):
+        raise AssertionError()
     for i in range(len(data)):
         bad = bytearray(data)
         bad[i] ^= 1
-        assert bad != raw
+        if not (bad != raw):
+            raise AssertionError()
     print(len(rows), "rows", len(raw), "bytes and controls")
 
 
