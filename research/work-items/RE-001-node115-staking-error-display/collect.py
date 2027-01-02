@@ -115,8 +115,10 @@ def classify(rows, targets, read):
                 match = re.search(r'lea (\w+),.*# ([0-9a-f]+)', text)
                 require(match, 'unparsed lea')
                 if match.group(1) == 'rsi':
+                    require(lea_rsi is None, 'duplicate lea rsi')
                     lea_rsi = int(match.group(2), 16)
                 elif match.group(1) == 'rdx':
+                    require(lea_rdx is None, 'duplicate lea rdx')
                     lea_rdx = int(match.group(2), 16)
             if text.startswith('mov edx,0x'):
                 edx = int(text.split('0x', 1)[1], 16)
