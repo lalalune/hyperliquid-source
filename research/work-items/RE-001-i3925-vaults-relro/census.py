@@ -26,7 +26,9 @@ import bisect
 starts=[c[0] for c in cov]
 def covered(a):
     i=bisect.bisect_right(starts,a)-1
-    return cov[i] if i>=0 and cov[i][0]<=a<cov[i][1] else None
+    for j in range(i,-1,-1):
+        if cov[j][0]<=a<cov[j][1]: return cov[j]
+    return None
 md=capstone.Cs(capstone.CS_ARCH_X86,capstone.CS_MODE_64); md.detail=True
 rows=[l.rstrip('\n').split('\t') for l in open('research/work-items/RE-001-i3925-vaults-function-inventory/inventory.tsv')][1:]
 refs=collections.defaultdict(set)
