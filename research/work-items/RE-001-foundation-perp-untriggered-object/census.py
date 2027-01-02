@@ -41,7 +41,8 @@ def build_delta(records, bodies_sha, census_sha):
     windows = []
     for i, (a, r) in enumerate(zip(CASES, records, strict=True)):
         size, text = [(1094, "MessagePack"), (875, "JSON")][i]
-        assert (r["start"], r["end"]) == (a, a+size)
+        if not ((r["start"], r["end"]) == (a, a+size)):
+            raise AssertionError()
         windows.append(dict(id=WINDOW_PREFIX + f"{a:x}", start=a, end=a+size,
             label=f"SmallMap::visit_map, Perp Oid to UntriggeredOrder {text} ({a:#x})",
             component="foundation", target="node115", target_body_sha256=r["target_body_sha256"],
@@ -57,23 +58,30 @@ def data(t, obj, sym, dest):
     j, off, size = obj.referent(sym, 0)
     if dest in DATA:
         literal = DATA[dest]
-        assert obj.bytes(j)[off:off+len(literal)] == literal == t.read(dest, len(literal))
+        if not (obj.bytes(j)[off:off+len(literal)] == literal == t.read(dest, len(literal))):
+            raise AssertionError()
         print("literal", hex(dest), literal)
         return
-    assert dest == 0x642ef40 and off == 0 and size == 32
-    assert obj.bytes(j) == t.read(dest, 32)
-    assert sorted(obj.relocs[j]) == [0, 16]
+    if not (dest == 0x642ef40 and off == 0 and size == 32):
+        raise AssertionError()
+    if not (obj.bytes(j) == t.read(dest, 32)):
+        raise AssertionError()
+    if not (sorted(obj.relocs[j]) == [0, 16]):
+        raise AssertionError()
     for p, name in [(0, b"s"), (16, b"t")]:
         kind, link, add = obj.relocs[j][p]
         key, pos, _ = obj.referent(link, add)
-        assert kind == 1 and t.read(dest+p+8, 8) == struct.pack("<Q", 1)
-        assert obj.bytes(key)[pos:pos+1] == name == t.read(t.rel[dest+p], 1)
+        if not (kind == 1 and t.read(dest+p+8, 8) == struct.pack("<Q", 1)):
+            raise AssertionError()
+        if not (obj.bytes(key)[pos:pos+1] == name == t.read(t.rel[dest+p], 1)):
+            raise AssertionError()
         print("variant", hex(dest+p), hex(t.rel[dest+p]), name)
 
 
 def units(path, n):
     files = sorted(Path(path).glob("map_rows_bin-*.map_rows-*.rcgu.o.rcgu.o"))
-    assert len(files) == n
+    if not (len(files) == n):
+        raise AssertionError()
     return files
 
 
@@ -84,9 +92,11 @@ def select(objects, codec):
 
 
 def main(first, second, control):
-    assert __debug__
+    if not (__debug__):
+        raise AssertionError()
     t = v.state.Target()
-    assert v.sha(t.raw) == v.SHA
+    if not (v.sha(t.raw) == v.SHA):
+        raise AssertionError()
     print("RE-001 #3906 #115", v.SHA, v.elftools.__version__, sys.version.split()[0])
     frames = {f["start"]: f for f in v.eh_frame_records(t.raw)[1]}
     spot = load("markets", "RE-001-node115-spot-orders-27f5810/compare.py")
@@ -106,7 +116,8 @@ def main(first, second, control):
         print("call", hex(a), hex(at), t.read(at, 5).hex(), hex(dest))
     files = units(first, 6)
     for p, q in zip(files, units(second, 6), strict=True):
-        assert not p.samefile(q) and p.read_bytes() == q.read_bytes()
+        if not (not p.samefile(q) and p.read_bytes() == q.read_bytes()):
+            raise AssertionError()
         print("identical", p.name, v.sha(p.read_bytes()))
     objects = list(map(v.state.Obj, files))
     order_core(t, frames, objects, spot)
@@ -118,15 +129,19 @@ def main(first, second, control):
     ]:
         obj, fn = select(objects, codec)
         _, neg = select(controls, codec)
-        assert len(neg[1]) == miss and len(fn[1]) == size
+        if not (len(neg[1]) == miss and len(fn[1]) == size):
+            raise AssertionError()
         print("eight units rejected", codec, miss, v.sha(neg[1]))
-        assert frames[a]["end"] == t.fde[a] == a+size and frames[peer]["end"] == peer+size
+        if not (frames[a]["end"] == t.fde[a] == a+size and frames[peer]["end"] == peer+size):
+            raise AssertionError()
         target = t.read(a, size)
         rel = s.fields(fn)
         stats = v.compare(fn[1], target, rel)
-        assert stats["relocation_qualified"] and s.destinations(target, a, fn) == edges
+        if not (stats["relocation_qualified"] and s.destinations(target, a, fn) == edges):
+            raise AssertionError()
         counts, errors, _ = v.state.operand_check(t, obj, fn, a)
-        assert not errors
+        if not (not errors):
+            raise AssertionError()
         print(hex(a), fn[0], counts, stats)
         cfi, lsda = v.unwind(obj, fn, t, frames[a])
         refs, helpers = dependencies(t, frames, objects, obj, fn, edges)
@@ -140,25 +155,31 @@ def main(first, second, control):
     for name, b in [("census.json", (json.dumps(doc, indent=2)+"\n").encode()), ("bodies.bin", body)]:
         if "--write" in sys.argv:
             (PACKET/name).write_bytes(b)
-        assert (PACKET/name).read_bytes() == b
+        if not ((PACKET/name).read_bytes() == b):
+            raise AssertionError()
         print(name, v.sha(b))
 
 
 def dependencies(t, frames, objects, obj, fn, edges):
     refs, helpers, bindings = [], {}, {}
     for (x, k, sym, add), dest in zip(fn[2], edges, strict=True):
-        assert k in (2, 4, 9) and add == -4
+        if not (k in (2, 4, 9) and add == -4):
+            raise AssertionError()
         name = s.label(obj, sym)
-        assert bindings.setdefault(name, dest) == dest
+        if not (bindings.setdefault(name, dest) == dest):
+            raise AssertionError()
         resolved = dest
         if dest == 0x64df508:
-            assert name == "memcpy" and k == 9
+            if not (name == "memcpy" and k == 9):
+                raise AssertionError()
             resolved = name
         elif k == 9:
             resolved = t.rel[dest]
-            assert resolved == GOT[dest] and resolved in frames
+            if not (resolved == GOT[dest] and resolved in frames):
+                raise AssertionError()
         elif dest == 0x63f0a50:
-            assert name == "_Unwind_Resume"
+            if not (name == "_Unwind_Resume"):
+                raise AssertionError()
         elif k == 2:
             unit, loc = obj, sym
             if obj.referent(sym, 0) is None:
@@ -173,7 +194,8 @@ def dependencies(t, frames, objects, obj, fn, edges):
                        for f in o.funcs if f[0] == name.removeprefix(".text.").removeprefix("unlikely.")]
             n = frames[dest]["end"]-dest
             ok = n == len(f[1]) and v.compare(f[1], t.read(dest, n), s.fields(f))["relocation_qualified"]
-            assert ok == (n == len(f[1]))
+            if not (ok == (n == len(f[1]))):
+                raise AssertionError()
             helpers[name] = [j, len(f[1]), n, ok]
             print("child", hex(dest), helpers[name], v.sha(f[1]))
         print(hex(x), k, add, hex(dest), resolved if isinstance(resolved, str) else hex(resolved), name)
@@ -193,22 +215,29 @@ def controls_for(t, a, peer, fn, edges, changes):
     def matches(b, base=a):
         return layout(b) and s.destinations(b, base, fn) == edges
 
-    assert sorted(p for p in t.bylen[size] if layout(t.read(p, size))) == sorted([a, peer])
+    if not (sorted(p for p in t.bylen[size] if layout(t.read(p, size))) == sorted([a, peer])):
+        raise AssertionError()
     alt = t.read(peer, size)
-    assert not matches(alt, peer)
-    assert s.destinations(alt, peer, fn) == [changes.get(i, e) for i, e in enumerate(edges)]
-    assert t.rel[0x64e6890] == t.rel[0x64e67c0] == 0x43bc130
+    if not (not matches(alt, peer)):
+        raise AssertionError()
+    if not (s.destinations(alt, peer, fn) == [changes.get(i, e) for i, e in enumerate(edges)]):
+        raise AssertionError()
+    if not (t.rel[0x64e6890] == t.rel[0x64e67c0] == 0x43bc130):
+        raise AssertionError()
     for i, dest in changes.items():
         x = rel[i]["offset"]
         bad = bytearray(target)
         struct.pack_into("<i", bad, x, dest-a-x-4)
-        assert layout(bad) and not matches(bad)
+        if not (layout(bad) and not matches(bad)):
+            raise AssertionError()
         print("spot substitution rejected", hex(x), hex(edges[i]), hex(dest))
-    assert matches(target) and not any(matches(b) for b in (target[:-1], target+b"\0", t.read(a+1, size)))
+    if not (matches(target) and not any(matches(b) for b in (target[:-1], target+b"\0", t.read(a+1, size)))):
+        raise AssertionError()
     for i in range(size*8):
         bad = bytearray(target)
         bad[i//8] ^= 1 << (i%8)
-        assert not matches(bad)
+        if not (not matches(bad)):
+            raise AssertionError()
     print("rejected", size*8, "bit flips, shift and length +/-1")
 
 
@@ -227,12 +256,16 @@ def order_core(t, frames, objects, spot):
     (obj, fn), = [(o, f) for o in objects for f in o.funcs if all(
         key in f[0] for key in ("OrderCore", "PerpMarket", "StrRead", "deserialize_struct"))]
     body, rel = fn[1], s.fields(fn)
-    assert len(body) == size and len(rel) == 140
-    assert frames[a]["end"] == t.fde[a] == a+size and frames[other]["end"] == other+size
+    if not (len(body) == size and len(rel) == 140):
+        raise AssertionError()
+    if not (frames[a]["end"] == t.fde[a] == a+size and frames[other]["end"] == other+size):
+        raise AssertionError()
     target, twin = t.read(a, size), t.read(other, size)
     stats = v.compare(body, target, rel)
-    assert stats["relocation_qualified"] and v.compare(body, twin, rel)["relocation_qualified"]
-    assert not v.state.operand_check(t, obj, fn, a)[1]
+    if not (stats["relocation_qualified"] and v.compare(body, twin, rel)["relocation_qualified"]):
+        raise AssertionError()
+    if not (not v.state.operand_check(t, obj, fn, a)[1]):
+        raise AssertionError()
     cfi, lsda = v.unwind(obj, fn, t, frames[a])
     print("OrderCore", hex(a), fn[0], v.sha(body), v.sha(target), stats)
     changes = {0x1d6: (0x5d0974, 0x5d171c), 0x774: (0x22aba40, 0x22a6f60),
@@ -241,19 +274,25 @@ def order_core(t, frames, objects, spot):
     got = {**GOT, 0x64df4c0: 0x1680cab, 0x64df848: 0x1681e40, 0x64e08f8: 0x5c56b60}
     refs = s.destinations(target, a, fn)
     alt = s.destinations(twin, other, fn)
-    assert {r["offset"]: (d, e) for r, d, e in zip(rel, refs, alt, strict=True) if d != e} == changes
+    if not ({r["offset"]: (d, e) for r, d, e in zip(rel, refs, alt, strict=True) if d != e} == changes):
+        raise AssertionError()
     for (x, k, sym, add), dest in zip(fn[2], refs, strict=True):
-        assert k in (2, 4, 9) and add == -4
+        if not (k in (2, 4, 9) and add == -4):
+            raise AssertionError()
         name = s.label(obj, sym)
         print("core operand", hex(x), k, hex(dest), name)
         if dest == 0x64df508:
-            assert k == 9 and name == "memcpy"
+            if not (k == 9 and name == "memcpy"):
+                raise AssertionError()
         elif k == 9:
-            assert t.rel[dest] == got[dest] and got[dest] in frames
+            if not (t.rel[dest] == got[dest] and got[dest] in frames):
+                raise AssertionError()
         elif dest == 0x63f0a50:
-            assert name == "_Unwind_Resume"
+            if not (name == "_Unwind_Resume"):
+                raise AssertionError()
         elif dest not in frames:
-            assert k == 2
+            if not (k == 2):
+                raise AssertionError()
             unit = obj
             if unit.referent(sym, 0) is None:
                 (unit, sym), = [(o, r) for o in objects for r in o.st.get_symbol_by_name(name) or []
@@ -261,29 +300,40 @@ def order_core(t, frames, objects, spot):
             j, pos, n = unit.referent(sym, 0)
             raw = unit.bytes(j)
             if dest == 0x5d0974:
-                assert len(raw) == 40 and sorted(unit.relocs[j]) == list(range(0, 40, 4))
+                if not (len(raw) == 40 and sorted(unit.relocs[j]) == list(range(0, 40, 4))):
+                    raise AssertionError()
                 for at, (kind, link, delta) in unit.relocs[j].items():
-                    assert kind == 2 and link["st_shndx"] == fn[3]
+                    if not (kind == 2 and link["st_shndx"] == fn[3]):
+                        raise AssertionError()
                     branch = delta-at
-                    assert 0 <= branch < size
+                    if not (0 <= branch < size):
+                        raise AssertionError()
                     for base, table in [(a, dest), (other, 0x5d171c)]:
-                        assert table+v.i32(t.read(table, 40), at) == base+branch
+                        if not (table+v.i32(t.read(table, 40), at) == base+branch):
+                            raise AssertionError()
                     print("jump", at//4, hex(a+branch), hex(other+branch))
             elif dest == 0x6421e58:
-                assert raw == t.read(dest, 16) == struct.pack("<QQ", 0, 32)
+                if not (raw == t.read(dest, 16) == struct.pack("<QQ", 0, 32)):
+                    raise AssertionError()
                 kind, link, delta = unit.relocs[j][0]
-                assert (kind, delta) == (1, 0)
-                assert unit.bytes(link["st_shndx"]) == t.read(t.rel[dest], 32) == b"struct OrderCore with 9 elements"
+                if not ((kind, delta) == (1, 0)):
+                    raise AssertionError()
+                if not (unit.bytes(link["st_shndx"]) == t.read(t.rel[dest], 32) == b"struct OrderCore with 9 elements"):
+                    raise AssertionError()
             elif dest == 0x6425270:
-                assert raw == t.read(dest, 32) == t.read(0x6425ff0, 32)
+                if not (raw == t.read(dest, 32) == t.read(0x6425ff0, 32)):
+                    raise AssertionError()
                 kind, link, delta = unit.relocs[j][24]
-                assert (kind, delta) == (1, 0) and "8Expected3fmt" in link.name
-                assert t.rel[dest+24] == t.rel[0x6425ff0+24] == 0x25eb740
+                if not ((kind, delta) == (1, 0) and "8Expected3fmt" in link.name):
+                    raise AssertionError()
+                if not (t.rel[dest+24] == t.rel[0x6425ff0+24] == 0x25eb740):
+                    raise AssertionError()
             elif dest in (0x64229e8, 0x6424440, 0x6424458, 0x6420058):
                 v.check_data(t, unit, None, sym, dest)
             else:
                 text = raw[pos:pos+(n or len(raw))]
-                assert text == t.read(dest, len(text)) and len(text) in (1, 20, 22)
+                if not (text == t.read(dest, len(text)) and len(text) in (1, 20, 22)):
+                    raise AssertionError()
                 print("field or format", hex(dest), text)
     spans = list(zip([0]+[r["offset"]+4 for r in rel], [r["offset"] for r in rel]+[size]))
 
@@ -291,11 +341,13 @@ def order_core(t, frames, objects, spot):
         return (len(b) == size and all(b[i:j] == body[i:j] for i, j in spans)
                 and s.destinations(b, a, fn) == refs)
 
-    assert valid(target) and not any(valid(b) for b in (target[:-1], target+b"\0", t.read(a+1, size)))
+    if not (valid(target) and not any(valid(b) for b in (target[:-1], target+b"\0", t.read(a+1, size)))):
+        raise AssertionError()
     for x, (_, change) in changes.items():
         bad = bytearray(target)
         struct.pack_into("<i", bad, x, change-a-x-4)
-        assert v.compare(body, bad, rel)["relocation_qualified"] and not valid(bad)
+        if not (v.compare(body, bad, rel)["relocation_qualified"] and not valid(bad)):
+            raise AssertionError()
     print("OrderCore rejected shift, length +/-1 and six spot redirects")
 
 
