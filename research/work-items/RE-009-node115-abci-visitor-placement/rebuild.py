@@ -41,7 +41,7 @@ def build(out):
                    check=True, cwd=ROOT, env=dict(os.environ, RUSTFLAGS="-Csave-temps",
                                                   CARGO_BUILD_JOBS="6"))
     objects = {}
-    for path in (out / "release/deps").glob("node115_abci_visitor_probe-*.node115_abci_visitor_probe.*.rcgu.o"):
+    for path in sorted((out / "release/deps").glob("node115_abci_visitor_probe-*.node115_abci_visitor_probe.*.rcgu.o")):
         with path.open("rb") as stream:
             if stream.read(4) == b"\x7fELF":
                 for text, code, field in extract(ELFFile(stream)):
