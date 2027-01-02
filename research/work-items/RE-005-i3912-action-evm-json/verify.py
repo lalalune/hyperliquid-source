@@ -33,7 +33,9 @@ BODY = '3cce64a54a6e632ac8e347f14686fd082441817f95054fd39e2964210dc5006b'
 
 
 def read_object(folder):
-    obj, = folder.glob('evm_json.evm_json.*.rcgu.o')
+    objs = list(folder.glob('evm_json.evm_json.*.rcgu.o'))
+    require(len(objs) == 1, 'expected one evm_json object, got %d' % len(objs))
+    obj = objs[0]
     (name, body, refs), = [r for r in alt.read_object(obj)[0] if alt.short(r[0]) == '_ZN8evm_json4text']
     require(all(k == 'symbol' for _, (k, _) in refs), 'non-symbol field')
     return dict(symbol=alt.short(name), body=body.hex(),
