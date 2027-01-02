@@ -1,7 +1,7 @@
 """Registry window (component, label, shard) holding each hex address, and its RE-001 owner row (run from the repository root)."""
 import json,glob,gzip,sys,bisect
 W=[]
-for f in glob.glob('research/byte-windows/*.json'):
+for f in sorted(glob.glob('research/byte-windows/*.json')):
     for w in json.load(open(f)).get('windows',[]):
         if w.get('target')=='node115': W.append((w['start'],w['end'],w.get('component'),w.get('label','')[:90],f.split('/')[-1]))
 W.sort()
