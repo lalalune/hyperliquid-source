@@ -11,6 +11,13 @@ import capstone as cs
 import elftools
 from elftools.elf.elffile import ELFFile
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 WORK = ROOT / 'work/f42'
@@ -44,7 +51,7 @@ def build():
     (WORK / 'build.log').write_text(result.stderr)
     missing = sorted(set(re.findall(r'undefined symbol: (\w+)', result.stderr)))
     assert result.returncode == 101 and 'ext_is_held' in missing, result.stderr[-1500:]
-    assert all(s.startswith(('ext_', 'EXT_')) for s in missing)
+    assert _strict_all(s.startswith(('ext_', 'EXT_')) for s in missing)
     print('expected unresolved link', result.returncode, *missing)
     obj, = (WORK / 'build/release/deps').glob('foundation_core_logic_wave1-*.foundation_core_logic_wave1.*.rcgu.o')
     assert obj.name in result.stderr
