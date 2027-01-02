@@ -153,7 +153,7 @@ class ActionWireErrorDisplay115(unittest.TestCase):
     def test_packet_files_match_regeneration(self):
         self.assertTrue(PACKET.exists())
         for name, text in self.files.items():
-            self.assertEqual((PACKET / name).read_text(), text, name)
+            self.assertEqual((PACKET / name).read_text(encoding='utf-8'), text, name)
 
 
 
