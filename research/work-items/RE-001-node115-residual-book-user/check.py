@@ -44,9 +44,11 @@ def measure(folder, data, elf, frames):
         (e, s), = [(e, s) for e, s in source if s.name.endswith('7convert')]
         body, refs = shared['extract'](e, s)
         target = code(va)
-        assert len(body) == len(target) == 368
+        if not (len(body) == len(target) == 368):
+            raise AssertionError()
         call = decode(caller)
-        assert (call[site].mnemonic, call[site].op_str) == ('call', hex(va))
+        if not ((call[site].mnemonic, call[site].op_str) == ('call', hex(va))):
+            raise AssertionError()
         if va == 0x38774d0:
             keys = [0x38cf41d, 0x38cf46d, 0x38cf4b0, 0x38cf658]
         else:
@@ -54,24 +56,30 @@ def measure(folder, data, elf, frames):
         for addr, k in zip(keys, b'brUu', strict=True):
             ins = call[addr]
             if ins.mnemonic == 'lea':
-                assert 'rip' in ins.op_str and data[addr+ins.size+ins.disp] == k
+                if not ('rip' in ins.op_str and data[addr+ins.size+ins.disp] == k):
+                    raise AssertionError()
             else:
-                assert ins.mnemonic == 'mov' and ins.op_str.startswith('byte ptr') and ins.bytes[-1] == k
+                if not (ins.mnemonic == 'mov' and ins.op_str.startswith('byte ptr') and ins.bytes[-1] == k):
+                    raise AssertionError()
         edges = [(collector, 'FilterMap'), (cleanup, 'drop_in_place'),
                  (0x64df4a0, '_rjem_je_sdallocx'), (0x392f8e0, 'SetValZST'),
                  (0x63f0a50, '_Unwind_Resume'), (0x64df4c0, 'panic_in_cleanup')]
         calls = [i for i in decode(va).values() if i.mnemonic == 'call']
         for i, ref, (dest, name) in zip(calls, refs, edges, strict=True):
             kind = 9 if dest in (0x64df4a0, 0x64df4c0) else 4
-            assert name in ref['symbol'] and (ref['type'], ref['addend']) == (kind, -4)
-            assert i.address + i.size == va + ref['offset'] + 4
-            assert i.bytes[:-4] == (b'\xff\x15' if kind == 9 else b'\xe8')
+            if not (name in ref['symbol'] and (ref['type'], ref['addend']) == (kind, -4)):
+                raise AssertionError()
+            if not (i.address + i.size == va + ref['offset'] + 4):
+                raise AssertionError()
+            if not (i.bytes[:-4] == (b'\xff\x15' if kind == 9 else b'\xe8')):
+                raise AssertionError()
             ref['expected'] = dest
             if dest in (collector, cleanup, 0x392f8e0):
                 symbol = ref['symbol'].removeprefix('.text.')
                 candidates = [pair for pair in source if pair[1].name == symbol]
                 src, rows = shared['extract'](*candidates[0])
-                assert all(shared['extract'](*pair) == (src, rows) for pair in candidates)
+                if not (all(shared['extract'](*pair) == (src, rows) for pair in candidates)):
+                    raise AssertionError()
                 dst = code(dest)
                 control = dict(symbol=symbol, source_length=len(src), target_length=len(dst),
                                source_sha256=digest(src), target_sha256=digest(dst))
@@ -79,14 +87,18 @@ def measure(folder, data, elf, frames):
                     control.update(comparison=bp.compare(src, dst, rows), relocations=rows)
                 controls[model+'-'+hex(dest)] = control
         good = lib['qualified']
-        assert good(va, body, target, refs)
-        assert not good(va, body, target[:-1], refs)
+        if not (good(va, body, target, refs)):
+            raise AssertionError()
+        if not (not good(va, body, target[:-1], refs)):
+            raise AssertionError()
         twin = CASES[1-len(records)][1]
-        assert not good(twin, body, code(twin), refs)
+        if not (not good(twin, body, code(twin), refs)):
+            raise AssertionError()
         for pos in range(len(body)):
             bad = bytearray(target)
             bad[pos] ^= 1
-            assert not good(va, body, bad, refs)
+            if not (not good(va, body, bad, refs)):
+                raise AssertionError()
         u = lib['object_unwind'](e, s)
         unwind = lib['check_unwind'](data, elf, frames[va], u)
         records.append(dict(start=va, end=va+368, symbol=s.name, caller=caller, site=site,
@@ -94,31 +106,39 @@ def measure(folder, data, elf, frames):
                             fde=frames[va], unwind=unwind, source_offset=len(blob),
                             source_body_sha256=digest(body), target_body_sha256=digest(target),
                             relocations=refs, comparison=bp.compare(body, target, refs)))
-        assert not blob or blob == body
+        if not (not blob or blob == body):
+            raise AssertionError()
         blob += body
     return dict(target_sha256=SHA, records=records, controls=controls), blob
 
 
 def check(root):
     data = Path('artifacts/node/115/hl-node').read_bytes()
-    assert digest(data) == SHA
+    if not (digest(data) == SHA):
+        raise AssertionError()
     elf = ELFFile(io.BytesIO(data))
     text = elf.get_section_by_name('.text')
-    assert text['sh_addr']-text['sh_offset'] == 4096
-    assert list(elf.address_offsets(0x7a03fb, 4)) == [0x7a03fb]
-    assert data[0x7a03fb:0x7a03ff] == b'brUu'
+    if not (text['sh_addr']-text['sh_offset'] == 4096):
+        raise AssertionError()
+    if not (list(elf.address_offsets(0x7a03fb, 4)) == [0x7a03fb]):
+        raise AssertionError()
+    if not (data[0x7a03fb:0x7a03ff] == b'brUu'):
+        raise AssertionError()
     frames = {r['start']: r for r in lib['eh_frame_records'](data)[1]}
     relative = {r['r_offset']: r['r_addend'] for r in elf.get_section_by_name('.rela.dyn').iter_relocations()
                 if r['r_info_type'] == 8}
-    assert relative[0x64df4a0] == 0x635de30
+    if not (relative[0x64df4a0] == 0x635de30):
+        raise AssertionError()
     lib['check_unwind_slots'](elf, data, relative)
     path = P.parent/'RE-001-node115-fde-residual-ledger-s3/residual.tsv'
     rows = {r[0]: r for r in (line.split('\t') for line in path.read_text().splitlines())}
     for _, va, *_ in CASES:
         row = rows[hex(va)]
-        assert not row[-1] and int(row[1], 16) == frames[va]['end']
+        if not (not row[-1] and int(row[1], 16) == frames[va]['end']):
+            raise AssertionError()
     doc, blob = measure(root/'first', data, elf, frames)
-    assert (doc, blob) == measure(root/'repeat', data, elf, frames)
+    if not ((doc, blob) == measure(root/'repeat', data, elf, frames)):
+        raise AssertionError()
     doc['sources'] = {str(f): digest(f.read_bytes()) for f in
                       (P/'build.sh', P/'book.rs', STAR/'rows.rs', STAR/'check.py', lib['ABI'],
                        P.parent/'RE-001-node115-residual-collection-drops/check.py')}
@@ -134,7 +154,8 @@ def register(doc, files):
         key = f'node115-residual-book-user-{a:x}'
         for w in existing:
             if w['target'] == 'node115' and a < w['end'] and r['end'] > w['start']:
-                assert w['id'] == key
+                if not (w['id'] == key):
+                    raise AssertionError()
         windows.append(dict(
             id=key, component='orderbook', target='node115', start=a, end=r['end'],
             label=f'Book user state to brUu wire representation, layout probe ({a:#x})',
@@ -151,7 +172,8 @@ def register(doc, files):
 
 
 if __name__ == '__main__':
-    assert __debug__
+    if not (__debug__):
+        raise AssertionError()
     ap = argparse.ArgumentParser()
     ap.add_argument('root', type=Path)
     ap.add_argument('--register', action='store_true')
@@ -162,5 +184,6 @@ if __name__ == '__main__':
         register(doc, files)
     else:
         for f, b in files.items():
-            assert f.read_bytes() == b
+            if not (f.read_bytes() == b):
+                raise AssertionError()
     print(bp.summarize([r['comparison'] for r in doc['records']]))
