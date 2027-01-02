@@ -174,7 +174,7 @@ def plans(p, v, group, table, families, fixed):
 
 def load(p, build, profile, raw, rows, facts, compiled):
     deps = build / "x86_64-unknown-linux-gnu" / profile / "deps"
-    files = sorted(f for f in deps.glob("hl_w20_unb_bin-*.rcgu.o")
+    files = sorted(f for f in sorted(deps.glob("hl_w20_unb_bin-*.rcgu.o"))
                    if f.name.split(".")[1].startswith(("hl_", "core-", "std-", "alloc-")))
     p.symbols, _ = T["objects"](files)
     index = defaultdict(list)
