@@ -253,7 +253,7 @@ class Decider:
 def registry():
     sys.path.insert(0, str(ROOT / 'tools'))
     import byte_progress
-    components = json.loads((ROOT / 'research/components.json').read_text())['components']
+    components = json.loads((ROOT / 'research/components.json').read_text(encoding="utf-8"))['components']
     out = {}
     for w in byte_progress.load_coverage(str(ROOT), 'research/byte-windows.json', components)['windows']:
         if w.get('target') == 'node115':
@@ -360,15 +360,15 @@ def write():
         o = reg.get(int(r[0], 16), ('', '', 'none', None))
         assert o[3] in (None, int(r[1], 16)), 'extent of ' + r[0]
         rows.append(r + [o[0], o[2], o[1]])
-    (HERE / 'inventory.tsv').write_text(text(COLUMNS, rows))
+    (HERE / 'inventory.tsv').write_text(text(COLUMNS, rows), encoding="utf-8")
     rows = read('inventory.tsv')
-    (HERE / 'open.tsv').write_text(still_open(rows))
-    (HERE / 'moves.tsv').write_text(moves(rows))
-    (HERE / 'weak.tsv').write_text(weak(rows))
+    (HERE / 'open.tsv').write_text(still_open(rows), encoding="utf-8")
+    (HERE / 'moves.tsv').write_text(moves(rows), encoding="utf-8")
+    (HERE / 'weak.tsv').write_text(weak(rows), encoding="utf-8")
     for name, found in zip(('counted here, not there', 'counted there, not here'), differences(rows)):
         print(name, len(found), ' '.join(sorted(found)))
     summary = summarize(rows) | {'users_of_owned_functions_without_a_window': users_without_window(b, d, rows, reg)}
-    (HERE / 'summary.json').write_text(json.dumps(summary, indent=2) + '\n')
+    (HERE / 'summary.json').write_text(json.dumps(summary, indent=2) + '\n', encoding="utf-8")
     print(json.dumps(summary, indent=2))
 
 
