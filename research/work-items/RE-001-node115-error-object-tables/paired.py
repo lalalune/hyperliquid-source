@@ -3,6 +3,13 @@ import os
 from replay import (ELFFile, HERE, SHA, delta, ends, frames, img, io, json, hashlib,
                     Path, read, struct, subprocess, sys, tempfile, unwind, eh_frame_records)
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 PACKETS = Path('research/work-items')
 RPC = PACKETS / 'RE-002-node115-dep-vendored-crates-jsonrpsee-types-proof'
 JSON = PACKETS / 'RE-002-node115-json-variant-debug-link/probe'
@@ -100,7 +107,7 @@ def check(objects):
         assert section.data()==read(va,section.data_size) and section.data_size==max(offsets)+8
         rows=rels(e,section)
         assert [r['r_offset'] for r in rows]==offsets
-        assert all(r['r_info_type']==1 and r['r_addend']==0 for r in rows)
+        assert _strict_all(r['r_info_type']==1 and r['r_addend']==0 for r in rows)
         assert [j for j in range(0,section.data_size,8) if va+j in img.relative]==offsets
         return {r['r_offset']:resolve(e,r) for r in rows}
 
