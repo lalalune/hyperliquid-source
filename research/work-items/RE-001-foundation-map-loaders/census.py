@@ -5,6 +5,13 @@ import runpy
 import struct
 import sys
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 ROOT = Path.cwd()
 PACKET = Path(__file__).resolve().parent.relative_to(ROOT)
 shared = runpy.run_path('research/work-items/RE-001-foundation-insert-recursing/census.py')
@@ -177,7 +184,7 @@ def main(root):
         assert [x['slots'] for x in peers if x['start'] == a] == [EDGES[a]]
         sites = guard['incoming'](text, base, a, frames)
         assert [(x['caller'], x['site']) for x in sites] == callers
-        assert all(x['opcode'] == 'call' for x in sites)
+        assert _strict_all(x['opcode'] == 'call' for x in sites)
         print('calls', sites)
         row = compare(t, index, objects, obj, fn, a, EDGES[a])
         row.update(source_offset=0, callers=sites)
