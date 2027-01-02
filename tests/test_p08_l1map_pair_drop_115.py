@@ -31,23 +31,23 @@ class L1MapPairDrop(unittest.TestCase):
         spec = importlib.util.spec_from_file_location('p08_l1map_pair_drop_register', ITEM/'register.py')
         register = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(register)
-        shard = json.loads((ROOT/register.SHARD).read_text())
+        shard = json.loads((ROOT/register.SHARD).read_text(encoding='utf-8'))
         self.assertEqual({**shard, 'windows': [unfilled(w, DEPENDENCY_WAVES) for w in shard['windows']]},
                          {'schema_version': 1, 'windows': register.windows(ROOT)})
-        reg = json.loads((ROOT/'research/byte-windows.json').read_text())
+        reg = json.loads((ROOT/'research/byte-windows.json').read_text(encoding='utf-8'))
         self.assertIn(register.SHARD, reg['shards'])
         for name in ('records.json', 'bodies.bin'):
             self.assertEqual(reg['evidence_sha256'].get(register.ITEM+'/'+name),
                              hashlib.sha256((ITEM/name).read_bytes()).hexdigest(), name)
 
     def test_disjoint_from_ops_packet(self):
-        mine = {r['start'] for r in json.loads((ITEM/'records.json').read_text())['records']}
-        ops = {r['start'] for r in json.loads((OPS/'records.json').read_text())['records']}
+        mine = {r['start'] for r in json.loads((ITEM/'records.json').read_text(encoding='utf-8'))['records']}
+        ops = {r['start'] for r in json.loads((OPS/'records.json').read_text(encoding='utf-8'))['records']}
         self.assertEqual(mine, {0x5946e00})
         self.assertFalse(mine & ops)
 
     def test_manifest(self):
-        for line in (ITEM/'MANIFEST.sha256').read_text().splitlines():
+        for line in (ITEM/'MANIFEST.sha256').read_text(encoding='utf-8').splitlines():
             digest, name = line.split(None, 1)
             self.assertEqual(hashlib.sha256((ITEM/name).read_bytes()).hexdigest(), digest, name)
 
