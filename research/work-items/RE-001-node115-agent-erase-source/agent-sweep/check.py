@@ -1,10 +1,12 @@
 import capstone, hashlib, json, random, struct, subprocess
 
 b = open("artifacts/node/115/hl-node","rb").read()
-assert hashlib.sha256(b).hexdigest() == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+if not (hashlib.sha256(b).hexdigest() == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"):
+    raise AssertionError()
 cs = capstone.Cs(capstone.CS_ARCH_X86,capstone.CS_MODE_64)
 delay, = struct.unpack_from("<d",b,0x458e08)
-assert delay == 6
+if not (delay == 6):
+    raise AssertionError()
 # Interpret conditional paths with the field loads projected onto tuples.
 code = {}
 for start,end in [(0x3d97af0,0x3d97b80),(0x3da7df0,0x3da7e2c)]:
@@ -32,7 +34,8 @@ def expired(kind, extra, inclusive):
             if {"je":eq,"jne":not eq,"jbe":a<c or (eq and not inclusive) if op=="jbe" else False,"jmp":True}[op]:
                 pc = int(i.op_str,16)
         else:
-            assert op in ("mov","movups","movaps","shr")
+            if not (op in ("mov","movups","movaps","shr")):
+                raise AssertionError()
     return pc in (0x3da7e2c,0x3d97b80)
 
 def expected(v,mutation=0):
@@ -71,8 +74,10 @@ cases = [[mask]+[rng.randrange(7) for _ in range(9)]+[rng.randrange(4) for _ in 
 data = ''.join(' '.join(map(str,v))+'\n' for v in cases)
 raw = subprocess.check_output(["work/expiry-probe"],input=data.encode())
 results = list(map(json.loads,raw.splitlines()))
-assert results == list(map(expected,cases))
+if not (results == list(map(expected,cases))):
+    raise AssertionError()
 changed = [sum(r!=expected(v,m) for r,v in zip(results,cases)) for m in (1,2,3)]
-assert all(changed)
+if not (all(changed)):
+    raise AssertionError()
 print(json.dumps(dict(capstone=capstone.__version__,cases=len(results),changed=changed,
                       output_sha256=hashlib.sha256(raw).hexdigest())))
