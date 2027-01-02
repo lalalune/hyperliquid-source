@@ -69,7 +69,7 @@ class Keeper:
     def __init__(self, target):
         self.target, self.wanted = target, {}
         (OUT / 'extract').mkdir(parents=True, exist_ok=True)
-        have = {r['start'] for p in (OUT / 'extract').glob('*.json') for r in json.loads(p.read_text())['records']}
+        have = {r['start'] for p in sorted((OUT / 'extract').glob('*.json')) for r in json.loads(p.read_text())['records']}
         for start in wanted_starts(target):
             if start not in have:
                 self.wanted.setdefault(compare.digest(target.frame(start)), []).append(start)
