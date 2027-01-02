@@ -72,7 +72,9 @@ def glob_dat(data):
 def probe_bytes(obj, sym, addend, n):
     _, stype, shndx, value, _ = obj.syms[sym]
     off = (0 if stype == 3 else value) + addend + 4
-    return obj.section(shndx)[off:off + n]
+    data = obj.section(shndx)
+    check(0 <= off and 0 <= n and off + n <= len(data), "probe bytes outside section")
+    return data[off:off + n]
 
 
 def bindings(image, data, code, obj, idx, rel):
