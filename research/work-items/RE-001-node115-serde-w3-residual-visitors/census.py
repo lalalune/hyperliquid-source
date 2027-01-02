@@ -50,7 +50,7 @@ def load_target():
 
 def read_va(data, secs, va, n):
     for s in secs.values():
-        if s["type"] != 8 and s["address"] <= va and va + n <= s["address"] + s["size"]:
+        if n >= 0 and s["type"] != 8 and s["address"] <= va and va + n <= s["address"] + s["size"]:
             off = s["offset"] + va - s["address"]
             return data[off:off + n]
     raise ValueError(hex(va))
