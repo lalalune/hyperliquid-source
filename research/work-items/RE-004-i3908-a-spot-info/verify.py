@@ -106,7 +106,7 @@ def check_body(body, native, rows):
 def extract(release):
     from elftools.elf.elffile import ELFFile
     matches = []
-    for obj in (release / "deps").glob("assets_spot_bin-*node115_assets_spot_info-*.o"):
+    for obj in sorted((release / "deps").glob("assets_spot_bin-*node115_assets_spot_info-*.o")):
         with obj.open("rb") as f:
             elf = ELFFile(f)
             syms = elf.get_section_by_name(".symtab")
