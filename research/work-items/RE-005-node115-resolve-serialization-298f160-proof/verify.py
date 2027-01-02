@@ -34,6 +34,8 @@ def unique(items):
 
 
 def decode(data, va):
+    if not data:
+        raise ValueError("decode requires non-empty data")
     ins = list(md.disasm(data, va))
     assert sum(i.size for i in ins) == len(data)
     boundary = {i.address for i in ins}
