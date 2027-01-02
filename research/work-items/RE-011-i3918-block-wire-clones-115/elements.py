@@ -57,76 +57,98 @@ EDGES = {
 
 def imports(t, d, key):
     if d == R:
-        assert key == "_Unwind_Resume" and t.read(d, 2) == bytes.fromhex("ff25")
-        assert v.REL(t, d+2) == 0x64ee178 and v.SHARED["imported"](".rela.plt", 7, 0x64ee178, key)
+        if not (key == "_Unwind_Resume" and t.read(d, 2) == bytes.fromhex("ff25")):
+            raise AssertionError()
+        if not (v.REL(t, d+2) == 0x64ee178 and v.SHARED["imported"](".rela.plt", 7, 0x64ee178, key)):
+            raise AssertionError()
     elif d == M:
-        assert key == "memcpy" and v.SHARED["imported"](".rela.dyn", 6, d, key)
+        if not (key == "memcpy" and v.SHARED["imported"](".rela.dyn", 6, d, key)):
+            raise AssertionError()
     else:
         dest, suffix = GOT[d]
-        assert key.endswith(suffix) and t.rel[d] == dest and dest in t.fde
+        if not (key.endswith(suffix) and t.rel[d] == dest and dest in t.fde):
+            raise AssertionError()
 
 
 def data(t, o, sec, d, sym, links):
     j = sym["st_shndx"]
     raw = o.bytes(j)
-    assert sym["st_value"] == 0
+    if not (sym["st_value"] == 0):
+        raise AssertionError()
     got = t.read(d, len(raw))
     rec = dict(address=d, target=got.hex(), source=raw.hex())
     if d == TABLE:
-        assert raw == bytes(20) and sorted(o.relocs[j]) == list(range(0, 20, 4))
+        if not (raw == bytes(20) and sorted(o.relocs[j]) == list(range(0, 20, 4))):
+            raise AssertionError()
         rec["arms"] = []
         for x, (k, ref, add) in sorted(o.relocs[j].items()):
-            assert k == 2 and ref["st_shndx"] == sec and ref["st_value"] == 0
+            if not (k == 2 and ref["st_shndx"] == sec and ref["st_value"] == 0):
+                raise AssertionError()
             to = TX + add - x
-            assert d + struct.unpack_from("<i", got, x)[0] == to
+            if not (d + struct.unpack_from("<i", got, x)[0] == to):
+                raise AssertionError()
             rec["arms"].append(dict(offset=x, addend=add, target=to))
-        assert [a["target"] for a in rec["arms"]] == [
-            0x22b38c9, 0x22b3a64, 0x22b38fa, 0x22b3917, 0x22b38dd]
+        if not ([a["target"] for a in rec["arms"]] == [
+            0x22b38c9, 0x22b3a64, 0x22b38fa, 0x22b3917, 0x22b38dd]):
+            raise AssertionError()
     elif d == VTABLE:
-        assert got == raw and len(raw) == 40 and sorted(o.relocs[j]) == [24, 32]
+        if not (got == raw and len(raw) == 40 and sorted(o.relocs[j]) == [24, 32]):
+            raise AssertionError()
         rec["methods"] = []
         for x, addr in [(24, 0x22f9540), (32, 0x22f35e0)]:
             kind, ref, add = o.relocs[j][x]
-            assert kind == 1 and add == 0 and t.rel[d+x] == addr
+            if not (kind == 1 and add == 0 and t.rel[d+x] == addr):
+                raise AssertionError()
             rec["methods"].append(dict(slot=d+x, target=addr, symbol=v.SHARED["old"]["symbol_key"](o, ref)))
             links.append((addr, ref))
     elif d in LOCATION:
-        assert got == raw and len(raw) == 24 and list(o.relocs[j]) == [0]
+        if not (got == raw and len(raw) == 24 and list(o.relocs[j]) == [0]):
+            raise AssertionError()
         kind, ref, add = o.relocs[j][0]
-        assert kind == 1
+        if not (kind == 1):
+            raise AssertionError()
         n, line, col = struct.unpack("<QII", raw[8:])
         start = ref["st_value"] + add
         path = o.bytes(ref["st_shndx"])[start:start+n]
-        assert len(path) == n and path == t.read(t.rel[d], n)
+        if not (len(path) == n and path == t.read(t.rel[d], n)):
+            raise AssertionError()
         rec.update(path=path.decode(), path_va=t.rel[d], line=line, column=col)
     else:
-        assert got == raw and len(raw) == {0x5ea9e8: 40, 0x5eb26c: 60}[d] and not o.relocs.get(j)
+        if not (got == raw and len(raw) == {0x5ea9e8: 40, 0x5eb26c: 60}[d] and not o.relocs.get(j)):
+            raise AssertionError()
     return rec
 
 
 def function(t, o, f, a):
     name, code, fields, sec, pos = f
     n, token, dest = EDGES[a]
-    assert token in name and pos == 0 and code == o.bytes(sec)
-    assert t.fde[a] == a+n and len(fields) == len(dest)
+    if not (token in name and pos == 0 and code == o.bytes(sec)):
+        raise AssertionError()
+    if not (t.fde[a] == a+n and len(fields) == len(dest)):
+        raise AssertionError()
     target = t.read(a, n)
     diff, mask = v.SHARED["compare"](code, target, fields)
     bindings, rels, links, records = {}, [], [], []
     for (x, kind, sym, add), d in zip(fields, dest):
         key = v.SHARED["old"]["symbol_key"](o, sym)
-        assert bindings.setdefault(d, key) == key and v.REL(t, a+x) == d
-        assert kind == (2 if d in DATA else 9 if d in GOT or d == M else 4)
+        if not (bindings.setdefault(d, key) == key and v.REL(t, a+x) == d):
+            raise AssertionError()
+        if not (kind == (2 if d in DATA else 9 if d in GOT or d == M else 4)):
+            raise AssertionError()
         if d in DATA:
             records.append(data(t, o, sec, d, sym, links))
         elif d in GOT or d in (R, M):
             imports(t, d, key)
         else:
-            assert d in t.fde
+            if not (d in t.fde):
+                raise AssertionError()
             links.append((d, sym))
         rels.append(dict(offset=x, width=4, kind=kind, addend=add, target=d, object_symbol=key))
-    assert len(set(bindings.values())) == len(bindings)
+    if not (len(set(bindings.values())) == len(bindings)):
+        raise AssertionError()
     signed, unequal = prior.check_body(target, code, a, rels)
-    assert unequal == diff and [signed[r["offset"]][1] for r in rels] == dest
+    if not (unequal == diff and [signed[r["offset"]][1] for r in rels] == dest):
+        raise AssertionError()
     report = dict(start=a, end=a+n, symbol=name, source_sha=v.sha(code), target_sha=v.sha(target),
                   target_hex=target.hex(), raw_unequal=diff, raw_equal=n-len(diff),
                   outside_fields=n-len(mask), relocations=rels,
@@ -169,25 +191,32 @@ def controls(t, o, f, r):
 
 def units(build, n):
     out = [v.ELF.Obj(p) for p in sorted((build/"elements"/f"u{n}").glob("clone.clone.*.o"))]
-    assert len(out) == n
+    if not (len(out) == n):
+        raise AssertionError()
     return out
 
 
 def start_nodes(t, objects, n):
     o, f = v.select(objects, "copy_block")
     _, root, fields, _, _ = f
-    assert len(root) == (500 if n == 1 else 474)
+    if not (len(root) == (500 if n == 1 else 474)):
+        raise AssertionError()
     if n == 2:
         model = json.loads((HERE/"census.json").read_text())["records"][0]
-        assert model["source_sha"] == v.sha(root)
+        if not (model["source_sha"] == v.sha(root)):
+            raise AssertionError()
         prior.check_body(t.read(BLOCK, 474), root, BLOCK, model["relocations"])
-        assert [(r["offset"], r["kind"], r["addend"]) for r in model["relocations"]] == [
-            (x, k, add) for x, k, s, add in fields]
+        if not ([(r["offset"], r["kind"], r["addend"]) for r in model["relocations"]] == [
+            (x, k, add) for x, k, s, add in fields]):
+            raise AssertionError()
     roots = [v.SHARED["old"]["fn_at"](objects, o, s) for _, _, s, _ in fields[:3]]
-    assert [len(f[1]) for _, f in roots] == [1317 if n == 1 else 1320, 266, 262]
+    if not ([len(f[1]) for _, f in roots] == [1317 if n == 1 else 1320, 266, 262]):
+        raise AssertionError()
     for a, (obj, fn) in zip((0x2322710, 0x2322f80), roots[1:]):
-        assert v.SHARED["compare"](fn[1], t.read(a, t.fde[a]-a), fn[2])
-        assert [v.REL(t, a+x) for x, *_ in fn[2]] == EDGES[a][2]
+        if not (v.SHARED["compare"](fn[1], t.read(a, t.fde[a]-a), fn[2])):
+            raise AssertionError()
+        if not ([v.REL(t, a+x) for x, *_ in fn[2]] == EDGES[a][2]):
+            raise AssertionError()
     return roots, dict(units=n, root_hex=root.hex(), header_hex=roots[0][1][1].hex(),
                        tx_vector=v.sha(roots[1][1][1]), header_vector=v.sha(roots[2][1][1]))
 
@@ -196,19 +225,22 @@ def collect(t, build):
     objs = units(build, 1)
     roots, first = start_nodes(t, objs, 1)
     other, alternate = start_nodes(t, units(build, 2), 2)
-    assert first["tx_vector"] == alternate["tx_vector"] and first["header_vector"] == alternate["header_vector"]
+    if not (first["tx_vector"] == alternate["tx_vector"] and first["header_vector"] == alternate["header_vector"]):
+        raise AssertionError()
     queue = deque([(0x2322710, *roots[1]), (0x2322f80, *roots[2])])
     found, records, binary, failures = {}, [], b"", {}
     n_target = n_controls = 0
     while queue:
         a, o, f = queue.popleft()
         if a in found:
-            assert found[a] == f[0]
+            if not (found[a] == f[0]):
+                raise AssertionError()
             continue
         found[a] = f[0]
         if a == 0x23001a0:
             target = t.read(a, t.fde[a]-a)
-            assert len(f[1]) == 748 and len(target) == 330
+            if not (len(f[1]) == 748 and len(target) == 330):
+                raise AssertionError()
             failures[a] = dict(symbol=f[0], source=f[1].hex(), target=target.hex())
             continue
         row, links = function(t, o, f, a)
@@ -222,10 +254,14 @@ def collect(t, build):
         n_controls += y
         print(f'{a:#x} raw {row["raw_equal"]}/{len(f[1])} outside fields {row["outside_fields"]} '
               f'fields {len(row["relocations"])} LSDA {len(row["unwind"]["table"])//2}')
-    assert set(found) == set(EDGES) | {0x23001a0}
-    assert found[0x232a940] == roots[0][1][0]
-    assert found[0x2309730] == found[0x23111e0]
-    assert len(set(found.values())) == len(found)-1
+    if not (set(found) == set(EDGES) | {0x23001a0}):
+        raise AssertionError()
+    if not (found[0x232a940] == roots[0][1][0]):
+        raise AssertionError()
+    if not (found[0x2309730] == found[0x23111e0]):
+        raise AssertionError()
+    if not (len(set(found.values())) == len(found)-1):
+        raise AssertionError()
     refs = [v.caller(t, BLOCK, site, d) for site, d in [
         (0x2384b96, 0x2322710), (0x2384ba7, 0x2322f80)]]
     print(len(records), "complete FDEs", len(binary), "bytes", sum(r["raw_equal"] for r in records), "raw",
@@ -241,7 +277,8 @@ def main():
     ap.add_argument("build", type=Path)
     ap.add_argument("--write", action="store_true")
     args = ap.parse_args()
-    assert v.ELF.SHA == prior.SHA
+    if not (v.ELF.SHA == prior.SHA):
+        raise AssertionError()
     t = v.ELF.Target()
     print("RE-011 #3918 #115", v.ELF.SHA)
     doc, body = collect(t, args.build)
@@ -249,7 +286,8 @@ def main():
                       ("element-bodies.bin", body)]:
         if args.write:
             (HERE/path).write_bytes(raw)
-        assert (HERE/path).read_bytes() == raw
+        if not ((HERE/path).read_bytes() == raw):
+            raise AssertionError()
         print(path, v.sha(raw))
 
 
