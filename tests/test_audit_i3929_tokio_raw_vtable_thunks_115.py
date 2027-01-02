@@ -31,7 +31,7 @@ class TokioRawVtableThunks115Tests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.mod = load_census()
-        cls.doc = json.loads((PACKET / "census.json").read_text())
+        cls.doc = json.loads((PACKET / "census.json").read_text(encoding='utf-8'))
         cls.target = (ROOT / "artifacts/node/115/hl-node").read_bytes()
 
     def test_verify_and_manifest(self):
@@ -48,7 +48,7 @@ class TokioRawVtableThunks115Tests(unittest.TestCase):
         d = self.doc
         self.assertEqual((d["window_count"], d["total_bytes"], d["relocation_qualified_windows"]), (180, 900, 180))
         self.assertEqual(d["raw_equal_bytes"], 180)
-        log = (PACKET / "offline.log").read_text()
+        log = (PACKET / "offline.log").read_text(encoding='utf-8')
         self.assertIn("VERIFIED: 180 tokio raw vtable thunk windows, 900 B, 180 relocation-qualified, 180 raw-equal B", log)
         self.assertIn("registered 180 windows from " + REL, log)
         self.assertIn("overlaps_rc=0", log)
@@ -60,7 +60,7 @@ class TokioRawVtableThunks115Tests(unittest.TestCase):
                          + s.get("rejected_vtable_slot", 0), s["lower_unregistered_5b_jmp"])
 
     def test_registry_rows(self):
-        reg = json.loads((ROOT / "research/byte-windows.json").read_text())
+        reg = json.loads((ROOT / "research/byte-windows.json").read_text(encoding='utf-8'))
         rows = [w for w in reg["windows"] if w["id"].startswith(self.mod.WINDOW_PREFIX)]
         self.assertEqual(len(rows), 180)
         for w in rows:
