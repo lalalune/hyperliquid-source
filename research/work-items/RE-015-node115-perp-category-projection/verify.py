@@ -10,6 +10,14 @@ from elf_index import unwind_index
 from fde_extents import eh_frame_records
 from freeze_snapshot_115 import read_va
 
+def _strict_object_pairs_269_0204(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
 TARGET = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 data = Path("artifacts/node/115/hl-node").read_bytes()
 assert hashlib.sha256(data).hexdigest() == TARGET
@@ -18,7 +26,7 @@ _, fdes = eh_frame_records(data, sections)
 indexed = {(entry["start"], entry["fde"]) for entry in header}
 extents = {entry["start"]: entry["end"] for entry in fdes
            if (entry["start"], entry["fde"]) in indexed}
-packet = json.loads(Path(__file__).with_name("instructions.json").read_text())
+packet = json.loads(Path(__file__).with_name("instructions.json").read_text(), object_pairs_hook=_strict_object_pairs_269_0204)
 
 def matches(reader):
     for function, end, instructions in packet:
