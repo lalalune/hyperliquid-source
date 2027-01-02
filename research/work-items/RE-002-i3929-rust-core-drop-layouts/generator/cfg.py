@@ -83,7 +83,7 @@ def reg(r):
     return n,128,0
 db=sqlite3.connect("file:"+os.environ.get("RUST_CORE_TOOLS","tools")+"/node115.sqlite?mode=ro",uri=True)
 LAB={}
-for p in glob.glob("research/byte-windows/*.json"):
+for p in sorted(glob.glob("research/byte-windows/*.json")):
     for w in json.load(open(p))["windows"]:
         if w["target"]=="node115": LAB[w["start"]]=w["label"]
 DYT={a for a,l in LAB.items() if "dying_next" in l}
