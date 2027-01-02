@@ -85,7 +85,7 @@ def compare():
     return matches
 
 assert compare()==compare()
-jem, = Path('work/i3928/model/target/release/build').glob('tikv-jemalloc-sys-*/out/lib/libjemalloc.a')
+jem, = sorted(Path('work/i3928/model/target/release/build').glob('tikv-jemalloc-sys-*/out/lib/libjemalloc.a'))
 print('jemalloc',sha(jem.read_bytes()))
 args = ['rustc','+1.95.0','--edition=2024','-Copt-level=3','-Coverflow-checks=yes','-L','.',
         '--extern','ty=libty.rlib','--extern','writer=libwriter.rlib','-L',str(jem.parent.resolve()),
