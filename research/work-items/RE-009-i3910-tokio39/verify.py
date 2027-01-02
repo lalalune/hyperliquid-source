@@ -292,7 +292,7 @@ def propose(path, prior, result):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--tasks", type=Path, help="census.sh output directory")
     parser.add_argument("--probes", type=Path, help="parent of all finalMODE directories")
     parser.add_argument("--export", type=Path, help="write evidence in an existing directory")
