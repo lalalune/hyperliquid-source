@@ -7,6 +7,13 @@ from collections import Counter, defaultdict
 from pathlib import Path
 import sys
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent
 STAGES = HERE.parent / 'RE-001-node115-task-stage-owners'
 sys.path.insert(0, str(STAGES))
@@ -95,7 +102,7 @@ def compare(root, img, ends):
         def accepts(x):
             return fixed(x) and all(dest(x,a,o)==d for o,_,_,_,d in refs)
         assert accepts(t) and not accepts(t[:-1]) and not accepts(t+b'\0')
-        assert all(not accepts(t[:i]+bytes([v^1])+t[i+1:]) for i,v in enumerate(t))
+        assert _strict_all(not accepts(t[:i]+bytes([v^1])+t[i+1:]) for i,v in enumerate(t))
         assert not fixed(w)
         for o,_,_,_,d in refs:
             if d in SWAPS:
@@ -121,7 +128,7 @@ def compare(root, img, ends):
     assert symbols[X]==symbols[Y] and symbols[U]==symbols[V]
     assert symbols[0x2ab9750]==symbols[0x5a50650]
     assert len(set(symbols.values()))==len(SYMBOLS)-3
-    assert all(r['unwind']['same_fixed'] for r in result.values())
+    assert _strict_all(r['unwind']['same_fixed'] for r in result.values())
     return result
 
 
@@ -186,7 +193,7 @@ def routes(img, ends, registry, prior):
         nodes[group].add(f)
         for p in pair:
             slots=[img.relative[p+8*i] for i in range(7)]
-            assert all(d in ends for d in slots)
+            assert _strict_all(d in ends for d in slots)
             assert [i for i,d in enumerate(slots) if setter in calls(d)]==[0,4,6]
             maker,load=before(p)
             assert load[3]=='lea'
