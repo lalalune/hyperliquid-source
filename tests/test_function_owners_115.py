@@ -17,7 +17,7 @@ SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 
 
 def table(name):
-    return list(csv.DictReader(io.StringIO((PACKET / name).read_text()), delimiter='\t'))
+    return list(csv.DictReader(io.StringIO((PACKET / name).read_text(encoding='utf-8')), delimiter='\t'))
 
 
 def packet_module(name):
@@ -93,7 +93,7 @@ class SysrootImpls(unittest.TestCase):
 class FunctionOwners(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.summary = json.loads((PACKET / 'summary.json').read_text())
+        cls.summary = json.loads((PACKET / 'summary.json').read_text(encoding='utf-8'))
         packed = (PACKET / 'owners.tsv.gz').read_bytes()
         if packed.startswith(b'version https://git-lfs'):
             raise unittest.SkipTest('owners.tsv.gz is a Git LFS pointer; run git lfs pull')
@@ -107,7 +107,7 @@ class FunctionOwners(unittest.TestCase):
         starts = [int(r['start_va'], 16) for r in self.rows]
         self.assertEqual(len(set(starts)), 135313)
         self.assertEqual(sum(int(r['size']) for r in self.rows), 82661417)
-        components = {'component:' + c['id'] for c in json.loads((ROOT / 'research/components.json').read_text())['components']}
+        components = {'component:' + c['id'] for c in json.loads((ROOT / 'research/components.json').read_text(encoding='utf-8'))['components']}
         for r in self.rows:
             self.assertEqual(int(r['end_va'], 16) - int(r['start_va'], 16), int(r['size']))
             self.assertTrue(r['evidence'])
@@ -210,7 +210,7 @@ class FunctionOwners(unittest.TestCase):
             self.assertEqual([a[k] for k in ("end_va", "size", "compared", "class", "owner", "rule")],
                              [b[k] for k in ("end_va", "size", "compared", "class", "owner", "rule")])
         ser_inv = ROOT / "research/work-items/RE-005-node115-serialization-mapped-inventory/inventory.tsv"
-        out_of_scope = {r["start_va"] for r in csv.DictReader(io.StringIO(ser_inv.read_text()), delimiter="\t")
+        out_of_scope = {r["start_va"] for r in csv.DictReader(io.StringIO(ser_inv.read_text(encoding='utf-8')), delimiter="\t")
                         if r.get("scope") and r["scope"] != "serialization"}
         self.assertEqual(len(out_of_scope), 34)
         rows_by_va = {r["start_va"]: r for r in self.rows}
@@ -235,7 +235,7 @@ class FunctionOwners(unittest.TestCase):
             self.assertLess(h['first_party_same_owner'], .5 * h['first_party'])
 
     def test_manifest(self):
-        listed = dict(reversed(line.split('  ')) for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines())
+        listed = dict(reversed(line.split('  ')) for line in (PACKET / 'MANIFEST.sha256').read_text(encoding='utf-8').splitlines())
         self.assertEqual(set(listed), {p.name for p in PACKET.iterdir() if p.is_file() and p.name != 'MANIFEST.sha256'})
         for name, digest in listed.items():
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
