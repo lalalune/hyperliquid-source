@@ -8,6 +8,14 @@ import re
 import struct
 import subprocess
 
+def _strict_object_pairs_268_0134(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 HARNESS = HERE.parent / "RE-015-node115-info-api-identity-batch-11"
@@ -91,7 +99,7 @@ def destination(target, r):
 
 def witnesses(node):
     # Independent poll edges provide the callee bindings for the cancellation path.
-    doc = json.loads((HARNESS / "records.json").read_text())
+    doc = json.loads((HARNESS / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_268_0134)
     poll.check(doc, (HARNESS / "bodies.bin").read_bytes(), node)
     record = doc["records"][0]
     target = node.read(poll.START, poll.END - poll.START)
@@ -173,7 +181,7 @@ def main():
         if args.generate:
             records.write_text(json.dumps(rebuilt[0], indent=2) + "\n")
             binary.write_bytes(rebuilt[1])
-    doc, body = json.loads(records.read_text()), binary.read_bytes()
+    doc, body = json.loads(records.read_text(), object_pairs_hook=_strict_object_pairs_268_0134), binary.read_bytes()
     check(doc, body, node, witness)
     if args.rebuild:
         require(rebuilt == (doc, body), "rebuild differs")
