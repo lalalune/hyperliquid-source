@@ -46,9 +46,9 @@ class IndirectTripletInsertionTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             output = Path(tmp) / 'packet'
             subject.generate(subject.TARGET, output)
-            self.assertEqual({p.name for p in output.iterdir()},
+            self.assertEqual({p.name for p in sorted(output.iterdir())},
                              {'README.md', 'records.json', 'verify.py', 'MANIFEST.sha256'})
-            for p in output.iterdir():
+            for p in sorted(output.iterdir()):
                 self.assertEqual(p.read_bytes(), (subject.PACKET / p.name).read_bytes(), p.name)
 
     def test_readme_counts_equal_json(self):
