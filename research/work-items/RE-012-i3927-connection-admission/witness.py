@@ -51,7 +51,7 @@ def compile_one(tmp, flags):
                     "--release", "--manifest-path", tmp / "Cargo.toml", "--", *flags,
                     "-Ccodegen-units=3"], env=env, cwd=ROOT, check=True)
     release = tmp / "target/release"
-    exe, = [p for p in (release / "deps").glob("node_port_accept-*")
+    exe, = [p for p in sorted((release / "deps").glob("node_port_accept-*"))
             if "." not in p.name and p.samefile(release / "node_port_accept")]
     return sorted(exe.parent.glob(exe.name + ".node_port_accept*.rcgu.o"))
 
