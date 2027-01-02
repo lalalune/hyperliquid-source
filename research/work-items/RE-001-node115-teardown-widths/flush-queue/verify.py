@@ -10,6 +10,13 @@ from abci_preflight_result115 import read_va
 from elf_index import sections
 from fde_extents import fde_extents
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 NODE = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 CRATE = "d3386f101bcb4bd252d8e9d2fb41ec3b0862a15a62b478c355b2982efa469e3e"
 PREFIX = "librocksdb-sys-0.11.0+8.1.1/rocksdb/"
@@ -52,7 +59,7 @@ def main(crate):
             data = archive.extractfile(PREFIX + path).read()
             lines = data.splitlines()
             hits = [[n for n, line in enumerate(lines, 1) if marker in line] for marker in markers]
-            assert all(hits)
+            assert _strict_all(hits)
             print(path, sha256(data).hexdigest(), hits)
 
     entries = {w["start"]: w for w in json.loads(Path("research/byte-windows.json").read_bytes())["windows"]
