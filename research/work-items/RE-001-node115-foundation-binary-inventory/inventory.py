@@ -340,7 +340,8 @@ def write():
     rows = []
     for r in Decider(b, {a: v[:2] for a, v in reg.items()}).table():
         o = reg.get(int(r[0], 16), ('', '', 'none', None))
-        assert o[3] in (None, int(r[1], 16)) or o[2] == 'unmatched', 'extent of ' + r[0]
+        if not (o[3] in (None, int(r[1], 16)) or o[2] == 'unmatched'):
+            raise AssertionError('extent of ' + r[0])
         rows.append(r + [o[0], o[2], o[1]])
     (HERE / 'inventory.tsv').write_text(text(COLUMNS, rows))
     rows = read('inventory.tsv')
