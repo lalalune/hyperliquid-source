@@ -9,7 +9,8 @@ here=Path(__file__).resolve().parent
 with contextlib.redirect_stdout(io.StringIO()) as log:
     prior=runpy.run_path(str(here.parent/'i3928-profile-membership/check.py'))
 lines=log.getvalue().splitlines()
-assert lines[5:]==(here.parent/'i3928-profile-membership/offline.log').read_text().splitlines()[5:]
+if not (lines[5:]==(here.parent/'i3928-profile-membership/offline.log').read_text().splitlines()[5:]):
+    raise AssertionError()
 print(*lines[:5],lines[-1],sep='\n')
 from check import base,entry,pair,x,image,dump,sha256,source
 for f in [source.parent/'profiles/vote'/p for p in ['store.rs','store/submit.rs','store/acquire.rs']]+[here/'probe.rs']:
@@ -47,19 +48,23 @@ class Flow(prior['Member']):
         if pc==0x368bca7:
             return pc
         if pc==0x3f149eb:
-            assert (a,b)==(base+24,0)
+            if not ((a,b)==(base+24,0)):
+                raise AssertionError()
             m.put_bytes(entry-8,m.bytes_at(c,48))
             m.write(a+24,8,1)
             return pc+5
         if pc==0x3f18022:
-            assert (a,b)==(entry,0)
+            if not ((a,b)==(entry,0)):
+                raise AssertionError()
             m.put_bytes(pair,m.bytes_at(c,64))
             m.put_bytes(entry,pack('<4Q',1,pair,0,1))
             return pc+5
         if pc==0x368c0b9:
-            assert (r[x.RBP],r[x.R13])==(entry,pair)
+            if not ((r[x.RBP],r[x.R13])==(entry,pair)):
+                raise AssertionError()
         if pc in (0x368c0fe,0x368c187):
-            assert a==pair
+            if not (a==pair):
+                raise AssertionError()
             key=m.bytes_at(b,32)
             end=pc+5
             pc=self.advance(pc)
@@ -67,13 +72,16 @@ class Flow(prior['Member']):
                 if pc==end:
                     # Reuse Vote's trace-only hook after interpreting insert.
                     r[x.RDI],r[x.RSI]=a,b
-                    assert m.bytes_at(b,32)==key
+                    if not (m.bytes_at(b,32)==key):
+                        raise AssertionError()
                     return end-5
                 if pc==0x3cdfa28:
-                    assert r[x.RDI]==pair and m.bytes_at(r[x.RDX],32)==key
+                    if not (r[x.RDI]==pair and m.bytes_at(r[x.RDX],32)==key):
+                        raise AssertionError()
                     rows=self.keys()
                     idx=r[x.RSI]
-                    assert idx<=len(rows)
+                    if not (idx<=len(rows)):
+                        raise AssertionError()
                     rows.insert(idx,key)
                     m.put_bytes(pair,pack('<4Q',4,base+3200,0,len(rows)))
                     m.put_bytes(base+3200,b''.join(rows))
@@ -86,7 +94,8 @@ class Flow(prior['Member']):
     def advance(self,pc):
         if pc in (0x45527b2,0x455284f,0x4552876,0x45528df,0x455290a):
             row=x.decode(self.read_code,pc)
-            assert row.op=='calli' and self.get(row.a,8)==0x64dfb50 and self.regs[x.RDX]==32
+            if not (row.op=='calli' and self.get(row.a,8)==0x64dfb50 and self.regs[x.RDX]==32):
+                raise AssertionError()
             a,b=[self.memory.bytes_at(self.regs[i],32) for i in (x.RDI,x.RSI)]
             self.regs[x.RAX]=next((u-v for u,v in zip(a,b) if u!=v),0)&0xffffffff
             return row.next
@@ -126,7 +135,8 @@ machine=Flow(image)
 actual=probe(cases)
 for i,(case,result) in enumerate(zip(cases,actual,strict=True)):
     expected=machine.compare(case)
-    assert result==expected,(i,result,expected)
+    if not (result==expected):
+        raise AssertionError((i,result,expected))
     print(i,result)
 print('matched',len(actual))
 for addr,new,i in [(0x3cdf940,0,3*96+8),(0x368c124,1,48),(0x368c025,0x96,1056),
@@ -134,8 +144,10 @@ for addr,new,i in [(0x3cdf940,0,3*96+8),(0x368c124,1,48),(0x368c025,0x96,1056),
     try:
         changed=Flow(image,{addr:new}).compare(cases[i])
     except AssertionError as exc:
-        assert addr==0x368c124 and str(exc)=="pending during clone"
+        if not (addr==0x368c124 and str(exc)=="pending during clone"):
+            raise AssertionError()
         changed=str(exc)
-    assert changed!=actual[i],(hex(addr),i)
+    if not (changed!=actual[i]):
+        raise AssertionError((hex(addr),i))
     print('detected',hex(addr),new,i,changed)
 print('accepted',sum('/1:' in t for t in actual),'insert calls',sum('I' in t for t in actual))
