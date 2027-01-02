@@ -46,6 +46,7 @@ def encode(value):
 
 
 def slots(body, s, rel):
+    check(isinstance(rel, list) and all(isinstance(r, dict) and "offset" in r for r in rel), "relocations must be a list of offset dicts")
     return [s + r["offset"] + 4 + struct.unpack_from("<i", body, r["offset"])[0] for r in rel]
 
 
