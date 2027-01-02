@@ -14,7 +14,7 @@ class PartialRowsClassified115Test(unittest.TestCase):
         done = subprocess.run([sys.executable, '-B', str(PACKET / 'classify.py'), '--check'],
                               capture_output=True, text=True, cwd=ROOT)
         self.assertEqual(done.returncode, 0, done.stderr + done.stdout)
-        rows = json.loads((PACKET / 'classes.json').read_text())
+        rows = json.loads((PACKET / 'classes.json').read_text(encoding='utf-8'))
         imm = [r for r in rows if r['class'] == 'imm64-constant']
         self.assertEqual(len(imm), 12)
         self.assertEqual(sum(r['bytes'] for r in imm), 27855)
