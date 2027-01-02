@@ -62,6 +62,9 @@ def check(va, expected):
 
 
 def direct(seq):
+    for i in seq:
+        if i.mnemonic == "call" and not i.operands:
+            raise ValueError("call without operands")
     calls = [i for i in seq if i.mnemonic == "call" and i.operands[0].type == cs.CS_OP_IMM]
     for i in calls:
         show(i)
