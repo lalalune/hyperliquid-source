@@ -210,7 +210,7 @@ def check_frames():
         match = re.search(r"pc=([0-9a-f]+\.\.[0-9a-f]+)", line)
         if not match:
             fail("frames.txt line without pc range: %s" % line)
-        if ("pc=" + match.group(1)) not in text:
+        if not re.search(r"pc=" + re.escape(match.group(1)) + r"(?![0-9a-f])", text):
             fail("frame range missing: %s" % match.group(1))
 
 
