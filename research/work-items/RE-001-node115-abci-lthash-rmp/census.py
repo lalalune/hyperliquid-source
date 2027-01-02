@@ -56,11 +56,11 @@ def build(root, units, internal=False):
     deps = root/'release/deps'
     flags.extend(['-L','dependency='+str(deps)])
     for name in ('serde','tikv_jemallocator','fu','anyhow'):
-        lib, = deps.glob('lib'+name+'-*.rlib')
+        lib, = sorted(deps.glob('lib'+name+'-*.rlib'))
         flags.extend(['--extern',name+'='+str(lib)])
     subprocess.run([*flags, HERE/'lt.rs','--out-dir',out], check=True)
     funcs = {}
-    for obj in out.glob('lt.lt*.rcgu.o'):
+    for obj in sorted(out.glob('lt.lt*.rcgu.o')):
         elf = ELFFile(io.BytesIO(obj.read_bytes()))
         for sym in elf.get_section_by_name('.symtab').iter_symbols():
             if sym['st_info']['type']!='STT_FUNC' or not sym['st_size']:
