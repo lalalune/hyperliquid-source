@@ -47,7 +47,7 @@ def build(bridge=True):
         cmd = BUILD if bridge else BUILD.replace("--extern grow=libgrow.rlib ", "")
         subprocess.run(cmd.split(), cwd=tmp, check=True)
         objects = {}
-        for obj in path.glob("probe.probe.*.rcgu.o"):
+        for obj in sorted(path.glob("probe.probe.*.rcgu.o")):
             with obj.open("rb") as handle:
                 for sym in ELFFile(handle).get_section_by_name(".symtab").iter_symbols():
                     if "binary_heap23BinaryHeap" in sym.name and sym["st_info"]["type"] == "STT_FUNC":
