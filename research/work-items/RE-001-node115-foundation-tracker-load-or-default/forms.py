@@ -104,7 +104,8 @@ def run(name):
     if units:
         toml.write_text(torig.replace('codegen-units = 16', f'codegen-units = {units}'))
     for old, new in V[shape]:
-        assert text.count(old) == 1, (name, old[:40])
+        if not (text.count(old) == 1):
+            raise AssertionError((name, old[:40]))
         text = text.replace(old, new)
     SRC.write_text(text)
     work = Path(f'work/tld-form-{name}')
