@@ -55,7 +55,7 @@ def compile_sets(tmp):
             '--offline', '--locked', '--release', '--lib', '--target-dir', tmp,
             '--', '-Csave-temps', '-Crelocation-model=pie'], check=True,
            env=dict(os.environ, RUSTFLAGS='-Cllvm-args=-inline-threshold=80'))
-    obj, = [p for p in tmp.glob('release/deps/state-*.state*.rcgu.o') if list(symbols(p))]
+    obj, = [p for p in sorted(tmp.glob('release/deps/state-*.state*.rcgu.o')) if list(symbols(p))]
     sizes = sorted(s['st_size'] for _, _, s, _ in symbols(obj))
     print('stock ThinLTO sizes', sizes)
     check(sizes == [335, 356], 'baseline')
