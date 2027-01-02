@@ -97,7 +97,7 @@ def main():
     ).stdout
     saved = [ln for ln in open(os.path.join(HERE, "frames.txt")).read().splitlines() if ln]
     for row in saved:
-        if row not in frames:
+        if row not in frames.splitlines():
             fail("frames row missing from fresh objdump: %s" % row)
     # Census reproduces records.json
     census = subprocess.run(
