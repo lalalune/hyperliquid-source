@@ -164,6 +164,7 @@ with tempfile.TemporaryDirectory(dir="work") as folder:
             funcs[k] = b, fields
 from map_probe_symbols import portable_name
 def stable(symbol):
+    check(isinstance(symbol, str) and bool(symbol), "symbol must be a non-empty string")
     return portable_name(symbol)
 
 funcs = {stable(k): (b, [dict(f, symbol=stable(f["symbol"])) for f in fields])
