@@ -27,7 +27,7 @@ def build(target):
     subprocess.run(["cargo", "+1.95.0", "rustc", "-p", "hl_i3929_alloy_bin", "--release",
                     "--offline", "--locked", "-j5", "--target-dir", target, "--", "-Csave-temps"],
                    cwd=model, check=True)
-    path, = (target / "release/deps").glob("hl_i3929_alloy_bin-*.hl_i3929_alloy_bin.*-cgu.0.rcgu.o")
+    path, = sorted((target / "release/deps").glob("hl_i3929_alloy_bin-*.hl_i3929_alloy_bin.*-cgu.0.rcgu.o"))
     return path.read_bytes()
 
 
