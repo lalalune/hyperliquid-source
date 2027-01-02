@@ -24,7 +24,8 @@ def finite(bits):
 
 
 def rational(bits):
-    assert finite(bits)
+    if not (finite(bits)):
+        raise AssertionError()
     exponent = (bits >> 52) & 2047
     mantissa = bits & ((1 << 52) - 1)
     if exponent:
@@ -91,7 +92,8 @@ def add(a, b):
 
 def divide(a, b):
     # All denominators used by this oracle are finite and strictly positive.
-    assert finite(b) and rational(b) > 0
+    if not (finite(b) and rational(b) > 0):
+        raise AssertionError()
     if not finite(a):
         return NAN if (a & ~SIGN) > INF else a
     return rounded(rational(a) / rational(b), bool(a & SIGN))
@@ -144,7 +146,8 @@ def inputs():
         0x3FF0000000000001, 0x4000000000000000, MAX, INF, NAN,
         SIGN | NAN, INF | 1,
     ]
-    assert (len(priors), len(deltas), len(weights)) == (24, 16, 24)
+    if not ((len(priors), len(deltas), len(weights)) == (24, 16, 24)):
+        raise AssertionError()
     for prior in priors:
         for delta in deltas:
             for weight in weights:
@@ -153,18 +156,28 @@ def inputs():
 
 
 def self_check():
-    assert rounded(Fraction(1)) == 0x3FF0000000000000
-    assert rounded(Fraction(1_000_000)) == MILLION
-    assert rounded(Fraction(1, 10_000_000)) == FLOOR
-    assert rounded(Fraction(1, 10**15)) == TINY
-    assert rounded(Fraction((1 << 53) + 1)) == rounded(Fraction(1 << 53))
-    assert rounded(Fraction((1 << 53) + 3)) == rounded(Fraction((1 << 53) + 4))
-    assert rounded(Fraction(1, 1 << 1075)) == 0
-    assert rounded(Fraction(3, 1 << 1075)) == 2
-    assert rounded(rational(MAX) + Fraction(2) ** 970) == INF
+    if not (rounded(Fraction(1)) == 0x3FF0000000000000):
+        raise AssertionError()
+    if not (rounded(Fraction(1_000_000)) == MILLION):
+        raise AssertionError()
+    if not (rounded(Fraction(1, 10_000_000)) == FLOOR):
+        raise AssertionError()
+    if not (rounded(Fraction(1, 10**15)) == TINY):
+        raise AssertionError()
+    if not (rounded(Fraction((1 << 53) + 1)) == rounded(Fraction(1 << 53))):
+        raise AssertionError()
+    if not (rounded(Fraction((1 << 53) + 3)) == rounded(Fraction((1 << 53) + 4))):
+        raise AssertionError()
+    if not (rounded(Fraction(1, 1 << 1075)) == 0):
+        raise AssertionError()
+    if not (rounded(Fraction(3, 1 << 1075)) == 2):
+        raise AssertionError()
+    if not (rounded(rational(MAX) + Fraction(2) ** 970) == INF):
+        raise AssertionError()
     for _, _, bits, _ in inputs():
         if finite(bits):
-            assert rounded(rational(bits), bits == SIGN) == bits
+            if not (rounded(rational(bits), bits == SIGN) == bits):
+                raise AssertionError()
 
 
 def main():
@@ -186,7 +199,8 @@ def main():
         for mutation in mutations:
             mutations[mutation] += reference(prior, delta, weight, selected, mutation) != expected
     count = len(lines) - 1
-    assert count == 18432 and all(mutations.values()), mutations
+    if not (count == 18432 and all(mutations.values())):
+        raise AssertionError(mutations)
     contents = "\n".join(lines) + "\n"
     summary = {
         "method": "independent exact integer/Fraction binary64 rounding; synthetic cases, not target execution",
@@ -202,8 +216,10 @@ def main():
         fixture.write_text(contents)
         summary_path.write_text(summary_text)
     else:
-        assert fixture.read_text() == contents, "reference fixture differs"
-        assert summary_path.read_text() == summary_text, "reference summary differs"
+        if not (fixture.read_text() == contents):
+            raise AssertionError("reference fixture differs")
+        if not (summary_path.read_text() == summary_text):
+            raise AssertionError("reference summary differs")
     print(json.dumps(summary, indent=2))
 
 
