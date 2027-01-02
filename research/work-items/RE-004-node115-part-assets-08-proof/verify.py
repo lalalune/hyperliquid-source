@@ -109,6 +109,7 @@ def compare(data, raw, predictions, unresolved):
     differences = {j for j, (x, y) in enumerate(zip(data, raw, strict=True)) if x != y}
     assert differences <= unresolved | {p+j for p in predictions for j in range(4)}
     for p, displacement in predictions.items():
+        assert 0 <= p <= len(data) - 4, "prediction offset out of range"
         assert struct.unpack_from('<i', data, p)[0] == displacement
     return sorted(differences)
 
