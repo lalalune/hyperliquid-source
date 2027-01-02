@@ -71,7 +71,7 @@ def require(ok, reason):
 
 
 def compiler(build, n, expected, objname, name):
-    path, = (build/HARNESS).glob("**/deps/"+objname)
+    path, = sorted((build/HARNESS).glob("**/deps/"+objname))
     raw = path.read_bytes()
     elf = ELFFile(BytesIO(raw))
     table = elf.get_section_by_name(".symtab")
@@ -93,7 +93,7 @@ def compiler_tables(build):
     choices = {name: (role, n) for role, (n, _, options) in SECTIONS.items() for _, name in options}
     tables = []
     for member in sorted({m for _, _, options in SECTIONS.values() for m, _ in options}):
-        path, = (build/HARNESS).glob("**/deps/"+member)
+        path, = sorted((build/HARNESS).glob("**/deps/"+member))
         elf = ELFFile(BytesIO(path.read_bytes()))
         symbols = elf.get_section_by_name(".symtab")
         for section in elf.iter_sections():
