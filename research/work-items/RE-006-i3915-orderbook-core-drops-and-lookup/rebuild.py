@@ -250,10 +250,10 @@ def compile_pools(target_dir: Path) -> tuple[dict[str, tuple[str, bytes, list[di
     # 2. Jemalloc-backed orderbook drop_in_place routines (pinned tikv-jemallocator =0.6.0)
     jem_deps = target_dir / "release" / "deps"
     for pat in ("ob_drops_cgua*", "ob_drops_cgub*"):
-        for old in jem_deps.glob(pat):
+        for old in sorted(jem_deps.glob(pat)):
             if old.is_file():
                 old.unlink()
-        for old in (target_dir / "release").glob(pat):
+        for old in sorted((target_dir / "release").glob(pat)):
             if old.is_file():
                 old.unlink()
     env = os.environ.copy()
