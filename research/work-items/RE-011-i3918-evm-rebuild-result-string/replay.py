@@ -116,7 +116,7 @@ def main():
     for label in ['build-a', 'build-b', *mutants]:
         dest = WORK / label
         dest.mkdir(exist_ok=True)
-        for source in src.glob('*.rs'):
+        for source in sorted(src.glob('*.rs')):
             (dest / source.name).write_bytes(source.read_bytes())
         if label in mutants:
             old, new = mutants[label]
