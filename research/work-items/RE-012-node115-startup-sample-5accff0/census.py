@@ -39,7 +39,7 @@ GOT = {0x64df498: 0x141e264, 0x64df480: 0x6355830,
 
 def extract(path):
     with tempfile.TemporaryDirectory(dir='work') as tmp:
-        for p in path.glob('hl.node.*.o'):
+        for p in sorted(path.glob('hl.node.*.o')):
             (Path(tmp)/p.name).symlink_to(p.resolve())
         objs = rep.readers.Objects(Path(tmp))
         result = []
