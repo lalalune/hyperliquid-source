@@ -95,12 +95,12 @@ def build_sources(out):
     run(['sh', str(WI / AGY / 'build.sh'), str(out / 'agy')])
     files['agy'] = [out / 'agy/response_normal.o']
     run(['bash', str(WI / CFG / 'build.sh'), str(out / 'cfg')], env=dict(os.environ, RUNS='first', PROGRAMS='file'))
-    files['cfg'] = sorted(Path(p) for p in glob.glob(str(out / 'cfg/first-file/*.o')))
+    files['cfg'] = sorted(Path(p) for p in sorted(glob.glob(str(out / 'cfg/first-file/*.o'))))
     name = out.relative_to(ROOT / 'work').as_posix().replace('/', '-') + '-dur'
     run(['bash', str(WI / DUR / 'build.sh'), name])
     files['dur'] = [ROOT / 'work' / name / 'duration']
     run([sys.executable, '-B', str(WI / AXM / 'census.py'), '--build', str(out / 'axm')])
-    files['axm'] = sorted(Path(p) for p in glob.glob(str(out / 'axm/*/*.o')))
+    files['axm'] = sorted(Path(p) for p in sorted(glob.glob(str(out / 'axm/*/*.o'))))
     lspec = importlib.util.spec_from_file_location('lookup_placements', WI / LKP / 'verify.py')
     lp = importlib.util.module_from_spec(lspec)
     lspec.loader.exec_module(lp)
