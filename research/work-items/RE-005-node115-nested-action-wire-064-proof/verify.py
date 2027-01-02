@@ -122,6 +122,8 @@ print("listener", hex(edge(code[listener][0x2af90c7])[0]), "->", hex(small))
 
 
 def stack(n):
+    if isinstance(n, bool) or n < 0:
+        raise ValueError("stack offset must be non-negative: %r" % (n,))
     return "[rsp]" if not n else f"[rsp + {n:#x}]"
 
 
