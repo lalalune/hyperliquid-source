@@ -26,8 +26,8 @@ finally:
 class DataEqualFunctions(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.doc = json.loads((PACKET / 'windows.json').read_text())
-        cls.shard = json.loads(SHARD.read_text())['windows']
+        cls.doc = json.loads((PACKET / 'windows.json').read_text(encoding='utf-8'))
+        cls.shard = json.loads(SHARD.read_text(encoding='utf-8'))['windows']
 
     def test_verify(self):
         register.verify()
@@ -36,7 +36,7 @@ class DataEqualFunctions(unittest.TestCase):
 
     def test_shard_matches_packet(self):
         self.assertEqual(len(self.shard), len(self.doc['windows']))
-        index = json.loads((ROOT / 'research/byte-windows.json').read_text())
+        index = json.loads((ROOT / 'research/byte-windows.json').read_text(encoding='utf-8'))
         rows = ReplacedRows(ROOT, index)
         for i, (row, w) in enumerate(zip(self.shard, self.doc['windows'])):
             self.assertEqual(row['id'], f"data-equal-{w['start']:x}")
@@ -48,7 +48,7 @@ class DataEqualFunctions(unittest.TestCase):
         self.assertIn('research/byte-windows/data-equal-functions.json', index['shards'])
 
     def test_listed_and_skipped(self):
-        listed = (ROOT / 'research/work-items/RE-002-node115-data-objects/unregistered.tsv').read_text().splitlines()[1:]
+        listed = (ROOT / 'research/work-items/RE-002-node115-data-objects/unregistered.tsv').read_text(encoding='utf-8').splitlines()[1:]
         self.assertEqual(len(listed), 570)
         done = {int(x, 16) for v in self.doc['skipped_addresses'].values() for x in v} | {w['start'] for w in self.doc['windows']}
         self.assertEqual(done, {int(line.split('\t')[0], 16) for line in listed})
