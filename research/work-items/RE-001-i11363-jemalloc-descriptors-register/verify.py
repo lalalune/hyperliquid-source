@@ -37,6 +37,7 @@ def verify_all(target_bytes: bytes, compiled_bytes: bytes, doc: dict) -> dict:
         addend = int.from_bytes(target_bytes[off + 16:off + 24], "little", signed=True)
         dyn[slot] = (info & 0xffffffff, addend)
 
+    require(bool(doc["records"]), "no descriptor records")
     intervals = []
     tot_bytes = 0
     tot_relocs = 0
