@@ -279,6 +279,8 @@ class Run:
 
 
 def sat(a, b):
+    if a < 0 or b < 0:
+        raise ValueError("sat() operands must be u64")
     return min(a + b, U64), a + b > U64
 
 
