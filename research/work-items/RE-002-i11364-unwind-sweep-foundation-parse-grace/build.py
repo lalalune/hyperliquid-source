@@ -32,7 +32,7 @@ def main(out):
         args.extend(["-L", "dependency="+str(path)])
     for name in ("anyhow", "chrono", "pdate", "primitive_types"):
         path = alt if name == "primitive_types" else deps
-        lib, = path.glob(f"lib{name}-*.rlib")
+        lib, = sorted(path.glob(f"lib{name}-*.rlib"))
         args.extend(["--extern", name+"="+str(lib)])
     source = (DATE/"src/main.rs").read_text()
     addr = (ADDR/"probe.rs").read_text().replace("//!", "//")
