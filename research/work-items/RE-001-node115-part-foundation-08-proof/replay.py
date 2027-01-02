@@ -28,13 +28,16 @@ decoder.detail = True
 
 
 def decode(view, start, end):
-    assert view.fde(start) == (start, end)
+    if not (view.fde(start) == (start, end)):
+        raise AssertionError()
     data = view.read(start, end - start)
     code = {i.address: i for i in decoder.disasm(data, start)}
-    assert sum(i.size for i in code.values()) == len(data)
+    if not (sum(i.size for i in code.values()) == len(data)):
+        raise AssertionError()
     edges = [(i.address, i.operands[0].imm) for i in code.values()
              if i.group(cs.CS_GRP_JUMP) and i.operands[0].type == cs.CS_OP_IMM]
-    assert all(dst in code for _, dst in edges)
+    if not (all(dst in code for _, dst in edges)):
+        raise AssertionError()
     print(f"FDE {start:#x}..{end:#x} bytes={len(data)} sha256={hashlib.sha256(data).hexdigest()}"
           f" direct branches={len(edges)}")
     return code
@@ -104,7 +107,8 @@ class Projection:
     def write(self, op, value):
         value &= (1 << (8*op.size))-1
         if op.type == cs.CS_OP_REG:
-            assert op.size >= 4
+            if not (op.size >= 4):
+                raise AssertionError()
             self.regs[self.reg(op.reg)] = value
         else:
             self.put(self.address(op), value, op.size)
@@ -121,7 +125,8 @@ class Projection:
         elif m == "lea":
             self.write(a, self.address(rest[0]))
         elif m == "xor":
-            assert a.reg == rest[0].reg
+            if not (a.reg == rest[0].reg):
+                raise AssertionError()
             self.write(a, 0)
             self.flags = 0
         elif m in ("cmp", "test"):
@@ -140,7 +145,8 @@ class Projection:
             self.flags = self.read(a) >> self.read(rest[0])
             self.write(a, self.flags)
         elif m == "div":
-            assert self.regs["rdx"] == 0
+            if not (self.regs["rdx"] == 0):
+                raise AssertionError()
             mask = (1 << (a.size*8))-1
             self.regs["rax"], self.regs["rdx"] = divmod(self.regs["rax"] & mask, self.read(a))
         elif m == "imul":
@@ -168,13 +174,16 @@ class Projection:
     def run(self):
         for _ in range(180):
             if self.pc == C+0x772:
-                assert self.regs["rcx"] == DATE and self.regs["rdx"] == 0
+                if not (self.regs["rcx"] == DATE and self.regs["rdx"] == 0):
+                    raise AssertionError()
                 (_, ms), _ = native.evaluate(self.image, 1, self.words)
                 self.regs["rax"] = ms
                 self.pc = C+0x818
             elif self.pc == C+0x891:
-                assert self.code[self.pc].operands[0].imm == T-16
-                assert self.image.view.read(self.get(self.regs["rdi"]), 19) == b"gas_auction_restart"
+                if not (self.code[self.pc].operands[0].imm == T-16):
+                    raise AssertionError()
+                if not (self.image.view.read(self.get(self.regs["rdi"]), 19) == b"gas_auction_restart"):
+                    raise AssertionError()
                 self.pc = T+1
             elif self.pc == T+0x16:
                 self.pc = T+0x25  # first clock read
@@ -188,7 +197,8 @@ class Projection:
             elif self.pc == C+0x90e:
                 raise IndexError("asset bounds edge")
             elif self.pc == C+0x8ec:
-                assert self.regs["rax"] == OUT
+                if not (self.regs["rax"] == OUT):
+                    raise AssertionError()
                 tag = self.get(STATE)
                 def raw(addr, size):
                     return self.get(addr, size).to_bytes(size, "little").hex()
@@ -236,7 +246,8 @@ def cases():
 
 
 def check(image, work):
-    assert hashlib.sha256(image.data).hexdigest() == SHA
+    if not (hashlib.sha256(image.data).hexdigest() == SHA):
+        raise AssertionError()
     print("RE-001 #3906 node #115", SHA, "Capstone", cs.__version__)
     code = decode(image.view, C+0x6f0, C+0x91b)
     code.update(decode(image.view, T-16, T+0x41f))
@@ -251,8 +262,10 @@ def check(image, work):
         model = Projection(image, code, row)
         expected.append(model.run())
         seen.update(model.seen)
-    assert {C+x for x in (0x82e, 0x8fa, 0x83a, 0x89f, 0x8e5)} <= seen
-    assert {T+x for x in (0x38, 0x3d, 0x3f, 0x4b)} <= seen
+    if not ({C+x for x in (0x82e, 0x8fa, 0x83a, 0x89f, 0x8e5)} <= seen):
+        raise AssertionError()
+    if not ({T+x for x in (0x38, 0x3d, 0x3f, 0x4b)} <= seen):
+        raise AssertionError()
     crate = Path("src/node115-packed-millis")
     cargo = ["cargo", "+1.95.0", "build", "--manifest-path", str(crate/"Cargo.toml"),
              "--release", "--offline", "--locked", "-j2", "--target-dir", str(work)]
@@ -267,11 +280,14 @@ def check(image, work):
         return subprocess.run([driver], input="".join(" ".join(map(str, r))+"\n" for r in inputs),
                               capture_output=True, text=True)
     result = run(rows)
-    assert result.returncode == 0, result.stderr
+    if not (result.returncode == 0):
+        raise AssertionError(result.stderr)
     actual = result.stdout.splitlines()
-    assert len(actual) == len(expected)
+    if not (len(actual) == len(expected)):
+        raise AssertionError()
     for n, (a, b) in enumerate(zip(actual, expected)):
-        assert a == b, (n, rows[n], a, b)
+        if not (a == b):
+            raise AssertionError((n, rows[n], a, b))
     for n in (21, 23, 24, 35, 56):
         print("row", n, *rows[n], "=>", actual[n])
     print(len(rows), "equal rows, all 256 scales, Rust stdout SHA256",
@@ -281,21 +297,25 @@ def check(image, work):
     try:
         Projection(image, code, bad).run()
     except IndexError as error:
-        assert str(error) == "asset bounds edge"
+        if not (str(error) == "asset bounds edge"):
+            raise AssertionError()
     else:
         raise AssertionError("missing bounds edge")
     failed = run([bad])
-    assert failed.returncode != 0 and "index out of bounds" in failed.stderr
+    if not (failed.returncode != 0 and "index out of bounds" in failed.stderr):
+        raise AssertionError()
     print("present index=length on equal bucket: target 0x423090e, Rust bounds panic")
     for addr, offset, before, after in [(C+0x862, 1, 0x97, 0x93), (C+0x8b0, 3, 0x40, 0x41),
                                         (T+0x3b, 0, 0x71, 0x70)]:
         data = bytearray(code[addr].bytes)
-        assert data[offset] == before
+        if not (data[offset] == before):
+            raise AssertionError()
         data[offset] = after
         mutant, = decoder.disasm(bytes(data), addr)
         changed = {**code, addr: mutant}
         count = sum(Projection(image, changed, r).run() != a for r, a in zip(rows, actual))
-        assert count
+        if not (count):
+            raise AssertionError()
         print(f"mutant {addr:#x} {mutant.mnemonic} {mutant.op_str}: {count}/{len(rows)} mismatches")
 
 
