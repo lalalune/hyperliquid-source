@@ -9,6 +9,13 @@ import subprocess
 import sys
 import tempfile
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 if not __debug__:
     sys.exit("refusing optimized Python: assertions required")
 
@@ -116,7 +123,7 @@ parent, = (k for k, v in sections.items() if "Debug" in k and len(v) == 590)
 body = sections[parent]
 ops = rels[parent]
 assert len(ops) == 18
-assert all(a == -4 and k == ("R_X86_64_GOTPCREL" if off == 267 else "R_X86_64_PC32")
+assert _strict_all(a == -4 and k == ("R_X86_64_GOTPCREL" if off == 267 else "R_X86_64_PC32")
            for off, (k, _, a) in ops.items())
 assert "DebugStruct5field" in ops[267][1]
 assert relative[0x64dfad0] == 0x167d950 and relative[0x6407988+24] == 0x1687260
