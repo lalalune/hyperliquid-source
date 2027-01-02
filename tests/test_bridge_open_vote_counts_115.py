@@ -13,11 +13,11 @@ class BridgeOpenVoteCountsTests(unittest.TestCase):
     def test_rebuild(self) -> None:
         proc = subprocess.run([sys.executable, "-B", str(PACKET / "verify.py")],
                               cwd=ROOT, stdout=subprocess.PIPE, text=True, check=True)
-        self.assertEqual(proc.stdout, (PACKET / "offline.log").read_text())
+        self.assertEqual(proc.stdout, (PACKET / "offline.log").read_text(encoding='utf-8'))
 
     def test_windows(self) -> None:
-        records = {r["start"]: r for r in json.loads((PACKET / "records.json").read_text())["records"]}
-        shard = json.loads((ROOT / "research/byte-windows/bridge-3917-dec24.json").read_text())
+        records = {r["start"]: r for r in json.loads((PACKET / "records.json").read_text(encoding='utf-8'))["records"]}
+        shard = json.loads((ROOT / "research/byte-windows/bridge-3917-dec24.json").read_text(encoding='utf-8'))
         rows = {w["start"]: w for w in shard["windows"] if w["start"] in records}
         self.assertEqual({at: (w["end"], w["component"]) for at, w in rows.items()}, {
             0x4352850: (0x4352BC9, "bridge"),
