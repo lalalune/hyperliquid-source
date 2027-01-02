@@ -30,7 +30,8 @@ def find(directory, name):
                 continue
             assert e.get_section_by_name(".gcc_except_table." + name[6:]) is None
             found.append((name, *extract(e, name), b""))
-    item, = found
+    assert len(found) == 1, f"exactly one {name}, found {len(found)}"
+    item = found[0]
     return item
 
 
