@@ -47,6 +47,7 @@ def encode(value):
 
 
 def slots(body, s, rel):
+    check(all(r.get("width", 4) == 4 for r in rel), "relocation width is not 4")
     return [s + r["offset"] + 4 + struct.unpack_from("<i", body, r["offset"])[0] for r in rel]
 
 
