@@ -126,7 +126,7 @@ def proposal(report):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument("--proposal", type=Path)
     args = parser.parse_args()
     blob, result = check()
