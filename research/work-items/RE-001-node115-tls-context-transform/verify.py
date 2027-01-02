@@ -9,6 +9,7 @@ def main():
  data=TARGET.read_bytes()
  assert hashlib.sha256(data).hexdigest()==SHA==DATA["sha256"]
  assert len(DATA["windows"])==5
+ assert len({r["va"] for r in DATA["windows"]})==5, "duplicate window"
  for row in DATA["windows"]:
   raw=bytes.fromhex(row["bytes"]); va=int(row["va"],16)
   assert data[va-0x1000:va-0x1000+len(raw)]==raw
