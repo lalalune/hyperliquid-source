@@ -117,6 +117,7 @@ def validate(read, starts, start, target, body, fields):
     bound = []
     dest = dict()
     for f in fields:
+        require(0 <= f['offset'] <= len(target) - 4, 'field extent')
         disp = struct.unpack_from('<i', target, f['offset'])[0]
         va = start + f['offset'] + 4 + disp
         require(dest.setdefault(f['label'], va) == va, 'one label, two destinations')
