@@ -177,6 +177,10 @@ def parse_obj_funcs(obj_path: Path) -> list[dict]:
     data = obj_path.read_bytes()
     e_shoff = struct.unpack_from("<Q", data, 40)[0]
     e_shentsize, e_shnum, e_shstrndx = struct.unpack_from("<HHH", data, 58)
+    if e_shnum == 0:
+        return []
+    if e_shstrndx >= e_shnum or e_shoff + e_shnum * e_shentsize > len(data):
+        raise ValueError('truncated ELF section table: %d sections at %#x in %d bytes' % (e_shnum, e_shoff, len(data)))
     shstr_off = struct.unpack_from("<Q", data, e_shoff + e_shstrndx * e_shentsize + 24)[0]
     secs = []
     relas_by_sec: dict[int, list[dict]] = {}
