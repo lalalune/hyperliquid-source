@@ -26,8 +26,8 @@ class LtHashTables115(unittest.TestCase):
     def test_records_and_shard_follow_from_the_bodies(self):
         raw, doc, shard = proof.assemble(self.node, self.bodies)
         self.assertEqual(raw, (PACKET / "bodies.bin").read_bytes())
-        self.assertEqual(doc, json.loads((PACKET / "records.json").read_text()))
-        live_shard = json.loads(proof.SHARD.read_text())
+        self.assertEqual(doc, json.loads((PACKET / "records.json").read_text(encoding='utf-8')))
+        live_shard = json.loads(proof.SHARD.read_text(encoding='utf-8'))
         self.assertEqual(live_shard["schema_version"], shard["schema_version"])
         self.assertEqual(len(live_shard["windows"]), len(shard["windows"]))
         for live_w, want_w in zip(live_shard["windows"], shard["windows"]):
@@ -43,7 +43,7 @@ class LtHashTables115(unittest.TestCase):
         proof.check_labels(proof.registry_labels())
 
     def test_constructors_differ_only_in_scan_and_cleanup(self):
-        records = json.loads((PACKET / "records.json").read_text())["records"][1:]
+        records = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))["records"][1:]
         reached = [[x.get("function") for x in r["links"]] for r in records]
         different = [i for i, row in enumerate(zip(*reached)) if len(set(row)) > 1]
         self.assertEqual([records[0]["links"][i]["offset"] for i in different], [0xB0, 0x2CE])
@@ -62,7 +62,7 @@ class LtHashTables115(unittest.TestCase):
         self.assertEqual(log.getvalue().count("rejected:"), 11)
 
     def test_manifest_covers_the_packet_and_no_registry_is_used(self):
-        rows = dict(reversed(line.split("  ", 1)) for line in (PACKET / "MANIFEST.sha256").read_text().splitlines())
+        rows = dict(reversed(line.split("  ", 1)) for line in (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines())
         files = {p.relative_to(PACKET).as_posix() for p in PACKET.rglob("*")
                  if p.is_file() and "__pycache__" not in p.parts and p.name != "MANIFEST.sha256"}
         self.assertEqual(set(rows), files)
