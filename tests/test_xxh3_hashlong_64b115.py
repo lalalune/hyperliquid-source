@@ -193,7 +193,7 @@ class BinaryGroundingTests(unittest.TestCase):
             / "re-002-node115-xxh3-hashlong-64b-115" / "result.json"
         if not out.exists():
             self.skipTest("result.json not generated yet")
-        result = json.loads(out.read_text())
+        result = json.loads(out.read_text(encoding='utf-8'))
         self.assertEqual(result["total_cases"], 2400)
         self.assertEqual(result["mismatches"], 0)
         self.assertEqual(result["artifact_sha256"], m.ARTIFACT_DIGEST)
