@@ -150,6 +150,8 @@ for at, offset in [(0x36aaa58, 0), (0x36aaab3, 0), (0x36aaadd, 0),
 
 # Derive input widths and selected output constants from the checked operands.
 def field(at, index=1):
+    if isinstance(index, bool) or index < 0:
+        raise ValueError("field operand index must be non-negative: %r" % (index,))
     operand = code[at].operands[index]
     return slice(operand.mem.disp, operand.mem.disp + operand.size)
 
