@@ -19,7 +19,7 @@ def load_verifier():
 
 class SerializationUpperDepClosureW2Tests(unittest.TestCase):
     def test_manifest_sha256(self):
-        lines = [l.strip() for l in (PACKET / "MANIFEST.sha256").read_text().splitlines() if l.strip()]
+        lines = [l.strip() for l in (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines() if l.strip()]
         self.assertEqual(len(lines), 7)
         for line in lines:
             expected, fname = line.split(None, 1)
@@ -27,7 +27,7 @@ class SerializationUpperDepClosureW2Tests(unittest.TestCase):
             self.assertEqual(actual, expected, f"manifest digest mismatch for {fname}")
 
     def test_registry_shards(self):
-        bw = json.loads((ROOT / "research/byte-windows/serialization-i3907-upper-dep-w2.json").read_text())
+        bw = json.loads((ROOT / "research/byte-windows/serialization-i3907-upper-dep-w2.json").read_text(encoding='utf-8'))
         self.assertEqual(len(bw["windows"]), 1)
         w = bw["windows"][0]
         self.assertEqual((w["id"], w["start"], w["end"], w["component"], w["dependency"]),
@@ -35,7 +35,7 @@ class SerializationUpperDepClosureW2Tests(unittest.TestCase):
         self.assertEqual(w["source"]["body_sha256"], w["target_body_sha256"])
         self.assertIn("prior_candidate", w)
 
-        dw = json.loads((ROOT / "research/data-windows/serialization-upper-dep-w2.json").read_text())
+        dw = json.loads((ROOT / "research/data-windows/serialization-upper-dep-w2.json").read_text(encoding='utf-8'))
         self.assertEqual(len(dw["data_windows"]), 2)
         self.assertEqual([(d["address"], d["size"], d["dependency"]) for d in dw["data_windows"]],
                          [(0x928918, 16, "vendored-crates"),
@@ -45,7 +45,7 @@ class SerializationUpperDepClosureW2Tests(unittest.TestCase):
     def test_static_verify_and_byte_mutations(self):
         mod = load_verifier()
         img = mod.TargetImage()
-        rec = json.loads((PACKET / "records.json").read_text())
+        rec = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))
         unplaced = (PACKET / "unplaced_code.bin").read_bytes()
         placed_code = (PACKET / "placed_code.bin").read_bytes()
         placed_data = (PACKET / "placed_data.bin").read_bytes()
