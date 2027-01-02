@@ -25,10 +25,12 @@ for path in [source.with_name('profiles.rs'), Path(x.__file__)]:
 
 def dump(start, end, fde=True):
     if fde:
-        assert image.exact_fde(start) == (start, end)
+        if not (image.exact_fde(start) == (start, end)):
+            raise AssertionError()
     raw = image.blob[image.offset(start):image.offset(end)]
     rows = list(capstone.Cs(3, 8).disasm(raw, start))
-    assert sum(i.size for i in rows) == len(raw)
+    if not (sum(i.size for i in rows) == len(raw)):
+        raise AssertionError()
     for i in rows:
         print(hex(i.address), i.bytes.hex(), i.mnemonic, i.op_str or '-')
 
@@ -57,7 +59,8 @@ class Search(x.Machine):
             self.cache[pc] = x.decode(self.read_code, pc)
         ins = self.cache[pc]
         if ins.op == 'calli' and self.get(ins.a, 8) == 0x64dfb50:
-            assert self.regs[x.RDX] == 20
+            if not (self.regs[x.RDX] == 20):
+                raise AssertionError()
             a, b = [self.memory.bytes_at(self.regs[r], 20) for r in (x.RDI, x.RSI)]
             self.regs[x.RAX] = next((u-v for u, v in zip(a, b) if u != v), 0) & 0xffffffff
             return ins.next
@@ -68,14 +71,18 @@ class Search(x.Machine):
         pc, arg = 0x3901070, ''
         for _ in range(3000):
             if not pc:
-                assert self.regs[x.RSP] == x.STACK_TOP
-                assert self.memory.bytes_at(base, len(arena)) == arena
+                if not (self.regs[x.RSP] == x.STACK_TOP):
+                    raise AssertionError()
+                if not (self.memory.bytes_at(base, len(arena)) == arena):
+                    raise AssertionError()
                 return str(self.regs[x.RAX] & 255)+arg
             if pc == 0x39011d3:
                 buf = self.memory.bytes_at(self.regs[x.RSI], 80)
-                assert buf[:56] == pack('<Q', base)+arena[24:72]
+                if not (buf[:56] == pack('<Q', base)+arena[24:72]):
+                    raise AssertionError()
                 leaf, height, idx = unpack_from('<QQQ', buf, 56)
-                assert height == 0
+                if not (height == 0):
+                    raise AssertionError()
                 arg = f' {leaf} {idx}' if leaf else ' empty'
                 pc += 5
             else:
@@ -128,7 +135,8 @@ if __name__ == '__main__':
     rust = probe(b''.join(cases), here)
     m = Search(image)
     results = [m.run(a) for a in cases]
-    assert results == rust, next((i,u,v) for i,(u,v) in enumerate(zip(results,rust)) if u!=v)
+    if not (results == rust):
+        raise AssertionError(next((i,u,v) for i,(u,v) in enumerate(zip(results,rust)) if u!=v))
     print('matches', len(results), 'duplicates', results.count('1'), 'empty', results.count('0 empty'),
           'result sha256', sha256('\n'.join(results).encode()).hexdigest())
     for va, value in [(0x390117e, 0), (0x39010ee, 0), (0x39010a9, 27)]:
