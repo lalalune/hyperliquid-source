@@ -53,7 +53,7 @@ def cstr_at_va(data, segs, va):
     if off is None:
         return None
     end = data.index(b"\0", off)
-    return data[off:end].decode(errors="replace")
+    return data[off:end].decode()
 
 
 def load_relocs(data):
