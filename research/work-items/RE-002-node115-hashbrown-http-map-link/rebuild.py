@@ -44,7 +44,7 @@ def templates(p, args):
         require(wanted.setdefault(key, w)["relocations"] == w["relocations"], "duplicate field layout")
         p.rows[v] = dict(row, alternate_id=row["id"])
     require(len(wanted) == 9 and len(p.rows) == 22, "Wave 3 group")
-    paths = sorted(f for f in args.deps.glob(BIN+"-*.*.rcgu.o")
+    paths = sorted(f for f in sorted(args.deps.glob(BIN+"-*.*.rcgu.o"))
                    if f.name.split(".")[1].startswith((BIN, "axum-", "http-", "alloc-", "core-")))
     p.symbols, _ = T["objects"](paths)
     candidates = defaultdict(list)
