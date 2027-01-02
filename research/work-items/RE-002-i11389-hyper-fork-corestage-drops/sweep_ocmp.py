@@ -7,7 +7,7 @@ def rd(va,n):
     if s['p_type']=='PT_LOAD' and s['p_vaddr']<=va<s['p_vaddr']+s['p_filesz']:
       T.seek(s['p_offset']+va-s['p_vaddr']);return T.read(n)
 pat=sys.argv[2];tg=[int(x,16) for x in sys.argv[3:]]
-for o in glob.glob(sys.argv[1]):
+for o in sorted(glob.glob(sys.argv[1])):
   if 'no-opt' in o: continue
   try:
     e=ELFFile(open(o,'rb')); st=e.get_section_by_name('.symtab')
