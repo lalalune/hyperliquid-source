@@ -14,6 +14,8 @@ assert hashlib.sha256(b).hexdigest() == 'a6e2897cd051213d004802deca416e8eca62b7a
 e = ELFFile(p.open('rb'))
 secs = list(e.iter_sections())
 def read(a, n):
+    if n <= 0:
+        raise ValueError('read size must be positive')
     s = next(s for s in secs if s['sh_type'] != 'SHT_NOBITS' and s['sh_addr'] <= a and a+n <= s['sh_addr']+s['sh_size'])
     o = s['sh_offset'] + a - s['sh_addr']
     return dict(va=a, offset=o, hex=b[o:o+n].hex())
