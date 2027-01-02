@@ -305,7 +305,7 @@ class RestartThresholdEvidence(unittest.TestCase):
             summary = collector.generate(self.data, target)
             self.assertEqual(summary['selected_dispatch_entries'], 5)
             self.assertEqual(summary['decoded_lsda_call_sites'], 247)
-            names = sorted(p.name for p in target.iterdir())
+            names = sorted(p.name for p in sorted(target.iterdir()))
             self.assertEqual(len(names), 10)
             for name in names:
                 self.assertEqual((target / name).read_bytes(), (expected / name).read_bytes(), name)
