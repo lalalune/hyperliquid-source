@@ -36,6 +36,7 @@ def segments(image):
 
 def compare(target, body, start, fields):
     """Raw-equal, field and other differing bytes, plus the address each target field names."""
+    assert len(target) == len(body), "body length"
     masked = {i for f in fields for i in range(f["offset"], f["offset"] + f["width"])}
     equal = sum(a == b for a, b in zip(target, body))
     other = [i for i in range(len(target)) if target[i] != body[i] and i not in masked]
