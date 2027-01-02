@@ -124,6 +124,7 @@ def classify(rows, targets, read):
                 immediate = int(text.split('0x', 1)[1], 16)
         record = {'index': index, 'arm': hex(target)}
         if any(text == 'jmp rax' for _, text in window) and lea_rsi is not None and edx is not None:
+            require(edx > 0, 'empty static arm')
             raw = read(lea_rsi, edx)
             require(all(32 <= byte < 127 for byte in raw), 'non-text static arm')
             record.update(kind='static', text=raw.decode('ascii'), string_va=hex(lea_rsi), length=edx)
