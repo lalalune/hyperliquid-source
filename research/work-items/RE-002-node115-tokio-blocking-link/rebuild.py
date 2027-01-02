@@ -36,7 +36,7 @@ def checked(path, expected):
 
 
 def section(deps, unit, index):
-    path, = deps.glob(f"driver.blocking.blocking.*-cgu.{unit}.rcgu.o.rcgu.o")
+    path, = sorted(deps.glob(f"driver.blocking.blocking.*-cgu.{unit}.rcgu.o.rcgu.o"))
     elf = ELFFile(io.BytesIO(path.read_bytes()))
     source = elf.get_section(index)
     reloc, = [s for s in elf.iter_sections() if s["sh_type"] == "SHT_RELA" and s["sh_info"] == index]
