@@ -78,9 +78,9 @@ def classify(symbol):
 def inspect(root):
     release = root/"target/release"
     exe = vt.Image(release/"hl_body_probe")
-    name, = [f.name for f in (release/"deps").glob("hl_body_probe-????????????????")
+    name, = [f.name for f in sorted((release/"deps").glob("hl_body_probe-????????????????"))
              if vt.digest(f.read_bytes()) == exe.sha]
-    objects = vt.objects((release/"deps").glob(name+".*.rcgu.o"), classify)
+    objects = vt.objects(sorted((release/"deps").glob(name+".*.rcgu.o")), classify)
     (obj, code), = [(o, b) for o, b in objects if o["family"] == "Body"]
     v, = [v for v, names in exe.names.items() if obj["symbol"] in names]
     linked = exe.body(v)
