@@ -310,7 +310,7 @@ def check_negatives(t, ev):
 
 
 def main():
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(allow_abbrev=False)
     ap.add_argument('--build', type=Path)
     ap.add_argument('--record', action='store_true')
     args = ap.parse_args()
