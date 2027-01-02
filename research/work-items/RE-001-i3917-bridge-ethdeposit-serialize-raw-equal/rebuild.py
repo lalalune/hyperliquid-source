@@ -56,7 +56,8 @@ def hits(buf, base, needle):
 
 def build(mode):
     tb = (ROOT / TARGET_REL).read_bytes()
-    assert sha(tb) == TARGET_SHA, "target digest mismatch"
+    if not (sha(tb) == TARGET_SHA):
+        raise AssertionError("target digest mismatch")
     secs = dict((s["name"], s) for s in sections(tb))
     text, ro, got, rd = secs[".text"], secs[".rodata"], secs[".got"], secs[".rela.dyn"]
     rob = tb[ro["offset"]:ro["offset"] + ro["size"]]
@@ -75,15 +76,19 @@ def build(mode):
     from owner_moves import before  # the owners of the day these records were made
     regw = before(reg["windows"])
     syntax = [w["start"] for w in regw if w["label"].startswith(SYNTAX)]
-    assert len(syntax) == 1, syntax
+    if not (len(syntax) == 1):
+        raise AssertionError(syntax)
     gslot = [s for s in by_addend.get(syntax[0], []) if got["address"] <= s < got["address"] + got["size"]]
-    assert len(gslot) == 1, gslot
+    if not (len(gslot) == 1):
+        raise AssertionError(gslot)
     registered = set(w["start"] for w in regw if RESERVE in w["label"])
     reserve = sorted(int(x, 16) for x in json.loads((PACKET_DIR / "reserve_candidates.json").read_text()))
-    assert set(reserve) <= registered, "frozen do_reserve_and_handle candidate is no longer registered"
+    if not (set(reserve) <= registered):
+        raise AssertionError("frozen do_reserve_and_handle candidate is no longer registered")
     eh = secs[".eh_frame_hdr"]
     hb = tb[eh["offset"]:eh["offset"] + eh["size"]]
-    assert hb[0] == 1 and hb[1] == 0x1b and hb[2] == 0x03 and hb[3] == 0x3b, hb[:4].hex()
+    if not (hb[0] == 1 and hb[1] == 0x1b and hb[2] == 0x03 and hb[3] == 0x3b):
+        raise AssertionError(hb[:4].hex())
     nfde = struct.unpack_from("<I", hb, 8)[0]
     starts = sorted(eh["address"] + struct.unpack_from("<i", hb, 12 + 8 * k)[0] for k in range(nfde))
     keys = dict((n, hits(rob, ro["address"], n)) for n in (b"user", b"usd", b"ethId"))
@@ -94,49 +99,60 @@ def build(mode):
         cr = recs_all[ri]
         s, e, size = cr["start"], cr["end"], cr["size"]
         tbody = tread(s, size)
-        assert sha(tbody) == cr["target_body_sha256"]
+        if not (sha(tbody) == cr["target_body_sha256"]):
+            raise AssertionError()
 
         def field(c, off):
             return struct.pack("<i", c - 4 - (s + off))
 
         def constrained(cands, off):
             m = [c for c in cands if field(c, off) == tbody[off:off + 4]]
-            assert len(m) == 1, (hex(s), off, m)
+            if not (len(m) == 1):
+                raise AssertionError((hex(s), off, m))
             return m[0]
         unl = bodies[cr["source_offset"]:cr["source_offset"] + size]
-        assert sha(unl) == cr["source_body_sha256"]
+        if not (sha(unl) == cr["source_body_sha256"]):
+            raise AssertionError()
         relocs = dict((r["offset"], r) for r in cr["relocations"])
-        assert set(relocs) == set(ROLES), sorted(relocs)
+        if not (set(relocs) == set(ROLES)):
+            raise AssertionError(sorted(relocs))
         body = bytearray(unl)
         fields = []
         for off, (role, name) in sorted(ROLES.items()):
             r = relocs[off]
-            assert r["addend"] == -4 and unl[off:off + 4] == bytes(4)
+            if not (r["addend"] == -4 and unl[off:off + 4] == bytes(4)):
+                raise AssertionError()
             cands = keys[name] if role == "key" else starts if role == "entry" else reserve if role == "reserve" else gslot
             dst = gslot[0] if role == "got_syntax" else constrained(cands, off)
             struct.pack_into("<i", body, off, dst + r["addend"] - (s + off))
             fields.append({"offset": off, "kind": r["kind"], "role": role, "rule": RULES[role],
                            "name": name.decode() if name else None, "destination": dst,
                            "destination_va": hex(dst), "addend": r["addend"], "candidates": len(cands)})
-            assert field(dst + 8, off) != tbody[off:off + 4]
+            if not (field(dst + 8, off) != tbody[off:off + 4]):
+                raise AssertionError()
             for c in cands:
                 if c != dst:
-                    assert field(c, off) != tbody[off:off + 4]
+                    if not (field(c, off) != tbody[off:off + 4]):
+                        raise AssertionError()
                     alt_fail += 1
-        assert bytes(body) == tbody and compare(bytes(body), tbody, [])["raw_equal"], hex(s)
+        if not (bytes(body) == tbody and compare(bytes(body), tbody, [])["raw_equal"]):
+            raise AssertionError(hex(s))
         flip = bytearray(body)
         flip[0] ^= 1
-        assert bytes(flip) != tbody
+        if not (bytes(flip) != tbody):
+            raise AssertionError()
         rev = bytearray(body)
         for f in fields:
             rev[f["offset"]:f["offset"] + 4] = bytes(4)
-        assert bytes(rev) == unl
+        if not (bytes(rev) == unl):
+            raise AssertionError()
         wid = next(w["id"] for w in regw if w["start"] == s and w["component"] == "bridge")
         base = next(w for w in regw if w["id"] == wid)
         if mode == "check":
             base = base.get("prior_candidate", base)
         else:
-            assert base["relocations"] is not None, wid + " already raw-equal"
+            if not (base["relocations"] is not None):
+                raise AssertionError(wid + " already raw-equal")
         poff = len(placed)
         placed += body
         records.append({"id": wid, "census_record": ri, "start": s, "end": e, "start_va": hex(s), "size": size,
@@ -177,9 +193,12 @@ def main(mode):
            "target": {"path": TARGET_REL, "sha256": TARGET_SHA}, "anchors": anchors,
            "summary": summary, "records": records}
     if mode == "check":
-        assert (PACKET_DIR / "placed.bin").read_bytes() == bytes(placed), "placed.bin drift"
-        assert json.loads((PACKET_DIR / "comparison.json").read_text()) == json.loads(json.dumps(doc)), "comparison drift"
-        assert json.loads((PACKET_DIR / "previous.json").read_text()) == previous, "previous drift"
+        if not ((PACKET_DIR / "placed.bin").read_bytes() == bytes(placed)):
+            raise AssertionError("placed.bin drift")
+        if not (json.loads((PACKET_DIR / "comparison.json").read_text()) == json.loads(json.dumps(doc))):
+            raise AssertionError("comparison drift")
+        if not (json.loads((PACKET_DIR / "previous.json").read_text()) == previous):
+            raise AssertionError("previous drift")
         print(json.dumps({"status": "CHECK_PASS", "summary": summary}, indent=2))
         return
     (PACKET_DIR / "placed.bin").write_bytes(bytes(placed))
