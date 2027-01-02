@@ -22,10 +22,12 @@ def fields(name):
 row, = [s for s in lines('objdump','-t',obj) if ' F ' in s and '4same' in s]
 off,_,_,name,size,label = row.split()
 raw = section(name)
-assert int(off,16)==0 and len(raw)==int(size,16)==1619
+if not (int(off,16)==0 and len(raw)==int(size,16)==1619):
+    raise AssertionError()
 prior, = [json.loads(s) for s in (family/'tag95-native/offline.log').read_text().splitlines()
           if s.startswith('{') and json.loads(s).get('va')==hex(r['start'])]
-assert raw.hex()==prior['compiler_hex']
+if not (raw.hex()==prior['compiler_hex']):
+    raise AssertionError()
 frames = lines('readelf','-wf',r['node'])
 relocs = lines('readelf','-Wr',r['node'])
 def fde(va,end):
@@ -33,41 +35,49 @@ def fde(va,end):
     print(line)
 def relative(slot):
     line, = [s for s in relocs if s.startswith(f'{slot:016x} ')]
-    assert 'R_X86_64_RELATIVE' in line
+    if not ('R_X86_64_RELATIVE' in line):
+        raise AssertionError()
     print(line)
     return int(line.split()[-1],16)
 def body(va,end):
     return data[va-4096:end-4096]
 def rip(i):
-    assert i.reg_name(i.operands[-1].mem.base)=='rip'
+    if not (i.reg_name(i.operands[-1].mem.base)=='rip'):
+        raise AssertionError()
     return i.address+i.size+i.disp
 fde(r['start'],r['end'])
 windows = json.loads(Path('research/byte-windows.json').read_text())['windows']
 def dependency(slot,symbol):
     addr = relative(slot)
     w, = [w for w in windows if w['start']==addr and w['target']=='node115']
-    assert w['label'].endswith(symbol)
+    if not (w['label'].endswith(symbol)):
+        raise AssertionError()
     fde(addr,w['end'])
     s = w['source']
     linked = Path(s['path']).read_bytes()[s['offset']:s['offset']+s['length']]
-    assert linked==body(addr,w['end']) and sha(linked)==s['body_sha256']==w['target_body_sha256']
+    if not (linked==body(addr,w['end']) and sha(linked)==s['body_sha256']==w['target_body_sha256']):
+        raise AssertionError()
     print(w['id'],w['label'],hex(addr),linked.hex(),sha(linked))
     return list(md.disasm(linked,addr))
 refs = fields(name)
-assert len(refs)==8
+if not (len(refs)==8):
+    raise AssertionError()
 unwrap = dependency(0x64df830,refs[1][2].split('-')[0])
-assert unwrap[-1].mnemonic=='call' and rip(unwrap[-1])==0x64df730
+if not (unwrap[-1].mnemonic=='call' and rip(unwrap[-1])==0x64df730):
+    raise AssertionError()
 dependency(0x64df730,'4core9panicking5panic')
 msg = rip(unwrap[-3])
 print(hex(msg),data[msg:msg+unwrap[-2].operands[1].imm])
 path = section('.rodata.str1.1')
-assert path.endswith(b'btree/navigate.rs\0')
+if not (path.endswith(b'btree/navigate.rs\0')):
+    raise AssertionError()
 locs = {}
 for va in (0x64a2068,0x64a3718):
     p = relative(va)
     record = data[va-8192:va-8192+24]
     _,length,line,col = struct.unpack('<QQII',record)
-    assert data[p:p+length]==path[:-1] and length==len(path)-1
+    if not (data[p:p+length]==path[:-1] and length==len(path)-1):
+        raise AssertionError()
     print(hex(va),hex(p),record.hex(),path[:-1],line,col)
     locs[record] = va
 
@@ -77,23 +87,29 @@ linked = bytearray(raw)
 placements = []
 for j,(pos,kind,sym) in enumerate(refs):
     field = int(pos,16)
-    assert sym.endswith('-0x0000000000000004') and raw[field:field+4]==bytes(4)
+    if not (sym.endswith('-0x0000000000000004') and raw[field:field+4]==bytes(4)):
+        raise AssertionError()
     if j%2==0:
-        assert kind=='R_X86_64_PC32'
+        if not (kind=='R_X86_64_PC32'):
+            raise AssertionError()
         sec = sym.split('-')[0]
-        assert fields(sec)==[['0000000000000000','R_X86_64_64','.rodata.str1.1']]
+        if not (fields(sec)==[['0000000000000000','R_X86_64_64','.rodata.str1.1']]):
+            raise AssertionError()
         record = section(sec)
-        assert record[:8]==bytes(8)
+        if not (record[:8]==bytes(8)):
+            raise AssertionError()
         print(sec,record.hex())
         dest = locs[record]
     else:
-        assert kind=='R_X86_64_GOTPCREL' and sym==refs[1][2]
+        if not (kind=='R_X86_64_GOTPCREL' and sym==refs[1][2]):
+            raise AssertionError()
         dest = 0x64df830
     placements.append((field,kind,sym,hex(dest)))
     struct.pack_into('<i',linked,field,dest-(base+field+4))
 
 target = r['target']
-assert linked[-64:]==target[-64:]
+if not (linked[-64:]==target[-64:]):
+    raise AssertionError()
 print('target error suffix',target[-64:].hex())
 print(json.dumps(dict(label=label,component='l1-shared',dependency=None,uses='rust-alloc and rust-core',
     target_sha256=r['digest'],va=hex(r['start']),target_size=len(target),target_body_sha256=sha(target),
@@ -112,7 +128,8 @@ def incoming(code):
              if pc<end-64 and op.startswith('j') and args[0]>=end-64]
     print(edges)
     return [(op,dest) for _,op,dest in edges]
-assert incoming(t)==incoming(s)
+if not (incoming(t)==incoming(s)):
+    raise AssertionError()
 def replay(code,start):
     r['decide'].__globals__['start'] = start
     seen = set()
@@ -120,19 +137,24 @@ def replay(code,start):
     print(hex(start),len(seen),len(code),len(results),Counter(map(hex,results)))
     return results
 expected = replay(t,r['start'])
-assert expected==replay(s,base)
-assert len(expected)==2387 and len(set(expected))==6
-assert len(incoming(t))==6
+if not (expected==replay(s,base)):
+    raise AssertionError()
+if not (len(expected)==2387 and len(set(expected))==6):
+    raise AssertionError()
+if not (len(incoming(t))==6):
+    raise AssertionError()
 for off,_,_,_ in placements:
     bad = linked.copy()
     bad[off] ^= 1
-    assert bad[-64:]!=target[-64:]
+    if not (bad[-64:]!=target[-64:]):
+        raise AssertionError()
     print('detected placement',hex(off))
 for record in locs:
     for j in (8,16,20):
         bad = bytearray(record)
         bad[j] ^= 1
-        assert bytes(bad) not in locs
+        if not (bytes(bad) not in locs):
+            raise AssertionError()
         print('detected location',hex(locs[record]),j)
 # Invert each of the four conditionals with distinct destinations.
 checked = set()
@@ -140,7 +162,8 @@ for pc,(op,args,nxt) in s.items():
     if pc>=end-64 or op not in ('jne','je') or args[0]<end-64 or args[0] in checked:
         continue
     bad = linked.copy()
-    assert bad[pc-base:pc-base+2] in (b'\x0f\x84',b'\x0f\x85')
+    if not (bad[pc-base:pc-base+2] in (b'\x0f\x84',b'\x0f\x85')):
+        raise AssertionError()
     bad[pc-base+1] ^= 1
     alt = r['decode'](bytes(bad))
     for j,(a,b,img) in enumerate(r['fixtures']()):
@@ -148,4 +171,5 @@ for pc,(op,args,nxt) in s.items():
             print('detected branch',hex(pc-base),j)
             checked.add(args[0])
             break
-assert len(checked)==4
+if not (len(checked)==4):
+    raise AssertionError()
