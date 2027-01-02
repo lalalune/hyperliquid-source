@@ -49,18 +49,22 @@ def callers(data, frames, relative):
         a, ins = instructions(pc)
         j, = [n for n, i in enumerate(ins) if i.address == pc]
         call = ins[j]
-        assert call.mnemonic == 'call' and call.op_str == hex(dest)
+        if not (call.mnemonic == 'call' and call.op_str == hex(dest)):
+            raise AssertionError()
         args = ins[j-distance:j]
         evidence = dict(parent=a, site=pc, destination=dest,
                         instructions=data[args[0].address-4096:pc+5-4096].hex())
         if label:
             lea = args[0]
             loc = lea.address+lea.size+lea.disp
-            assert lea.bytes[:3] == b'\x48\x8d\x35' and data[loc:loc+len(label)] == label.encode()
-            assert args[2].bytes == b'\xba'+struct.pack('<I', len(label))
+            if not (lea.bytes[:3] == b'\x48\x8d\x35' and data[loc:loc+len(label)] == label.encode()):
+                raise AssertionError()
+            if not (args[2].bytes == b'\xba'+struct.pack('<I', len(label))):
+                raise AssertionError()
             evidence.update(name=label, name_va=loc)
         if dest >= STREAM and dest in CASES:
-            assert any(i.bytes == b'\xb9\x88\x13\0\0' for i in args)
+            if not (any(i.bytes == b'\xb9\x88\x13\0\0' for i in args)):
+                raise AssertionError()
         return evidence
 
     incoming = []
@@ -74,8 +78,10 @@ def callers(data, frames, relative):
 
     # Both builders install a poll vtable. Both poll bodies cite channel.rs:20:33.
     result = []
-    assert relative[0x6451b10] == 0x430aa0 and data[0x430aa0:0x430ab3] == b'node/src/channel.rs'
-    assert struct.unpack_from('<QII', data, 0x6451b10-8192+8) == (19, 20, 33)
+    if not (relative[0x6451b10] == 0x430aa0 and data[0x430aa0:0x430ab3] == b'node/src/channel.rs'):
+        raise AssertionError()
+    if not (struct.unpack_from('<QII', data, 0x6451b10-8192+8) == (19, 20, 33)):
+        raise AssertionError()
     for builder, callers_, label, timed, direct, vsite, vt, poll, send, recv in [
         (0x2e06ac0, (0x2ace102, 0x2ad211e), 'node_stream_connection', 0x2cef2c0, 0x2cef0b0,
          0x2e06caa, 0x6451ab8, 0x2e075f0, 0x2cee110, 0x2cddeb0),
@@ -85,15 +91,20 @@ def callers(data, frames, relative):
         incoming.extend([edge(builder+0x33, timed, distance=2), edge(builder+0x92, direct)])
         _, ins = instructions(builder)
         lea, = [i for i in ins if i.address == vsite]
-        assert lea.mnemonic == 'lea' and lea.address+lea.size+lea.disp == vt
-        assert relative[vt+24] == poll
+        if not (lea.mnemonic == 'lea' and lea.address+lea.size+lea.disp == vt):
+            raise AssertionError()
+        if not (relative[vt+24] == poll):
+            raise AssertionError()
         _, worker = instructions(poll)
-        assert any(i.mnemonic == 'lea' and i.address+i.size+i.disp == 0x6451b10 for i in worker)
+        if not (any(i.mnemonic == 'lea' and i.address+i.size+i.disp == 0x6451b10 for i in worker)):
+            raise AssertionError()
         for dest in (send, recv):
-            assert any(i.mnemonic == 'call' and i.op_str == hex(dest) for i in worker)
+            if not (any(i.mnemonic == 'call' and i.op_str == hex(dest) for i in worker)):
+                raise AssertionError()
         result.append(dict(sites=[edge(pc, builder, label, 4) for pc in callers_], table=vt,
                            table_lea=lea.bytes.hex(), poll=poll, send=send, receive=recv))
-    assert len(incoming) == 22 and {i['destination'] for i in incoming} == set(CASES)
+    if not (len(incoming) == 22 and {i['destination'] for i in incoming} == set(CASES)):
+        raise AssertionError()
     return dict(calls=incoming, forwarders=result)
 
 
@@ -112,14 +123,18 @@ def objects(folder):
             keys = [a for a, (_, width, *_) in CASES.items()
                     if (a >= STREAM) == (offset == 37) and block == 32*(width+1)]
             if len(keys) == 2:
-                assert keys == [0x2ceea80, 0x2ceeea0]
+                if not (keys == [0x2ceea80, 0x2ceeea0]):
+                    raise AssertionError()
                 rx, = [r['symbol'] for r in refs if 'UnboundedReceiver' in r['symbol']]
-                assert ('messages..Words' in rx) != ('$LP$u64' in rx)
+                if not (('messages..Words' in rx) != ('$LP$u64' in rx)):
+                    raise AssertionError()
                 keys = [keys[int('$LP$u64' in rx)]]
             a, = keys
-            assert a not in found
+            if not (a not in found):
+                raise AssertionError()
             found[a] = (e, s, body, refs, syms)
-    assert set(found) == set(CASES)
+    if not (set(found) == set(CASES)):
+        raise AssertionError()
     return found
 
 
@@ -131,7 +146,8 @@ def measure(data, elf, frames, folder, baseline):
     for a, (label, width, rx, tx, arc) in CASES.items():
         e, sym, body, refs, syms = built[a]
         target = code(data, frames, a)
-        assert len(body) == len(target) == (517 if a >= STREAM else 514)
+        if not (len(body) == len(target) == (517 if a >= STREAM else 514)):
+            raise AssertionError()
         error = ('handle_alloc_error', 0x64df490)
         malloc = ('_rjem_malloc', 0x64df480)
         panic = ('panic_in_cleanup', 0x64df4c0)
@@ -142,9 +158,12 @@ def measure(data, elf, frames, folder, baseline):
         helpers = []
         for call, ref, (stem, addr) in zip(calls, refs, edges, strict=True):
             kind = 9 if addr in GOT or addr == 0x64df508 else 4
-            assert stem in ref['symbol'] and (ref['type'], ref['addend']) == (kind, -4)
-            assert call.address+call.size == a+ref['offset']+4
-            assert call.bytes[:-4] == (b'\xff\x15' if kind == 9 else b'\xe8')
+            if not (stem in ref['symbol'] and (ref['type'], ref['addend']) == (kind, -4)):
+                raise AssertionError()
+            if not (call.address+call.size == a+ref['offset']+4):
+                raise AssertionError()
+            if not (call.bytes[:-4] == (b'\xff\x15' if kind == 9 else b'\xe8')):
+                raise AssertionError()
             ref['expected'] = addr
             if addr in (rx, tx, arc):
                 helper = syms[ref['symbol'].removeprefix('.text.')]
@@ -155,70 +174,91 @@ def measure(data, elf, frames, folder, baseline):
                 if len(x) == len(y):
                     record.update(comparison=bp.compare(x, y, rel), relocations=rel)
                 helpers.append(record)
-        assert good(a, body, target, refs)
-        assert not good(a, body, target[:-1], refs)
-        assert not good(a+1, body, target, refs)
+        if not (good(a, body, target, refs)):
+            raise AssertionError()
+        if not (not good(a, body, target[:-1], refs)):
+            raise AssertionError()
+        if not (not good(a+1, body, target, refs)):
+            raise AssertionError()
         for i in range(len(target)):
             bad = bytearray(target)
             bad[i] ^= 1
-            assert not good(a, body, bad, refs)
+            if not (not good(a, body, bad, refs)):
+                raise AssertionError()
         for other in CASES:
             if a != other:
-                assert not good(other, body, code(data, frames, other), refs)
+                if not (not good(other, body, code(data, frames, other), refs)):
+                    raise AssertionError()
 
         # Keep the original baseline object and its own RELAs separate.
         be, bs, old, oldrefs, _ = baseline[a]
         control = dict(symbol=bs.name, size=len(old), sha256=digest(old), body_hex=old.hex(),
                        relocations=oldrefs, unwind=lib['object_unwind'](be, bs))
         if a >= STREAM:
-            assert len(old) == 484
+            if not (len(old) == 484):
+                raise AssertionError()
         else:
-            assert len(old) == len(target)
+            if not (len(old) == len(target)):
+                raise AssertionError()
             control['comparison'] = bp.compare(old, target, oldrefs)
-            assert not control['comparison']['relocation_qualified']
+            if not (not control['comparison']['relocation_qualified']):
+                raise AssertionError()
             omitted = {j for r in oldrefs for j in range(r['offset'], r['offset']+4)}
             diff = [i for i, (l, r) in enumerate(zip(old, target)) if l != r and i not in omitted]
-            assert len(diff) == 32
+            if not (len(diff) == 32):
+                raise AssertionError()
             control['diff_outside_rela'] = diff
         compiled = lib['object_unwind'](e, sym)
-        assert len(bytes.fromhex(compiled['lsda_hex'])) == 52
+        if not (len(bytes.fromhex(compiled['lsda_hex'])) == 52):
+            raise AssertionError()
         unwind = lib['check_unwind'](data, elf, frames[a], compiled)
         rows.append(dict(start=a, end=frames[a]['end'], fde=frames[a], name=label, width=width,
                          symbol=sym.name, source_offset=len(blob), source_body_sha256=digest(body),
                          target_body_sha256=digest(target), comparison=bp.compare(body, target, refs),
                          relocations=refs, helpers=helpers, unwind=unwind, unmodified_tokio=control))
         blob += body
-    assert len({r['symbol'] for r in rows}) == 11
-    assert built[0x2ceea80][2] == built[0x2ceeea0][2]
-    assert built[0x2ceea80][3] != built[0x2ceeea0][3]
+    if not (len({r['symbol'] for r in rows}) == 11):
+        raise AssertionError()
+    if not (built[0x2ceea80][2] == built[0x2ceeea0][2]):
+        raise AssertionError()
+    if not (built[0x2ceea80][3] != built[0x2ceeea0][3]):
+        raise AssertionError()
     return rows, blob
 
 
 def check(root):
     data = Path('artifacts/node/115/hl-node').read_bytes()
-    assert digest(data) == SHA
+    if not (digest(data) == SHA):
+        raise AssertionError()
     elf = ELFFile(io.BytesIO(data))
     section = elf.get_section_by_name('.text')
-    assert section['sh_addr']-section['sh_offset'] == 4096
-    assert list(elf.address_offsets(0x6451b10, 24)) == [0x6451b10-8192]
+    if not (section['sh_addr']-section['sh_offset'] == 4096):
+        raise AssertionError()
+    if not (list(elf.address_offsets(0x6451b10, 24)) == [0x6451b10-8192]):
+        raise AssertionError()
     frames = {f['start']: f for f in lib['eh_frame_records'](data)[1]}
     rela = elf.get_section_by_name('.rela.dyn')
     relative = {r['r_offset']: r['r_addend'] for r in rela.iter_relocations() if r['r_info_type'] == 8}
-    assert all(relative[k] == v for k, v in GOT.items())
+    if not (all(relative[k] == v for k, v in GOT.items())):
+        raise AssertionError()
     copy, = [r for r in rela.iter_relocations() if r['r_offset'] == 0x64df508]
-    assert (copy['r_info_type'], copy['r_addend']) == (6, 0)
-    assert elf.get_section(rela['sh_link']).get_symbol(copy['r_info_sym']).name == 'memcpy'
+    if not ((copy['r_info_type'], copy['r_addend']) == (6, 0)):
+        raise AssertionError()
+    if not (elf.get_section(rela['sh_link']).get_symbol(copy['r_info_sym']).name == 'memcpy'):
+        raise AssertionError()
     lib['check_unwind_slots'](elf, data, relative)
     path = P.parent/'RE-001-node115-fde-residual-ledger-s3/residual.tsv'
     with path.open() as f:
         ledger = {r[0]: r for r in csv.reader(f, delimiter='\t')}
     for a in CASES:
         row = ledger[hex(a)]
-        assert not row[-1] and (int(row[1], 16), int(row[3], 16)) == (frames[a]['end'], frames[a]['lsda'])
+        if not (not row[-1] and (int(row[1], 16), int(row[3], 16)) == (frames[a]['end'], frames[a]['lsda'])):
+            raise AssertionError()
     context = callers(data, frames, relative)
     base = objects(root/'baseline')
     rows, blob = measure(data, elf, frames, root/'first', base)
-    assert (rows, blob) == measure(data, elf, frames, root/'repeat', base)
+    if not ((rows, blob) == measure(data, elf, frames, root/'repeat', base)):
+        raise AssertionError()
     files = [P/'build.sh', P/'channels.rs', SERVER/'compare.py', STAR/'check.py',
              P.parent/'RE-001-node115-residual-collection-drops/check.py',
              P.parent/'RE-008-node115-consensus-identity-batch-17/source/messages.rs',
@@ -237,7 +277,8 @@ def register(doc, files):
         key = f'node115-residual-stream-channels-{a:x}'
         for w in existing:
             if w['target'] == 'node115' and a < w['end'] and r['end'] > w['start']:
-                assert w['id'] == key
+                if not (w['id'] == key):
+                    raise AssertionError()
         windows.append(dict(
             id=key, component='transport', target='node115', start=a, end=r['end'],
             label=f"Metered channel constructor for {r['name']}, {r['width']}-byte payload probe ({a:#x})",
@@ -258,7 +299,8 @@ def register(doc, files):
 
 
 if __name__ == '__main__':
-    assert __debug__
+    if not (__debug__):
+        raise AssertionError()
     ap = argparse.ArgumentParser()
     ap.add_argument('root', type=Path)
     ap.add_argument('--register', action='store_true')
@@ -269,5 +311,6 @@ if __name__ == '__main__':
         register(doc, files)
     else:
         for f, b in files.items():
-            assert f.read_bytes() == b
+            if not (f.read_bytes() == b):
+                raise AssertionError()
     print(bp.summarize([r['comparison'] for r in doc['records']]))
