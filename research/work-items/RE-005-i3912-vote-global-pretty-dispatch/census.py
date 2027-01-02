@@ -214,7 +214,7 @@ def rebuild(node, folder, mode, va):
     names = {addr:s.name for addr,s in funcs.items()}
     record["exceptions"] = exceptions(dict(record,start=va))
     record["embedded"] = [embedded(node,a),embedded(im,b)]
-    f, = path.glob("vote.vote.*.rcgu.o")
+    f, = sorted(path.glob("vote.vote.*.rcgu.o"))
     obj = model.ELFFile(BytesIO(f.read_bytes()))
     assert obj["e_type"] == "ET_REL" and obj["e_machine"] == "EM_X86_64"
     section = ".text." + symbol
