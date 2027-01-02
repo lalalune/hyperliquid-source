@@ -26,7 +26,7 @@ class TimedPerpPlaceExm115(unittest.TestCase):
         assert hashlib.sha256(node).hexdigest() == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
         cls.text = [s for s in elf_index.sections(node) if s["name"] == ".text"][0]
         cls.node = node
-        cls.data = json.loads((PACKET / "records.json").read_text())
+        cls.data = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))
         cls.blob = (PACKET / "bodies.bin").read_bytes()
 
     def native(self, start, size=1834):
@@ -66,7 +66,7 @@ class TimedPerpPlaceExm115(unittest.TestCase):
             # The registry window now points at the complete match in RE-006-node115-timed-place-match; this build stays as
             # an earlier negative result.
             packet = "research/work-items/RE-006-node115-timed-place-match"
-            match = json.loads((REPO / packet / "records.json").read_text())["records"]
+            match = json.loads((REPO / packet / "records.json").read_text(encoding='utf-8'))["records"]
             at = [r["start"] for r in match].index(rec["start"])
             self.assertEqual((w["source"]["path"], w["source"]["offset"], w["source"]["length"], w["source"]["body_sha256"]),
                              (packet + "/bodies.bin", match[at]["source_offset"], len(native), match[at]["source_body_sha256"]))
@@ -78,7 +78,7 @@ class TimedPerpPlaceExm115(unittest.TestCase):
     def test_layout_control(self):
         # The ExL body (0x55f7e00 packet) is 20 non-relocation bytes further from each ExM twin than this build.
         exl = (EXL / "bodies.bin").read_bytes()
-        rel = json.loads((EXL / "records.json").read_text())["records"][0]["relocations"]
+        rel = json.loads((EXL / "records.json").read_text(encoding='utf-8'))["records"][0]["relocations"]
         for start in STARTS:
             got = byte_progress.compare(exl, self.native(start), rel)["non_relocation_difference_offsets"]
             self.assertEqual(len(got), 136)
