@@ -217,7 +217,7 @@ def facts(t):
 
 
 def main():
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(allow_abbrev=False)
     ap.add_argument("--generate")
     ap.add_argument("--object")
     a = ap.parse_args()
