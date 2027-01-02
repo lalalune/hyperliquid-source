@@ -10,6 +10,13 @@ import sys
 import elftools
 from elftools.elf.elffile import ELFFile
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 ROOT = Path(__file__).resolve().parents[3]
 PACKET = Path(__file__).resolve().parent.relative_to(ROOT)
 SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
@@ -220,7 +227,7 @@ def main():
         else:
             rels = [dict(offset=r["r_offset"], width=4, kind=r["r_info_type"], addend=r["r_addend"])
                     for r in trees.get_section_by_name(".rela"+sec.name).iter_relocations()]
-            assert all(r["kind"] in (2, 9) and r["addend"] == -4 for r in rels)
+            assert _strict_all(r["kind"] in (2, 9) and r["addend"] == -4 for r in rels)
             print(rels, compare(sec.data(), target, rels))
     info = json.dumps(dict(target_sha256=SHA, records=records), indent=2)+"\n"
     for filename, data in [("census.json", info.encode()), ("bodies.bin", bodies)]:
