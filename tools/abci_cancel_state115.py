@@ -1019,7 +1019,7 @@ def compare_historical(old, current):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(allow_abbrev=False, description=__doc__)
     parser.add_argument('--out', type=Path, required=True, help='directory for deterministic evidence')
     parser.add_argument('--historical', type=Path, help='optional separately authenticated node-94 ELF')
     args = parser.parse_args(argv)
