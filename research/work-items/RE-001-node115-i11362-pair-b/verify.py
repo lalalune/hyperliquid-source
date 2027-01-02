@@ -95,6 +95,8 @@ for s in sorted(starts):
 
 def raw_ins(i):
     a, size = i[:2]
+    if size <= 0:
+        raise ValueError('instruction size')
     return elf[a-4096:a-4096+size]
 
 def trace(label, block):
