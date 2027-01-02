@@ -89,6 +89,7 @@ def relocs(h, va, n):
             if h.read(off - 2, 1) not in (bytes([0xc7]), bytes([0x81]), bytes([0x8d])):
                 raise ValueError('unrelaxed GOTTPOFF')
             kind = 23
+        require(info >> 32 < len(h.syms), 'relocation symbol')
         out.append(dict(offset=off - va, type=kind, width=4,
                         addend=0 if h.syms[info >> 32][1] == 3 else add))
         i += 1
