@@ -11,6 +11,13 @@ import sys
 
 import capstone as cs
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -86,7 +93,7 @@ def survey(im, groups):
     # All three independently located copies of u.rs:531:9. Verify a decoded
     # RIP-relative load from the FDE start before counting a byte-pattern hit.
     locs = {d["site"][1] for d in groups} | {0x648f2e8}
-    assert all(im.location(a, im.relative()) == ("base/src/u.rs", 531, 9) for a in locs)
+    assert _strict_all(im.location(a, im.relative()) == ("base/src/u.rs", 531, 9) for a in locs)
     base, text = im.text_bytes()
     calls = []
     pattern = re.compile(rb"[\x48\x4c]\x8d[\x05\x0d\x15\x1d\x25\x2d\x35\x3d]")
@@ -156,7 +163,7 @@ def prepare(im, directory, registry, groups):
                 fields.append(dict(offset=pos, kind=kind, role=name))
             prepared.append((raw, fields))
         raw, fields = prepared[0]
-        assert all(q == prepared[0] for q in prepared)
+        assert _strict_all(q == prepared[0] for q in prepared)
         assert sha(raw) == w["source"]["body_sha256"]
         region = min(range(2), key=lambda i: min(abs(a-b) for b in ANCHORS[i]))
         assert min(abs(a-b) for b in ANCHORS[region]) < 0x20000
