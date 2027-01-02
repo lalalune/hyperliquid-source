@@ -20,6 +20,8 @@ EVIDENCE = json.loads((PACKET / "evidence.json").read_text())
 
 def anchor_matches(data: bytes | bytearray, section: dict, record: dict) -> bool:
     va = int(record["va"], 16)
+    if isinstance(record["size"], bool) or record["size"] <= 0 or va < section["address"]:
+        raise ValueError("anchor record out of section: %r" % (record,))
     offset = section["offset"] + va - section["address"]
     return bytes(data[offset : offset + record["size"]]).hex() == record["bytes"]
 
