@@ -373,7 +373,8 @@ def build(tag, units):
 
 def target():
     t = Elf((ROOT / 'artifacts/node/115/hl-node').read_bytes())
-    assert sha(t.data) == SHA
+    if not (sha(t.data) == SHA):
+        raise AssertionError()
     return t, dict((f['start'], f['end']) for f in eh_frame_records(t.data)[1])
 
 
@@ -387,7 +388,8 @@ def main():
         if '--two-builds' in args:
             h2 = Elf(build('b', units))
             one, two = (sorted((n, sha(e.read(v, z))) for v, z in e.funcs.items() for n in e.names[v]) for e in (h, h2))
-            assert one == two
+            if not (one == two):
+                raise AssertionError()
             print('%d units, two builds: %d named functions identical' % (units, len(one)))
     # Each round may use what earlier rounds bound with the other build, so no binding rests on itself.
     while new:
@@ -430,12 +432,14 @@ def main():
         body = bytes(body)
         actual = t.read(tv, n)
         r = compare(body, actual, f)
-        assert r['relocation_qualified']
+        if not (r['relocation_qualified']):
+            raise AssertionError()
         masked = set(o for y in f for o in range(y['offset'], y['offset'] + 4))
         for i in range(n):
             m = bytearray(body)
             m[i] ^= 1
-            assert compare(bytes(m), actual, f)['relocation_qualified'] == (i in masked)
+            if not (compare(bytes(m), actual, f)['relocation_qualified'] == (i in masked)):
+                raise AssertionError()
         ident = [z for z in notes if 'identified callee' in z]
         print('%s..%#x %d B %s: %d/%d non-relocation bytes equal, %d relocations bound (%d by identified callee)' % (
             x['start'], ends[tv], n, x['label'], r['equal_non_relocation_bytes'], r['non_relocation_bytes'], len(f), len(ident)))
@@ -451,7 +455,8 @@ def main():
         if '--write' in args:
             (HERE / name).write_bytes(data)
         elif not bad:
-            assert (HERE / name).read_bytes() == data, name
+            if not ((HERE / name).read_bytes() == data):
+                raise AssertionError(name)
     print('%s %d windows, %d B; %d rejected' % ('PASS' if not bad else 'PARTIAL', len(recs), len(blob), bad))
     if not bad and USED != set(IDENTIFIED):
         print('identified but not needed: ' + ' '.join(sorted(hex(x) for x in set(IDENTIFIED) - USED)))
