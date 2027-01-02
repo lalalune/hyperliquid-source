@@ -23,7 +23,8 @@ def block(start,end):
     for i in md.disasm(data[start-4096:end-4096],start):
         print(f'{i.address:x} {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip())
         body[i.address] = i
-    assert i.address+i.size==end
+    if not (i.address+i.size==end):
+        raise AssertionError()
     return body
 
 def rip(i):
@@ -33,36 +34,47 @@ rel = sp.check_output(['readelf','-Wr',records['node']],text=True).splitlines()
 for slot,dest in [(0x64df4a0,0x635de30),(0x64df830,0x1680c10),(0x64df730,0x1680e60),
                   (0x64a3718,0x43a956),(0x64a2068,0x43a956)]:
     line, = [s for s in rel if s.startswith(f'{slot:016x} ')]
-    assert 'R_X86_64_RELATIVE' in line and int(line.split()[-1],16)==dest
+    if not ('R_X86_64_RELATIVE' in line and int(line.split()[-1],16)==dest):
+        raise AssertionError()
     print(line)
 for loc,expected in [(0x64a3718,(534,47)),(0x64a2068,(161,36))]:
     raw = data[loc-8192:loc-8192+24]
     _,n,l,c = struct.unpack('<QQII',raw)
     path = data[0x43a956:0x43a956+n]
-    assert (l,c)==expected and path.endswith(b'/btree/navigate.rs')
+    if not ((l,c)==expected and path.endswith(b'/btree/navigate.rs')):
+        raise AssertionError()
     print(hex(loc),raw.hex(),path,l,c)
 for site,loc in [(0x4e5665a,0x64a3718),(0x4e56669,0x64a3718),(0x4e56678,0x64a2068),(0x4e56685,0x64a3718)]:
     body = block(site-7,site+6)
-    assert rip(body[site-7])==loc and rip(body[site])==0x64df830
+    if not (rip(body[site-7])==loc and rip(body[site])==0x64df830):
+        raise AssertionError()
 panic = block(0x1680c10,0x1680c29)
 addr = rip(panic[0x1680c17])
-assert rip(panic[0x1680c23])==0x64df730
+if not (rip(panic[0x1680c23])==0x64df730):
+    raise AssertionError()
 print(hex(addr),data[addr:addr+panic[0x1680c1e].operands[-1].imm])
 caller = block(0x5379d60,0x5379d89)
-assert caller[0x5379d60].op_str=='rdi, [rsp + 8]' and caller[0x5379d65].operands[0].imm==0x53dbda0
+if not (caller[0x5379d60].op_str=='rdi, [rsp + 8]' and caller[0x5379d65].operands[0].imm==0x53dbda0):
+    raise AssertionError()
 drop = block(0x53dbda0,0x53dbdce)
-assert drop[0x53dbda7].operands[1].imm==20
+if not (drop[0x53dbda7].operands[1].imm==20):
+    raise AssertionError()
 table = rip(drop[0x53dbdbe])
 slot = table+(95-20)*4
 dest = table+struct.unpack_from('<i',data,slot)[0]
 print(hex(slot),data[slot:slot+4].hex(),hex(dest))
-assert dest==0x53dbf19
+if not (dest==0x53dbf19):
+    raise AssertionError()
 tail = block(dest,dest+16)
-assert tail[dest].op_str=='rdi, 8' and tail[dest+11].operands[0].imm==0x53dc0b0
+if not (tail[dest].op_str=='rdi, 8' and tail[dest+11].operands[0].imm==0x53dc0b0):
+    raise AssertionError()
 cleanup = block(0x53dc0b0,0x53dc16b)
-assert rip(cleanup[0x53dc123])==0x64df4a0
-assert cleanup[0x53dc156].operands[0].imm==0x51dcbd0
-assert cleanup[0x53dc161].operands[0].imm==0x53dc150
+if not (rip(cleanup[0x53dc123])==0x64df4a0):
+    raise AssertionError()
+if not (cleanup[0x53dc156].operands[0].imm==0x51dcbd0):
+    raise AssertionError()
+if not (cleanup[0x53dc161].operands[0].imm==0x53dc150):
+    raise AssertionError()
 
 high = 1<<63
 mask = 2*high-1
@@ -90,12 +102,14 @@ def handoff(right,body):
             return (i.address,)
         a = args[0]
         if op=='call':
-            assert regs['rdi']==regs['rsp']+80 and regs['rsi']==regs['rsp']+8
+            if not (regs['rdi']==regs['rsp']+80 and regs['rsi']==regs['rsp']+8):
+                raise AssertionError()
             slots = [regs['rsi']+8*j for j in range(9)]
             return (val(a),sum(1<<j for j,s in enumerate(slots) if s in mem),
                     *(mem.get(s,0) for s in slots))
         if op=='jmp' and a.type==3:
-            assert rip(i)==0x64df4a0
+            if not (rip(i)==0x64df4a0):
+                raise AssertionError()
             return (0x635de30,regs['rdi'],regs['rsi'],regs['rdx'])
         dst = i.reg_name(a.reg) if a.type==1 else None
         if dst and dst.startswith('e'):
@@ -113,7 +127,8 @@ def handoff(right,body):
         elif op=='sub':
             regs[dst] -= val(args[1])
         elif op=='xor':
-            assert args[1].reg==a.reg
+            if not (args[1].reg==a.reg):
+                raise AssertionError()
             regs[dst] = 0
         elif op=='shl':
             regs[dst] = (val(a)<<val(args[1]))&mask
