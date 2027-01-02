@@ -32,7 +32,7 @@ class Objects:
 
     def __init__(self, directory):
         self.elves = [ELFFile((directory / name).open("rb"))
-                      for name in sorted(p.name for p in directory.glob("*.o"))]
+                      for name in sorted(p.name for p in sorted(directory.glob("*.o")))]
         self.defined = {}
         for elf in self.elves:
             for sym in elf.get_section_by_name(".symtab").iter_symbols():
