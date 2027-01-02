@@ -131,7 +131,7 @@ def runner(path):
 
 
 def build(target):
-    require(not target.exists() or not any(target.iterdir()), f'{target} must be a new or empty directory')
+    require(not target.exists() or not any(sorted(target.iterdir())), f'{target} must be a new or empty directory')
     subprocess.run(['bash', str(HERE / 'build.sh'), str(target.resolve())], check=True, cwd=ROOT,
                    env=dict(os.environ, CARGO_INCREMENTAL='0'))
     found = [runner(p) for p in sorted((target / 'probe').glob('driver.probe.probe.*.rcgu.o.rcgu.o'))]
