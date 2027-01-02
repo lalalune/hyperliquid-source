@@ -635,7 +635,7 @@ def compare(data, image, prediction, compiler):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(allow_abbrev=False, description=__doc__)
     parser.add_argument("--write", action="store_true", help="write local packet outputs")
     args = parser.parse_args()
     data = Path("artifacts/node/115/hl-node").read_bytes()
