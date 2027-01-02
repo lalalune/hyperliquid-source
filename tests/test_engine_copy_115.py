@@ -16,10 +16,10 @@ BINARY = ROOT / "artifacts/node/115/hl-node"
 
 class EngineCopyPacket(unittest.TestCase):
     def test_manifest(self):
-        rows = [r.split(None, 1) for r in (PKT / "MANIFEST.sha256").read_text().splitlines() if r.strip()]
+        rows = [r.split(None, 1) for r in (PKT / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines() if r.strip()]
         for digest, rel in rows:
             self.assertEqual(hashlib.sha256((PKT / rel).resolve().read_bytes()).hexdigest(), digest, rel)
-        log = (PKT / "copy_replay.log").read_text()
+        log = (PKT / "copy_replay.log").read_text(encoding='utf-8')
         self.assertIn("sequences 85 same 85 operations 790 lines 10447", log)
         self.assertIn("originals executed []", log)
 
@@ -34,7 +34,7 @@ class EngineCopyReplay(unittest.TestCase):
         cls.c = copy_replay
         cls.image = copy_replay.x.load_image()
         cls.cases = {c[0]: c for c in copy_replay.scenarios.all_scenarios()}
-        blocks = copy_replay.blocks(copy_replay.v.VECTORS.read_text().splitlines())
+        blocks = copy_replay.blocks(copy_replay.v.VECTORS.read_text(encoding='utf-8').splitlines())
         cls.want = {b[0].split()[1]: b for b in blocks}
 
     def lines(self, name, kind=None, patches=None):
