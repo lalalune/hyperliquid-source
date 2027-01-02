@@ -311,7 +311,7 @@ def build_all(cargo_target_dir: Path) -> dict[str, dict]:
     deps_dir = cargo_target_dir / "release" / "deps"
     (cargo_target_dir / "release" / "main_stub").unlink(missing_ok=True)
     if deps_dir.is_dir():
-        for stale in deps_dir.glob("main_stub*"):
+        for stale in sorted(deps_dir.glob("main_stub*")):
             if stale.is_file():
                 stale.unlink(missing_ok=True)
     # 1. Cargo ThinLTO jemalloc harness for validator_profile_validate
