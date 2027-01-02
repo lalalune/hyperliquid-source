@@ -51,17 +51,17 @@ for a in (0x3900fb3, 0x43636f5):
 imports = [l for l in sp.check_output(["readelf","-rW",node], text=True).splitlines()
            if l.startswith("00000000064dfb50 ")]
 assert len(imports)==1 and "GLOB_DAT" in imports[0] and "memcmp@" in imports[0]
-model = (here/"selection.rs").read_text()
-callback = (prior/"row.rs").read_text().replace("Tree(ResultMap)", "Tree(BTreeMap<Address, Value>)")
+model = (here/"selection.rs").read_text(encoding="utf-8")
+callback = (prior/"row.rs").read_text(encoding="utf-8").replace("Tree(ResultMap)", "Tree(BTreeMap<Address, Value>)")
 callback = callback.replace("type ResultMap = BTreeMap<Address, Value>;", model).replace("ResultMap","Selection")
-reference = json.loads((prior/"records.json").read_text())
+reference = json.loads((prior/"records.json").read_text(encoding="utf-8"))
 extract = runpy.run_path("research/work-items/RE-001-node115-upper-l1map-drop-variants/build.py")["obj_functions"]
 
 
 def build():
     with tempfile.TemporaryDirectory(dir="work") as tmp:
         root = Path(tmp)
-        (root/"row.rs").write_text(callback)
+        (root/"row.rs").write_text(callback, encoding="utf-8")
         cmd = "rustc +1.95.0 --edition=2021 --crate-type cdylib --emit=obj -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=1 -Clto=thin -Cllvm-args=-inline-threshold=100 -Csave-temps row.rs".split()
         assert cmd == reference["compiler"]
         sp.run(cmd, cwd=root, check=True)
@@ -93,7 +93,7 @@ impl PartialOrd for Ranked {
 }
 """),
                       ("reverse",model.replace("rank(self.0).cmp(&rank(other.0))","rank(other.0).cmp(&rank(self.0))"))]:
-        (root/"test.rs").write_text(code)
+        (root/"test.rs").write_text(code, encoding="utf-8")
         sp.run("rustc +1.95.0 --edition=2021 --test test.rs -o check".split(),cwd=root,check=True)
         result = sp.run(["./check"],cwd=root,capture_output=True,text=True)
         assert result.returncode == (0 if name=="correct" else 101), name
