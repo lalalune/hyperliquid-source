@@ -15,8 +15,8 @@ class Reduction(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.image = h.d.read_target(h.d.NODE.read_bytes())
-        cls.packet = json.loads((HERE / "records.json").read_text())
-        cls.raw = bytes.fromhex((HERE / "rebuilt.hex").read_text())
+        cls.packet = json.loads((HERE / "records.json").read_text(encoding='utf-8'))
+        cls.raw = bytes.fromhex((HERE / "rebuilt.hex").read_text(encoding='utf-8'))
         cls.target = h.body(cls.image, h.o.BATCH)
         cls.fields = cls.packet["records"][0]["relocations"]
 
@@ -34,7 +34,7 @@ class Reduction(unittest.TestCase):
         self.assertEqual(len(self.packet["coverage"]["0x41d5cb0"]["visited"]), 23)
 
     def test_table_order_is_binding(self):
-        old = json.loads(h.PRIOR.read_text())
+        old = json.loads(h.PRIOR.read_text(encoding='utf-8'))
         table = old["classifier_rust_offsets"]
         table[12], table[36] = table[36], table[12]
         ops = h.d.decode(h.body(self.image, h.o.CLASSIFY), h.o.CLASSIFY)
