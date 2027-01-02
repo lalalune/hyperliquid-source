@@ -103,6 +103,7 @@ def load_segments(data):
         (p_type, _flags, p_offset, p_vaddr, _paddr, p_filesz,
          _memsz, _align) = struct.unpack_from("<IIQQQQQQ", data, off)
         if p_type == 1:
+            assert p_offset + p_filesz <= len(data), 'LOAD segment past end of file'
             out.append((p_vaddr, p_offset, p_filesz))
     return out
 
