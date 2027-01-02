@@ -62,6 +62,7 @@ for a, b in [(0x2c3d6b1, 0x2c3d6b7), (0x2c3d7b3, 0x2c3d7b8),
 
 
 def rip(i, operand):
+    check(0 <= operand < len(i.operands), 'operand index')
     mem = i.operands[operand].mem
     check(mem.base == cs.x86.X86_REG_RIP, 'RIP base')
     return i.address + i.size + mem.disp
