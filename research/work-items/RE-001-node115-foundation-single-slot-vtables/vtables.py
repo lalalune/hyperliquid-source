@@ -87,7 +87,8 @@ def ours():
                 slots = dict((p - va, dyn[p]) for p in range(va, va + 32) if p in dyn)
                 if words[1:3] == key[1:] and slots == dict([(24, (R_RELATIVE, fn))]):
                     hits.append(dict(vtable=read(va, 32), va=va, method=funcs[fn], type=name))
-        assert len(hits) == 1, (key, len(hits))
+        if not (len(hits) == 1):
+            raise AssertionError((key, len(hits)))
         out[key] = hits[0]
     return out
 
