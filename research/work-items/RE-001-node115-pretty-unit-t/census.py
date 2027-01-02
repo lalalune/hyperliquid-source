@@ -43,11 +43,14 @@ def build(test=False):
         shutil.copytree(HERE / "src", tmp / "src")
         shutil.copytree(vendor / "serde_json-1.0.154", tmp / "json")
         src = tmp / "json/src/ser.rs"
-        assert sha(src.read_bytes()) == "f2b8cc0b97e30c49dbc58698fa22c14a7d56ea616cdb57b067835a59af49a75f"
+        if not (sha(src.read_bytes()) == "f2b8cc0b97e30c49dbc58698fa22c14a7d56ea616cdb57b067835a59af49a75f"):
+            raise AssertionError()
         lines = src.read_text().splitlines(keepends=True)
-        assert lines[2078].startswith("fn format_escaped_str_contents<")
+        if not (lines[2078].startswith("fn format_escaped_str_contents<")):
+            raise AssertionError()
         lines.insert(2078, "#[inline(never)]\n")
-        assert lines[2068].startswith("fn format_escaped_str<")
+        if not (lines[2068].startswith("fn format_escaped_str<")):
+            raise AssertionError()
         lines.insert(2068, "#[inline(always)]\n")
         src.write_text("".join(lines) + "\n" + (HERE / "add.rs").read_text())
         cmd = ["cargo", "+1.95.0", "--config", 'source.crates-io.replace-with="vendored"',
@@ -68,10 +71,12 @@ def build(test=False):
                                     ("do_reserve_and_handle", 0x43bd910)]:
                         if key not in name:
                             continue
-                        assert offset == 0 and size == len(obj.section(sh)) and va not in functions
+                        if not (offset == 0 and size == len(obj.section(sh)) and va not in functions):
+                            raise AssertionError()
                         refs = [(p, k, obj.symbol(y), d) for p, (k, y, d) in sorted(obj.relocations(sh).items())]
                         functions[va] = name, obj.section(sh), refs, obj.frame(sh, offset)
-    assert set(functions) == {START, 0x46708b0, 0x43bd910}
+    if not (set(functions) == {START, 0x46708b0, 0x43bd910}):
+        raise AssertionError()
     return functions
 
 
@@ -81,68 +86,93 @@ def rip(code, va, pos):
 
 def measure():
     node = NODE.read_bytes()
-    assert sha(node) == SHA
+    if not (sha(node) == SHA):
+        raise AssertionError()
     fdes = {f["start"]: f for f in fde_extents(node)[1] if f["section"] == ".text"}
     with open("research/work-items/RE-001-node115-fde-residual-ledger-s3/residual.tsv") as f:
         row, = [r for r in csv.reader(f, delimiter="\t") if r[0] == hex(START)]
-    assert not row[-1] and not row[3] and int(row[1], 16) == fdes[START]["end"] == START+145
-    assert fdes[0x46b9320]["end"] == 0x46bae39
+    if not (not row[-1] and not row[3] and int(row[1], 16) == fdes[START]["end"] == START+145):
+        raise AssertionError()
+    if not (fdes[0x46b9320]["end"] == 0x46bae39):
+        raise AssertionError()
     table = 0x7d701c
-    assert rip(node[0x46b933f-4096:0x46b9346-4096], 0x46b933f, 3) == table
-    assert [i for i, d in enumerate(struct.unpack_from("<78i", node, table)) if table+d == 0x46ba391] == [18]
+    if not (rip(node[0x46b933f-4096:0x46b9346-4096], 0x46b933f, 3) == table):
+        raise AssertionError()
+    if not ([i for i, d in enumerate(struct.unpack_from("<78i", node, table)) if table+d == 0x46ba391] == [18]):
+        raise AssertionError()
     block = node[0x46ba391-4096:0x46ba3a5-4096]
-    assert block[:6].hex() == "488b3e488d35" and rip(block, 0x46ba391, 6) == 0x7d9f88
-    assert block[10:16].hex() == "ba01000000e8" and rip(block, 0x46ba391, 16) == START
-    assert node[0x7d9f88:0x7d9f89] == b"t"
+    if not (block[:6].hex() == "488b3e488d35" and rip(block, 0x46ba391, 6) == 0x7d9f88):
+        raise AssertionError()
+    if not (block[10:16].hex() == "ba01000000e8" and rip(block, 0x46ba391, 16) == START):
+        raise AssertionError()
+    if not (node[0x7d9f88:0x7d9f89] == b"t"):
+        raise AssertionError()
     with NODE.open("rb") as file:
         elf = ELFFile(file)
         for key, delta in [(".text", 4096), (".rodata", 0)]:
             sec = elf.get_section_by_name(key)
-            assert sec["sh_addr"] - sec["sh_offset"] == delta
+            if not (sec["sh_addr"] - sec["sh_offset"] == delta):
+                raise AssertionError()
         rels = {r["r_offset"]: r for r in elf.get_section_by_name(".rela.dyn").iter_relocations()
                 if r["r_offset"] in (0x64e13d8, 0x64e13e0, 0x64df498, 0x64df508)}
         for got, va in [(0x64e13d8, 0x946dcc), (0x64e13e0, 0x946ecc), (0x64df498, 0x141e264)]:
-            assert rels[got]["r_info_type"] == 8 and rels[got]["r_addend"] == va
+            if not (rels[got]["r_info_type"] == 8 and rels[got]["r_addend"] == va):
+                raise AssertionError()
         copy = rels[0x64df508]
-        assert copy["r_info_type"] == 6 and elf.get_section_by_name(".dynsym").get_symbol(copy["r_info_sym"]).name == "memcpy"
+        if not (copy["r_info_type"] == 6 and elf.get_section_by_name(".dynsym").get_symbol(copy["r_info_sym"]).name == "memcpy"):
+            raise AssertionError()
     escapes = bytearray(b"u"*32 + bytes(224))
     for i, ch in zip([8, 9, 10, 12, 13, 34, 92], b'btnfr"\\', strict=True):
         escapes[i] = ch
-    assert node[0x946dcc:0x946ecc] == escapes
-    assert node[0x946ecc:0x946edc] == b"0123456789abcdef"
+    if not (node[0x946dcc:0x946ecc] == escapes):
+        raise AssertionError()
+    if not (node[0x946ecc:0x946edc] == b"0123456789abcdef"):
+        raise AssertionError()
     objects = build(True)
-    assert objects == build()
+    if not (objects == build()):
+        raise AssertionError()
     image = unwind.Image(node, unwind.TARGET_NAMES)
     rows = []
     for va, count in [(START, 3), (0x46708b0, 10), (0x43bd910, 3)]:
         name, body, refs, frame = objects[va]
         end = fdes[va]["end"]
-        assert len(body) == end - va and len(refs) == count
+        if not (len(body) == end - va and len(refs) == count):
+            raise AssertionError()
         original = image.frame(va)
         cause = unwind.cause(frame, original)
-        assert cause == ("padding" if va == 0x43bd910 else "equal")
-        assert unwind.cause(dict(frame, range=len(body)-1), original) == "range"
+        if not (cause == ("padding" if va == 0x43bd910 else "equal")):
+            raise AssertionError()
+        if not (unwind.cause(dict(frame, range=len(body)-1), original) == "range"):
+            raise AssertionError()
         target = node[va-4096:end-4096]
         fields, destinations = [], []
         for p, kind, sym, d in refs:
             dest, = [value for key, value in DEST.items() if key in sym]
-            assert kind in (4, 9) and d == -4 and body[p:p+4] == bytes(4)
-            assert rip(target, va, p) == dest
-            assert (kind == 4 and dest in fdes) or (kind == 9 and dest in rels)
+            if not (kind in (4, 9) and d == -4 and body[p:p+4] == bytes(4)):
+                raise AssertionError()
+            if not (rip(target, va, p) == dest):
+                raise AssertionError()
+            if not ((kind == 4 and dest in fdes) or (kind == 9 and dest in rels)):
+                raise AssertionError()
             if dest in objects:
-                assert objects[dest][0] == sym
+                if not (objects[dest][0] == sym):
+                    raise AssertionError()
             fields.append(dict(offset=p, kind=kind, width=4, addend=d))
             destinations.append(dict(symbol=sym, destination=hex(dest)))
         cmp = byte_progress.compare(body, target, fields)
-        assert cmp["relocation_qualified"] and cmp["relocation_bytes"] == count*4
+        if not (cmp["relocation_qualified"] and cmp["relocation_bytes"] == count*4):
+            raise AssertionError()
         bad = bytearray(target)
         bad[0] ^= 1
-        assert not byte_progress.compare(body, bad, fields)["relocation_qualified"]
+        if not (not byte_progress.compare(body, bad, fields)["relocation_qualified"]):
+            raise AssertionError()
         for field, ref in zip(fields, destinations, strict=True):
             bad = bytearray(target)
             bad[field["offset"]] ^= 1
-            assert byte_progress.compare(body, bad, fields)["relocation_qualified"]
-            assert rip(bad, va, field["offset"]) != int(ref["destination"], 16)
+            if not (byte_progress.compare(body, bad, fields)["relocation_qualified"]):
+                raise AssertionError()
+            if not (rip(bad, va, field["offset"]) != int(ref["destination"], 16)):
+                raise AssertionError()
         r = dict(start=va, end=end, symbol=name, fde=hex(fdes[va]["fde"]), source_offset=0,
                  target_body_sha256=sha(target), source_body_sha256=sha(body), comparison=cmp,
                  relocations=fields, destinations=destinations, unwind=cause,
@@ -172,11 +202,13 @@ def build_delta(records, bodies_sha, census_sha):
 
 
 if __name__ == "__main__":
-    assert __debug__
+    if not (__debug__):
+        raise AssertionError()
     blob, doc = measure()
     print(doc["summary"])
     for name, data in [("bodies.bin", blob), ("census.json", (json.dumps(doc, indent=1)+"\n").encode())]:
         if sys.argv[1:] == ["--write"]:
             (HERE / name).write_bytes(data)
         else:
-            assert data == (HERE / name).read_bytes(), name
+            if not (data == (HERE / name).read_bytes()):
+                raise AssertionError(name)
