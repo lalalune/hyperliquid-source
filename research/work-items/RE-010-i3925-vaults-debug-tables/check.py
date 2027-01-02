@@ -37,7 +37,7 @@ def extract(directory):
     fs = extents(exe)
     symbols = elf.get_section_by_name('.symtab')
     found = {}
-    for path in [*directory.glob('fields.fields*.rcgu.o'),*directory.glob('fields.chrono*.rcgu.o'),*directory.glob('fields.core*.rcgu.o')]:
+    for path in [*sorted(directory.glob('fields.fields*.rcgu.o')),*sorted(directory.glob('fields.chrono*.rcgu.o')),*sorted(directory.glob('fields.core*.rcgu.o'))]:
         obj = ELFFile(io.BytesIO(path.read_bytes()))
         tab = obj.get_section_by_name('.symtab')
         for sym in tab.iter_symbols():
