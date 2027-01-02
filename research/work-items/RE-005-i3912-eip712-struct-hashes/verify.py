@@ -73,10 +73,17 @@ def encode_field(t: str, v) -> bytes:
     if t == 'bytes':
         return B.keccak256(v)
     if t == 'address':
-        return bytes(12) + bytes.fromhex(v)
+        raw = bytes.fromhex(v)
+        if len(raw) != 20:
+            raise ValueError('address field must be 20 bytes: %r' % (v,))
+        return bytes(12) + raw
     if t == 'bool':
+        if v not in (True, False, 0, 1):
+            raise ValueError('bool field must be 0/1: %r' % (v,))
         return word(int(v))
     if t == 'bytes32':
+        if len(v) != 32:
+            raise ValueError('bytes32 field must be 32 bytes')
         return v
     return word(v)
 
