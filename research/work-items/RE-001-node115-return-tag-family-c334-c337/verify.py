@@ -15,11 +15,15 @@ def read(va, n):
 
 
 actual = hashlib.sha256(TARGET.read_bytes()).hexdigest()
-assert actual == SHA
-assert DATA["sha256"] == SHA and len(DATA["families"]) == 4
+if not (actual == SHA):
+    raise AssertionError()
+if not (DATA["sha256"] == SHA and len(DATA["families"]) == 4):
+    raise AssertionError()
 for family in DATA["families"]:
-    assert int(family["start"], 16) < int(family["end"], 16)
+    if not (int(family["start"], 16) < int(family["end"], 16)):
+        raise AssertionError()
     for key in ("call", "terminal", "ret"):
-        assert read(family[key], len(family[key + "_bytes"]) // 2) == family[key + "_bytes"]
+        if not (read(family[key], len(family[key + "_bytes"]) // 2) == family[key + "_bytes"]):
+            raise AssertionError()
 
 print(json.dumps({"target_sha256": actual, "families_verified": 4, "captured_code_executed_or_emulated": False}, sort_keys=True))
