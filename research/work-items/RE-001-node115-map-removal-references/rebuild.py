@@ -33,7 +33,8 @@ def role(name):
     if "4drop17h" in name:
         return next(t for t in ("IntoIter", "VecDeque", "BTreeMap") if t in name) + "_drop"
     method = direct["method"](name)
-    assert method in ("dying_next", "remove", "remove_kv", "remove_kv_tracking", "wrap_copy"), name
+    if not (method in ("dying_next", "remove", "remove_kv", "remove_kv_tracking", "wrap_copy")):
+        raise AssertionError(name)
     return method
 
 
@@ -43,14 +44,17 @@ def data_key(objects, owner, label, section, value):
     data = owner.data[section][value:]
     if section.startswith(".rodata"):
         return data.decode()
-    assert section.startswith(".data.rel.ro") and len(data) == 24
+    if not (section.startswith(".data.rel.ro") and len(data) == 24):
+        raise AssertionError()
     (off, kind, add, (_, sec, begin)), = owner.operands(section)
-    assert (off, kind) == (value, 1)
+    if not ((off, kind) == (value, 1)):
+        raise AssertionError()
     size, line, col = struct.unpack_from("<QII", data, 8)
     path = owner.data[sec][begin+add:begin+add+size].decode()
     if path.endswith("src/l1_map.rs"):
         return "base/src/l1_map/entry.rs", 210, 39
-    assert path.startswith("/rustc/59807616e") and "/library/alloc/" in path
+    if not (path.startswith("/rustc/59807616e") and "/library/alloc/" in path):
+        raise AssertionError()
     return path, line, col
 
 
@@ -59,7 +63,8 @@ def compiler_fields(objects, names, bindings):
     for name in sorted(names):
         build, sec, _ = objects[name]
         for p, k, add, (label, section, value) in build.operands(sec):
-            assert add == -4
+            if not (add == -4):
+                raise AssertionError()
             if k == 2:
                 entry = ("data", data_key(objects, build, label, section, value))
             else:
@@ -67,7 +72,8 @@ def compiler_fields(objects, names, bindings):
                 if (k, sym) in bindings:
                     entry = ("external", sym)
                 else:
-                    assert k == 4
+                    if not (k == 4):
+                        raise AssertionError()
                     code, fields = direct["source"](objects, sym)
                     entry = (role(sym), code, shape(code, fields)[1])
             options[p, k, add].add(entry)
@@ -84,7 +90,8 @@ def parents(folder, docs, bindings):
                      if re.fullmatch("K[A-Z0-9]+_V[A-Z0-9]+", n)}
         else:
             objects, roots = inputs
-        assert len(roots) == dict(demotion=51, removal=10, wide=8)[tag]
+        if not (len(roots) == dict(demotion=51, removal=10, wide=8)[tag]):
+            raise AssertionError()
         groups = defaultdict(list)
         for case, sym in roots.items():
             groups[shape(*direct["source"](objects, sym))].append(case)
@@ -96,12 +103,15 @@ def parents(folder, docs, bindings):
             raw = archive[off:off+row["end"]-a]
             key = shape(raw, row["relocations"])
             cases = sorted(groups[key])
-            assert cases and digest(raw) == row["source_body_sha256"]
+            if not (cases and digest(raw) == row["source_body_sha256"]):
+                raise AssertionError()
             fields = compiler_fields(objects, {roots[c] for c in cases}, bindings)
-            assert fields.keys() == set(key[1])
+            if not (fields.keys() == set(key[1])):
+                raise AssertionError()
             plan = []
             for pos, k, add in key[1]:
-                assert raw[pos:pos+4] == bytes(4)
+                if not (raw[pos:pos+4] == bytes(4)):
+                    raise AssertionError()
                 variants = fields[pos, k, add]
                 t, = {v[0] for v in variants}
                 plan.append(dict(offset=pos, kind=k, addend=add, role=t, variants=sorted(variants)))
@@ -115,7 +125,8 @@ def external(image):
             continue
         suffix = "6option13unwrap_failed" if name == "13unwrap_failed" else name
         addr, = [addr for (k, sym), addr in slots.items() if k == 9 and sym.endswith(suffix)]
-        assert image.relative()[addr] == dest
+        if not (image.relative()[addr] == dest):
+            raise AssertionError()
     return slots
 
 
@@ -154,7 +165,8 @@ def data_anchors(image, measured, keys):
             if len(triples) == len(offsets):
                 for key, pos, dest in triples:
                     result[key].append((a, pc+pos-a, dest))
-    assert result.keys() == keys, (keys, list(result))
+    if not (result.keys() == keys):
+        raise AssertionError((keys, list(result)))
     return result
 
 
@@ -166,7 +178,8 @@ def witnesses(image, measured, plans):
         out[a] = [(f["role"], f["offset"]) for f in plan if f["role"] not in ("external", "data")]
     for packet_name in ("lookup", "helpers"):
         doc = json.loads((packet(packet_name) / "records.json").read_bytes())
-        assert doc["target_sha256"] == TARGET
+        if not (doc["target_sha256"] == TARGET):
+            raise AssertionError()
         for r in doc["records"] + doc.get("rechecked", []):
             a = r["start"]
             if a in measured or not r.get("bindings"):
@@ -184,16 +197,20 @@ def witnesses(image, measured, plans):
                 if t:
                     fields.append((t, f["offset"]))
             if fields:
-                assert image.exact_fde(a)[1] == r["end"]
-                assert digest(text[a-base:r["end"]-base]) == r["target_body_sha256"]
-                assert a not in out
+                if not (image.exact_fde(a)[1] == r["end"]):
+                    raise AssertionError()
+                if not (digest(text[a-base:r["end"]-base]) == r["target_body_sha256"]):
+                    raise AssertionError()
+                if not (a not in out):
+                    raise AssertionError()
                 out[a] = fields
     links = {}
     for a, fields in out.items():
         edges = defaultdict(list)
         for tag, p in fields:
             dst = a+p+4+signed(text, a+p-base)
-            assert text[a+p-base-1] == 0xe8 and dst not in measured
+            if not (text[a+p-base-1] == 0xe8 and dst not in measured):
+                raise AssertionError()
             image.exact_fde(dst)
             edges[tag].append([p, dst])
         links[a] = edges
@@ -241,7 +258,8 @@ def join_peer(field, a, links, plans):
         if key == tag or key not in links[a]:
             continue
         (pos, address), = links[a][key]
-        assert pos != field["offset"]
+        if not (pos != field["offset"]):
+            raise AssertionError()
         if tag == "vector":
             # Do not use a search that depends on this same vector.
             if not any(f["role"] == "search" and f.get("method") == "shape"
@@ -278,7 +296,8 @@ def predict(image, plans, bindings):
             elif tag == "data":
                 (_, key), = field.pop("variants")
                 matches = sorted(anchors[key], key=lambda row: (abs(row[0]-a), row))
-                assert len(matches) >= 2
+                if not (len(matches) >= 2):
+                    raise AssertionError()
                 field.update(value=key, witnesses=matches[:2])
                 if matches[0][2] == matches[1][2] and matches[0][0] != matches[1][0]:
                     field.update(predicted=matches[0][2], method="data")
@@ -297,10 +316,13 @@ def replay(folder, image, docs, registry):
         mod = runpy.run_path(str(packet(tag) / "verify.py"))
         args = mod["inputs"](folder / tag)
         fresh, code = mod["verify"](image, *((args,) if tag == "removal" else args))
-        assert code == bytes.fromhex((packet(tag) / "rebuilt.hex").read_text())
-        assert fresh.keys() == doc.keys()
+        if not (code == bytes.fromhex((packet(tag) / "rebuilt.hex").read_text())):
+            raise AssertionError()
+        if not (fresh.keys() == doc.keys()):
+            raise AssertionError()
         for key in set(doc) - {"records", "rechecked"}:
-            assert doc[key] == fresh[key]
+            if not (doc[key] == fresh[key]):
+                raise AssertionError()
 
         def flatten(dataset):
             return sorted(dataset["records"] + dataset["rechecked"], key=lambda row: row["start"])
@@ -309,16 +331,19 @@ def replay(folder, image, docs, registry):
         token = r'17h[0-9a-f]{16}E(?:\.llvm\.\d+)?'
         for old, new in zip(flatten(doc), flatten(fresh), strict=True):
             a = old["start"]
-            assert a == new["start"]
+            if not (a == new["start"]):
+                raise AssertionError()
             prev = old.get("prior_id")
             current = new.pop("prior_id", None)
             if current != prev:
-                assert current == registry[a]["id"] and old["dependency"]
+                if not (current == registry[a]["id"] and old["dependency"]):
+                    raise AssertionError()
                 changed.append([a, prev, current])
             if prev is not None:
                 new["prior_id"] = prev
             left, right = (json.dumps(d, sort_keys=True) for d in (old, new))
-            assert re.sub(token, "@", left) == re.sub(token, "@", right), hex(a)
+            if not (re.sub(token, "@", left) == re.sub(token, "@", right)):
+                raise AssertionError(hex(a))
             for x, y in zip(re.findall(token, left), re.findall(token, right), strict=True):
                 if x != y:
                     aliases[x].add(y)
@@ -337,13 +362,16 @@ def main():
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     image = load_image()
-    assert digest(image.blob) == TARGET and digest(args.registry.read_bytes()) == BASE
+    if not (digest(image.blob) == TARGET and digest(args.registry.read_bytes()) == BASE):
+        raise AssertionError()
     old = {w["start"]: w for w in json.loads(args.registry.read_bytes())["windows"] if w["target"] == "node115"}
     docs = {tag: json.loads((packet(tag) / "records.json").read_bytes()) for tag in KINDS}
-    assert all(doc["target_sha256"] == TARGET for doc in docs.values())
+    if not (all(doc["target_sha256"] == TARGET for doc in docs.values())):
+        raise AssertionError()
     bindings = external(image)
     plans = dict(parents(args.build, docs, bindings))
-    assert len(plans) == 38
+    if not (len(plans) == 38):
+        raise AssertionError()
     links, anchors = predict(image, plans, bindings)
     rows, previous, code, totals, roles = common["evaluate"](image, docs, old, plans.values())
     methods = Counter(f["method"] for r in rows for f in r["plan"] if f.get("predicted") == f["observed"])
@@ -352,9 +380,11 @@ def main():
         for field in r["plan"]:
             if "predicted" in field and field["predicted"] != field["observed"]:
                 print("rejected", hex(r["start"]), field["role"], hex(field["predicted"]), hex(field["observed"]))
-    assert methods == {"peer": 39, "external": 80, "shape": 42, "data": 25}
-    assert totals == dict(bytes=25060, before=24085, after=24786, placed=186,
-                          remaining=79, exact=4, improved=38, wrong=1)
+    if not (methods == {"peer": 39, "external": 80, "shape": 42, "data": 25}):
+        raise AssertionError()
+    if not (totals == dict(bytes=25060, before=24085, after=24786, placed=186,
+                          remaining=79, exact=4, improved=38, wrong=1)):
+        raise AssertionError()
     metadata = replay(args.build, image, docs, old)
     report = dict(target_sha256=TARGET, base_sha256=BASE, records=rows, anchors=anchors, links=links,
                   totals=totals, roles=roles, methods=methods)
@@ -365,7 +395,8 @@ def main():
             args.output.mkdir(exist_ok=True, parents=True)
             (args.output / name).write_bytes(data)
         else:
-            assert (HERE / name).read_bytes() == data
+            if not ((HERE / name).read_bytes() == data):
+                raise AssertionError()
 
 
 if __name__ == "__main__":
