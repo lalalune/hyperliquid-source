@@ -38,7 +38,7 @@ for off,slot,size,align,drop,*_ in fields[14:]:
 
 def load(units):
     result = {}
-    for f in (Path(sys.argv[1])/str(units)).glob('field.field.*.rcgu.o'):
+    for f in sorted((Path(sys.argv[1])/str(units)).glob('field.field.*.rcgu.o')):
         e = uw.Object(f.read_bytes())
         for syms,sec,pos,n in e.functions():
             for name in syms:
