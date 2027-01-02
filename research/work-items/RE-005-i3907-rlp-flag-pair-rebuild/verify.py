@@ -82,7 +82,9 @@ def imports(image):
                                       (".rela.plt", 0x64EE178, 7, "_Unwind_Resume")]:
         s = image.secs[section]
         table = image.data[s["offset"]:s["offset"] + s["size"]]
-        info, = [i for addr, i, add in struct.iter_unpack("<QQq", table) if addr == slot and add == 0]
+        _hits = [i for addr, i, add in struct.iter_unpack("<QQq", table) if addr == slot and add == 0]
+        require(len(_hits) == 1, f"expected one {name} relocation in {section}, got {len(_hits)}")
+        info = _hits[0]
         require(info & 0xffffffff == kind and syms[info >> 32][0] == name, "dynamic import")
     at = image._offset(".plt", 0x63F0A50)
     op, disp = struct.unpack_from("<2si", image.data, at)
