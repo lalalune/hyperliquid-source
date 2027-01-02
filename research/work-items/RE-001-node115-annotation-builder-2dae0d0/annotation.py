@@ -4,6 +4,13 @@ import json
 from pathlib import Path
 import sys
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / 'RE-001-node115-compact-builders-2da4e70'))
 from compact import FIXED, FREE, RESUME, c, check_cie, edge, fde_extents, helper, lea
@@ -75,7 +82,7 @@ def collector(t, root, name, frames):
     assert len(code) == 380 and len(fn[1]) == 405
     rel = c.rows_for(fn)[:7]
     assert [r['offset'] for r in rel] == [23, 88, 214, 275, 314, 335, 348]
-    assert all(r['type'] in (4, 9) and r['addend'] == -4 for r in rel)
+    assert _strict_all(r['type'] in (4, 9) and r['addend'] == -4 for r in rel)
     assert linked(TREE, code, rel) == [0x22c5af0, 0x64df480, 0x1d03e90, FREE, INSERT, 0x64df490, 0x64e5590]
     assert linked(TREE, code, [dict(offset=368), dict(offset=376)]) == [0x2428850, RESUME]
     h = c.byte_progress.compare(fn[1][:357], code[:357], rel)
