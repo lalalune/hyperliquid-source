@@ -31,12 +31,12 @@ class StakingIdentityBatch13Tests(unittest.TestCase):
         self.assertIn("controls rejected: 1297 byte changes, 19 destinations", result.stdout)
 
     def test_manifest(self):
-        for line in (ROOT / PACKET / "MANIFEST.sha256").read_text().splitlines():
+        for line in (ROOT / PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines():
             expected, name = line.split("  ")
             self.assertEqual(hashlib.sha256((ROOT / PACKET / name).read_bytes()).hexdigest(), expected, name)
 
     def test_registered_windows(self):
-        records = json.loads((ROOT / PACKET / "records.json").read_text())["records"]
+        records = json.loads((ROOT / PACKET / "records.json").read_text(encoding='utf-8'))["records"]
         windows = byte_progress.load_registry(ROOT)["windows"]
         ours = [w for w in windows if f"{PACKET}/records.json" in evidence(w)]
         self.assertEqual([(w["start"], w["end"]) for w in ours],
