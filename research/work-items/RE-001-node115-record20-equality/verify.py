@@ -24,6 +24,8 @@ def main():
         if path not in ALLOWED or path in paths:
             raise ValueError('manifest whitelist violation')
         paths.append(path)
+        if (HERE / path).is_symlink():
+            raise ValueError('manifest input is a symlink: ' + path)
         if hashlib.sha256((HERE / path).read_bytes()).hexdigest() != digest:
             raise ValueError('manifest digest mismatch: ' + path)
     if tuple(paths) != ALLOWED:
