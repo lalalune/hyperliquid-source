@@ -35,7 +35,7 @@ def function(o, name):
 def abi(folder):
     call, = [s.strip() for s in (folder/"token_low.ll").read_text().splitlines()
              if "call void @change_delegation(" in s]
-    definition, = [s for path in folder.glob("p.p.*.ll") for s in path.read_text().splitlines()
+    definition, = [s for path in sorted(folder.glob("p.p.*.ll")) for s in path.read_text().splitlines()
                    if s.startswith("define void @change_delegation(")]
     for line in call, definition:
         args = line.split("(", 1)[1].split(", ptr ")
@@ -65,7 +65,7 @@ def ownership(folder, result, t, frames):
     # Change both signatures together. Byte equality does not identify ownership.
     other = folder/"byval"
     assert check(other/"joined.o", t, frames) == result
-    definition, = [s for path in other.glob("p.p.*.ll") for s in path.read_text().splitlines()
+    definition, = [s for path in sorted(other.glob("p.p.*.ll")) for s in path.read_text().splitlines()
                    if s.startswith("define void @change_delegation(")]
     assert "dead_on_return" in definition and "dereferenceable(80)" in definition
     unit = state.Obj(folder/"unit/joined.o")
