@@ -40,12 +40,12 @@ def dependencies(harness):
         require((harness/name).read_bytes() == (pinned/name).read_bytes(), name + " differs from harness")
     build = harness / "target" / MACHINE / "release"
     fingerprints = build / ".fingerprint"
-    candidates = [json.loads(p.read_text()) for p in fingerprints.glob("revm-precompile-*/lib-revm_precompile.json")]
+    candidates = [json.loads(p.read_text()) for p in sorted(fingerprints.glob("revm-precompile-*/lib-revm_precompile.json"))]
     candidates = [r for r in candidates if json.loads(r["features"]) == FEATURES and r["rustflags"] == ["-C", "overflow-checks=yes"]]
     require(len(candidates) == 1, "expected one release harness with pinned features and overflow checks")
     cfg = candidates[0]
     libs = {}
-    for ident in fingerprints.glob("*/lib-*"):
+    for ident in sorted(fingerprints.glob("*/lib-*")):
         if ident.suffix:
             continue
         lib = build/"deps"/("lib" + ident.name[4:] + "-" + ident.parent.name.rsplit("-", 1)[1] + ".rlib")
