@@ -69,7 +69,7 @@ def build(src, out):
              "-L", f"dependency={deps}", remap]
     ext = []
     for n in ("alloy_trie", "alloy_primitives", "alloy_eips", "alloy_serde", "serde"):
-        path, = deps.glob(f"lib{n}-*.rlib")
+        path, = sorted(deps.glob(f"lib{n}-*.rlib"))
         ext.extend(["--extern", f"{n}={path}"])
     commands = [
         ["--crate-name=jem_abi", "--crate-type=lib", "-Clinker-plugin-lto", "jem_abi.rs",
