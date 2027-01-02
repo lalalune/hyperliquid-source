@@ -27,7 +27,7 @@ print("RE-005 #3917 #115", sha(image), sys.version.split()[0], elftools.__versio
 print(run("rustc", "+1.95.0", "-V").decode().strip(), run("ar", "--version").splitlines()[0].decode())
 target = ELFFile(io.BytesIO(image))
 libdir = Path(run("rustc", "+1.95.0", "--print", "target-libdir").decode().strip())
-lib, = libdir.glob("libstd-*.rlib")
+lib, = sorted(libdir.glob("libstd-*.rlib"))
 member, = [m for m in run("ar", "t", lib).decode().splitlines() if m.endswith("cgu.0.rcgu.o")]
 raw = run("ar", "p", lib, member)
 print(lib.name, sha(lib.read_bytes()), member, sha(raw))
