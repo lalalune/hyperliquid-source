@@ -135,7 +135,7 @@ class BytePatches(Fixture):
 
 class Evidence(unittest.TestCase):
     def test_manifest_lists_every_file(self):
-        names = sorted(p.name for p in WORK.iterdir() if p.name != "MANIFEST.sha256")
+        names = sorted(p.name for p in sorted(WORK.iterdir()) if p.name != "MANIFEST.sha256")
         rows = [line.split("  ") for line in (WORK / "MANIFEST.sha256").read_text().splitlines()]
         self.assertEqual(sorted(r[1] for r in rows), names)
         for digest, name in rows:
