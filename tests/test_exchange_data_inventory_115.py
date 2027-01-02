@@ -15,7 +15,7 @@ SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 
 class ExchangeDataInventory(unittest.TestCase):
     def test_manifest(self):
-        for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
+        for line in (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines():
             want, name = line.split("  ", 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), want, name)
 
@@ -35,7 +35,7 @@ class ExchangeDataInventory(unittest.TestCase):
         self.assertIn("check equal", run.stdout)
 
     def test_link_data_summary(self):
-        doc = json.loads((PACKET / "link-data.json").read_text())
+        doc = json.loads((PACKET / "link-data.json").read_text(encoding='utf-8'))
         got = {k: v["fields"] for k, v in doc["summary"].items()}
         self.assertEqual(got["jump table / equal"], 1031)
         self.assertEqual(got["panic location / differs"], 24)
@@ -47,8 +47,8 @@ class ExchangeDataInventory(unittest.TestCase):
         sys.path.insert(0, str(PACKET))
         import link_data
         elf = link_data.Elf(NODE)
-        doc = json.loads((ROOT / "research/work-items/RE-010-i3919-exchange-reader-links/symbols.json").read_text())
-        frozen = json.loads((ROOT / "research/work-items/RE-010-i3919-exchange-reader-links/previous.json").read_text())
+        doc = json.loads((ROOT / "research/work-items/RE-010-i3919-exchange-reader-links/symbols.json").read_text(encoding='utf-8'))
+        frozen = json.loads((ROOT / "research/work-items/RE-010-i3919-exchange-reader-links/previous.json").read_text(encoding='utf-8'))
         checked = 0
         for win, w in zip(doc["windows"], frozen["windows"]):
             body = elf.read(w["start"], w["end"] - w["start"])
@@ -64,10 +64,10 @@ class ExchangeDataInventory(unittest.TestCase):
         self.assertGreater(checked, 100)
 
     def test_inventory_totals(self):
-        s = json.loads((PACKET / "summary.json").read_text())
+        s = json.loads((PACKET / "summary.json").read_text(encoding='utf-8'))
         ex = s["exclusive"]
         self.assertEqual(ex["open_bytes"], ex["bytes"] - ex["equal_bytes"])
-        rows = [l.split("\t") for l in (PACKET / "data-inventory.tsv").read_text().splitlines()[1:]]
+        rows = [l.split("\t") for l in (PACKET / "data-inventory.tsv").read_text(encoding='utf-8').splitlines()[1:]]
         part = [r for r in rows if r[7] == "exclusive"]
         self.assertEqual(sum(int(r[1]) for r in part), ex["bytes"])
         self.assertEqual(sum(int(r[4]) for r in part), ex["equal_bytes"])
