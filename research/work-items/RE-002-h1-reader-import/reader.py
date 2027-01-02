@@ -86,8 +86,8 @@ def data_refs(elf, fields):
 
 
 def build(folder, variant):
-    paths = list(Path('work', folder, 'release/deps').glob(
-        'hl_hf_probe-'+KEY+'.hl_hf_probe.*-cgu.*.rcgu.o'))
+    paths = list(sorted(Path('work', folder, 'release/deps').glob(
+        'hl_hf_probe-'+KEY+'.hl_hf_probe.*-cgu.*.rcgu.o')))
     assert len(paths) == 3
     with ExitStack() as stack:
         funcs = {}
