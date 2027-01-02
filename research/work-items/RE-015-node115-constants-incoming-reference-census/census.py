@@ -16,6 +16,16 @@ import capstone
 import numpy as np
 from elftools.elf.elffile import ELFFile
 
+def _strict_object_pairs_267_0104(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -87,7 +97,7 @@ def registry():
     ws = []
     files = sorted(glob.glob(str(ROOT / "research" / "byte-windows" / "*.json"))) + [str(ROOT / "research" / "byte-windows.json")]
     for f in files:
-        d = json.load(open(f))
+        d = json.load(open(f), object_pairs_hook=_strict_object_pairs_267_0104)
         for w in (d if isinstance(d, list) else d.get("windows", [])):
             if isinstance(w, dict) and "start" in w and w.get("target", "node115") == "node115":
                 ws.append((h(w["start"]), h(w["end"]), w.get("component") or w.get("dependency") or "?", w["id"]))
