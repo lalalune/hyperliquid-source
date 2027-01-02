@@ -9,10 +9,12 @@ here = Path(__file__).parent
 ring = runpy.run_path(str(here.parent/'i3928-ring/replay.py'))
 image, decoder, x = (ring[k] for k in ('image', 'decoder', 'x'))
 start, end = image.exact_fde(0x37c4430)
-assert (start, end) == (0x37c4430, 0x37c4644)
+if not ((start, end) == (0x37c4430, 0x37c4644)):
+    raise AssertionError()
 raw = image.blob[image.offset(start):image.offset(end)]
 rows = list(decoder.disasm(raw, start))
-assert sum(i.size for i in rows) == len(raw)
+if not (sum(i.size for i in rows) == len(raw)):
+    raise AssertionError()
 print('FDE', hex(start), hex(end))
 for i in rows:
     print(hex(i.address), i.bytes.hex(), i.mnemonic, i.op_str or '-')
@@ -41,7 +43,8 @@ class TreeCaller(ring['Caller']):
         self.memory.put_bytes(x.HEAP_BASE, arena)
         self.block(0x36c7cfe, 0x36c7d22)
         self.block(0x36c7d93, 0x36c7ee4)
-        assert self.regs[x.RSP] == sp and self.regs[x.RSI] == sp + 0xf8
+        if not (self.regs[x.RSP] == sp and self.regs[x.RSI] == sp + 0xf8):
+            raise AssertionError()
         return self.memory.bytes_at(sp + 0xf8, 48).hex()
 
 
@@ -85,7 +88,8 @@ for head, length, slots in ring['cases']:
         arena.extend(b'\xab' * 24 + pack('<Q', value))
     cases.append(((head, length, slots), bytes(arena)))
 expected = [oracle.project(data) for _, data in cases]
-assert expected[tree_count:] == ring['expected']
+if not (expected[tree_count:] == ring['expected']):
+    raise AssertionError()
 with TemporaryDirectory() as tmp:
     lib, exe = tmp + '/libprojection.rlib', tmp + '/probe'
     check_output(['rustc', '--edition=2021', '-O', '--crate-name=node115_staking_projection',
@@ -96,9 +100,11 @@ with TemporaryDirectory() as tmp:
     actual = check_output([exe], input=inputs).decode().splitlines()
 wrong = [(key, a, b) for (key, _), a, b in zip(cases, expected, actual, strict=True) if a != b]
 print('descriptor tree', tree_count, 'ring', len(cases)-tree_count, '48-byte mismatches', len(wrong), '/', len(cases), wrong[:2])
-assert not wrong
+if not (not wrong):
+    raise AssertionError()
 for va, old, new in [(0x37c4601, 8, 16), (0x37c455d, 0x48, 0x40), (0x4351f2a, 0x42, 0x43)]:
-    assert image.blob[image.offset(va)] == old
+    if not (image.blob[image.offset(va)] == old):
+        raise AssertionError()
     mutant = TreeCaller({va: new})
     for (key, data), exp in zip(cases, expected):
         got = mutant.project(data)
