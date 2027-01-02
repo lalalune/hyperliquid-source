@@ -6,6 +6,13 @@ import sys
 
 import capstone
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 P = Path(__file__).resolve().parent.relative_to(Path.cwd())
 sys.path.insert(0, str(P.parent / "RE-009-node115-abci-config-readers"))
 import harness as h
@@ -91,7 +98,7 @@ def inspect(root, image):
             candidates = items.get(name, [])
             if candidates:
                 helper, owner = candidates[0]
-                assert all(g.body == helper.body for g, _ in candidates)
+                assert _strict_all(g.body == helper.body for g, _ in candidates)
                 info.update(compiled_length=len(helper.body), compiled_sha256=h.sha(helper.body))
                 if len(dest) == len(helper.body):
                     info.update(comparison=bp.compare(helper.body, dest, helper.relocations),
@@ -113,7 +120,7 @@ def inspect(root, image):
             assert names == ["_rjem_sdallocx"] * 2
         fields = [dict(r, symbol=name, destination=d)
                   for r, name, d in zip(f.relocations, names, targets, strict=True)]
-        assert all(x["addend"] == -4 and x["kind"] == (9 if x["destination"] in SLOTS else 4)
+        assert _strict_all(x["addend"] == -4 and x["kind"] == (9 if x["destination"] in SLOTS else 4)
                    for x in fields)
 
         def accept(code):
@@ -173,7 +180,7 @@ if __name__ == "__main__":
     assert __debug__ and sys.argv[3:] in ([], ["--write"], ["--register"])
     assert Path(sys.argv[1]).resolve() != Path(sys.argv[2]).resolve()
     node = h.Node()
-    assert all(node.pointers[k] == v for k, v in SLOTS.items())
+    assert _strict_all(node.pointers[k] == v for k, v in SLOTS.items())
     image = u.Image(node.data, u.TARGET_NAMES)
     data, doc = inspect(sys.argv[1], image)
     assert (data, doc) == inspect(sys.argv[2], image)
