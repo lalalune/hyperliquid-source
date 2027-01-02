@@ -82,6 +82,8 @@ class Rig(x.Machine):
 
 
 def payload(count, seed=0):
+    if isinstance(count, bool) or count < 0:
+        raise ValueError("payload count must be non-negative")
     return bytes((0x81 + 0x17 * (i + seed)) & 0xFF for i in range(count))
 
 
