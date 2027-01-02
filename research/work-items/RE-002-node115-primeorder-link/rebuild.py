@@ -24,7 +24,7 @@ def sources(sv2,w3,alloy):
     builds = [E["objects"](p,b) for p,b in zip((sv2,w3,alloy),
               ("thinlto_sv2","thinlto_w3_revm41","thinlto_w3_alloy25"),strict=True)]
     libdir = subprocess.check_output(["rustc","+1.95.0","--print","target-libdir"],text=True).strip()
-    core, = Path(libdir).glob("libcore-*.rlib")
+    core, = sorted(Path(libdir).glob("libcore-*.rlib"))
     require(digest(core.read_bytes())==K["P"]["CORE"],"core archive")
     for _,obj in K["archive_objects"](core):
         for sym in obj.get_section_by_name(".symtab").iter_symbols():
