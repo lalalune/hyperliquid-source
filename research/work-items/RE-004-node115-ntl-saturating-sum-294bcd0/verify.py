@@ -333,6 +333,7 @@ def stage_objdump(image):
 # ---- corruption controls --------------------------------------------------------------------
 
 def patch(image, va, new, old=None):
+    require(old is None or len(old) == len(new), 'control', 'patch precondition length')
     offset = image.locate(va, len(new), 'control')
     if old is not None:
         assert bytes(image.data[offset:offset + len(old)]) == old, f'control precondition at {va:#x}'
