@@ -89,6 +89,8 @@ edges = set()
 visited = set()
 
 def le(n, width=8):
+    if isinstance(width, bool) or width <= 0:
+        raise ValueError("le width must be positive: %r" % (width,))
     return tuple((n % (1 << (8*width))).to_bytes(width, 'little'))
 
 def number(v):
