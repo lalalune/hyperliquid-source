@@ -28,7 +28,7 @@ SOURCE = (HERE / "compiled.bin").relative_to(ROOT).as_posix()
 def analyze():
     node = scan.Node()
     lib = subprocess.check_output(["rustc", "+1.95.0", "--print", "target-libdir"], text=True)
-    archive, = Path(lib.strip()).glob("libcore-*.rlib")
+    archive, = sorted(Path(lib.strip()).glob("libcore-*.rlib"))
     require(digest(archive.read_bytes()) == ARCHIVE, "rustc 1.95.0 x86-64 libcore")
     frames = {r["start"]: r["end"] for r in fde_extents(node.data)[1] if r["section"] == ".text"}
     targets = defaultdict(dict)
