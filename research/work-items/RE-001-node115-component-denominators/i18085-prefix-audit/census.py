@@ -9,6 +9,13 @@ import byte_progress
 import catalogue
 from fde_extents import fde_extents
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 root = Path.cwd()
 data = Path('artifacts/node/115/hl-node').read_bytes()
 digest = sha256(data).hexdigest()
@@ -52,7 +59,7 @@ for name, view in [('generated',coverage), ('registry',registry)]:
     ends = {w['start']:w['end'] for w in windows}
     starts = sorted(ends)
     assert len(ends)==len(windows)
-    assert all(ends[a]<=b for a,b in zip(starts,starts[1:]))
+    assert _strict_all(ends[a]<=b for a,b in zip(starts,starts[1:]))
     for w in windows:
         s,e = w['start'],w['end']
         assert s<e and w.get('bytes',e-s)==e-s
