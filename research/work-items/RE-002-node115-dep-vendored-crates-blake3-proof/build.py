@@ -47,7 +47,7 @@ subprocess.run(["cargo", "+1.95.0", "--config", 'source.crates-io.replace-with="
                 "--config", f'source.local.directory="{vendor}"', "build", "--offline",
                 "--release", "-j2", "-p", "blake3"], cwd=work, check=True)
 deps = work / "target/release/deps"
-lib, = deps.glob("libblake3-*.rlib")
+lib, = sorted(deps.glob("libblake3-*.rlib"))
 out = work / "objects"
 out.mkdir(exist_ok=True)
 subprocess.run(["rustc", "+1.95.0", "--edition=2021", "--crate-type=staticlib",
