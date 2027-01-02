@@ -132,6 +132,7 @@ def extract(tag, mode):
 def controls(body, row):
     a = row['start']
     fields = row['relocations']
+    assert all(0 <= r['offset'] and r['offset'] + 4 <= len(body) for r in fields), 'relocation outside body'
     t = read(a, len(body))
     for shift in (-1, 1):
         assert not compare(body, read(a+shift, len(body)), fields)['relocation_qualified']
