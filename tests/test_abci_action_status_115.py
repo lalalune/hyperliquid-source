@@ -31,7 +31,7 @@ class ActionStatus115(unittest.TestCase):
         raw, doc, shard = proof.evidence(self.node, self.models, self.controls, deepcopy(self.doc["controls"]))
         self.assertEqual(raw, self.raw)
         self.assertEqual(doc, self.doc)
-        live_shard = json.loads(proof.SHARD.read_text())
+        live_shard = json.loads(proof.SHARD.read_text(encoding='utf-8'))
         self.assertEqual(live_shard["schema_version"], shard["schema_version"])
         self.assertEqual(len(live_shard["windows"]), len(shard["windows"]))
         for live_w, want_w in zip(live_shard["windows"], shard["windows"]):
