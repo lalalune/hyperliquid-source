@@ -27,7 +27,11 @@ def check(blob):
     at = lambda va, size: blob[va - 0x1000 : va - 0x1000 + size]
     bad = [hex(va) for va, (code, _) in CODE.items() if at(va, len(code) // 2).hex() != code]
     for va, (to, _) in CALLS.items():
-        op, rel = struct.unpack("<Bi", at(va, 5))
+        raw = at(va, 5)
+        if len(raw) < 5:
+            bad.append(hex(va))
+            continue
+        op, rel = struct.unpack("<Bi", raw)
         if op != 0xE8 or va + 5 + rel != to:
             bad.append(hex(va))
     return bad
