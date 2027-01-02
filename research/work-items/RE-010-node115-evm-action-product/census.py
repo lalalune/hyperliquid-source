@@ -70,12 +70,12 @@ def source_data(elf, sections):
 
 
 def build(deps):
-    lib, = deps.glob("libruint-*.rlib")
+    lib, = sorted(deps.glob("libruint-*.rlib"))
     out = {}
     with tempfile.TemporaryDirectory(dir=ROOT / "work") as tmp:
         subprocess.run(["rustc", "+1.95.0", *FLAGS, "-Ldependency=" + str(deps),
                         "--extern", "ruint=" + str(lib), str(HERE / "price.rs")], cwd=tmp, check=True)
-        for path in Path(tmp).glob("*.o"):
+        for path in sorted(Path(tmp).glob("*.o")):
             data = path.read_bytes()
             obj = unwind.Object(data)
             elf = ELFFile(io.BytesIO(data))
