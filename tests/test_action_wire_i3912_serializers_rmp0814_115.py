@@ -15,13 +15,13 @@ class TestActionWireI3912SerializersRmp0814(unittest.TestCase):
     def test_manifest_and_zero_registry_lock(self):
         manifest = PKG / "MANIFEST.sha256"
         self.assertTrue(manifest.exists())
-        entries = [ln.strip() for ln in manifest.read_text().splitlines() if ln.strip()]
+        entries = [ln.strip() for ln in manifest.read_text(encoding='utf-8').splitlines() if ln.strip()]
         self.assertGreaterEqual(len(entries), 15)
         for line in entries:
             expected, rel = line.split("  ", 1)
             actual = hashlib.sha256((PKG / rel).read_bytes()).hexdigest()
             self.assertEqual(actual, expected, f"digest mismatch for {rel}")
-        lock = (PKG / "harness/Cargo.lock").read_text()
+        lock = (PKG / "harness/Cargo.lock").read_text(encoding='utf-8')
         self.assertNotIn("registry+", lock, "Cargo.lock must have 0 crates.io registry entries")
 
     def test_rebuild_self_test_and_shard_registration(self):
@@ -35,7 +35,7 @@ class TestActionWireI3912SerializersRmp0814(unittest.TestCase):
         self.assertIn("PASS:", res.stdout)
         self.assertIn("controls=5/5", res.stdout)
 
-        shard = json.loads(SHARD.read_text())
+        shard = json.loads(SHARD.read_text(encoding='utf-8'))
         ws = shard["windows"]
         self.assertGreaterEqual(len(ws), 190)
         tot_b = sum(w["end"] - w["start"] for w in ws)
