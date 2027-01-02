@@ -485,6 +485,8 @@ class Machine:
             return self.cf
         if code == 3:
             return not self.cf
+        if code in (4, 5, 6, 7) and getattr(self, "zf", None) is None:
+            fail(f"zero flag read without a defining instruction at {va:#x}")
         if code == 4:
             return self.zf
         if code == 5:
@@ -493,6 +495,8 @@ class Machine:
             return self.cf or self.zf
         if code == 7:
             return not (self.cf or self.zf)
+        if code in (8, 9) and getattr(self, "sf", None) is None:
+            fail(f"sign flag read without a defining instruction at {va:#x}")
         if code == 8:
             return self.sf
         if code == 9:
@@ -504,6 +508,8 @@ class Machine:
         if code in (12, 13, 14, 15):
             if getattr(self, "of", None) is None:
                 fail(f"signed condition without a defined overflow flag at {va:#x}")
+            if getattr(self, "sf", None) is None or (code in (14, 15) and getattr(self, "zf", None) is None):
+                fail(f"signed condition without a defined sign/zero flag at {va:#x}")
             less = self.sf != self.of
             if code == 12:
                 return less
@@ -683,6 +689,7 @@ class Machine:
                     low = prod & 0xff
                     self.cf = self.of = prod != (low - 256 if low >> 7 else low)
                 self.regs[0] = (self.regs[0] & ~0xffff) | (prod & 0xffff)
+                self.sf = self.zf = self.pf = None  # SF/ZF/PF undefined after mul/imul
             else:  # div/idiv r/m8: AX / r/m8 -> AL quotient, AH remainder
                 if a == 0:
                     fail(f"divide by zero at {va:#x}")
@@ -784,6 +791,7 @@ class Machine:
                     self.cf = self.of = prod != (low - (1 << size) if low >> (size - 1) else low)
                 self.set_reg(0, size, prod & mask, f)
                 self.set_reg(2, size, (prod >> size) & mask, f)
+                self.sf = self.zf = self.pf = None  # SF/ZF/PF undefined after mul/imul
             elif kind in (6, 7):  # div/idiv: double-width accumulator / r/m
                 if a == 0:
                     fail(f"divide by zero at {va:#x}")
@@ -888,6 +896,7 @@ class Machine:
             # CF/OF are set when the product does not fit the truncated
             # sign-extended result (SF/ZF/PF are undefined for imul).
             self.cf = self.of = prod != (res - (1 << size) if res >> (size - 1) else res)
+            self.sf = self.zf = self.pf = None  # SF/ZF/PF undefined after imul
         elif op in (0x0f6f, 0x0f74, 0x0fdb):
             rm = f["rm"]
             if rm[0] == "r":
