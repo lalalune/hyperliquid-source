@@ -19,7 +19,8 @@ sha, rel, prior = base.sha, base.rel, base.prior
 functions, lookup, unwind = base.functions, base.lookup, base.unwind
 operands, helper = base.operands, base.helper
 SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
-assert base.SHA == SHA
+if not (base.SHA == SHA):
+    raise AssertionError()
 
 WINDOW_PREFIX = 'node115-foundation-oracle-rows-'
 TARGETS = [0x281e590]
@@ -58,11 +59,14 @@ def compare(root, read, frames, decoder):
     rows = {}
     for name in build:
         if all(s in name for s in ['4Rows', '3Key', 'visit_seq', '15SeqDeserializer']):
-            assert 'rmp_serde' in name and '6Change' in name
+            if not ('rmp_serde' in name and '6Change' in name):
+                raise AssertionError()
             model = 'text' if '4Text' in name else 'option' if '6Option' in name else 'plain'
-            assert model not in rows
+            if not (model not in rows):
+                raise AssertionError()
             rows[model] = name
-    assert len(rows) == 3
+    if not (len(rows) == 3):
+        raise AssertionError()
     records, blob = [], b''
     for start in TARGETS:
         codec = 'rmp_serde'
@@ -72,50 +76,68 @@ def compare(root, read, frames, decoder):
         frame = frames[start]
         target = read(start, frame['end']-start)
         code = sec.data()
-        assert len(code) == len(target) == 776
+        if not (len(code) == len(target) == 776):
+            raise AssertionError()
         offsets = operands(decoder, target, start)
-        assert offsets == operands(decoder, code, start)
+        if not (offsets == operands(decoder, code, start)):
+            raise AssertionError()
         control = lookup(build, rows['plain'])[2].data()
         option = lookup(build, rows['option'])[2].data()
-        assert len(option) == 799
-        assert [i for i, (a, b) in enumerate(zip(code, control, strict=True)) if a != b] == [0x212]
-        assert code[0x212] == 0x7e and control[0x212] == 0x74
+        if not (len(option) == 799):
+            raise AssertionError()
+        if not ([i for i, (a, b) in enumerate(zip(code, control, strict=True)) if a != b] == [0x212]):
+            raise AssertionError()
+        if not (code[0x212] == 0x7e and control[0x212] == 0x74):
+            raise AssertionError()
         print('controls', len(option), sha(option), 'plain JE vs JLE at +0x212', sha(control))
         table = obj.get_section_by_name('.symtab')
         refs = obj.get_section_by_name('.rela'+sec.name)
         fields, helpers, names = [], {}, []
         for off, kind, r, dest, role in zip(offsets, KINDS, refs.iter_relocations(), bindings, ROLES, strict=True):
-            assert (off, kind, -4) == (r['r_offset'], r['r_info_type'], r['r_addend'])
+            if not ((off, kind, -4) == (r['r_offset'], r['r_info_type'], r['r_addend'])):
+                raise AssertionError()
             ref = table.get_symbol(r['r_info_sym'])
             name = ref.name or obj.get_section(ref['st_shndx']).name
-            assert role in name
+            if not (role in name):
+                raise AssertionError()
             names.append(name)
             fields.append(dict(offset=off, width=4, addend=-4, kind=kind))
             addr = SLOTS.get(dest, dest)
             print(hex(off), kind, role, hex(dest), hex(addr))
             if role == 'rodata':
-                assert obj.get_section(ref['st_shndx']).data() == read(dest, 13) == b'duplicate key'
+                if not (obj.get_section(ref['st_shndx']).data() == read(dest, 13) == b'duplicate key'):
+                    raise AssertionError()
             if role in ('next_element_seed', 'custom'):
-                assert codec in name
+                if not (codec in name):
+                    raise AssertionError()
             if role in ('grow_one', 'from_unique_rows', 'next_element_seed') or role.startswith('drop'):
-                assert '3Key' in name and '4Text' in name
+                if not ('3Key' in name and '4Text' in name):
+                    raise AssertionError()
             if role in ('grow_one', 'from_unique_rows', 'next_element_seed', 'custom') or role.startswith('drop'):
                 if role not in helpers:
                     helpers[role] = helper(build, name.removeprefix('.text.'), addr, read, frames, obj, ref)
-        assert names[10] == names[12]
+        if not (names[10] == names[12]):
+            raise AssertionError()
         for key in ("grow_one", "drop_in_placeI", "custom"):
-            assert helpers[key]["diff"] == []
-        assert [r[2] for r in helpers["drop_in_placeI"]["fields"]] == [FREE, FREE]
-        assert [r[2] for r in helpers["grow_one"]["fields"]] == [0x43bd550, 0x64df498]
-        assert [r[2] for r in helpers["custom"]["fields"]] == (
-            [0x64df498, 0x64df480, 0x64df508, 0x64df498])
-        assert prior.equal(start, target, code, fields, bindings)
+            if not (helpers[key]["diff"] == []):
+                raise AssertionError()
+        if not ([r[2] for r in helpers["drop_in_placeI"]["fields"]] == [FREE, FREE]):
+            raise AssertionError()
+        if not ([r[2] for r in helpers["grow_one"]["fields"]] == [0x43bd550, 0x64df498]):
+            raise AssertionError()
+        if not ([r[2] for r in helpers["custom"]["fields"]] == (
+            [0x64df498, 0x64df480, 0x64df508, 0x64df498])):
+            raise AssertionError()
+        if not (prior.equal(start, target, code, fields, bindings)):
+            raise AssertionError()
         for bad in (target[:-1], target+b'\xcc', read(start+1, len(code))):
-            assert not prior.equal(start, bad, code, fields, bindings)
+            if not (not prior.equal(start, bad, code, fields, bindings)):
+                raise AssertionError()
         for j in range(len(target)):
             bad = bytearray(target)
             bad[j] ^= 1
-            assert not prior.equal(start, bad, code, fields, bindings)
+            if not (not prior.equal(start, bad, code, fields, bindings)):
+                raise AssertionError()
         cfi = unwind(obj, sym, frame, read)
         raw = sum(x == y for x, y in zip(code, target))
         print('raw', raw, '/', len(code), 'equal outside fields', len(code)-56,
@@ -135,7 +157,8 @@ def main():
     sys.path.insert(0, 'tools')
     from fde_extents import eh_frame_records
     image = Path('artifacts/node/115/hl-node').read_bytes()
-    assert sha(image) == SHA
+    if not (sha(image) == SHA):
+        raise AssertionError()
     print('RE-001 #3906 Linux x86-64 node #115', SHA, sys.version.split()[0],
           'capstone', capstone.__version__, 'pyelftools', elftools.__version__)
     prior.run(['rustc', '+1.95.0', '-Vv'])
@@ -151,17 +174,22 @@ def main():
            for r in elf.get_section_by_name(sec).iter_relocations()}
     for slot, addr in SLOTS.items():
         r = dyn[slot]
-        assert r['r_info_type'] == 8 and not r['r_info_sym'] and r['r_addend'] == addr
+        if not (r['r_info_type'] == 8 and not r['r_info_sym'] and r['r_addend'] == addr):
+            raise AssertionError()
         print('RELATIVE', hex(slot), hex(addr))
     stub = read(RESUME, 6)
-    assert stub[:2] == b'\xff\x25' and rel(stub, 2, RESUME)+4 == 0x64ee178
+    if not (stub[:2] == b'\xff\x25' and rel(stub, 2, RESUME)+4 == 0x64ee178):
+        raise AssertionError()
     r = dyn[0x64ee178]
-    assert r['r_info_type'] == 7 and r['r_addend'] == 0
-    assert elf.get_section_by_name('.dynsym').get_symbol(r['r_info_sym']).name == '_Unwind_Resume'
+    if not (r['r_info_type'] == 7 and r['r_addend'] == 0):
+        raise AssertionError()
+    if not (elf.get_section_by_name('.dynsym').get_symbol(r['r_info_sym']).name == '_Unwind_Resume'):
+        raise AssertionError()
     decoder = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
 
     for start in TARGETS:
-        assert text['sh_addr'] <= start < frames[start]['end'] <= text['sh_addr'] + text.data_size
+        if not (text['sh_addr'] <= start < frames[start]['end'] <= text['sh_addr'] + text.data_size):
+            raise AssertionError()
     decoder.detail = True
     for a, site, dest in [
         (0x2872b10, 0x28749d2, 0x2181100),
@@ -175,27 +203,36 @@ def main():
         (0x2100f20, 0x2101eb8, 0x200bdf0), (0x200cd60, 0x200cdb9, 0x2121af0),
         (0x200cd60, 0x200cdde, 0x2121af0),
     ]:
-        assert a <= site <= frames[a]['end']-5
+        if not (a <= site <= frames[a]['end']-5):
+            raise AssertionError()
         i = list(decoder.disasm(read(a, site+5-a), a))[-1]
-        assert i.address == site and i.bytes[0] == 0xe8 and rel(i.bytes, 1, site)+4 == dest
+        if not (i.address == site and i.bytes[0] == 0xe8 and rel(i.bytes, 1, site)+4 == dest):
+            raise AssertionError()
         print('caller', hex(a), hex(site), i.bytes.hex(), hex(dest))
     # Resolve the sequence length error's expected-type argument and
     # map duplicate branches independently of the compiled visitor.
     def lea(a, off):
         ins, = decoder.disasm(read(a+off, 7), a+off)
-        assert ins.mnemonic == 'lea' and 'rip' in ins.op_str
+        if not (ins.mnemonic == 'lea' and 'rip' in ins.op_str):
+            raise AssertionError()
         return ins.address+ins.size+ins.disp
 
     parent = b'struct variant VoteGlobalAction::SetReferenceOracleConfig with 3 elements'
-    assert lea(0x2181100, 0x616) == 0x642bdd8
-    assert read(0x5e8395, len(parent)) == parent
-    assert struct.unpack('<Q', read(0x642bde0, 8))[0] == len(parent)
+    if not (lea(0x2181100, 0x616) == 0x642bdd8):
+        raise AssertionError()
+    if not (read(0x5e8395, len(parent)) == parent):
+        raise AssertionError()
+    if not (struct.unpack('<Q', read(0x642bde0, 8))[0] == len(parent)):
+        raise AssertionError()
     print('parent descriptor', hex(0x642bdd8), parent)
     a = 0x2100f20
-    assert lea(a, 0x12c) == 0x642b818
+    if not (lea(a, 0x12c) == 0x642b818):
+        raise AssertionError()
     desc = b'struct UnvalidatedReferenceOracleConfigChange with 5 elements'
-    assert read(0x5e6c37, len(desc)) == desc
-    assert struct.unpack('<Q', read(0x642b820, 8))[0] == len(desc)
+    if not (read(0x5e6c37, len(desc)) == desc):
+        raise AssertionError()
+    if not (struct.unpack('<Q', read(0x642b820, 8))[0] == len(desc)):
+        raise AssertionError()
     print('descriptor', hex(lea(a, 0x12c)), desc)
     for key, branch, duplicate, parse, callee in [
         ('m', 0x3cc, 0xcfb, 0x414, 0x200c700),
@@ -204,12 +241,17 @@ def main():
         ('k', 0x547, 0xdb1, 0x58f, 0x200bdf0),
         ('c', 0x430, 0xd56, 0x478, 0x200bdf0),
     ]:
-        assert read(a+branch, 2) == b'\x0f\x85'
-        assert rel(read(a+branch, 6), 2, a+branch)+4 == a+duplicate
+        if not (read(a+branch, 2) == b'\x0f\x85'):
+            raise AssertionError()
+        if not (rel(read(a+branch, 6), 2, a+branch)+4 == a+duplicate):
+            raise AssertionError()
         addr = lea(a, duplicate+16)
-        assert read(addr, 1) == key.encode()
-        assert read(a+duplicate+28, 9).hex() == '48c744247801000000'
-        assert read(a+parse, 1) == b'\xe8' and rel(read(a+parse, 5), 1, a+parse)+4 == callee
+        if not (read(addr, 1) == key.encode()):
+            raise AssertionError()
+        if not (read(a+duplicate+28, 9).hex() == '48c744247801000000'):
+            raise AssertionError()
+        if not (read(a+parse, 1) == b'\xe8' and rel(read(a+parse, 5), 1, a+parse)+4 == callee):
+            raise AssertionError()
         print('duplicate', key, hex(addr), hex(a+branch), hex(a+duplicate), 'reader', hex(callee))
     for addr, expected in [
         (0x200c71c, '66c7030903'), (0x200be0d, '66c7030902'),
@@ -217,17 +259,21 @@ def main():
         (0x277adf8, '488b73284889f048f7d8700f730d'), (0x277b84d, '498b7424f84885f67ed9'),
         (0x43bc316, '41b80800000041b948000000'),
     ]:
-        assert read(addr, len(expected)//2).hex() == expected
+        if not (read(addr, len(expected)//2).hex() == expected):
+            raise AssertionError()
         print('layout', hex(addr), expected)
     a, b = [Path(d).resolve() for d in sys.argv[1:3]]
-    assert a != b
+    if not (a != b):
+        raise AssertionError()
     body, records = compare(a, read, frames, decoder)
-    assert compare(b, read, frames, decoder) == (body, records)
+    if not (compare(b, read, frames, decoder) == (body, records)):
+        raise AssertionError()
     doc = dict(target_sha256=SHA, records=records)
     for name, data in [('census.json', (json.dumps(doc, indent=2)+'\n').encode()), ('bodies.bin', body)]:
         if '--write' in sys.argv:
             (HERE / name).write_bytes(data)
-        assert (HERE / name).read_bytes() == data
+        if not ((HERE / name).read_bytes() == data):
+            raise AssertionError()
         print(name, sha(data))
 
 
