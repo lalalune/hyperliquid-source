@@ -150,7 +150,7 @@ def propose(path, previous, doc, files):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument('--export', type=Path, help='emit replay outputs to scratch')
     parser.add_argument('--propose', type=Path, help='emit candidate sidecar to scratch')
     args = parser.parse_args()
