@@ -424,7 +424,7 @@ def rebuild(name, target_root=None):
 
 def basis(node, built, symbol, t):
     """How far the identity of a referenced address is shown: by an equal compiled body, or only by its place in the caller."""
-    if not t.startswith('0x'):
+    if not t.lower().startswith('0x'):
         return 'import'
     if int(t, 16) not in node.fde:
         return 'static or table'
