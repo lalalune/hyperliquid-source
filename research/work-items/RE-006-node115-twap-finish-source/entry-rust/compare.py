@@ -25,7 +25,7 @@ def section(obj, name):
 
 
 def extract(build):
-    (obj, name), = [(o, line.split()[1]) for o in build.glob('release/deps/*tree*.rcgu.o.rcgu.o')
+    (obj, name), = [(o, line.split()[1]) for o in sorted(build.glob('release/deps/*tree*.rcgu.o.rcgu.o'))
                  for line in run('objdump', '-h', o).splitlines()
                  if '.text.' in line and 'tree6insert17' in line]
     records = run('objdump', '-r', '-j', name, obj).split('OFFSET')[1].splitlines()[1:]
