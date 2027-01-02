@@ -49,6 +49,8 @@ def callers(callee):
     out = []
     for m in re.finditer(rb'\xe8', data[lo:hi]):
         o = lo + m.start()
+        if o + 5 > hi:
+            continue
         if base + o + 5 + struct.unpack_from('<i', data, o + 1)[0] == callee:
             out.append(base + o)
     return out
