@@ -53,7 +53,8 @@ SYM = re.compile(r"BTreeMap.*FromIterator.*from_iter")
 
 def load():
     data = TARGET.read_bytes()
-    assert hashlib.sha256(data).hexdigest() == SHA, "target digest mismatch"
+    if not (hashlib.sha256(data).hexdigest() == SHA):
+        raise AssertionError("target digest mismatch")
     return data
 
 
@@ -98,13 +99,15 @@ def uleb(b, p):
 
 def call_sites(blob, p):
     """Decode an LSDA header (LPStart omitted, optional TType offset) and its uleb128 call-site table."""
-    assert blob[p] == 0xFF, blob[p:p + 2].hex()
+    if not (blob[p] == 0xFF):
+        raise AssertionError(blob[p:p + 2].hex())
     q = p + 2
     ttype = None
     if blob[p + 1] != 0xFF:
         ttype, q = uleb(blob, q)
         ttype = {"encoding": blob[p + 1], "base_offset": q - p + ttype}
-    assert blob[q] == 0x01, blob[q]
+    if not (blob[q] == 0x01):
+        raise AssertionError(blob[q])
     n, q = uleb(blob, q + 1)
     end = q + n
     rows = []
@@ -114,7 +117,8 @@ def call_sites(blob, p):
             v, q = uleb(blob, q)
             row.append(v)
         rows.append(row)
-    assert q == end
+    if not (q == end):
+        raise AssertionError()
     return {"ttype": ttype, "call_site_table_end": end - p, "call_sites": rows}
 
 
@@ -130,12 +134,15 @@ def registry():
 def anchors(data):
     fdes = {r["start"]: r for r in fde_extents(data)[1]}
     fde = fdes[START]
-    assert fde["end"] == END and fde["lsda"], fde
+    if not (fde["end"] == END and fde["lsda"]):
+        raise AssertionError(fde)
     body = data[va_off(data, START):va_off(data, END)]
     callers = rel32_callers(data, START)
-    assert callers == sorted(CALLERS), [hex(x) for x in callers]
+    if not (callers == sorted(CALLERS)):
+        raise AssertionError([hex(x) for x in callers])
     for site, (lo, hi) in CALLERS.items():
-        assert lo <= site < hi and fdes[lo]["end"] == hi, hex(site)
+        if not (lo <= site < hi and fdes[lo]["end"] == hi):
+            raise AssertionError(hex(site))
     rela = subprocess.run(["readelf", "-rW", str(TARGET)], capture_output=True, text=True, check=True).stdout
     rows = {int(l.split()[0], 16): l.split() for l in rela.splitlines() if re.match(r"[0-9a-f]{16} ", l)}
     reg = registry()
@@ -143,19 +150,25 @@ def anchors(data):
     got = {}
     for slot, (dest, wid) in GOT.items():
         r = rows[slot]
-        assert r[2] == "R_X86_64_RELATIVE" and int(r[-1], 16) == dest, r
+        if not (r[2] == "R_X86_64_RELATIVE" and int(r[-1], 16) == dest):
+            raise AssertionError(r)
         if wid:
-            assert reg[wid]["start"] == dest, wid
+            if not (reg[wid]["start"] == dest):
+                raise AssertionError(wid)
         got[hex(slot)] = {"relative": hex(dest), "window": wid, "label": reg[wid]["label"] if wid else None}
     for va, wid in DIRECT.items():
-        assert reg[wid]["start"] == va, wid
+        if not (reg[wid]["start"] == va):
+            raise AssertionError(wid)
     registered_now = [hex(va) for va in UNREGISTERED if va in starts]
     drift_callers = rel32_callers(data, 0x36EB580)
-    assert drift_callers == [], drift_callers
+    if not (drift_callers == []):
+        raise AssertionError(drift_callers)
     stub = data[va_off(data, 0x63F0A50):va_off(data, 0x63F0A50) + 6]
-    assert stub[:2] == bytes([0xFF, 0x25])
+    if not (stub[:2] == bytes([0xFF, 0x25])):
+        raise AssertionError()
     slot = 0x63F0A50 + 6 + struct.unpack_from("<i", stub, 2)[0]
-    assert rows[slot][2] == "R_X86_64_JUMP_SLOT" and rows[slot][4].split("@")[0] == "_Unwind_Resume", rows[slot]
+    if not (rows[slot][2] == "R_X86_64_JUMP_SLOT" and rows[slot][4].split("@")[0] == "_Unwind_Resume"):
+        raise AssertionError(rows[slot])
     lsda_off = va_off(data, fde["lsda"])
     return {
         "fde": [hex(START), hex(END)], "lsda_va": hex(fde["lsda"]), "lsda": call_sites(data, lsda_off),
@@ -191,7 +204,8 @@ def relocs(obj, name):
     for l in text.splitlines():
         m = re.match(r"([0-9a-f]{16}) R_X86_64_(\w+)\s+(\S+?)([-+]0x[0-9a-f]+)?$", l.strip())
         if m:
-            assert m.group(2) in KINDS, l
+            if not (m.group(2) in KINDS):
+                raise AssertionError(l)
             rows.append({"offset": int(m.group(1), 16), "kind": KINDS[m.group(2)], "width": 4,
                          "addend": int(m.group(4) or "0", 16), "symbol": m.group(3)})
     return rows
@@ -212,14 +226,17 @@ def build(tmp):
     subprocess.run(["rustc", "+1.95.0", *FLAGS, "--crate-name=down", "-L", ".", "--extern", "bridge=libbridge.rlib",
                     str(HERE / "candidate.rs"), "-o", "lib.so"], cwd=tmp, check=True, capture_output=True)
     found = objects(tmp, "down")
-    assert len(found) == 2 and found[0][0] == found[1][0], found
+    if not (len(found) == 2 and found[0][0] == found[1][0]):
+        raise AssertionError(found)
     obj = found[0][0]
     text = next(s for o, s in found if s.startswith(".text."))
     lsda = next(s for o, s in found if s.startswith(".gcc_except_table."))
     lrel = subprocess.run(["objdump", "-r", "-j", lsda, str(obj)], capture_output=True, text=True, check=True).stdout
-    assert "R_X86_64" not in lrel, lrel
+    if not ("R_X86_64" not in lrel):
+        raise AssertionError(lrel)
     local_drift = defines_driftsort(tmp, "down")
-    assert local_drift == [], local_drift
+    if not (local_drift == []):
+        raise AssertionError(local_drift)
     return ver, text, section(tmp, obj, text), relocs(obj, text), section(tmp, obj, lsda)
 
 
@@ -247,13 +264,15 @@ def main():
         ver, sym, code, rels, lsda_src = build(tmp)
         ctl = control(tmp, body)
     mask = {i for r in rels for i in range(r["offset"], r["offset"] + 4)}
-    assert len(code) == len(body), (len(code), len(body))
+    if not (len(code) == len(body)):
+        raise AssertionError((len(code), len(body)))
     diffs = [i for i in range(len(code)) if code[i] != body[i] and i not in mask]
     resolved = []
     for r in rels:
         va = START + r["offset"] + struct.unpack_from("<i", body, r["offset"])[0] - r["addend"]
         want = [t for pred, t in TARGETS if pred(r["symbol"])]
-        assert len(want) == 1 and va == want[0], (r, hex(va))
+        if not (len(want) == 1 and va == want[0]):
+            raise AssertionError((r, hex(va)))
         resolved.append({**r, "resolved_va": hex(va)})
     lsda_target = data[lsda_off:lsda_off + len(lsda_src)]
     build_cmd = [["rustc", "+1.95.0", *BRIDGE, "bridge.rs", "-o", "libbridge.rlib"],
@@ -268,8 +287,10 @@ def main():
         "lsda_source_decoded": call_sites(lsda_src, 0), "downstream_defines_driftsort_main": False,
         "negative_control_single_crate": ctl,
     }
-    assert not diffs and report["lsda_equal"], report
-    assert ctl["nonreloc_diffs_over_common_prefix"] > 0, ctl
+    if not (not diffs and report["lsda_equal"]):
+        raise AssertionError(report)
+    if not (ctl["nonreloc_diffs_over_common_prefix"] > 0):
+        raise AssertionError(ctl)
     record = {"start": START, "end": END, "file_offset": va_off(data, START), "source_offset": 0,
               "symbol": sym, "candidate": "candidate.rs", "upstream": "bridge.rs", "build": build_cmd,
               "candidate_sha256": hashlib.sha256((HERE / "candidate.rs").read_bytes()).hexdigest(),
@@ -280,12 +301,14 @@ def main():
               "resolved_relocations": resolved}
     if "--write" in sys.argv:
         (HERE / "source.hex").write_text(code.hex() + chr(10))
-    assert (HERE / "source.hex").read_text().strip() == code.hex(), "source.hex is stale"
+    if not ((HERE / "source.hex").read_text().strip() == code.hex()):
+        raise AssertionError("source.hex is stale")
     records = {"work_item": HERE.name, "target": "artifacts/node/115/hl-node", "target_sha256": SHA, "compiler": ver,
                "records": [record]}
     if "--write" in sys.argv:
         (HERE / "records.json").write_text(json.dumps(records, indent=1) + chr(10))
-    assert json.loads((HERE / "records.json").read_text()) == records, "records.json is stale"
+    if not (json.loads((HERE / "records.json").read_text()) == records):
+        raise AssertionError("records.json is stale")
     print(json.dumps(report, indent=1))
     return 0
 
