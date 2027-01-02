@@ -412,11 +412,13 @@ def match_all_targets(cands: list[dict], blob: bytes, fde_map: dict[int, int]) -
     for t in TARGETS:
         va = t["va"]
         sz = t["size"]
-        assert fde_map.get(va) == va + sz, f"FDE mismatch at {hex(va)}: expected {va+sz}, got {fde_map.get(va)}"
+        if not (fde_map.get(va) == va + sz):
+            raise AssertionError(f"FDE mismatch at {hex(va)}: expected {va+sz}, got {fde_map.get(va)}")
         tbytes = blob[toff + va - tva : toff + va + sz - tva]
         ro_strs = extract_rodata_strings(blob, ro_va, ro_off, ro_sz, va, tbytes)
         if t["anchors"]:
-            assert anchors_match(ro_strs, t["anchors"]), f"Rodata anchors failed for {hex(va)}: {ro_strs}"
+            if not (anchors_match(ro_strs, t["anchors"])):
+                raise AssertionError(f"Rodata anchors failed for {hex(va)}: {ro_strs}")
 
         matched_cand = None
         matched_cmp = None
@@ -431,7 +433,8 @@ def match_all_targets(cands: list[dict], blob: bytes, fde_map: dict[int, int]) -
                 matched_cmp = cmp_res
                 break
 
-        assert matched_cand is not None, f"Failed to match {t['struct']} {t['format']} at {hex(va)} ({sz}B)"
+        if not (matched_cand is not None):
+            raise AssertionError(f"Failed to match {t['struct']} {t['format']} at {hex(va)} ({sz}B)")
         offset = len(bodies_buf)
         bodies_buf.extend(matched_cand["body"])
         records.append(
@@ -490,7 +493,8 @@ def run_negative_controls(bodies: bytes, records: list[dict], blob: bytes) -> di
         mut = bytearray(cand)
         mut[unmasked_idx] ^= 0x01
         res_flip = bp.compare(bytes(mut), tbytes, rels)
-        assert not res_flip["relocation_qualified"], f"Bit flip unexpectedly passed at {hex(va)}"
+        if not (not res_flip["relocation_qualified"]):
+            raise AssertionError(f"Bit flip unexpectedly passed at {hex(va)}")
         bit_flips_rejected += 1
 
         # 2. FDE truncation (-1 B) MUST fail
@@ -505,7 +509,8 @@ def run_negative_controls(bodies: bytes, records: list[dict], blob: bytes) -> di
         bad_rels[0]["offset"] += 1
         try:
             res_shift = bp.compare(cand, tbytes, bad_rels)
-            assert not res_shift["relocation_qualified"], f"Reloc shift unexpectedly passed at {hex(va)}"
+            if not (not res_shift["relocation_qualified"]):
+                raise AssertionError(f"Reloc shift unexpectedly passed at {hex(va)}")
         except ValueError:
             pass
         reloc_shifts_rejected += 1
@@ -514,7 +519,8 @@ def run_negative_controls(bodies: bytes, records: list[dict], blob: bytes) -> di
     for dva, dsz, _dstruct, expected_anchors in DECOY_VAS:
         tbytes = blob[toff + dva - tva : toff + dva + dsz - tva]
         ro_strs = extract_rodata_strings(blob, ro_va, ro_off, ro_sz, dva, tbytes)
-        assert not anchors_match(ro_strs, expected_anchors), f"Decoy {hex(dva)} unexpectedly passed anchor check"
+        if not (not anchors_match(ro_strs, expected_anchors)):
+            raise AssertionError(f"Decoy {hex(dva)} unexpectedly passed anchor check")
         decoys_rejected += 1
 
     return {
@@ -614,7 +620,8 @@ def main() -> None:
 
     blob = TARGET_BIN.read_bytes()
     actual_sha = sha256_bytes(blob)
-    assert actual_sha == TARGET_SHA256, f"Target digest mismatch: {actual_sha}"
+    if not (actual_sha == TARGET_SHA256):
+        raise AssertionError(f"Target digest mismatch: {actual_sha}")
     fde_map = load_fde_map()
 
     rustc_ver = subprocess.check_output(["rustc", "+1.95.0", "--version"], text=True).strip()
@@ -630,8 +637,10 @@ def main() -> None:
                 objs2 = build_harness(Path(d2))
                 cands2 = extract_compiled_functions(objs2)
                 bodies2, records2 = match_all_targets(cands2, blob, fde_map)
-            assert bodies1 == bodies2, "Non-deterministic bodies.bin across double build"
-            assert [r["relocations"] for r in records1] == [r["relocations"] for r in records2]
+            if not (bodies1 == bodies2):
+                raise AssertionError("Non-deterministic bodies.bin across double build")
+            if not ([r["relocations"] for r in records1] == [r["relocations"] for r in records2]):
+                raise AssertionError()
             print(f"DOUBLE-BUILD DETERMINISM PASS: bodies.bin sha256={sha256_bytes(bodies1)}")
 
         neg = run_negative_controls(bodies1, records1, blob)
@@ -679,24 +688,32 @@ def main() -> None:
         records_sha = sha256_bytes(rec_bytes)
         payload = json.loads(rec_bytes)
         records = payload["records"]
-        assert len(records) == len(TARGETS)
-        assert sha256_bytes(bodies) == payload["summary"]["bodies_sha256"]
+        if not (len(records) == len(TARGETS)):
+            raise AssertionError()
+        if not (sha256_bytes(bodies) == payload["summary"]["bodies_sha256"]):
+            raise AssertionError()
         secs = {s["name"]: s for s in sections(blob)}
         tva, toff = secs[".text"]["address"], secs[".text"]["offset"]
         ro_va, ro_off, ro_sz = secs[".rodata"]["address"], secs[".rodata"]["offset"], secs[".rodata"]["size"]
         for rec in records:
             va, sz = rec["start"], rec["size"]
-            assert fde_map.get(va) == va + sz
+            if not (fde_map.get(va) == va + sz):
+                raise AssertionError()
             cand = bodies[rec["body_offset"] : rec["body_offset"] + sz]
             tbytes = blob[toff + va - tva : toff + va + sz - tva]
-            assert sha256_bytes(cand) == rec["body_sha256"]
-            assert sha256_bytes(tbytes) == rec["target_body_sha256"]
+            if not (sha256_bytes(cand) == rec["body_sha256"]):
+                raise AssertionError()
+            if not (sha256_bytes(tbytes) == rec["target_body_sha256"]):
+                raise AssertionError()
             cmp_res = bp.compare(cand, tbytes, rec["relocations"])
-            assert cmp_res["relocation_qualified"]
-            assert cmp_res["equal_non_relocation_bytes"] == sz - cmp_res["relocation_bytes"]
+            if not (cmp_res["relocation_qualified"]):
+                raise AssertionError()
+            if not (cmp_res["equal_non_relocation_bytes"] == sz - cmp_res["relocation_bytes"]):
+                raise AssertionError()
             if rec["rodata_anchors"]:
                 ro_strs = extract_rodata_strings(blob, ro_va, ro_off, ro_sz, va, tbytes)
-                assert anchors_match(ro_strs, rec["rodata_anchors"])
+                if not (anchors_match(ro_strs, rec["rodata_anchors"])):
+                    raise AssertionError()
         neg = run_negative_controls(bodies, records, blob)
 
     delta = make_delta(records, records_sha, sha256_bytes(bodies))
