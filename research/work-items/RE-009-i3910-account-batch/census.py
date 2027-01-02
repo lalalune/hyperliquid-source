@@ -23,7 +23,7 @@ PEERS = {DELETE: (0x3d4c6a0, 'RE-009-node115-db-table-delete/match.json'),
 
 
 def find(folder, start):
-    for path in folder.glob('*.rcgu.o'):
+    for path in sorted(folder.glob('*.rcgu.o')):
         with path.open('rb') as stream:
             obj = ELFFile(stream)
             for s in obj.get_section_by_name('.symtab').iter_symbols():
@@ -56,7 +56,7 @@ def peers(start):
 
 def check_location(root, names, dynamic):
     # Symbols are defined in the dependency CGU. The path prefix varies by machine.
-    for path in (root/'target/release/deps').glob('db_table_delete-*.rocksdb-*.rcgu.o'):
+    for path in sorted((root/'target/release/deps').glob('db_table_delete-*.rocksdb-*.rcgu.o')):
         with path.open('rb') as stream:
             if stream.read(4) != b'\x7fELF':
                 continue
