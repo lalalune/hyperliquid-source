@@ -31,7 +31,7 @@ def templates(p, args):
             == [LOCK, MANIFEST, MAIN], "Wave 3 codec harness")
     registry = {r["start"]: r for r in json.loads(prior)["windows"] if r["target"] == "node115"}
     p.omit = {r["start"] for r in json.loads(records)["records"] if r["crate"] == "hashbrown"}
-    paths = sorted(f for f in args.deps.glob("zforks_w3_sys_codec-*.rcgu.o")
+    paths = sorted(f for f in sorted(args.deps.glob("zforks_w3_sys_codec-*.rcgu.o"))
                    if f.name.split(".")[1].startswith(("log4rs-", "sysinfo-", "hashbrown-", "core-", "alloc-")))
     p.symbols, _ = T["objects"](paths)
     p.got_options, p.rows, compiled, previous = {}, {}, {}, []
