@@ -20,7 +20,8 @@ new = """    #[inline(always)]
         };
         entry.get_mut();
     }"""
-assert s.count(old) == 1
+if not (s.count(old) == 1):
+    raise AssertionError()
 s = s.replace(old, new)
 s = s.replace("entry.insert(default)", "entry.insert_entry(default).into_mut()")
 s = s.replace("entry.insert(make())", "entry.insert_entry(make()).into_mut()")
