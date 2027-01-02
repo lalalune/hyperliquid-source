@@ -49,7 +49,7 @@ def constant(objs, symbol):
     [(o, s)] = [(o, s) for o in objs for s in o.st.get_symbol_by_name(symbol) or []
                 if isinstance(s['st_shndx'], int)]
     i, p, n = s['st_shndx'], s['st_value'], s['st_size']
-    assert n and i not in o.relocs
+    assert n and p >= 0 and i not in o.relocs
     return o.bytes(i)[p:p+n]
 
 
