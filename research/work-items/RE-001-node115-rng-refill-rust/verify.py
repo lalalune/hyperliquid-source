@@ -30,6 +30,8 @@ class Overlay:
         self.sections = image.sections
 
     def get(self, address, size):
+        if size < 0:
+            raise ValueError("negative read size")
         result = bytearray(self.image.get(address, size))
         for i, value in enumerate(self.replacement):
             relative = self.address + i - address
