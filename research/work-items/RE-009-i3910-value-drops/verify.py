@@ -183,7 +183,7 @@ def verify(inputs):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument("--record", action="store_true")
     args = parser.parse_args()
     objects = scope.objects()
