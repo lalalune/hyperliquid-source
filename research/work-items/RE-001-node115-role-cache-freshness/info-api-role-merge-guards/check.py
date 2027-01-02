@@ -18,7 +18,8 @@ for site, op, dest in [(0x149d679,"0f87",0x149da03), (0x149d9fd,"0f86",0x149d67f
 for va, code in [(0x149d676,"4839d5"), (0x149d9fa,"4839d5"),
                  (0x149d68e,"450fb7e14a8d0c2748ffc14883f90c"),
                  (0x149d976,"6683bb1201000000"), (0x149db97,"6685d2")]:
-    assert text(va,len(code)//2).hex() == code
+    if not (text(va,len(code)//2).hex() == code):
+        raise AssertionError()
     print(hex(va),code)
 binding(0x64df730,0x1680e60)
 binding(0x64df6b8,0x1680e80)
@@ -36,7 +37,8 @@ def proof(root):
     call = refs(leaf)[0x199]
     print(call)
     merge = call[4]
-    assert "merge_tracking_child_edge" in merge and call[2]=="R_X86_64_PLT32"
+    if not ("merge_tracking_child_edge" in merge and call[2]=="R_X86_64_PLT32"):
+        raise AssertionError()
     out = []
     for name,pos,msg,size,loc,load,ptr,arg,site in [
         (merge,0x35a,0x45c19a,142,0x63f8440,0x149da0f,0x149da03,0x149da0a,0x149df88),
@@ -44,50 +46,64 @@ def proof(root):
         (leaf,0x720,0x45c003,61,0x63f8320,0x149df5a,0x149df61,0x149df68,0x149df6d)]:
         raw = section(obj,name,obj.parent)
         print(name,len(raw),sha(raw),raw[pos:pos+25].hex())
-        assert len(raw)==(1885 if name==leaf else 933)
+        if not (len(raw)==(1885 if name==leaf else 933)):
+            raise AssertionError()
         fmt = name==leaf
         slot = 0x64df6b8 if fmt else 0x64df730
         fields = refs(name)
         a,b,c = [fields[pos+i] for i in (3,10,21)]
         for r in (a,b,c):
             print(r)
-            assert r[5:]==["-","4"]
-        assert a[2]==b[2]=="R_X86_64_PC32" and c[2]=="R_X86_64_GOTPCREL"
-        assert c[4].endswith("9panic_fmt" if fmt else "5panic")
+            if not (r[5:]==["-","4"]):
+                raise AssertionError()
+        if not (a[2]==b[2]=="R_X86_64_PC32" and c[2]=="R_X86_64_GOTPCREL"):
+            raise AssertionError()
+        if not (c[4].endswith("9panic_fmt" if fmt else "5panic")):
+            raise AssertionError()
         literal = section(obj,a[4],obj.parent)
         location = section(obj,b[4],obj.parent)
         print(hex(msg),size,sha(literal),literal.hex(),literal)
         print(hex(loc),location.hex())
-        assert len(literal)==size and literal==elf[msg:msg+size]
-        assert len(location)==24 and location==elf[loc-8192:loc-8192+24]
+        if not (len(literal)==size and literal==elf[msg:msg+size]):
+            raise AssertionError()
+        if not (len(location)==24 and location==elf[loc-8192:loc-8192+24]):
+            raise AssertionError()
         path, = refs(b[4]).values()
         print(path)
-        assert int(path[0],16)==0 and path[2]=="R_X86_64_64" and path[4:6]==[".rodata.str1.1","+"]
+        if not (int(path[0],16)==0 and path[2]=="R_X86_64_64" and path[4:6]==[".rodata.str1.1","+"]):
+            raise AssertionError()
         off = int(path[6],16)
-        assert struct.unpack_from("<Q",location,8)[0]==91
-        assert section(obj,path[4],obj.parent)[off:off+91]==elf[0x4344f8:0x434553]
+        if not (struct.unpack_from("<Q",location,8)[0]==91):
+            raise AssertionError()
+        if not (section(obj,path[4],obj.parent)[off:off+91]==elf[0x4344f8:0x434553]):
+            raise AssertionError()
         binding(loc,0x4344f8)
         edge(load,"488d3d",msg)
         edge(ptr,"488d15",loc)
         edge(site,"ff15",slot)
         imm = b"\xbe"+struct.pack("<I",2*size+1 if fmt else size)
-        assert text(arg,5)==raw[pos+14:pos+19]==imm
+        if not (text(arg,5)==raw[pos+14:pos+19]==imm):
+            raise AssertionError()
         print(hex(arg),imm.hex())
         if fmt:
             placed = bytearray(raw[pos:pos+25])
             for i,dest in [(3,msg),(10,loc),(21,slot)]:
                 struct.pack_into("<i",placed,i,dest-load-i-4)
-            assert placed==text(load,25)
+            if not (placed==text(load,25)):
+                raise AssertionError()
             print("empty node placed",placed.hex(),"raw equal",sum(x==y for x,y in zip(raw[pos:],placed)))
         for i in range(size):
             bad = bytearray(literal)
             bad[i] ^= 1
-            assert bad!=elf[msg:msg+size]
-        assert literal!=elf[msg+1:msg+1+size]
+            if not (bad!=elf[msg:msg+size]):
+                raise AssertionError()
+        if not (literal!=elf[msg+1:msg+1+size]):
+            raise AssertionError()
         out.append((literal,location))
     print("rejected 245 literal mutations and three shifted starts")
     return out
 
 
 one,two = map(proof,map(Path,sys.argv[1:]))
-assert one==two
+if not (one==two):
+    raise AssertionError()
