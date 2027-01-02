@@ -38,8 +38,8 @@ def inputs():
              W / 'RE-001-node115-reserve-growth/linked.bin',
              W / 'RE-001-node115-reserve-growth/comparison.json']
     paths += [H / 'Cargo.toml', H / 'Cargo.lock', H / 'ad_res_unit/src/other.rs']
-    paths += list(H.glob('*/Cargo.toml')) + list(H.glob('ad_val_ref/src/*.rs'))
-    paths += list(H.glob('eq_lib/src/*.rs'))
+    paths += list(sorted(H.glob('*/Cargo.toml'))) + list(sorted(H.glob('ad_val_ref/src/*.rs')))
+    paths += list(sorted(H.glob('eq_lib/src/*.rs')))
     return {str(p.relative_to(ROOT)): sha(p.read_bytes()) for p in sorted(paths)}
 
 
@@ -100,7 +100,7 @@ def extract(d, selected):
 def location(d, fields):
     name, = [r['symbol'] for r in fields if r['kind'] == 2]
     found = []
-    for path in d.glob('main.main.*.rcgu.o'):
+    for path in sorted(d.glob('main.main.*.rcgu.o')):
         with path.open('rb') as f:
             obj = ELFFile(f)
             tab = obj.get_section_by_name('.symtab')
@@ -165,7 +165,7 @@ def build():
     deps = target / 'release/deps'
 
     def external(name):
-        lib, = deps.glob('lib' + name + '-*.rlib')
+        lib, = sorted(deps.glob('lib' + name + '-*.rlib'))
         return ['--extern', f'{name}={lib}']
 
     rust = ['rustc', '+1.95.0', '--edition=2021', '-O', '-Coverflow-checks=yes',
