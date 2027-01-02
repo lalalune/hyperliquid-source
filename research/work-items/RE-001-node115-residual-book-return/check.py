@@ -8,6 +8,13 @@ import runpy
 from capstone import Cs, CS_ARCH_X86, CS_MODE_64
 from elftools.elf.elffile import ELFFile
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 P = Path(__file__).resolve().parent.relative_to(Path.cwd())
 STAR = P.parent/'RE-001-node115-residual-star-collect'
 shared = runpy.run_path(str(STAR/'check.py'))
@@ -81,7 +88,7 @@ def measure(folder, data, elf, frames):
                 symbol = ref['symbol'].removeprefix('.text.')
                 candidates = [pair for pair in source if pair[1].name == symbol]
                 src, rows = shared['extract'](*candidates[0])
-                assert all(shared['extract'](*pair) == (src, rows) for pair in candidates)
+                assert _strict_all(shared['extract'](*pair) == (src, rows) for pair in candidates)
                 dst = code(dest)
                 control = dict(symbol=symbol, source_length=len(src), target_length=len(dst),
                                source_sha256=digest(src), target_sha256=digest(dst))
