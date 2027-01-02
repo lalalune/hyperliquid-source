@@ -57,7 +57,7 @@ def build():
         sp.run(["rustc","--edition=2024","-O","-C","overflow-checks=yes","-C","codegen-units=16",
                 "--crate-type=rlib","--emit=obj","--out-dir",tmp,src],check=True)
         objects = {}
-        for obj in Path(tmp).glob("*.o"):
+        for obj in sorted(Path(tmp).glob("*.o")):
             with obj.open("rb") as f:
                 objects.update(sections(ELFFile(f),["Publications7publish","10insert_mut","anon."]))
         pub, = (v for k,v in objects.items() if "Publications7publish" in k)
@@ -81,7 +81,7 @@ assert [(o,t,a) for o,t,_,a in fixes]==[(40,9,-4),(132,4,-4),(205,2,-4),(212,2,-
 assert "9wrap_copy" in fixes[1][2]
 panic = fixes[-1][2]
 assert panic.endswith("9panic_fmt")
-archive, = Path(output("rustc","--print","target-libdir")).glob("libcore-*.rlib")
+archive, = sorted(Path(output("rustc","--print","target-libdir")).glob("libcore-*.rlib"))
 member, = (s for s in output("ar","t",archive).splitlines() if s.endswith(".o"))
 raw = sp.check_output(["ar","p",archive,member])
 print(archive.name,sha(archive.read_bytes()),member,sha(raw))
