@@ -37,10 +37,12 @@ def build(root):
 
 
 def verify():
-    assert __debug__
+    if not (__debug__):
+        raise AssertionError()
     image = Path("artifacts/node/115/hl-node").read_bytes()
     sha = hashlib.sha256(image).hexdigest()
-    assert sha == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+    if not (sha == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"):
+        raise AssertionError()
     print("RE-001 #3906 Linux AMD64 node #115", sha, "Capstone", capstone.__version__)
     print(subprocess.check_output(["rustc", "+1.95.0", "-V"], text=True).strip())
     decoder = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
@@ -51,13 +53,16 @@ def verify():
                             (0xcb1430, 0x15027d0, 0x15028e1),
                             (0xcb1618, 0x1507f10, 0x1508af7)]:
         delta, size = struct.unpack_from("<iI", image, fde + 8)
-        assert fde + 8 + delta == start and start + size == end
+        if not (fde + 8 + delta == start and start + size == end):
+            raise AssertionError()
         body = image[start-4096:end-4096]
         code = {i.address: i for i in decoder.disasm(body, start)}
-        assert sum(i.size for i in code.values()) == size
+        if not (sum(i.size for i in code.values()) == size):
+            raise AssertionError()
         jumps = [i for i in code.values() if i.group(capstone.CS_GRP_JUMP)
                  and i.operands[0].type == capstone.CS_OP_IMM]
-        assert all(i.operands[0].imm in code for i in jumps)
+        if not (all(i.operands[0].imm in code for i in jumps)):
+            raise AssertionError()
         print(f"FDE {fde:#x} [{start:#x},{end:#x}) {size} bytes",
               hashlib.sha256(body).hexdigest(), len(jumps), "local direct branches")
         instructions.update(code)
@@ -74,12 +79,15 @@ def verify():
         0x1503b82: "call 0x1504130", 0x1503bfb: "call 0x1574840",
     }.items():
         i = instructions[addr]
-        assert f"{i.mnemonic} {i.op_str}" == expected, (hex(addr), i.op_str)
+        if not (f"{i.mnemonic} {i.op_str}" == expected):
+            raise AssertionError((hex(addr), i.op_str))
     i = instructions[0x1549b05]
     slot = i.address + i.size + i.disp
-    assert slot == 0x64e0a10 and struct.unpack_from("<QQQ", image, 0x138690) == (slot, 8, 0x15027d0)
+    if not (slot == 0x64e0a10 and struct.unpack_from("<QQQ", image, 0x138690) == (slot, 8, 0x15027d0)):
+        raise AssertionError()
     print(f"RELA {slot:#x} -> 0x15027d0")
-    assert image[0x432625:0x43264c] == b"&Error updating FileModTimeTracker for "
+    if not (image[0x432625:0x43264c] == b"&Error updating FileModTimeTracker for "):
+        raise AssertionError()
     for a, b in [(0x1549af2, 0x1549b8e), (0x1549c2f, 0x1549c60),
                  (0x1549d22, 0x1549d69), (0x1549d84, 0x1549d8b),
                  (0x1503b3c, 0x1503b45), (0x1503b82, 0x1503b87),
@@ -93,8 +101,10 @@ def verify():
         j, = decoder.disasm(data, edge.address)
         return j.mnemonic == "ja" and j.operands[0].imm == 0x1549b63
 
-    assert strict(edge.bytes)
-    assert not strict(b"\x73" + edge.bytes[1:])
+    if not (strict(edge.bytes)):
+        raise AssertionError()
+    if not (not strict(b"\x73" + edge.bytes[1:])):
+        raise AssertionError()
     print("Rejected ja -> jae mutation at 0x1549b49", flush=True)
 
 
