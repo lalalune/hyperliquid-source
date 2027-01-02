@@ -224,7 +224,7 @@ def check(path, registry=False, byte_lock=False):
 
 
 if __name__ == '__main__':
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument('path', type=Path)
     parser.add_argument('--registry', action='store_true',
                         help='check the historical std registry and closure in native_state')
