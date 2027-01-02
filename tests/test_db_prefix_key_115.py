@@ -21,17 +21,17 @@ class TestDbPrefixKey115(unittest.TestCase):
                              capture_output=True, text=True, check=False)
         self.assertEqual(res.returncode, 0, msg=res.stdout + res.stderr)
         self.assertIn("unmasked equal True, relocations bound 8/8", res.stdout)
-        self.assertIn(res.stdout, (PACKET / "offline.log").read_text())
+        self.assertIn(res.stdout, (PACKET / "offline.log").read_text(encoding='utf-8'))
 
     def test_log_records_object_and_controls(self) -> None:
-        log = (PACKET / "offline.log").read_text()
+        log = (PACKET / "offline.log").read_text(encoding='utf-8')
         self.assertIn("equals rebuilt.bin and named relocations: True", log)
         self.assertIn("control unmodified: target 240 B, rebuilt sizes [240], match True", log)
         self.assertIn("control with-capacity-extend: target 240 B, rebuilt sizes [197], match False", log)
 
     def test_registered_window(self) -> None:
-        rec = json.loads((PACKET / "match.json").read_text())["records"][0]
-        shard = json.loads((REPO / "research" / "byte-windows" / "fp-storage.json").read_text())
+        rec = json.loads((PACKET / "match.json").read_text(encoding='utf-8'))["records"][0]
+        shard = json.loads((REPO / "research" / "byte-windows" / "fp-storage.json").read_text(encoding='utf-8'))
         wins = [w for w in shard["windows"] if w["id"] == "node115-fp-storage-prefix-key-57c4620"]
         self.assertEqual(len(wins), 1)
         self.assertEqual((wins[0]["start"], wins[0]["end"], wins[0]["target_body_sha256"], wins[0]["component"]),
