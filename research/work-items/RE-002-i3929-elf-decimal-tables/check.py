@@ -193,7 +193,7 @@ def lea_target(i):
 
 def tables(obj, root):
     # Cross-check the independent fixture against the integrated assets crate.
-    lib, = (root/'release/deps').glob('node115_assets-*.o')
+    lib, = sorted((root/'release/deps').glob('node115_assets-*.o'))
     assets = u.Object(lib.read_bytes())
     def array(o, token):
         s, = [s for name,_,s,x,n in o.syms if token in o.text(name) and n==2048 and not x]
@@ -228,7 +228,7 @@ def tables(obj, root):
 
 def core_object():
     lib = Path(subprocess.check_output(['rustc','+1.95.0','--print','target-libdir'],text=True).strip())
-    core, = lib.glob('libcore-*.rlib')
+    core, = sorted(lib.glob('libcore-*.rlib'))
     _,member = subprocess.check_output(['ar','t',core],text=True).splitlines()
     data = subprocess.check_output(['ar','p',core,member])
     print("core",member,h(data))
