@@ -39,7 +39,7 @@ def build(directory, source, level, test=False):
            f'-Cllvm-args=-inline-threshold={level}',f'-Cllvm-args=-inlinehint-threshold={level}',
            '-L',f'dependency={deps}']
     for crate in ('node115_base','tikv_jemallocator','parking_lot','tokio'):
-        lib, = deps.glob('lib'+crate+'-*.rlib')
+        lib, = sorted(deps.glob('lib'+crate+'-*.rlib'))
         cmd.extend(['--extern',f'{crate}={lib}'])
         if test:
             print(lib.name,sha(lib.read_bytes()))
