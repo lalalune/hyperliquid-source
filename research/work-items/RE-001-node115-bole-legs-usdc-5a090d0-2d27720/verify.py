@@ -211,7 +211,7 @@ def find_direct_call_sites(data: bytes, secs: dict, target_va: int) -> list:
 
 def va_to_offset(secs: dict, va: int) -> int:
     for s in secs.values():
-        if s["address"] <= va < s["address"] + s["size"] and s["offset"] > 0:
+        if s["address"] <= va < s["address"] + s["size"] and s["offset"] >= 0:
             return s["offset"] + (va - s["address"])
     raise ValueError(f"VA {hex(va)} not mapped in ELF sections")
 
