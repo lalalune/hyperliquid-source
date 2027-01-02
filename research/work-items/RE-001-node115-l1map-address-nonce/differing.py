@@ -6,6 +6,13 @@ from pathlib import Path
 
 from elftools.elf.elffile import ELFFile
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 # Snapshot of twin_start and the operand offsets selected by differing_fields
 # in RE-001-node115-exact-copy-registration/differing.json at c6f0aa41fc.
@@ -76,7 +83,7 @@ def main():
             print(f'{start:#x}+{off:#x} twin {twin:#x} calls {old:#x}, build maps to {dest:#x}',
                   f"raw {helper['raw_equal']}/{size}, fields {len(helper['relocations'])}")
         assert checked == offsets and len(mask) == 4 * len(row['relocations'])
-        assert all(i in mask or x == y == z for i, (x, y, z) in enumerate(zip(body, node, other)))
+        assert _strict_all(i in mask or x == y == z for i, (x, y, z) in enumerate(zip(body, node, other)))
     assert len(calls) == 16
     print('Distinct callee addresses', len(calls), 'distinct compiled bodies',
           len({h['source_body_sha256'] for h in calls.values()}))
