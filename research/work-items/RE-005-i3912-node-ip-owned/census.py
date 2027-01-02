@@ -73,7 +73,7 @@ def caller(node, va):
 
 def candidate(folder, image, sym):
     section = ".text." + sym.name
-    obj, = [ELFFile(BytesIO(o.read_bytes())) for o in folder.glob("tagged_arm_rmp.tagged_arm_rmp.*.rcgu.o")
+    obj, = [ELFFile(BytesIO(o.read_bytes())) for o in sorted(folder.glob("tagged_arm_rmp.tagged_arm_rmp.*.rcgu.o"))
             if (section + "\0").encode() in o.read_bytes()]
     raw = obj.get_section_by_name(section).data()
     assert len(raw) == sym["st_size"] == len(image.body(sym["st_value"]))
