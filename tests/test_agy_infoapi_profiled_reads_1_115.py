@@ -27,14 +27,14 @@ class TestAgyInfoApiProfiledReads1(unittest.TestCase):
         self.assertIn("PASS controls", ctrl.stdout)
 
     def test_shard_registered_and_relocation_qualified(self):
-        shard = json.loads(SHARD.read_text())
+        shard = json.loads(SHARD.read_text(encoding='utf-8'))
         self.assertEqual(len(shard["windows"]), 5)
         reg = byte_progress.load_registry(ROOT)
         by_id = {w["id"]: w for w in reg["windows"]}
         image = (ROOT / "artifacts/node/115/hl-node").read_bytes()
         secs = sections(image)
         bodies = (PACKET / "bodies.bin").read_bytes()
-        records = json.loads((PACKET / "records.json").read_text())
+        records = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))
         total = 0
         pkt_bin = str((PACKET / "bodies.bin").relative_to(ROOT))
         for idx, w in enumerate(shard["windows"]):
