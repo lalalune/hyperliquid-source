@@ -382,7 +382,7 @@ def object_paths(directory,fork,thin,builds):
     for crate,folder,name in [
             ("h2","h2","h2"),("hyper","h2","hyper"),("alloy-trie","alloy-trie","alloy_trie"),
             ("jsonrpsee-core","jsonrpsee-itoa","jsonrpsee_core")]:
-        p, = (directory/folder/"release/deps").glob(name+"-*.o")
+        p, = sorted((directory/folder/"release/deps").glob(name+"-*.o"))
         yield crate,p
     yield "z_forks",fork/"target/release/deps/hyper.o"
     for directory,name,label in [
