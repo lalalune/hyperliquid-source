@@ -206,7 +206,8 @@ def run_variants(out):
     base = (HERE / "probe/l1/src/bole/user_state.rs").read_text()
     a = normalized(decode(NODE.read_bytes(), *TARGET))
     for i, (name, old, new, *lib) in enumerate(VARIANTS):
-        assert base.count(old) == 1, name
+        if not (base.count(old) == 1):
+            raise AssertionError(name)
         src = out / f"variant{i}"
         if src.exists():
             shutil.rmtree(src)
@@ -216,7 +217,8 @@ def run_variants(out):
             text = (src / "l1/src/lib.rs").read_text()
             pairs = lib[0]
             for j in range(0, len(pairs), 2):
-                assert text.count(pairs[j]) == 1, pairs[j]
+                if not (text.count(pairs[j]) == 1):
+                    raise AssertionError(pairs[j])
                 text = text.replace(pairs[j], pairs[j + 1])
             (src / "l1/src/lib.rs").write_text(text)
         so = build(out / "vt", src)
