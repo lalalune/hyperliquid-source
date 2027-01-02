@@ -7,6 +7,13 @@ from collections import Counter, defaultdict
 from pathlib import Path
 import sys
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent
 PRIOR = HERE.parent / 'RE-001-node115-connection-task-drops'
 sys.path.insert(0, str(PRIOR))
@@ -93,7 +100,7 @@ def compare(root,img,ends):
             return fixed(x) and all(dest(x,a,o)==d for o,_,_,_,d in refs)
 
         assert accepts(t) and not accepts(t[:-1]) and not accepts(t+b'\0')
-        assert all(not accepts(t[:i]+bytes([v^1])+t[i+1:]) for i,v in enumerate(t))
+        assert _strict_all(not accepts(t[:i]+bytes([v^1])+t[i+1:]) for i,v in enumerate(t))
         same=[s for s,e in ends.items() if e-s==len(b)]
         hits=[[s,*[dest(x,s,o) for o,*_ in refs]] for s in same if fixed(x:=read(img,s,len(b)))]
         assert [h[0] for h in hits if h[1:]==LINKS[a]]==[a]
@@ -296,7 +303,7 @@ def run(root):
     print('node 115',SHA,'snapshot',BASE)
     ends=dict(load_fdes(img.data))
     windows=compare(root,img,ends)
-    assert all(r['unwind']['same_fixed'] for r in windows.values())
+    assert _strict_all(r['unwind']['same_fixed'] for r in windows.values())
     inv.BASE=BASE
     registry,_=inv.registry(img,ends)
     raw=(PRIOR/'records.json').read_bytes()
@@ -324,11 +331,11 @@ def run(root):
         assert changes[hex(a)]==[a,ends[a],'task drop','open']
         changes[hex(a)][3]='reloc'
         split['open']-=1
-    assert all(hex(POLICY) not in v for v in review['additions'].values())
+    assert _strict_all(hex(POLICY) not in v for v in review['additions'].values())
     changes[hex(POLICY)]=[POLICY,ends[POLICY],'shared configuration field','reloc']
     for row in routes['groups']:
         a,e,*_=row['outer']['drop']
-        assert all(hex(a) not in v for v in review['additions'].values())
+        assert _strict_all(hex(a) not in v for v in review['additions'].values())
         changes[hex(a)]=[a,e,'outer task drop','open']
         comp['intervals']+=1
         comp['bytes']+=e-a
