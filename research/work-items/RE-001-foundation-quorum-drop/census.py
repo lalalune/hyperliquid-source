@@ -36,8 +36,8 @@ def i32(b, offset):
 
 def extract(directory, start, image, frames):
     unit, _, cleanup, callers = CASES[start]
-    path, = (Path(directory) / "x86_64-unknown-linux-gnu/release/deps").glob(
-        f"alt_state_decode_bin-*.alt_state_decode-*.alt_state_decode.*-cgu.{unit}.rcgu.o.rcgu.o")
+    path, = sorted((Path(directory) / "x86_64-unknown-linux-gnu/release/deps").glob(
+        f"alt_state_decode_bin-*.alt_state_decode-*.alt_state_decode.*-cgu.{unit}.rcgu.o.rcgu.o"))
     obj = ELFFile(io.BytesIO(path.read_bytes()))
     symbols = obj.get_section_by_name(".symtab")
 
