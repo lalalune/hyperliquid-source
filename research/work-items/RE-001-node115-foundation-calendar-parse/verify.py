@@ -97,7 +97,10 @@ def source_data(funcs):
 
 def path_tail(path):
     if "/src/" in path:
-        return "src/" + path.rsplit("/src/", 1)[1]
+        tail = path.rsplit("/src/", 1)[1]
+        if ".." in tail.split("/"):
+            raise ValueError("path tail contains a parent segment")
+        return "src/" + tail
     return path
 
 
