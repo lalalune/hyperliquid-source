@@ -32,6 +32,7 @@ def verify():
   try:binding_check(c.Image(b))
   except ValueError as e:c.require(str(e)=='changed binding: '+hex(a),'wrong binding rejection');binding_rejected.append(hex(a))
   else:raise ValueError('missed relocation corruption')
+ c.require(binding_rejected,'no binding corruption rejected')
  import_rejected=[]
  for r in record['imports']:
   b=bytearray(raw);b[int(r['rela_file_offset'],16)+8]^=1
