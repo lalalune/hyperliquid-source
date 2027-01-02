@@ -39,7 +39,7 @@ def build(flags, strict=False):
     with tempfile.TemporaryDirectory(dir=ROOT / "work") as folder:
         Path(folder, "admission.rs").write_text(src)
         subprocess.run(["rustc", "+1.95.0", *FLAGS, *flags, "admission.rs"], cwd=folder, check=True)
-        objects = [p.read_bytes() for p in Path(folder).glob("admission.admission.*.rcgu.o")]
+        objects = [p.read_bytes() for p in sorted(Path(folder).glob("admission.admission.*.rcgu.o"))]
     matches = []
     for data in objects:
         elf = ELFFile(io.BytesIO(data))
