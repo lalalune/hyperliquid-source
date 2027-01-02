@@ -41,7 +41,8 @@ def immediates(body):
     i = body.index(IMUL)
     size, = struct.unpack_from("<I", body, i + 3)
     k = body.index(b"\xba", i + 7)
-    assert struct.unpack_from("<I", body, k + 1)[0] == size
+    if not (struct.unpack_from("<I", body, k + 1)[0] == size):
+        raise AssertionError()
     j = body.index(ADD_RBX, k)
     return size, body[j + 3], list(range(i + 3, i + 7)) + list(range(k + 1, k + 5)) + [j + 3]
 
@@ -108,7 +109,8 @@ def build(units=16, write=True):
         recs.append({"symbol": nm, "element_size": size, "drop_offset": off, "offset": len(blob), "length": len(body),
                      "body_sha256": hashlib.sha256(body).hexdigest(), "relocations": rels})
         blob += body
-    assert sorted((r["element_size"], r["drop_offset"]) for r in recs) == sorted(LAYOUTS), recs
+    if not (sorted((r["element_size"], r["drop_offset"]) for r in recs) == sorted(LAYOUTS)):
+        raise AssertionError(recs)
     (HERE / "bodies.bin").write_bytes(blob)
     rustc = subprocess.run(["rustc", "+1.95.0", "-V"], capture_output=True, text=True).stdout.strip()
     meta = {"rustc": rustc, "recipe": "probe: rlib, pic, embed-bitcode, opt-level 3, overflow-checks, codegen-units 16, save-temps; "
@@ -154,7 +156,8 @@ def scan():
 
 def match(register):
     B = Path(ELF).read_bytes()
-    assert hashlib.sha256(B).hexdigest() == SHA
+    if not (hashlib.sha256(B).hexdigest() == SHA):
+        raise AssertionError()
     img = base.Image(B)
     reg = json.loads(Path("research/byte-windows.json").read_text())
     node = [w for w in load_registry(".")["windows"] if w["target"] == "node115" and not w["id"].startswith(PREFIX)]
