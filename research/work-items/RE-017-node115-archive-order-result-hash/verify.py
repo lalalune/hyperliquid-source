@@ -12,6 +12,15 @@ from tempfile import TemporaryDirectory
 
 from order_hash import compare, encode_rows, require
 
+def _strict_object_pairs_270_0238(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
 BASE = "2da45cb0a761cff6b478e40421699857d87a94df"
 HASH_PACKET = "e9b66e50091a757067e2e64ade1e3682cce5197f"
 HASH_PATH = "research/work-items/RE-017-node115-archive-response-hash-compare"
@@ -39,7 +48,7 @@ def prepare(repo, scratch):
     prior = module(scratch / "compare.py", "existing_response_hash_fixture")
     image = (repo / "artifacts/node/115/hl-node").read_bytes()
     require(hashlib.sha256(image).hexdigest() == TARGET, "wrong #115 image")
-    records = json.loads(source(repo, BASE, f"{ORDER_PATH}/records.json"))
+    records = json.loads(source(repo, BASE, f"{ORDER_PATH}/records.json"), object_pairs_hook=_strict_object_pairs_270_0238)
     require(records["target_sha256"] == TARGET, "wrong prior nested-result evidence")
     for body in records["bodies"]:
         offset = int(body["file_offset"], 16)
