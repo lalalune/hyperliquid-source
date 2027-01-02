@@ -23,7 +23,8 @@ def reader(path):
     objs = objects(path)
     obj, fn = select(objs, 'serde_json')
     name = c.demangle([fn[0]])[0]
-    assert 'StrRead' in name and 'deserialize_struct' in name
+    if not ('StrRead' in name and 'deserialize_struct' in name):
+        raise AssertionError()
     return objs, obj, fn
 
 
@@ -43,24 +44,31 @@ def direct(t, a, objs, obj, fn, aligned=True):
                 edge(t, a, ins.address, dst)
                 calls[dst].append(hex(ins.address))
             else:
-                assert dst == 0x63f0a50
-    assert end == t.fde[a]
-    assert len(tls) == (1 if a == A else 5)
-    assert sum(k == 22 for _, k, _, _ in fn[2]) == (len(tls) if aligned else 1)
+                if not (dst == 0x63f0a50):
+                    raise AssertionError()
+    if not (end == t.fde[a]):
+        raise AssertionError()
+    if not (len(tls) == (1 if a == A else 5)):
+        raise AssertionError()
+    if not (sum(k == 22 for _, k, _, _ in fn[2]) == (len(tls) if aligned else 1)):
+        raise AssertionError()
     matches, missing = {}, []
     groups = defaultdict(list)
     for x, k, sym, d in fn[2]:
         if k == 4 and sym.name != '_Unwind_Resume':
-            assert d == -4
+            if not (d == -4):
+                raise AssertionError()
             g = resolve(objs, obj, sym)
             groups[g[0]].append((x, g))
     for instances in groups.values():
         _, g = instances[0]
-        assert all(h[1] == g[1] for _, h in instances)
+        if not (all(h[1] == g[1] for _, h in instances)):
+            raise AssertionError()
         if aligned:
             targets = {a+x+4+struct.unpack_from('<i', body, x)[0] for x, _ in instances}
             dst, = targets
-            assert sorted(calls[dst]) == sorted(hex(a+x-1) for x, _ in instances)
+            if not (sorted(calls[dst]) == sorted(hex(a+x-1) for x, _ in instances)):
+                raise AssertionError()
         else:
             # No aligned offsets on the unequal parent. Search only complete
             # direct callees, with a unique match outside their own relocations.
@@ -71,55 +79,78 @@ def direct(t, a, objs, obj, fn, aligned=True):
                                     count=len(instances), sha256=sha(g[1])))
                 continue
             dst, = hits
-        assert hex(dst) not in matches
+        if not (hex(dst) not in matches):
+            raise AssertionError()
         rec = helper(t, dst, g)
         rec.update(target_sites=calls[dst], source_fields=[x for x, _ in instances])
         matches[hex(dst)] = rec
     maps = MAPS if a == A else UPPER
     for dst, ty in zip(maps, ['MainAgent', 'Extras', 'User', 'NonceSet', 'BTreeSet']):
         r = matches[hex(dst)]
-        assert len(r['target_sites']) == len(r['source_fields']) == 2
-        assert ty in r['symbol'] and 'Pairs<' in r['symbol'] and r['relocation_qualified']
+        if not (len(r['target_sites']) == len(r['source_fields']) == 2):
+            raise AssertionError()
+        if not (ty in r['symbol'] and 'Pairs<' in r['symbol'] and r['relocation_qualified']):
+            raise AssertionError()
     if aligned and a == B:
-        assert len(calls) == len(matches) == 30 and not missing
-        assert [p for p, r in matches.items() if not r.get('relocation_qualified')] == ['0x3ef1a90']
-        assert matches['0x3ef1a90']['source_size'] == 207 and t.fde[0x3ef1a90]-0x3ef1a90 == 102
-        assert matches['0x3f13310']['target_sites'] == ['0x40bbb2c']
+        if not (len(calls) == len(matches) == 30 and not missing):
+            raise AssertionError()
+        if not ([p for p, r in matches.items() if not r.get('relocation_qualified')] == ['0x3ef1a90']):
+            raise AssertionError()
+        if not (matches['0x3ef1a90']['source_size'] == 207 and t.fde[0x3ef1a90]-0x3ef1a90 == 102):
+            raise AssertionError()
+        if not (matches['0x3f13310']['target_sites'] == ['0x40bbb2c']):
+            raise AssertionError()
     elif a == A:
-        assert len(calls) == len(matches) == 31 and not missing
-        assert [p for p, r in matches.items() if not r.get('relocation_qualified')] == ['0x1d75420']
-        assert matches['0x1d75420']['source_size'] == 207 and t.fde[0x1d75420]-0x1d75420 == 102
+        if not (len(calls) == len(matches) == 31 and not missing):
+            raise AssertionError()
+        if not ([p for p, r in matches.items() if not r.get('relocation_qualified')] == ['0x1d75420']):
+            raise AssertionError()
+        if not (matches['0x1d75420']['source_size'] == 207 and t.fde[0x1d75420]-0x1d75420 == 102):
+            raise AssertionError()
     else:
-        assert len(calls) == 30 and len(matches) == 29
-        assert {hex(p) for p in calls} - matches.keys() == {'0x3ef1a90'}
-        assert len(calls[0x3ef1a90]) == 13 and t.fde[0x3ef1a90]-0x3ef1a90 == 102
-        assert len(missing) == 2 and any('peek_error' in m['symbol'] and m['size'] == 207 for m in missing)
-        assert any('get_or_init_slow' in m['symbol'] for m in missing)
-        assert len(matches['0x3f13310']['source_fields']) == 5 and len(calls[0x3f13310]) == 1
+        if not (len(calls) == 30 and len(matches) == 29):
+            raise AssertionError()
+        if not ({hex(p) for p in calls} - matches.keys() == {'0x3ef1a90'}):
+            raise AssertionError()
+        if not (len(calls[0x3ef1a90]) == 13 and t.fde[0x3ef1a90]-0x3ef1a90 == 102):
+            raise AssertionError()
+        if not (len(missing) == 2 and any('peek_error' in m['symbol'] and m['size'] == 207 for m in missing)):
+            raise AssertionError()
+        if not (any('get_or_init_slow' in m['symbol'] for m in missing)):
+            raise AssertionError()
+        if not (len(matches['0x3f13310']['source_fields']) == 5 and len(calls[0x3f13310]) == 1):
+            raise AssertionError()
     return dict(tls_loads=tls, helpers=matches, unmatched=missing, fields=dict(zip(FIELDS, map(hex, maps))))
 
 
 def operands(t, a, objs, obj, fn, body):
     counts, bad, text = c.operand_check(t, obj, fn, a)
-    assert not bad and counts['jump-table'] == 1
+    if not (not bad and counts['jump-table'] == 1):
+        raise AssertionError()
     dest = {}
     for x, k, s, d in fn[2]:
         v = struct.unpack_from('<i', body, x)[0]
         if k == 22:
-            assert v == -1104 and body[x-3:x] == bytes.fromhex('48c7c3')
-            assert 'RandomState' in s.name
+            if not (v == -1104 and body[x-3:x] == bytes.fromhex('48c7c3')):
+                raise AssertionError()
+            if not ('RandomState' in s.name):
+                raise AssertionError()
             dest[x] = v
             continue
         dst = dest[x] = a+x+4+v
         if k == 9:
             if s.name == 'memcpy':
-                assert dst == 0x64df508
+                if not (dst == 0x64df508):
+                    raise AssertionError()
             else:
-                assert GOT[dst] == t.rel[dst] and GOT[dst] in t.fde
+                if not (GOT[dst] == t.rel[dst] and GOT[dst] in t.fde):
+                    raise AssertionError()
         elif k == 4:
-            assert dst in t.fde or (dst == 0x63f0a50 and s.name == '_Unwind_Resume')
+            if not (dst in t.fde or (dst == 0x63f0a50 and s.name == '_Unwind_Resume')):
+                raise AssertionError()
         else:
-            assert k == 2
+            if not (k == 2):
+                raise AssertionError()
     data = {}
     offsets = {} if a == A else dict(zip(
         [4301, 4349, 4364, 5197, 5204, 8512, 9987, 10000, 10013, 10062, 10080],
@@ -130,36 +161,45 @@ def operands(t, a, objs, obj, fn, body):
         [(sym, add)] = [(s, d) for off, k, s, d in fn[2] if off == field(x) and k == 2]
         i, off, _ = obj.referent(sym, add+4)
         raw = obj.bytes(i)
-        assert off == 0 and raw == t.read(dest[field(x)], len(raw))
+        if not (off == 0 and raw == t.read(dest[field(x)], len(raw))):
+            raise AssertionError()
         k, s, d = obj.relocs[i][slot]
-        assert k == 1
+        if not (k == 1):
+            raise AssertionError()
         ptr = t.rel[dest[field(x)]+slot]
         if x in (4349, 5197):
             b = b'\xff'*16 if x == 4349 else b'struct AgentTracker with 5 elements'
-            assert t.read(ptr, len(b)) == b == obj.bytes(s['st_shndx'])[d:d+len(b)]
+            if not (t.read(ptr, len(b)) == b == obj.bytes(s['st_shndx'])[d:d+len(b)]):
+                raise AssertionError()
         else:
-            assert ptr in t.fde
+            if not (ptr in t.fde):
+                raise AssertionError()
         data[hex(dest[field(x)])] = dict(raw=raw.hex(), pointer=hex(ptr))
         if x in (4301, 8512):
             r = helper(t, ptr, resolve(objs, obj, s))
-            assert r['relocation_qualified']
+            if not (r['relocation_qualified']):
+                raise AssertionError()
             data[hex(dest[field(x)])]['referent'] = r
         if x == 5204:
-            assert ptr == 0x5c4f180 and 'Expected' in c.demangle([s.name])[0]
+            if not (ptr == 0x5c4f180 and 'Expected' in c.demangle([s.name])[0]):
+                raise AssertionError()
     for x, suffix, line, column in [(9987, b'/src/read.rs', 570, 9), (10000, b'/src/de.rs', 1849, 17),
                                     (10013, b'/src/de.rs', 1838, 17),
                                     (10062, b'/src/raw/mod.rs', 2489, 9), (10080, b'/src/raw/mod.rs', 169, 43)]:
         addr = dest[field(x)]
         n, l, col = struct.unpack('<QII', t.read(addr+8, 16))
-        assert (l, col) == (line, column) and t.read(t.rel[addr], n).endswith(suffix)
+        if not ((l, col) == (line, column) and t.read(t.rel[addr], n).endswith(suffix)):
+            raise AssertionError()
         data[hex(addr)] = dict(target_suffix=suffix.decode(), line=l, column=col)
         if x <= 10013:
             [(sym, add)] = [(s, d) for off, k, s, d in fn[2] if off == field(x) and k == 2]
             i, off, _ = obj.referent(sym, add+4)
             sl, sc = struct.unpack_from('<II', obj.bytes(i), off+16)
-            assert (sl, sc) == (597 if x == 9987 else l, col)
+            if not ((sl, sc) == (597 if x == 9987 else l, col)):
+                raise AssertionError()
             data[hex(addr)]['source_line'] = sl
-    assert dest[field(4364)] == dest[field(4349)]+16
+    if not (dest[field(4364)] == dest[field(4349)]+16):
+        raise AssertionError()
     return dict(counts=dict(counts), constants=[b.hex() for b in text], descriptors=data,
                 destinations={str(x): hex(v) for x, v in dest.items()})
 
@@ -167,11 +207,13 @@ def operands(t, a, objs, obj, fn, body):
 def compare(t, a, frame, path, offset):
     objs, obj, fn = reader(path)
     n = len(fn[1])
-    assert frame['end'] == t.fde[a] == a+n
+    if not (frame['end'] == t.fde[a] == a+n):
+        raise AssertionError()
     body = t.read(a, n)
     rows = relocs(fn)
     result = c.byte_progress.compare(fn[1], body, rows)
-    assert result['relocation_qualified'] and len(rows) == (195 if a == A else 196)
+    if not (result['relocation_qualified'] and len(rows) == (195 if a == A else 196)):
+        raise AssertionError()
     result.update(direct(t, a, objs, obj, fn))
     result.update(operands(t, a, objs, obj, fn, body))
     result.update(unwind=unwind(t, obj, fn, frame), symbol=c.demangle([fn[0]])[0])
@@ -182,22 +224,28 @@ def compare(t, a, frame, path, offset):
         bad = bytearray(body)
         bad[i] ^= 1
         try:
-            assert not c.byte_progress.compare(fn[1], bad, rows)['relocation_qualified']
+            if not (not c.byte_progress.compare(fn[1], bad, rows)['relocation_qualified']):
+                raise AssertionError()
         except ValueError as exc:
-            assert i == tls and 'Relaxation bytes' in str(exc)
+            if not (i == tls and 'Relaxation bytes' in str(exc)):
+                raise AssertionError()
     for bad in (body[:-1], body+b'\0'):
         try:
             c.byte_progress.compare(fn[1], bad, rows)
         except ValueError as exc:
-            assert 'extent' in str(exc)
+            if not ('extent' in str(exc)):
+                raise AssertionError()
         else:
             raise AssertionError('extent')
-    assert not c.byte_progress.compare(fn[1], body, rows[1:])['relocation_qualified']
+    if not (not c.byte_progress.compare(fn[1], body, rows[1:])['relocation_qualified']):
+        raise AssertionError()
     x = rows[0]['offset']
     bad = bytearray(body)
     bad[x] ^= 1
-    assert c.byte_progress.compare(fn[1], bad, rows)['relocation_qualified']
-    assert a+x+4+struct.unpack_from('<i', bad, x)[0] != int(result['destinations'][str(x)], 16)
+    if not (c.byte_progress.compare(fn[1], bad, rows)['relocation_qualified']):
+        raise AssertionError()
+    if not (a+x+4+struct.unpack_from('<i', bad, x)[0] != int(result['destinations'][str(x)], 16)):
+        raise AssertionError()
     # LLVM module numbers in promoted symbol names vary with line-table paths.
     # Keep distinct module identities in order of first use. No byte changes.
     ids = {}
@@ -220,15 +268,19 @@ def build(t, frames, root):
     for addr, name in [(0x5c9fd80, 'hashmap_random_keys'), (0x5c9fdb0, 'getrandom')]:
         [g] = [g for g in std.funcs if g[0].startswith('_RNvNtNtNt') and name in g[0]]
         rec = helper(t, addr, g)
-        assert rec['relocation_qualified']
+        if not (rec['relocation_qualified']):
+            raise AssertionError()
         higher[name] = rec
     edge(t, 0x5c9fd80, 0x5c9fd9d, 0x5c9fdb0)
-    assert list(higher['destinations'].values()).count('0x64e1c98') == 5
+    if not (list(higher['destinations'].values()).count('0x64e1c98') == 5):
+        raise AssertionError()
     control = reader(root/'pending')[2]
-    assert len(control[1]) == 11642
+    if not (len(control[1]) == 11642):
+        raise AssertionError()
     upper = reader(root/'upper')
     other = direct(t, B, *upper, aligned=False)
-    assert len(upper[2][1]) == 11690 and t.fde[B]-B == 11895
+    if not (len(upper[2][1]) == 11690 and t.fde[B]-B == 11895):
+        raise AssertionError()
     other.update(start=B, end=t.fde[B], source_size=len(upper[2][1]), source_sha256=sha(upper[2][1]),
                  target_sha256=sha(t.read(B,t.fde[B]-B)))
     return dict(target_sha256=c.SHA, windows=[w, v], windows_total=2, bytes_total=len(first)+len(second),
@@ -245,9 +297,11 @@ def main():
     edge(t, 0x40908e0, 0x4090ec9, B)
     frame = {f['start']: f for f in fde_extents.eh_frame_records(t.raw)[1] if f['start'] in (A, B)}
     roots = [Path(p).resolve()/'json_agent' for p in sys.argv[1:3]]
-    assert roots[0] != roots[1]
+    if not (roots[0] != roots[1]):
+        raise AssertionError()
     doc, pool = build(t, frame, roots[0])
-    assert (doc, pool) == build(t, frame, roots[1])
+    if not ((doc, pool) == build(t, frame, roots[1])):
+        raise AssertionError()
     print('node115', c.SHA, 'transparent', doc['transparent'])
     for key in ('lower', 'upper', 'control'):
         r = doc[key]
@@ -260,7 +314,8 @@ def main():
     for name, data in [('bodies.bin', pool), ('census.json', (json.dumps(doc, indent=1, sort_keys=True)+'\n').encode())]:
         if '--write' in sys.argv:
             (HERE/name).write_bytes(data)
-        assert (HERE/name).read_bytes() == data
+        if not ((HERE/name).read_bytes() == data):
+            raise AssertionError()
     c.HERE = HERE
     c.verify()
 
