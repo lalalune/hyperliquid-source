@@ -21,7 +21,7 @@ LITERALS = {i:mod['LITERALS'][key] for i,key in
 
 
 def labels(out, section, symbol):
-    for file in (out/'release/deps').glob('alt_state_decode_bin-*.rcgu.o'):
+    for file in sorted((out/'release/deps').glob('alt_state_decode_bin-*.rcgu.o')):
         raw = file.read_bytes()
         if section.encode() not in raw:
             continue
