@@ -64,7 +64,8 @@ def call_kinds(lines):
 
 def facts():
     data = NODE.read_bytes()
-    assert hashlib.sha256(data).hexdigest() == SHA
+    if not (hashlib.sha256(data).hexdigest() == SHA):
+        raise AssertionError()
     print('node sha256', SHA)
     import foundation_lsda_call_site as L
     S = {s['name']: s for s in L.parse_sections(data)}
