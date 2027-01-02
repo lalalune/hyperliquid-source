@@ -172,7 +172,7 @@ def propose(report, previous):
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__)
+    ap = argparse.ArgumentParser(allow_abbrev=False, description=__doc__)
     ap.add_argument("--save", action="store_true")
     ap.add_argument("--propose", type=Path)
     args = ap.parse_args()
