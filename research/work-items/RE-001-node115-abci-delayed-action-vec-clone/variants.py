@@ -3,6 +3,15 @@
 repository root). Static only: the captured node binary is read, never executed."""
 import importlib.util, os, shutil, sys
 from pathlib import Path
+
+
+def _rmtree_strict(path):
+    """rmtree that tolerates a missing path but surfaces real deletion errors."""
+    try:
+        shutil.rmtree(path)
+    except FileNotFoundError:
+        pass
+
 HERE = Path("research/work-items/RE-001-node115-abci-delayed-action-vec-clone")
 spec = importlib.util.spec_from_file_location("delayed_action_vec_clone_build", HERE / "build.py")
 b = importlib.util.module_from_spec(spec)
@@ -45,4 +54,4 @@ try:
         print(name, "-> length", n, "(target 659)", "" if res is None else "non-relocation differences %d" % len(res["non_relocation_difference_offsets"]))
 finally:
     (HERE / "probe/src/main.rs").write_text(orig)
-    shutil.rmtree(tmp, ignore_errors=True)
+    _rmtree_strict(tmp)
