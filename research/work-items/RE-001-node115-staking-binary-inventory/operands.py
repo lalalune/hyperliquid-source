@@ -33,7 +33,7 @@ def judge(windows):
     """The audit of the five components, run on these windows only."""
     with tempfile.TemporaryDirectory() as tmp:
         cache = Path(tmp) / 'rows.json.gz'
-        cache.write_bytes(gzip.compress(json.dumps([[{**w, 'component': I.ME, 'scope': 'owned'} for w in windows], []]).encode(), 1))
+        cache.write_bytes(gzip.compress(json.dumps([[{**w, 'component': I.ME, 'scope': 'owned'} for w in windows], []], sort_keys=True).encode(), 1))
         os.environ['REG_CACHE'], os.environ['CAPS'] = str(cache), str(Path(tmp) / 'none')
         sys.path.insert(0, str(AUDIT))
         import audit, records
@@ -76,14 +76,14 @@ def numbers(rows):
 
 def main(windows=None):
     rows, total = tables(windows)
-    table, summary = I.text(COLUMNS, rows), json.dumps(total, indent=1) + '\n'
+    table, summary = I.text(COLUMNS, rows), json.dumps(total, indent=1, sort_keys=True) + '\n'
     if '--write' in sys.argv:
         (HERE / 'operands.tsv').write_text(table)
         (HERE / 'operands.json').write_text(summary)
     elif (HERE / 'operands.tsv').read_text() != table or (HERE / 'operands.json').read_text() != summary:
         raise SystemExit('FAIL  operands.tsv or operands.json is not what the registry and the packets of this checkout give')
     print('ok    %d data operands of %d owned functions' % (sum(int(r[4]) for r in rows), len(rows)))
-    print(json.dumps(numbers([dict(zip(COLUMNS, r)) for r in rows]), indent=1))
+    print(json.dumps(numbers([dict(zip(COLUMNS, r)) for r in rows]), indent=1, sort_keys=True))
 
 
 if __name__ == '__main__':
