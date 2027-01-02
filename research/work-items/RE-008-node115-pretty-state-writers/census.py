@@ -22,7 +22,7 @@ base.HERE = HERE
 def objects(directory, _crate):
     """Post-LTO objects of the harness binaries (one directory per codegen-unit count)."""
     return sorted(p for n in ("psw_rows", "psw_sets", "pretty_state_writers")
-                  for p in Path(directory).glob(f"units-*/release/deps/{n}-*.{n}.*.rcgu.o"))
+                  for p in sorted(Path(directory).glob(f"units-*/release/deps/{n}-*.{n}.*.rcgu.o")))
 
 
 def attribution(symbol, _plan, _text):
