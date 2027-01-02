@@ -70,8 +70,8 @@ def functions(paths):
 
 
 def compare(t, frames, refs, directory):
-    prior = functions(directory.glob('driver.rows.*.rcgu.o'))
-    local = functions((directory / 'x86_64-unknown-linux-gnu/release/deps').glob('row_cleanup-*.row_cleanup.*.rcgu.o'))
+    prior = functions(sorted(directory.glob('driver.rows.*.rcgu.o')))
+    local = functions(sorted((directory / 'x86_64-unknown-linux-gnu/release/deps').glob('row_cleanup-*.row_cleanup.*.rcgu.o')))
     rows = []
     pool = b''
     for a, funcs, other in [(COLLECT, prior, local), (DROP, local, prior)]:
