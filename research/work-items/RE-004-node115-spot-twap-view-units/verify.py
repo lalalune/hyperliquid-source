@@ -330,7 +330,12 @@ def spec(case, size_table, price_table):
         return tok[case.quote][1] - tok[case.base][0]
 
     def size(raw):
-        return 0.0 if raw == 0 else float(raw) / size_table[base_sz()]
+        if raw == 0:
+            return 0.0
+        idx = base_sz()
+        if idx >= len(size_table):
+            raise Stop("table")
+        return float(raw) / size_table[idx]
 
     ms = round_half_away(b2f(f2b(b2f(case.secs) * 1000.0)))
     try:
