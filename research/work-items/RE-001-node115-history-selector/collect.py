@@ -42,7 +42,7 @@ def build(image):
                         "-Ccodegen-units=2", "--crate-type=cdylib", "-Clto=thin", "-Csave-temps",
                         "-Clinker=/usr/bin/true", "over.rs"], cwd=out, check=True)
         symbols = {}
-        for path in out.glob("over.over.*.o"):
+        for path in sorted(out.glob("over.over.*.o")):
             obj = Object(path.read_bytes())
             for names, sec, off, size in obj.functions():
                 for name in names:
