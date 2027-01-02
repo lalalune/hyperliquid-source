@@ -21,7 +21,7 @@ class SysrootWave2Tests(unittest.TestCase):
         self.assertEqual([(w["start"], w["end"], w.get("dependency")) for w in windows], EXTENTS)
 
     def test_no_registry_crates(self):
-        for lock in PACKET.rglob("Cargo.lock"):
+        for lock in sorted(PACKET.rglob("Cargo.lock")):
             self.assertNotIn("registry+", lock.read_text(), lock)
 
     @unittest.skipUnless(TARGET.exists(), "target binary not present")
