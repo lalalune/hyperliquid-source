@@ -172,10 +172,11 @@ def main():
     holder["phase2_count"] = 8
     holder["tail_scalar"] = 0x2222
     events = model.teardown_holder(holder)
-    assert events == [("call", model.PHASE2_DTOR, 0x1111),
+    if not (events == [("call", model.PHASE2_DTOR, 0x1111),
                       ("delete", 0x1111, 0xD20),
                       ("call", model.TAIL_DTOR, 0x2222),
-                      ("delete", 0x2222, 0x10)]
+                      ("delete", 0x2222, 0x10)]):
+        raise AssertionError()
     spec = importlib.util.spec_from_file_location(
         "holder_tests", ROOT / "tests/test_holder_teardown_511b0_115.py")
     tests = importlib.util.module_from_spec(spec)
