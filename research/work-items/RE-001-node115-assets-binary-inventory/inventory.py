@@ -49,7 +49,8 @@ def hand():
     out = {}
     for r in read('decisions.tsv'):
         for a in r['starts'].split():
-            assert int(a, 16) not in out, a
+            if not (int(a, 16) not in out):
+                raise AssertionError(a)
             out[int(a, 16)] = (r['decision'], r['rule'], r['strength'], r['needs'], r['reason'])
     return out
 
