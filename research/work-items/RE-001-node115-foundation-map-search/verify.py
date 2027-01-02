@@ -44,6 +44,8 @@ def memcmp_slot(image):
 def bindings_ok(start, target, masks, slot):
     for field in masks:
         pos = field["offset"]
+        if pos < 0 or pos + 4 > len(target):
+            return False
         if start + pos + 4 + struct.unpack_from("<i", target, pos)[0] != slot:
             return False
     return True
