@@ -12,23 +12,33 @@ api["inspect"]([0x1705750,0x17006b0,0x16f1010,0x5c54bd0,0x5c55110,0x5c4f380],[
     (0x17057ed,0x1705872),(0x17006b0,0x17009b0),(0x16f1010,0x16f1029),
     (0x5c54bd0,0x5c54c2e),(0x5c55117,0x5c55148),(0x5c4f397,0x5c4f3cf),
     (0x5c4f40d,0x5c4f42a),(0x5c4f607,0x5c4f624)])
-assert imm(0x170581b)==0x1705851 and imm(0x1705860)==0x17006b0
-assert imm(0x17009a1)==imm(0x170586b)==0x173ed60
-assert base["slot"](0x17007c0)==0x5c56b60
-assert base["slot"](0x17008ca)==0x5c54bd0
-assert base["slot"](0x5c54bf8)==0x5c55110
+if not (imm(0x170581b)==0x1705851 and imm(0x1705860)==0x17006b0):
+    raise AssertionError()
+if not (imm(0x17009a1)==imm(0x170586b)==0x173ed60):
+    raise AssertionError()
+if not (base["slot"](0x17007c0)==0x5c56b60):
+    raise AssertionError()
+if not (base["slot"](0x17008ca)==0x5c54bd0):
+    raise AssertionError()
+if not (base["slot"](0x5c54bf8)==0x5c55110):
+    raise AssertionError()
 i=api["ins"][0x1705851]
 slot=i.address+i.size+i.disp+24
 row,=[r for r in base["relocs"] if r.startswith(f"{slot:016x} ")]
 print(row)
-assert row.endswith("16f1010")
+if not (row.endswith("16f1010")):
+    raise AssertionError()
 label=literal(0x16f101b,imm(0x16f1022)).decode()
 dispatch=base["table"](0x47dfc4,33)
-assert [dispatch[ord(c)-91] for c in "fnt[{"]==[0x17006f8,0x170086b,0x17007f7,0x1700936,0x170092d]
+if not ([dispatch[ord(c)-91] for c in "fnt[{"]==[0x17006f8,0x170086b,0x17007f7,0x1700936,0x170092d]):
+    raise AssertionError()
 tags=base["table"](0x945134,12)
-assert [tags[imm(a)] for a in [0x17007e5,0x1700939,0x1700930]]==[0x5c4f590,0x5c4f607,0x5c4f40d]
-assert imm(0x17008c3)==imm(0x5c5511f)==7
-assert [imm(a) for a in [0x1700785,0x1700863]]==[0,256] and tags[0]==0x5c4f397
+if not ([tags[imm(a)] for a in [0x17007e5,0x1700939,0x1700930]]==[0x5c4f590,0x5c4f607,0x5c4f40d]):
+    raise AssertionError()
+if not (imm(0x17008c3)==imm(0x5c5511f)==7):
+    raise AssertionError()
+if not ([imm(a) for a in [0x1700785,0x1700863]]==[0,256] and tags[0]==0x5c4f397):
+    raise AssertionError()
 outer=template(0x5c54c18,30)
 boolean=template(0x5c4f3bc,14)
 string=template(0x5c4f5b6,10)
