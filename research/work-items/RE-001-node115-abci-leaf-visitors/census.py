@@ -42,29 +42,38 @@ def compare():
         subprocess.run(flags, check=True)
         first = obj.read_bytes()
         subprocess.run(flags, check=True)
-        assert first == obj.read_bytes()
+        if not (first == obj.read_bytes()):
+            raise AssertionError()
     elf = ELFFile(io.BytesIO(first))
     symbols = elf.get_section_by_name('.symtab')
     syms = {n: symbols.get_symbol_by_name(n)[0] for n in ('empty', 'name')}
     src = {n: elf.get_section(s['st_shndx']).data() for n, s in syms.items()}
-    assert all(s['st_value'] == 0 and s['st_size'] == len(src[n]) for n,s in syms.items())
-    assert not elf.get_section_by_name('.rela.text.empty')
+    if not (all(s['st_value'] == 0 and s['st_size'] == len(src[n]) for n,s in syms.items())):
+        raise AssertionError()
+    if not (not elf.get_section_by_name('.rela.text.empty')):
+        raise AssertionError()
     r, = elf.get_section_by_name('.rela.text.name').iter_relocations()
-    assert (r['r_offset'], r['r_info_type'], r['r_addend']) == (24, 4, -4)
+    if not ((r['r_offset'], r['r_info_type'], r['r_addend']) == (24, 4, -4)):
+        raise AssertionError()
     section = elf.get_section(symbols.get_symbol(r['r_info_sym'])['st_shndx'])
-    assert 'append' in section.name
+    if not ('append' in section.name):
+        raise AssertionError()
     reloc = dict(offset=24, type=4, size=4, addend=-4)
-    assert len(src['empty']) == 12 and len(src['name']) == 35
+    if not (len(src['empty']) == 12 and len(src['name']) == 35):
+        raise AssertionError()
     targets = {a:n for n,s in src.items() for a,b in fdes.items()
                if b-a == len(s) and matches(s,code(a))}
-    assert len(targets) == 19 and 0x41d6980 in targets and 0x4507070 in targets
+    if not (len(targets) == 19 and 0x41d6980 in targets and 0x4507070 in targets):
+        raise AssertionError()
     descriptors = {}
     for slot,a in image.relative.items():
         if a in targets:
             size, align = struct.unpack_from('<QQ', image.data, image.offset(slot)-16)
-            assert (size,align) in ([(0,1)] if targets[a]=='empty' else [(24,8),(32,8)])
+            if not ((size,align) in ([(0,1)] if targets[a]=='empty' else [(24,8),(32,8)])):
+                raise AssertionError()
             create = image.relative[slot+8]
-            assert create in fdes and image.within(slot,'.data.rel.ro')
+            if not (create in fdes and image.within(slot,'.data.rel.ro')):
+                raise AssertionError()
             descriptors[slot-24] = [a,size,align,create]
     shard = 'research/byte-windows/fp-abci.json'
     callers = json.loads(subprocess.check_output(['git','show',BASE+':'+shard]))['windows']
@@ -91,20 +100,26 @@ def compare():
     rows = []
     for a,n in sorted(targets.items()):
         s, body = src[n], code(a)
-        assert witnesses[a], hex(a)
+        if not (witnesses[a]):
+            raise AssertionError(hex(a))
         if n=='name':
             def destination(buf):
                 return a+28+struct.unpack_from('<i',buf,24)[0]
-            assert destination(body) == 0x141a8c0
+            if not (destination(body) == 0x141a8c0):
+                raise AssertionError()
             wrong = bytearray(body)
             wrong[24] ^= 1
-            assert matches(s,wrong) and destination(wrong)!=0x141a8c0
+            if not (matches(s,wrong) and destination(wrong)!=0x141a8c0):
+                raise AssertionError()
         u = unwind[a]
         obj_fde = record(frame,by_symbol[syms[n]['st_shndx']])
         target_fde = record(image.data,image.offset(u['fde']))
-        assert record(image.data,image.offset(u['cie'])) == record(frame,0)
-        assert u['lsda'] is None and obj_fde[:4]+obj_fde[12:] == target_fde[:4]+target_fde[12:]
-        assert not matches(s,body[:-1]) and not matches(s,bytes([body[0]^1])+body[1:])
+        if not (record(image.data,image.offset(u['cie'])) == record(frame,0)):
+            raise AssertionError()
+        if not (u['lsda'] is None and obj_fde[:4]+obj_fde[12:] == target_fde[:4]+target_fde[12:]):
+            raise AssertionError()
+        if not (not matches(s,body[:-1]) and not matches(s,bytes([body[0]^1])+body[1:])):
+            raise AssertionError()
         rows.append(dict(start=a,end=fdes[a],symbol=n,source_offset=0 if n=='empty' else 12,
                          source_body_sha256=digest(s),target_body_sha256=digest(body),
                          fde=hex(u["fde"]),fde_hex=target_fde.hex(),target_hex=body.hex(),relocations=[reloc] if n=='name' else [],
@@ -123,4 +138,5 @@ if __name__=='__main__':
         if sys.argv[1:]==['--write']:
             path.write_bytes(data)
         else:
-            assert path.read_bytes()==data
+            if not (path.read_bytes()==data):
+                raise AssertionError()
