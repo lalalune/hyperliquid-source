@@ -79,8 +79,8 @@ def build(target, out):
         require(digest(lib.read_bytes()) == sha, name)
         flags.extend(("--extern", name.split("-")[0]+"="+str(lib)))
     subprocess.run(flags+["rows.rs"], cwd=PACKET, check=True)
-    objects = list(out.glob("node115_dispatch.node115_dispatch.*.rcgu.o"))
-    objects += list(out.glob("node115_dispatch.anyhow-*.rcgu.o"))
+    objects = list(sorted(out.glob("node115_dispatch.node115_dispatch.*.rcgu.o")))
+    objects += list(sorted(out.glob("node115_dispatch.anyhow-*.rcgu.o")))
     for name, pin in MEMBERS.items():
         require(digest((deps / name).read_bytes()) == pin, name)
         objects.append(deps / name)
