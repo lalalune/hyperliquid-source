@@ -45,7 +45,13 @@ def location(image, addr, suffix, line, col):
 
 def entry(image, size):
     table = image.elf.get_section_by_name('.symtab')
-    funcs = {s['st_value']: s for s in table.iter_symbols() if s['st_info']['type'] == 'STT_FUNC'}
+    funcs = {}
+    for s in table.iter_symbols():
+        if s['st_info']['type'] != 'STT_FUNC':
+            continue
+        if s['st_value'] in funcs:
+            raise ValueError(f"duplicate function symbol at {s['st_value']:#x}")
+        funcs[s['st_value']] = s
     caller, = [v for v, f in funcs.items() if '9d_38d349017' in f.name]
     start, = [v for v, f in funcs.items() if '13invalid_tuple17' in f.name]
     for v, length in ((caller, 1007), (start, size)):
