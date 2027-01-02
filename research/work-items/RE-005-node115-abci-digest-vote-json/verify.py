@@ -18,6 +18,8 @@ DIGEST = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 
 
 def window(data, sec, address, width):
+    if isinstance(width, bool) or width <= 0:
+        raise ValueError('window width must be positive: %r' % (width,))
     offset = sec["offset"] + address - sec["address"]
     if not sec["offset"] <= offset or offset + width > sec["offset"] + sec["size"]:
         raise ValueError(f"window outside {sec['name']} at {address:#x}")
