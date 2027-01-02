@@ -17,16 +17,19 @@ def main():
     graph = old.Graph(old.rpc.TARGET.read_bytes(), '--cache' in sys.argv)
     raw = subprocess.check_output(['git','show',REV+':research/catalogue/byte-coverage.json'])
     coverage = json.loads(raw)
-    assert coverage['targets']['node115']['sha256'] == old.SHA
+    if not (coverage['targets']['node115']['sha256'] == old.SHA):
+        raise AssertionError()
     prior = {}
     with (old.HERE/'members.tsv').open() as stream:
         for row in csv.DictReader(stream,delimiter='\t'):
             c = row['registry'] if row['registry'] in old.LANE else row['proposed']
             if c in old.LANE:
                 a = int(row['start'],16)
-                assert a not in prior and graph.end[a]==int(row['end'],16)
+                if not (a not in prior and graph.end[a]==int(row['end'],16)):
+                    raise AssertionError()
                 prior[a] = (c,row['comparison'])
-    assert len(prior)==3537
+    if not (len(prior)==3537):
+        raise AssertionError()
     current = dict(prior)
     seen = set()
     changes = []
@@ -36,33 +39,42 @@ def main():
             continue
         a,c = w['start'],w['component']
         if c not in old.LANE or 'dependency' in w:
-            assert a not in prior
+            if not (a not in prior):
+                raise AssertionError()
             continue
-        assert a not in seen and graph.end[a]==w['end']
-        assert w['raw_equal'] or w['relocation_qualified']
+        if not (a not in seen and graph.end[a]==w['end']):
+            raise AssertionError()
+        if not (w['raw_equal'] or w['relocation_qualified']):
+            raise AssertionError()
         seen.add(a)
         current[a] = (c,'raw' if w['raw_equal'] else 'reloc')
         if a not in prior:
             extra[c].add(a)
         else:
-            assert prior[a][0] == c
+            if not (prior[a][0] == c):
+                raise AssertionError()
         if prior.get(a)!=current[a]:
             changes.append(dict(start=hex(a),end=hex(w['end']),owner=c,window=w['id'],
                                 before=prior.get(a,('','absent'))[1],after=current[a][1],
                                 referrers=sorted(map(hex,graph.referrers(a)))))
-    assert all(a in seen or status=='open' for a,(c,status) in prior.items())
+    if not (all(a in seen or status=='open' for a,(c,status) in prior.items())):
+        raise AssertionError()
     def split():
         return {c:dict(Counter(s for owner,s in current.values() if owner==c)) for c in old.LANE}
     before = split()
-    assert current[0x2bc3310]==('dex-registry','open') and 0x17bf880 not in current
-    assert 0x17bf880 not in {w['start'] for w in coverage['windows']}
+    if not (current[0x2bc3310]==('dex-registry','open') and 0x17bf880 not in current):
+        raise AssertionError()
+    if not (0x17bf880 not in {w['start'] for w in coverage['windows']}):
+        raise AssertionError()
     import hip3
     hip3.base.HERE = HERE
     pair = hip3.base.verify()['windows']
-    assert [(w['start'],w['dependency']) for w in pair]==[
-        (0x17bf880,'vendored-crates'),(0x2bc3310,None)]
+    if not ([(w['start'],w['dependency']) for w in pair]==[
+        (0x17bf880,'vendored-crates'),(0x2bc3310,None)]):
+        raise AssertionError()
     current[0x2bc3310] = ('dex-registry','reloc')
-    assert len(current)==3543 and len(changes)==10
+    if not (len(current)==3543 and len(changes)==10):
+        raise AssertionError()
     doc = dict(target=old.SHA,revision=REV,coverage_sha256=old.digest(raw),
                changes=sorted(changes,key=lambda r:int(r['start'],16)),
                before_registration=before,with_pair=split())
