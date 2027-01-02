@@ -7,6 +7,13 @@ from pathlib import Path
 import struct
 import sys
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent
 CHAIN = Path("research/work-items/RE-001-node115-consensus-timeout-chain")
 sys.path.insert(0, str(CHAIN))
@@ -51,9 +58,9 @@ def controls(root, row):
         if case == "split":
             delta = [i for i, (a, b) in enumerate(zip(good, sec.data(), strict=True)) if a != b]
             assert delta == [326, 344, 520, 532]
-            assert all(good[i] - sec.data()[i] == 16 for i in delta)
+            assert _strict_all(good[i] - sec.data()[i] == 16 for i in delta)
             assert r["fields"] == row["fields"]
-            assert all(not o <= i < o+4 for o, *_ in r["fields"] for i in delta)
+            assert _strict_all(not o <= i < o+4 for o, *_ in r["fields"] for i in delta)
             r["differences"] = delta
         r["lsda"] = obj.get_section_by_name(".gcc_except_table." + r["symbol"]).data().hex()
         checks[case] = r
