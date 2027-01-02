@@ -42,7 +42,9 @@ def sha(data):
 
 
 def encode(value):
-    return (json.dumps(value, ensure_ascii=False, separators=(",", ":")) + "\n").encode()
+    text = json.dumps(value, ensure_ascii=False, separators=(",", ":")) + "\n"
+    check(not any(0xD800 <= ord(c) <= 0xDFFF for c in text), "evidence contains a lone surrogate")
+    return text.encode()
 
 
 def slots(body, s, rel):
