@@ -71,8 +71,8 @@ def indirect(t, name, row):
 
 
 def find(folder, key):
-    path, = (folder / "x86_64-unknown-linux-gnu/release/deps").glob(
-        "alt_state_decode_bin-*.alt_state_decode.*-cgu.01.rcgu.o.rcgu.o")
+    path, = sorted((folder / "x86_64-unknown-linux-gnu/release/deps").glob(
+        "alt_state_decode_bin-*.alt_state_decode.*-cgu.01.rcgu.o.rcgu.o"))
     obj = state.Obj(path)
     fn, = [f for f in obj.funcs if all(s in f[0] for s in ("9bulk_push", key, "8Proposal"))]
     return obj, fn
