@@ -17,7 +17,7 @@ class RecordingCopies2(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.frames = v.base.u.Frames(v.d.read_target(v.d.NODE.read_bytes()))
-        cls.rows = json.loads((PACKET / "records.json").read_text())["objects"]
+        cls.rows = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))["objects"]
         cls.records = v.check(cls.frames, cls.rows)
 
     def rejected(self, name, change):
@@ -65,7 +65,7 @@ class RecordingCopies2(unittest.TestCase):
 
     def test_only_the_stated_field_changes(self):
         for folder, root, length, more, extra, *_ in v.BUILDS.values():
-            old = [x for x in (v.ITEMS / folder / root).read_text().splitlines() if "offset_of!(Exchange," not in x]
+            old = [x for x in (v.ITEMS / folder / root).read_text(encoding='utf-8').splitlines() if "offset_of!(Exchange," not in x]
             new = v.files(folder, root, length, more, extra)[root].splitlines()
             changed = [(a, b) for a, b in zip(old, new, strict=True) if a != b]
             self.assertTrue(changed)
@@ -75,7 +75,7 @@ class RecordingCopies2(unittest.TestCase):
     def test_registered_windows(self):
         # Another packet may hold the window for the same function.
         paths = [ROOT / "research/byte-windows.json", *(ROOT / "research/byte-windows").glob("*.json")]
-        shard = [w for p in paths for w in json.loads(p.read_text())["windows"]]
+        shard = [w for p in paths for w in json.loads(p.read_text(encoding='utf-8'))["windows"]]
         self.assertLessEqual({(r["start"], r["end"]) for r in self.records}, {(w["start"], w["end"]) for w in shard})
 
 
