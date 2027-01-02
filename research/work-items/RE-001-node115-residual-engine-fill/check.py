@@ -7,6 +7,13 @@ import runpy
 from capstone import Cs, CS_ARCH_X86, CS_MODE_64
 from elftools.elf.elffile import ELFFile
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 P = Path(__file__).resolve().parent.relative_to(Path.cwd())
 STAR = P.parent/'RE-001-node115-residual-star-collect'
 shared = runpy.run_path(str(STAR/'check.py'))
@@ -89,7 +96,7 @@ def check(root):
     frames = {r['start']: r for r in lib['eh_frame_records'](data)[1]}
     dyn = elf.get_section_by_name('.rela.dyn')
     relative = {r['r_offset']: r['r_addend'] for r in dyn.iter_relocations() if r['r_info_type'] == 8}
-    assert all(relative[a] == b for a, b in BINDINGS.items())
+    assert _strict_all(relative[a] == b for a, b in BINDINGS.items())
     lib['check_unwind_slots'](elf, data, relative)
     copy, = [r for r in dyn.iter_relocations() if r['r_offset'] == COPY[0]]
     assert copy['r_info_type'] == 6 and copy['r_addend'] == 0
