@@ -131,12 +131,12 @@ def compare(args):
     require(digest((PACKET / "node_layout.rs").read_bytes()) == LAYOUT, "layout probe")
     facts.update(inputs=STAMPS, layout_source=LAYOUT, layout_controls=[])
     deps = args.build / "x86_64-unknown-linux-gnu/release/deps"
-    bins = list(deps.glob("hl_w12_coll_bin-*.rcgu.o"))
+    bins = list(sorted(deps.glob("hl_w12_coll_bin-*.rcgu.o")))
     std = ("std-", "alloc-", "core-")
     support = [x for x in bins if x.name.split(".")[1].startswith(std)]
-    compact = list((args.build / "layout").glob("node_layout.node_layout*.rcgu.o"))
+    compact = list(sorted((args.build / "layout").glob("node_layout.node_layout*.rcgu.o")))
     wave12 = [x for x in bins if x.name.split(".")[1].startswith("hl_w12_")]
-    order = [x for x in args.acc.glob("driver.*rcgu.o") if x.name.split(".")[1].startswith(
+    order = [x for x in sorted(args.acc.glob("driver.*rcgu.o")) if x.name.split(".")[1].startswith(
         (*std, "observer", "measured", "metric", "streams"))]
     compiled, predicted, controls = {}, {}, set()
     for names, files in (((COLL,), wave12 + support), ((BTL, W20), compact + support), ((ACC,), order)):
