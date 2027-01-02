@@ -132,7 +132,7 @@ def compiler(root,mapped):
             assert key not in positions
             positions[key] = u
     else:
-        files = [p for p in (root/"release/deps").glob("hl_hf_probe-*.rcgu.o")
+        files = [p for p in sorted((root/"release/deps").glob("hl_hf_probe-*.rcgu.o"))
                  if any(s.encode() in p.read_bytes() for s in symbols)]
     pieces, manifest = {}, []
     for o,b in vt.objects(files,symbols.get):
