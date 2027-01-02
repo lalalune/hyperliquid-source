@@ -49,6 +49,7 @@ def require(condition, message):
 def read(data, address, size):
     matches = [s for s in sections(data) if s['type'] != 8
                and s['address'] <= address <= address + size <= s['address'] + s['size']]
+    matches = list({(s['offset'], s['address'], s['size']): s for s in matches}.values())
     require(len(matches) == 1, 'ambiguous or absent file mapping')
     offset = matches[0]['offset'] + address - matches[0]['address']
     return offset, bytes(data[offset:offset + size])
