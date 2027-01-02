@@ -17,7 +17,7 @@ class BridgeValidatorSetVotes115(unittest.TestCase):
         self.assertIn("63 scenarios, 1336 steps; vote limits checked; 8/8 byte patches change the result", run.stdout)
 
     def test_manifest(self):
-        for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
+        for line in (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines():
             digest, name = line.split("  ")
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
 
