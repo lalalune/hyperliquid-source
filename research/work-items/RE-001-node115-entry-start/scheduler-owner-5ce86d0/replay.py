@@ -10,7 +10,8 @@ prev = root.parent / "scheduler-hooks-5ce8130"
 log = io.StringIO()
 with contextlib.redirect_stdout(log):
     h = runpy.run_path(str(prev / "replay.py"))
-assert log.getvalue() == (prev / "offline.txt").read_text()
+if not (log.getvalue() == (prev / "offline.txt").read_text()):
+    raise AssertionError()
 ctx = h["stage"]["ctx"]
 print(ctx["digest"], "pair replay", hashlib.sha256(log.getvalue().encode()).hexdigest())
 elf = h["probe"](root, "owner")
@@ -26,11 +27,13 @@ def exceptions(section, va):
     data = elf.get_section_by_name(".gcc_except_table"+section[5:]).data()
     raw, rows = ctx["lsda"](va)
     print(hex(va), "object LSDA", data.hex(), "target", raw.hex())
-    assert data == raw
+    if not (data == raw):
+        raise AssertionError()
     for i in range(len(data)):
         mutant = bytearray(data)
         mutant[i] ^= 1
-        assert mutant != raw
+        if not (mutant != raw):
+            raise AssertionError()
     print(len(rows), "rows", len(data), "bytes and controls")
 
 
