@@ -54,6 +54,8 @@ class Reject(ValueError):
 
 
 def read_va(data: bytes, address: int, size: int) -> bytes:
+    if size < 0:
+        raise Reject(f"negative read size {size}")
     matches = [s for s in sections(data)
                if s["type"] != 8 and s["address"] <= address
                and address + size <= s["address"] + s["size"]]
