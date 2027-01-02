@@ -58,7 +58,7 @@ NAMES = {ITER: "alloc..vec..into_iter..IntoIter", PAIR: "Arc$LT$carrier..views..
 
 
 def build(deps):
-    jem, = deps.glob("libtikv_jemallocator-*.rlib")
+    jem, = sorted(deps.glob("libtikv_jemallocator-*.rlib"))
     with tempfile.TemporaryDirectory(dir=ROOT / "work") as out:
         args = BUILD.split()+["-L", f"dependency={deps}", "--extern", f"tikv_jemallocator={jem}",
                               "--out-dir", out]
@@ -66,7 +66,7 @@ def build(deps):
         subprocess.run(args + BIN.split() + ["--extern", f"carrier={out}/libcarrier.rlib", "probe.rs"],
                        cwd=HERE, check=True)
         return {p.name: p.read_bytes() for crate in ("carrier", "probe")
-                for p in Path(out).glob(f"probe.{crate}.*.rcgu.o")}
+                for p in sorted(Path(out).glob(f"probe.{crate}.*.rcgu.o"))}
 
 
 def frames_match(elf, sym, frame, data):
