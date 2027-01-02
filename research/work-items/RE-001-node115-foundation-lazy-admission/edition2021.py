@@ -6,7 +6,8 @@ ROOT = Path('research/work-items/RE-001-node115-foundation-lock-worker/lib.rs')
 
 
 def replace(text, old, new):
-    assert text.count(old) == 1, old
+    if not (text.count(old) == 1):
+        raise AssertionError(old)
     return text.replace(old, new)
 
 
@@ -18,7 +19,8 @@ def nest(text, copies=1):
         s = ' '*pad
         head = f'{s}if {test}\n{s}    && let Some(n) = diagnostic!({call})\n{s}{{\n'
         tail = f'{s}        LimitedDisplay(&{last})\n{s}    );\n{s}}}\n'
-        assert text.count(head) == text.count(tail) == copies, call
+        if not (text.count(head) == text.count(tail) == copies):
+            raise AssertionError(call)
         text = text.replace(head, f'{s}if {test} {{ if let Some(n) = diagnostic!({call}) {{\n')
         text = text.replace(tail, tail[:-1]+' }\n')
     return text
