@@ -21,6 +21,8 @@ PREFIX = "node115-fp-elf-json-small-map-"
 
 
 def label(role, start):
+    if not role or start < 0:
+        raise ValueError('window label')
     return "%s (%s, %s)" % (TITLE, role, hex(start))
 
 
