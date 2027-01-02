@@ -18,29 +18,37 @@ ENTRY = 0x4332f70
 def read_leaf():
     with (ROOT / 'artifacts/node/115/hl-node').open('rb') as f:
         digest = hashlib.file_digest(f, 'sha256').hexdigest()
-        assert digest == SHA
+        if not (digest == SHA):
+            raise AssertionError()
         print('node115', digest)
         elf = ELFFile(f)
-        assert elf['e_machine'] == 'EM_X86_64' and elf.little_endian
+        if not (elf['e_machine'] == 'EM_X86_64' and elf.little_endian):
+            raise AssertionError()
         frame = elf.get_section_by_name('.eh_frame')
         pos = 0xe9cae4
         data = frame.data()
         size, back, rel, span, aug = struct.unpack_from('<IIiIB', data, pos - frame['sh_addr'])
         cie = pos + 4 - back
-        assert cie == frame['sh_addr'] == 0xca6ed8
+        if not (cie == frame['sh_addr'] == 0xca6ed8):
+            raise AssertionError()
         # zR, DW_EH_PE_pcrel | DW_EH_PE_sdata4
-        assert data[8:17] == b'\x01zR\0\x01\x78\x10\x01\x1b'
-        assert (size, pos + 8 + rel, span, aug) == (16, ENTRY, 98, 0)
+        if not (data[8:17] == b'\x01zR\0\x01\x78\x10\x01\x1b'):
+            raise AssertionError()
+        if not ((size, pos + 8 + rel, span, aug) == (16, ENTRY, 98, 0)):
+            raise AssertionError()
         print(f'FDE {pos:#x} CIE {cie:#x} [{ENTRY:#x},{ENTRY+span:#x})')
         rela = elf.get_section_by_name('.rela.dyn')
-        assert rela['sh_entsize'] == 24
+        if not (rela['sh_entsize'] == 24):
+            raise AssertionError()
         refs = [addr for addr, info, add in struct.iter_unpack('<QQq', rela.data())
                 if info == 8 and add == ENTRY]
-        assert sorted(refs) == [0x64862f0, 0x6487058]
+        if not (sorted(refs) == [0x64862f0, 0x6487058]):
+            raise AssertionError()
         print('R_X86_64_RELATIVE', *map(hex, refs))
         text = elf.get_section_by_name('.text')
         offset = ENTRY - text['sh_addr']
-        assert 0 <= offset <= text['sh_size'] - span
+        if not (0 <= offset <= text['sh_size'] - span):
+            raise AssertionError()
         f.seek(text['sh_offset'] + offset)
         body = f.read(span)
         print('body sha256', hashlib.sha256(body).hexdigest())
@@ -51,13 +59,18 @@ def decode(body):
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
     md.detail = True
     ins = list(md.disasm(body, ENTRY))
-    assert len(ins) == 26 and ins[-1].address + ins[-1].size == ENTRY + 98
-    assert [i.mnemonic for i in ins] == (
+    if not (len(ins) == 26 and ins[-1].address + ins[-1].size == ENTRY + 98):
+        raise AssertionError()
+    if not ([i.mnemonic for i in ins] == (
         'mov cmp ja mov lea mov shl mov'.split() + ['mov', 'bswap', 'mov'] * 4
-        + 'add mov xor ret mov ret'.split())
-    assert ins[2].operands[0].imm == ins[24].address
-    assert ins[3].op_str == 'rcx, qword ptr [rdi + 0x118]'
-    assert ins[20].op_str.startswith('rcx, ') and ins[21].op_str == 'qword ptr [rdi + 0x118], rcx'
+        + 'add mov xor ret mov ret'.split())):
+        raise AssertionError()
+    if not (ins[2].operands[0].imm == ins[24].address):
+        raise AssertionError()
+    if not (ins[3].op_str == 'rcx, qword ptr [rdi + 0x118]'):
+        raise AssertionError()
+    if not (ins[20].op_str.startswith('rcx, ') and ins[21].op_str == 'qword ptr [rdi + 0x118], rcx'):
+        raise AssertionError()
     return ins
 
 
@@ -84,7 +97,8 @@ def compare(ins, raw):
     source = bytes(range(1, 66))
     record = 32 + 32768
     counts = [*range(1025), 1025, 1 << 63, (1 << 64) - 1]
-    assert len(raw) == len(counts) * record
+    if not (len(raw) == len(counts) * record):
+        raise AssertionError()
     for k, n in enumerate(counts):
         slots = bytearray([0xa5]) * 32768
         if n <= limit:
@@ -98,7 +112,8 @@ def compare(ins, raw):
         actual = struct.unpack_from('<4Q', raw, k * record)
         if actual != expected:
             raise ValueError(f'count={n} Rust={actual} decoded={expected}')
-        assert raw[k*record+32:(k+1)*record] == slots, n
+        if not (raw[k*record+32:(k+1)*record] == slots):
+            raise AssertionError(n)
     print(len(counts), 'matches: RAX count cursor_delta remaining_length all_32768_slot_bytes')
 
 
