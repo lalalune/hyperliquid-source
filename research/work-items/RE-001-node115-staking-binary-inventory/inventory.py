@@ -53,7 +53,8 @@ def hand():
     out = {}
     for r in read('decisions.tsv'):
         for a in r['starts'].split():
-            assert int(a, 16) not in out, a
+            if not (int(a, 16) not in out):
+                raise AssertionError(a)
             out[int(a, 16)] = (r['decision'], r['paths'], r['rule'], r['strength'], r['reason'])
     return out
 
@@ -331,7 +332,8 @@ def moves(rows):
     for r in rows:
         if not r['owner_on_main'] or counted(r) == mine_now(r) or r['owner_on_main'].startswith(ME + '/') and not counted(r):
             continue
-        assert r['strength'] in ('strong', 'probable'), r['start']
+        if not (r['strength'] in ('strong', 'probable')):
+            raise AssertionError(r['start'])
         to = ME if counted(r) else r['decision'].removeprefix('other:')
         out.append([r['start'], r['bytes'], r['owner_on_main'], to, 'peer' if waits(r, to) else 'now', r['rule'], r['strength'], r['evidence']])
     return text(['start', 'bytes', 'owner_on_main', 'proposed', 'scope', 'rule', 'strength', 'evidence'], out)
@@ -357,7 +359,8 @@ def users_without_window(b, d, rows, registered):
     """Functions without a registered window that call or take the address of an owned one; the table must decide each."""
     mine = {int(r['start'], 16) for r in rows if counted(r)}
     out = [a for a in b.starts if a not in registered and a not in mine and (b.callees[a] | b.takes[a]) & mine]
-    assert set(out) <= {int(r['start'], 16) for r in rows}, 'an undecided user without a window'
+    if not (set(out) <= {int(r['start'], 16) for r in rows}):
+        raise AssertionError('an undecided user without a window')
     return ['%#x' % a for a in out]
 
 
@@ -368,7 +371,8 @@ def write():
     rows = []
     for r in d.table():
         o = reg.get(int(r[0], 16), ('', '', 'none', None))
-        assert o[3] in (None, int(r[1], 16)), 'extent of ' + r[0]
+        if not (o[3] in (None, int(r[1], 16))):
+            raise AssertionError('extent of ' + r[0])
         rows.append(r + [o[0], o[2], o[1]])
     (HERE / 'inventory.tsv').write_text(text(COLUMNS, rows))
     rows = read('inventory.tsv')
