@@ -182,7 +182,7 @@ class Binder:
             n, line, col = struct.unpack('<QII', e.read(va + 8, 16))
             if not isinstance(p, int) or not 4 < n < 400:
                 return None
-            path = e.read(p, n).decode('ascii', 'replace')
+            path = e.read(p, n).decode('ascii')
             if not path.endswith('.rs'):
                 return None
             m = re.search(r'(library/.*|[a-z0-9_-]+-[0-9]+[.][0-9]+[.][0-9]+[^/]*/.*)', path)
