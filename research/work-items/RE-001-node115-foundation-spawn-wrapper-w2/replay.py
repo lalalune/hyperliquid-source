@@ -74,14 +74,17 @@ def fields(code, base):
                             i.disp_offset - i.size))
             elif op.type == x86.X86_OP_IMM and i.group(capstone.CS_GRP_JUMP) or op.type == x86.X86_OP_IMM and i.group(capstone.CS_GRP_CALL):
                 if not base <= op.imm < end:
-                    assert i.size - i.imm_offset == 4, i
+                    if not (i.size - i.imm_offset == 4):
+                        raise AssertionError(i)
                     out.append((i.address - base + i.imm_offset, op.imm, 4, -4))
-    assert sum(i.size for i in md.disasm(code, base)) == len(code)
+    if not (sum(i.size for i in md.disasm(code, base)) == len(code)):
+        raise AssertionError()
     return out
 
 
 image, tva = reader(NODE)
-assert sha256(image).hexdigest() == SHA
+if not (sha256(image).hexdigest() == SHA):
+    raise AssertionError()
 print('RE-001 3906 Linux x86-64 node 115', SHA)
 frames = run('readelf', '-wf', NODE)
 row, = [r for r in frames.splitlines() if 'pc=%016x..%016x' % (START, END) in r]
@@ -131,19 +134,23 @@ def name_at(addr):
 ours = ova(oaddr, osize)
 print('ours', oname, hex(oaddr), osize, 'B')
 tf, of = fields(target, START), fields(ours, oaddr)
-assert len(ours) == len(target) and [f[0] for f in tf] == [f[0] for f in of]
-assert [f[2:] for f in tf] == [f[2:] for f in of]
+if not (len(ours) == len(target) and [f[0] for f in tf] == [f[0] for f in of]):
+    raise AssertionError()
+if not ([f[2:] for f in tf] == [f[2:] for f in of]):
+    raise AssertionError()
 mask = set(f[0] + k for f in tf for k in range(4))
 equal = sum(ours[i] == target[i] for i in range(len(ours)) if i not in mask)
 print('size', len(ours), '/', len(target), 'relocation fields', len(tf),
       'non-relocation bytes equal', equal, '/', len(ours) - len(mask))
-assert equal == len(ours) - len(mask)
+if not (equal == len(ours) - len(mask)):
+    raise AssertionError()
 rows = []
 relocs = []
 for (off, td, kind, addend), (_, od, _, _) in zip(tf, of):
     if td == NAME:
         tnote = 'bytes %r' % tva(td, 20).decode()
-        assert tnote == "bytes 'consensus out_recver'"
+        if not (tnote == "bytes 'consensus out_recver'"):
+            raise AssertionError()
     elif td == 0x6401480:
         ln, line_col = int.from_bytes(tva(td + 8, 8), 'little'), tva(td + 16, 8)
         tnote = 'Location %s:%d:%d' % (tva(trel[td], ln).decode(), int.from_bytes(line_col[:4], 'little'),
@@ -164,14 +171,16 @@ for (off, td, kind, addend), (_, od, _, _) in zip(tf, of):
     print('  +%#05x kind %d target %#x %-22s ours %s' % (off, kind, td, tnote, onote))
     rows.append(dict(offset=off, target=hex(td), target_note=tnote, ours=onote))
     relocs.append(dict(offset=off, kind=kind, width=4, addend=addend))
-assert [int(r['target'], 16) for r in rows] == EXPECTED
+if not ([int(r['target'], 16) for r in rows] == EXPECTED):
+    raise AssertionError()
 print('destinations', [r['target'] for r in rows])
 rejected = 0
 for i in range(len(ours)):
     if i in mask:
         continue
     for bit in range(8):
-        assert ours[i] ^ (1 << bit) != target[i]
+        if not (ours[i] ^ (1 << bit) != target[i]):
+            raise AssertionError()
         rejected += 1
 print('all', rejected, 'single-bit mutations of non-relocation bytes rejected')
 doc = dict(target_sha256=SHA, rustc=run('rustc', '+1.95.0', '-V').strip(),
@@ -185,6 +194,7 @@ text = json.dumps(doc, indent=1) + '\n'
 if '--write' in sys.argv:
     (HERE / 'windows.json').write_text(text)
     (HERE / 'bodies.bin').write_bytes(ours)
-assert (HERE / 'windows.json').read_text() == text and (HERE / 'bodies.bin').read_bytes() == ours
+if not ((HERE / 'windows.json').read_text() == text and (HERE / 'bodies.bin').read_bytes() == ours):
+    raise AssertionError()
 print('windows.json', sha256(text.encode()).hexdigest())
 print('1 FDE, %d target bytes; all non-relocation bytes equal; %d relocation fields' % (END - START, len(tf)))
