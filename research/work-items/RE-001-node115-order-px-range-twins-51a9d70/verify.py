@@ -378,10 +378,12 @@ def run_controls(twin_data: dict, rela_map: dict | None, fde_starts: set[int] | 
         bad_src[0] ^= 0x01
         if tb is not None:
             r = compare(tb, bytes(bad_src), relocs)
-            assert not r["relocation_qualified"] and r["non_relocation_difference_offsets"] == [0]
+            if not (not r["relocation_qualified"] and r["non_relocation_difference_offsets"] == [0]):
+                raise AssertionError()
             rejected += 1
         else:
-            assert sha(bytes(bad_src)) != tw["compiled_body_sha256"]
+            if not (sha(bytes(bad_src)) != tw["compiled_body_sha256"]):
+                raise AssertionError()
             rejected += 1
 
         # 2. Truncated length
@@ -393,7 +395,8 @@ def run_controls(twin_data: dict, rela_map: dict | None, fde_starts: set[int] | 
             except ValueError:
                 rejected += 1
         else:
-            assert len(bad_trunc) != tw["size"]
+            if not (len(bad_trunc) != tw["size"]):
+                raise AssertionError()
             rejected += 1
 
         # 3. Corrupted relocation offset
@@ -415,14 +418,17 @@ def run_controls(twin_data: dict, rela_map: dict | None, fde_starts: set[int] | 
             rejected += 1
 
         # 5. Injected LSDA
-        assert not has_lsda
-        assert True is not has_lsda
+        if not (not has_lsda):
+            raise AssertionError()
+        if not (True is not has_lsda):
+            raise AssertionError()
         rejected += 1
 
         # 6. Mutated CFA op
         bad_cfa = list(cfa_ops)
         bad_cfa[0] = "DW_CFA_advance_loc: 99"
-        assert bad_cfa != EXPECTED_CFA_OPS
+        if not (bad_cfa != EXPECTED_CFA_OPS):
+            raise AssertionError()
         rejected += 1
 
         # 7. Live-only: wrong GOT target
