@@ -26,18 +26,22 @@ def inspect(path):
         elf = ELFFile(stream)
         table = elf.get_section_by_name(".init_array")
         slot = table["sh_addr"]
-        assert table.data()[:8] == bytes(8)
+        if not (table.data()[:8] == bytes(8)):
+            raise AssertionError()
         records = [
             (rel["r_info_type"], rel["r_info_sym"], rel["r_addend"])
             for rel in elf.get_section_by_name(".rela.dyn").iter_relocations()
             if rel["r_offset"] == slot
         ]
-        assert records == [(8, 0, WINDOWS[0][1])]
+        if not (records == [(8, 0, WINDOWS[0][1])]):
+            raise AssertionError()
         print(f".init_array[0]: {slot:#x} RELATIVE {records[0][2]:#x}")
 
         bss = elf.get_section_by_name(".bss")
-        assert bss["sh_type"] == "SHT_NOBITS"
-        assert all(bss["sh_addr"] <= cell <= bss["sh_addr"] + bss["sh_size"] - 8 for cell in CELLS)
+        if not (bss["sh_type"] == "SHT_NOBITS"):
+            raise AssertionError()
+        if not (all(bss["sh_addr"] <= cell <= bss["sh_addr"] + bss["sh_size"] - 8 for cell in CELLS)):
+            raise AssertionError()
         print(f".bss: {bss['sh_addr']:#x} + {bss['sh_size']:#x} (NOBITS)")
 
         fdes = [entry for entry in elf.get_dwarf_info().EH_CFI_entries() if isinstance(entry, FDE)]
@@ -50,7 +54,8 @@ def inspect(path):
                 for entry in fdes
                 if entry["initial_location"] <= start < entry["initial_location"] + entry["address_range"]
             ]
-            assert stop <= extent[1]
+            if not (stop <= extent[1]):
+                raise AssertionError()
             offset = text["sh_offset"] + start - text["sh_addr"]
             stream.seek(offset)
             print(f"{label}: FDE [{extent[0]:#x}, {extent[1]:#x}), file offset {offset:#x}")
@@ -65,7 +70,8 @@ def inspect(path):
                 cells.update(resolved)
                 suffix = "".join(f" -> {address:#x}" for address in resolved)
                 print(f"{insn.address:#x} {insn.bytes.hex():<20} {insn.mnemonic} {insn.op_str}".rstrip() + suffix)
-            assert end == stop and cells == CELLS
+            if not (end == stop and cells == CELLS):
+                raise AssertionError()
 
 
 if __name__ == "__main__":
