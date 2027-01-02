@@ -305,7 +305,7 @@ def keep(node, folders):
                     have[row['start']] = dict(row, build=build)
     other = {row['start']: row for row in other_records()}
     for folder in folders:
-        for path in Path(folder).glob('commands/ledger.disagreements'):
+        for path in sorted(Path(folder).glob('commands/ledger.disagreements')):
             for line in path.read_text().splitlines():
                 row = json.loads(line)
                 start = int(row['start'], 16)
