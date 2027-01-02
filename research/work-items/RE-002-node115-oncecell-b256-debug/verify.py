@@ -52,14 +52,16 @@ def main():
     T = Target()
     N, blob = load()
     for d in N:
-        assert hashlib.sha256(blob[d['offset']:][:d['size']]).hexdigest() == d['sha256']
+        if not (hashlib.sha256(blob[d['offset']:][:d['size']]).hexdigest() == d['sha256']):
+            raise AssertionError()
     path = HERE + '/records.json'
     addresses = [int(x.split()[0], 16) for x in open(HERE + '/addresses.txt')]
     got = rows(T, N, blob, addresses)
     if '--write' in sys.argv:
         with open(path, 'w') as f:
             f.write('{"records":[\n' + ',\n'.join(json.dumps(r, separators=(',', ':')) for r in got) + '\n]}\n')
-    assert json.load(open(path))['records'] == got, 'records.json is not reproduced'
+    if not (json.load(open(path))['records'] == got):
+        raise AssertionError('records.json is not reproduced')
     c = collections.Counter(q['result'] for r in got for q in r['relocations'])
     raw = sum(not r['relocations'] for r in got)
     print('functions', len(got), 'of', len(addresses), 'bytes', sum(r['end'] - r['start'] for r in got))
@@ -69,7 +71,8 @@ def main():
     print('functions with more than one equal instance', sum(len(r['symbols']) > 1 for r in got))
     for what, n in controls(T, N, blob, addresses, got):
         print('control:', what, '-> functions lost', n)
-        assert n > 0
+        if not (n > 0):
+            raise AssertionError()
     print('ok')
 
 
