@@ -238,6 +238,7 @@ class Image:
                     rows.setdefault(slot,[]).append((info,addend))
         return rows
     def symbol(self,index):
+        if index<0: raise ValueError('negative symbol index')
         sym=next(s for s in self.sections if s['name']=='.dynsym')
         strings=next(s for s in self.sections if s['name']=='.dynstr')
         name=struct.unpack_from('<I',self.data,sym['offset']+index*24)[0]
