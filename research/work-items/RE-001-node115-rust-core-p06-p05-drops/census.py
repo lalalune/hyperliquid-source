@@ -53,7 +53,7 @@ def register():
 base.occupied = occupied
 
 if __name__ == "__main__":
-    p = argparse.ArgumentParser()
+    p = argparse.ArgumentParser(allow_abbrev=False)
     p.add_argument("--write", metavar="DIRS")
     p.add_argument("--register", action="store_true")
     p.add_argument("--verify", action="store_true")
