@@ -56,14 +56,18 @@ def match(t,c,row):
     while todo:
         x,y = todo.pop()
         if x in paired:
-            assert paired[x] == y
+            if not (paired[x] == y):
+                raise AssertionError()
             continue
-        assert y not in paired.values()
+        if not (y not in paired.values()):
+            raise AssertionError()
         paired[x] = y
         u,v = t[x],c[y]
-        assert shape(u,swap) == shape(v,()), (hex(x),hex(y),u.op_str,v.op_str)
+        if not (shape(u,swap) == shape(v,())):
+            raise AssertionError((hex(x),hex(y),u.op_str,v.op_str))
         todo.extend(zip(edges(u),edges(v),strict=True))
-    assert any(end in edges(t[x]) for x in paired if x != end)
+    if not (any(end in edges(t[x]) for x in paired if x != end)):
+        raise AssertionError()
     del paired[end]
     return sorted(paired.items())
 
