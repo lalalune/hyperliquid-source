@@ -72,8 +72,9 @@ def self_test():
     def check(byte, expected):
         nonlocal n
         got = shim(byte)
-        assert got == expected, "shim(%#x) -> %r, expected %r" % (
-            byte, got, expected)
+        if not (got == expected):
+            raise AssertionError("shim(%#x) -> %r, expected %r" % (
+            byte, got, expected))
         n += 1
 
     # Zero byte -> "false" arm.
@@ -86,9 +87,11 @@ def self_test():
     check(0x101, (TRUE_PTR, TRUE_LEN, TAIL_SLOT))     # low byte 1 -> true
     check(0x02, (TRUE_PTR, TRUE_LEN, TAIL_SLOT))      # non-canonical, still true
     # The two arms share one tail slot and never swap their constants.
-    assert shim(0)[0] != shim(1)[0]
+    if not (shim(0)[0] != shim(1)[0]):
+        raise AssertionError()
     n += 1
-    assert shim(0)[2] == shim(1)[2] == TAIL_SLOT
+    if not (shim(0)[2] == shim(1)[2] == TAIL_SLOT):
+        raise AssertionError()
     n += 1
     return n
 
