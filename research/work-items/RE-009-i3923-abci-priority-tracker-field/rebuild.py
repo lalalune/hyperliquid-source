@@ -46,7 +46,7 @@ pub struct Wei(u64);
             if variant!='base':
                 dest = out/variant
                 dest.mkdir()
-                for obj in (root/'target/release/deps').glob('app-*.rcgu.o'):
+                for obj in sorted((root/'target/release/deps').glob('app-*.rcgu.o')):
                     shutil.copyfile(obj,dest/obj.name)
 
 
