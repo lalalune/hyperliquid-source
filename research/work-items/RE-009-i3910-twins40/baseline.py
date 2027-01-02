@@ -8,7 +8,7 @@ from subprocess import check_output
 
 BASE = '49bd592fdcd0d9d4d4c80d981ad292c909b182c2'
 HERE = Path(__file__).resolve().parent
-parser = ArgumentParser(description=__doc__)
+parser = ArgumentParser(description=__doc__, allow_abbrev=False)
 parser.add_argument('--root', type=Path, default=HERE.parents[2])
 root = parser.parse_args().root.resolve()
 
