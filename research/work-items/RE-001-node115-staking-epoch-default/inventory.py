@@ -12,12 +12,14 @@ def main():
     t = base.Target()
     packet = json.loads((HERE/'census.json').read_text())
     data = subprocess.check_output(['git','show',REV+':research/catalogue/byte-coverage.json'])
-    assert sha(data)==packet['coverage_sha256']
+    if not (sha(data)==packet['coverage_sha256']):
+        raise AssertionError()
     registered = {}
     for w in json.loads(data)['windows']:
         if w['target'] != 'node115':
             continue
-        assert w['start'] not in registered
+        if not (w['start'] not in registered):
+            raise AssertionError()
         registered[w['start']] = w
     proposal = {}
     with (OLD/'members.tsv').open() as stream:
@@ -29,18 +31,24 @@ def main():
         prefix = json.loads((path/'plan.json').read_text())['prefix']
         base.HERE = path
         for w in base.verify()['windows']:
-            assert w['start'] not in registered
+            if not (w['start'] not in registered):
+                raise AssertionError()
             registered[w['start']] = dict(w,raw_equal=False,relocation_qualified=True,
                                          id=prefix+format(w['start'],'x'))
     names = list(json.loads((OLD.parent/'RE-001-node115-agent-map-default/update.json').read_text())['proposals'])
     for a,w in registered.items():
         if w['component'] in names and not w.get('dependency'):
-            assert proposal.setdefault(a,w['component']) == w['component']
-            assert t.fde[a] == w['end'] and (w['raw_equal'] or w['relocation_qualified'])
+            if not (proposal.setdefault(a,w['component']) == w['component']):
+                raise AssertionError()
+            if not (t.fde[a] == w['end'] and (w['raw_equal'] or w['relocation_qualified'])):
+                raise AssertionError()
         else:
-            assert a not in proposal
-    assert len(proposal)==3564 and all(proposal[a]=='staking' for a in CALLERS)
-    assert set(registered) & CALLERS.keys() == {LOW}
+            if not (a not in proposal):
+                raise AssertionError()
+    if not (len(proposal)==3564 and all(proposal[a]=='staking' for a in CALLERS)):
+        raise AssertionError()
+    if not (set(registered) & CALLERS.keys() == {LOW}):
+        raise AssertionError()
     lines = ['component\tstart\tend\tstatus\twindow\tepoch_probe']
     for c in names:
         counts = Counter()
@@ -55,7 +63,8 @@ def main():
     text = '\n'.join(lines)+'\n'
     if '--write' in sys.argv:
         path.write_text(text)
-    assert text==path.read_text()
+    if not (text==path.read_text()):
+        raise AssertionError()
 
 
 if __name__=='__main__':
