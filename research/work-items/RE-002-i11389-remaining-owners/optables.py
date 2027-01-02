@@ -11,6 +11,16 @@ sys.argv, ARGS = sys.argv[:1], sys.argv[1:]
 sys.path.insert(0, str(HERE))
 import owners as O
 
+def _strict_object_pairs_264_2334(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
+
 TABLES = [0x6441210, 0x6441f00, 0x649eea0]
 N = {0x00:'STOP',0x01:'ADD',0x02:'MUL',0x03:'SUB',0x04:'DIV',0x05:'SDIV',0x06:'MOD',0x07:'SMOD',0x08:'ADDMOD',
      0x09:'MULMOD',0x0a:'EXP',0x0b:'SIGNEXTEND',0x10:'LT',0x11:'GT',0x12:'SLT',0x13:'SGT',0x14:'EQ',0x15:'ISZERO',
@@ -30,7 +40,7 @@ for i in range(5): N[0xa0 + i] = 'LOG%d' % i
 def main():
     ws = []
     for f in sorted(glob.glob(str(O.ROOT / 'research/byte-windows/*.json'))):
-        for w in json.load(open(f)).get('windows', []):
+        for w in json.load(open(f), object_pairs_hook=_strict_object_pairs_264_2334).get('windows', []):
             if w.get('target', 'node115') == 'node115' and isinstance(w.get('start'), int):
                 ws.append((w['start'], w['end'], w['id']))
     ws.sort()
