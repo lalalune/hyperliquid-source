@@ -14,14 +14,14 @@ spec.loader.exec_module(v)
 class PruneIterator115(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.source = json.loads((PACKET / "compiler.json").read_text())
-        cls.doc = json.loads((PACKET / "records.json").read_text())
+        cls.source = json.loads((PACKET / "compiler.json").read_text(encoding='utf-8'))
+        cls.doc = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))
         cls.linked = (PACKET / "placed.bin").read_bytes()
 
     def test_exact_placements(self):
         self.assertEqual(self.doc["target_sha256"], v.uw.SHA256)
         self.assertEqual([r["start"] for r in self.doc["records"]], list(v.STARTS))
-        self.assertEqual(json.loads(v.SHARD.read_text()), v.shard(self.doc))
+        self.assertEqual(json.loads(v.SHARD.read_text(encoding='utf-8')), v.shard(self.doc))
         v.check_source(self.source)
         obj = self.source["iterator"]
         code = bytes.fromhex(obj["body"])
@@ -64,7 +64,7 @@ class PruneIterator115(unittest.TestCase):
                 v.check_frame({**expected, key: bad}, expected, v.N)
 
     def test_manifest(self):
-        manifest = (PACKET / "MANIFEST.sha256").read_text().splitlines()
+        manifest = (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines()
         seen = set()
         for line in manifest:
             digest, path = line.split()
