@@ -29,7 +29,7 @@ def build(out):
                     "--locked", "--release", "--target-dir", out, "-p", "tikv-jemallocator"],
                    cwd=ROOT, check=True)
     deps = out / "release/deps"
-    allocator = only(deps.glob("libtikv_jemallocator-*.rlib"))
+    allocator = only(sorted(deps.glob("libtikv_jemallocator-*.rlib")))
     subprocess.run(["rustc", "+1.95.0", "--edition=2024", "-Copt-level=3", "-Crelocation-model=pic",
                     "-Coverflow-checks=off", "-Ccodegen-units=16", "-Clto=thin", "-Csave-temps",
                     "-L", f"dependency={deps}", "--extern", f"tikv_jemallocator={allocator}",
