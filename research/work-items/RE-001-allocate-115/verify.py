@@ -67,6 +67,8 @@ def main():
     manifest = {}
     for line in open(os.path.join(HERE, "MANIFEST.sha256")):
         parts = line.split()
+        if line.strip() and len(parts) != 2:
+            fail("malformed manifest line: %s" % line.strip())
         if len(parts) == 2:
             manifest[parts[1]] = parts[0]
     for name, want in manifest.items():
