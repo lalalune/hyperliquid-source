@@ -210,7 +210,7 @@ for task in ("build", "test"):
     if task == "test":
         assert "1 passed; 0 failed" in log
         print(next(x for x in log.splitlines() if x.startswith("test scan_keeps_only")))
-exe, = [x for x in (build/"release/deps").glob("recon-*") if x.samefile(build/"release/recon")]
+exe, = [x for x in sorted((build/"release/deps").glob("recon-*")) if x.samefile(build/"release/recon")]
 seen = []
 for path in sorted(exe.parent.glob(exe.name+".recon.*.rcgu.o")):
     with path.open("rb") as stream:
