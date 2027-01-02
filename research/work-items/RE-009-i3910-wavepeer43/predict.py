@@ -380,7 +380,7 @@ def forecast(projected):
 
 
 if __name__ == "__main__":
-    p = argparse.ArgumentParser()
+    p = argparse.ArgumentParser(allow_abbrev=False)
     p.add_argument("projection", type=Path)
     p.add_argument("--output", type=Path)
     opt = p.parse_args()
