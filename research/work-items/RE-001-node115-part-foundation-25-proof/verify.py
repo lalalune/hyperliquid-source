@@ -46,6 +46,7 @@ def lanes(code, lo, hi, bases):
     for addr, i in code.items():
         if not lo <= addr < hi or i.mnemonic not in ("movups", "movupd"):
             continue
+        assert i.address == addr, "lane instruction address mismatch"
         dst, src = i.operands
         assert src.size == dst.size == 16
         if src.type == cs.CS_OP_MEM:
