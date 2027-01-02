@@ -37,7 +37,7 @@ def build(units):
                         "-C", "opt-level=3", "-C", "overflow-checks=true", "-C", "lto=thin",
                         "-C", f"codegen-units={units}", "-C", "save-temps", "--out-dir", tmp,
                         str(original / "probe.rs")], check=True)
-        for obj in Path(tmp).glob("probe.probe.*.rcgu.o"):
+        for obj in sorted(Path(tmp).glob("probe.probe.*.rcgu.o")):
             for name, body in extract(obj, "drop_in_place").items():
                 check(name not in out, name)
                 out[name] = body
