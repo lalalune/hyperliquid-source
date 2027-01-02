@@ -42,7 +42,8 @@ def run(root):
     for site, raw in [(0x2daa696, '4983fc02'), (0x2daa7e0, '4983fc15'),
                       (0x2daa71a, '4983fc40'), (0x2daa6d0, '4883c130'),
                       (0x2303446, '488d7b10'), (0x2303456, '4c8da760010000')]:
-        assert t.read(site, len(raw)//2).hex() == raw
+        if not (t.read(site, len(raw)//2).hex() == raw):
+            raise AssertionError()
         print(hex(site), raw)
     primary = objects(root/'limited', 10)
     default = objects(root/'link', 10)
@@ -51,14 +52,18 @@ def run(root):
     alt, other = constructor(default)
     negative = helper(t, alt, other, A)
     print('default', negative)
-    assert negative['status'] == 'length' and negative['compiled'] == 481
-    assert frames[A]['end'] == t.fde[A] == A+len(fn[1]) == A+543
+    if not (negative['status'] == 'length' and negative['compiled'] == 481):
+        raise AssertionError()
+    if not (frames[A]['end'] == t.fde[A] == A+len(fn[1]) == A+543):
+        raise AssertionError()
     body = t.read(A, 543)
     rel = c.rows_for(fn)
     diff = c.byte_progress.compare(fn[1], body, rel)
-    assert diff['relocation_qualified'] and linked(A, body, rel) == CALLS
+    if not (diff['relocation_qualified'] and linked(A, body, rel) == CALLS):
+        raise AssertionError()
     counts, bad, _ = c.operand_check(t, obj, fn, A)
-    assert not bad
+    if not (not bad):
+        raise AssertionError()
     eh = unwind(t, obj, fn, frames[A])
     eh['cie_hex'] = check_cie(t, obj, fn, frames[A])
     print(hex(A), hex(t.fde[A]), NAME, sha(fn[1]), sha(body))
@@ -67,42 +72,53 @@ def run(root):
     controls(t, A, body, fn[1], rel, CALLS)
     helpers = {}
     for dest, r, (offset, k, symbol, add) in zip(CALLS, rel, fn[2], strict=True):
-        assert k == (9 if dest in (FREE, PANIC, SLOT) else 4)
-        assert add == -4 and r['offset'] == offset
+        if not (k == (9 if dest in (FREE, PANIC, SLOT) else 4)):
+            raise AssertionError()
+        if not (add == -4 and r['offset'] == offset):
+            raise AssertionError()
         r['destination'] = hex(dest)
         if k == 9:
             r['pointee'] = hex(t.rel[dest])
         if dest in FIXED:
-            assert symbol.name.endswith(FIXED[dest])
+            if not (symbol.name.endswith(FIXED[dest])):
+                raise AssertionError()
             r['symbol'] = FIXED[dest]
         else:
             target = t.rel[dest] if dest == SLOT else dest
             unit, child = resolve(obj, symbol, public)
             role = c.demangle([child[0]])[0]
             r['symbol'] = role
-            assert TYPES in role and frames[target]['end'] == t.fde[target]
+            if not (TYPES in role and frames[target]['end'] == t.fde[target]):
+                raise AssertionError()
             first = helper(t, unit, child, target)
             record = dict(limited=first)
             if dest == SLOT:
-                assert target == SORT and first['status'] == 'length' and first['compiled'] == 283
+                if not (target == SORT and first['status'] == 'length' and first['compiled'] == 283):
+                    raise AssertionError()
                 [(unit, child)] = default[child[0]]
-                assert c.demangle([child[0]])[0] == role
+                if not (c.demangle([child[0]])[0] == role):
+                    raise AssertionError()
                 record['default'] = helper(t, unit, child, target)
-                assert record['default']['status'] == 'qualified'
+                if not (record['default']['status'] == 'qualified'):
+                    raise AssertionError()
             else:
-                assert first['status'] == 'qualified'
+                if not (first['status'] == 'qualified'):
+                    raise AssertionError()
             edges = linked(target, t.read(target, len(child[1])), c.rows_for(child))
             record['destinations'] = list(map(hex, edges))
             if target == ROW:
-                assert edges.count(0x23001a0) == 2
+                if not (edges.count(0x23001a0) == 2):
+                    raise AssertionError()
             if frames[target]['lsda'] is not None:
                 record['unwind'] = unwind(t, unit, child, frames[target])
                 check_cie(t, unit, child, frames[target])
-            assert helpers.setdefault(hex(target), record) == record
+            if not (helpers.setdefault(hex(target), record) == record):
+                raise AssertionError()
             print(hex(target), first['status'], first['compiled'], first['linked'],
                   'default' if dest == SLOT else 'limited', 'qualified')
         print(offset, k, add, dest-A-offset-4, hex(dest), r['symbol'])
-    assert len(helpers) == 7
+    if not (len(helpers) == 7):
+        raise AssertionError()
     raw = diff['raw_equal_bytes']
     row = dict(start=A, end=t.fde[A], component='foundation', dependency=None,
                caller='0x27cb670', call_site='0x27cb8b6', symbol='SmallMap '+NAME, rust_symbol=NAME,
@@ -120,10 +136,12 @@ if __name__ == '__main__':
     parser.add_argument('root', type=Path)
     parser.add_argument('--write', action='store_true')
     args = parser.parse_args()
-    assert __debug__
+    if not (__debug__):
+        raise AssertionError()
     for file, data in run(args.root).items():
         print(file, sha(data))
         if args.write:
             (HERE/file).write_bytes(data)
         else:
-            assert (HERE/file).read_bytes() == data
+            if not ((HERE/file).read_bytes() == data):
+                raise AssertionError()
