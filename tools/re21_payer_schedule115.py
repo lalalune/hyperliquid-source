@@ -455,6 +455,8 @@ class Machine:
             return self.cf
         if code == 3:
             return not self.cf
+        if code in (4, 5, 6, 7) and getattr(self, "zf", None) is None:
+            fail(f"zero flag read without a defining instruction at {va:#x}")
         if code == 4:
             return self.zf
         if code == 5:
@@ -463,6 +465,8 @@ class Machine:
             return self.cf or self.zf
         if code == 7:
             return not (self.cf or self.zf)
+        if code in (8, 9) and getattr(self, "sf", None) is None:
+            fail(f"sign flag read without a defining instruction at {va:#x}")
         if code == 8:
             return self.sf
         if code == 9:
@@ -662,6 +666,7 @@ class Machine:
                 self.regs[0], self.regs[2] = prod & M64, prod >> 64
                 self.cf = self.regs[2] != 0
                 self.of = self.cf  # unsigned mul: OF == CF; only mul defines OF in this evaluator
+                self.sf = self.zf = self.pf = None  # SF/ZF/PF undefined after mul
             else:
                 fail(f"unsupported f7 form at {va:#x}")
         elif op == 0xff:
