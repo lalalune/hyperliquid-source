@@ -13,14 +13,14 @@ spec.loader.exec_module(verify)
 
 class SmallMapDropStrides(unittest.TestCase):
     def test_census(self):
-        c = json.loads((PACKET / 'census.json').read_text())
+        c = json.loads((PACKET / 'census.json').read_text(encoding='utf-8'))
         self.assertEqual([w['start'] for w in c['windows']], [0x2deb630, 0x2deb700])
         self.assertEqual((c['total_bytes'], c['total_raw_equal_bytes']), (392, 340))
         self.assertTrue(all(w['callees_equal'] == 2 for w in c['windows']))
 
     def test_shard_and_bodies(self):
-        c = json.loads((PACKET / 'census.json').read_text())
-        live_doc = json.loads(verify.SHARD.read_text())
+        c = json.loads((PACKET / 'census.json').read_text(encoding='utf-8'))
+        live_doc = json.loads(verify.SHARD.read_text(encoding='utf-8'))
         exp_doc = verify.shard(c)
         self.assertEqual(live_doc.get("schema_version"), exp_doc.get("schema_version"))
         self.assertEqual(len(live_doc["windows"]), len(exp_doc["windows"]))
