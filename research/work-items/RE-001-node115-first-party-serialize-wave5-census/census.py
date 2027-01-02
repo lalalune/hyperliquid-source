@@ -347,7 +347,7 @@ def generate(deps_dir: Path) -> None:
     claimed: dict[int, dict] = {}
     records: list[dict] = []
     scanned_cgus = 0
-    for obj_path in sorted(p for bn in BIN_NAMES for p in deps_dir.glob(f"{bn}-*.rcgu.o")):
+    for obj_path in sorted(p for bn in BIN_NAMES for p in sorted(deps_dir.glob(f"{bn}-*.rcgu.o"))):
         if obj_path.name.endswith(".rcgu.o.rcgu.o"):
             continue
         obj = obj_path.read_bytes()
@@ -602,7 +602,7 @@ def rebuild_and_verify(census: dict) -> None:
         )
         deps_dir = target_dir / "x86_64-unknown-linux-gnu/release/deps"
         rebuilt: dict[str, set[str]] = {}
-        for obj_path in sorted(p for bn in BIN_NAMES for p in deps_dir.glob(f"{bn}-*.rcgu.o")):
+        for obj_path in sorted(p for bn in BIN_NAMES for p in sorted(deps_dir.glob(f"{bn}-*.rcgu.o"))):
             if obj_path.name.endswith(".rcgu.o.rcgu.o"):
                 continue
             obj = obj_path.read_bytes()
