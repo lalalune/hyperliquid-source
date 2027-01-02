@@ -17,7 +17,7 @@ def sha(data):
 
 
 def section(i):
-    path, = (ROOT/"work/rows-ownership"/f"out{i}").glob("row_drop.row_drop.*.o")
+    path, = sorted((ROOT/"work/rows-ownership"/f"out{i}").glob("row_drop.row_drop.*.o"))
     elf = ELFFile(io.BytesIO(path.read_bytes()))
     name, = [s.name for s in elf.iter_sections() if s.name.startswith(".text.") and "..Rows$" in s.name]
     sym, = elf.get_section_by_name(".symtab").get_symbol_by_name(name[6:])
