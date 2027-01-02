@@ -20,7 +20,7 @@ def sources(p,args):
     require(digest(lock)==F["LOCKS"][F["SV"]],"sv1 lock")
     p.reg = {w["start"]:w for w in json.loads(registry)["windows"]}
     records = {w["start"]:w for w in json.loads(prior)["records"]}
-    members = [f for f in args.sv.glob("thinlto_sv1-*.rcgu.o")
+    members = [f for f in sorted(args.sv.glob("thinlto_sv1-*.rcgu.o"))
                if f.name.split(".")[1].startswith(("clap-","core-","log4rs-")) and
                f.read_bytes()[:4]==b"\x7fELF"]
     p.symbols,_ = T["objects"](members)
