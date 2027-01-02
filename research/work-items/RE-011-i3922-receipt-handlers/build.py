@@ -69,7 +69,7 @@ def compile_objects(work, deps, change=None):
     def run(file, libraries, flags):
         cmd = [*FLAGS, "-L", f"dependency={deps}"]
         for crate in libraries:
-            (lib,) = deps.glob(f"lib{crate}-*.rlib")
+            (lib,) = sorted(deps.glob(f"lib{crate}-*.rlib"))
             cmd.extend(["--extern", f"{crate}={lib}"])
         sp.run([*cmd, *flags, file], cwd=work, check=True)
 
