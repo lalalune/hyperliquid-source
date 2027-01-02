@@ -82,7 +82,7 @@ def sources(tmp):
 
 def worker(folder):
     found = []
-    for obj in folder.glob("*.o"):
+    for obj in sorted(folder.glob("*.o")):
         with obj.open("rb") as f:
             elf = ELFFile(f)
             for sec in elf.iter_sections():
