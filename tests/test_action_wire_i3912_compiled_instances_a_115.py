@@ -43,9 +43,9 @@ def defects(functions, blob):
 class ActionWireCompiledInstances(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.rows = json.loads((PACKET / 'rows.json').read_text())['functions']
+        cls.rows = json.loads((PACKET / 'rows.json').read_text(encoding='utf-8'))['functions']
         cls.blob = (PACKET / 'placed.bin').read_bytes()
-        cls.doc = json.loads((PACKET / 'instances.json').read_text())
+        cls.doc = json.loads((PACKET / 'instances.json').read_text(encoding='utf-8'))
         cls.decisions = {r['window']: r for r in table('decisions.tsv')}
 
     def test_every_reused_body_has_one_decision(self):
@@ -80,7 +80,7 @@ class ActionWireCompiledInstances(unittest.TestCase):
         self.assertGreaterEqual(len(self.doc['records']), 60)
         self.assertEqual({r['unwind'] for r in self.doc['records']}, {'equal'})
         self.assertEqual({r['kind'] for r in table('builds.tsv')}, {'plain'})
-        log = (PACKET / 'offline.log').read_text()
+        log = (PACKET / 'offline.log').read_text(encoding='utf-8')
         controls = json.loads(next(line for line in log.splitlines() if line.startswith('self-test: '))[11:])
         self.assertGreaterEqual(len(controls), 5)
         self.assertTrue(all(n > 0 for n in controls.values()), controls)
@@ -104,12 +104,12 @@ class ActionWireCompiledInstances(unittest.TestCase):
         self.assertGreater(count, 90)
 
     def test_registry_rows_point_here(self):
-        top, found = json.loads((ROOT / 'research/byte-windows.json').read_text()), {}
+        top, found = json.loads((ROOT / 'research/byte-windows.json').read_text(encoding='utf-8')), {}
         starts = {int(f['address'], 16): f for f in self.rows}
         for name in ('placed.bin', 'rows.json'):
             self.assertEqual(top['evidence_sha256'][f'{REL}/{name}'], hashlib.sha256((PACKET / name).read_bytes()).hexdigest())
         for shard in top['shards']:
-            text = (ROOT / shard).read_text()
+            text = (ROOT / shard).read_text(encoding='utf-8')
             if REL in text:
                 found.update({w['start']: w for w in json.loads(text)['windows'] if w['source']['path'].startswith(REL + '/')})
         self.assertEqual(set(found), set(starts))
@@ -120,7 +120,7 @@ class ActionWireCompiledInstances(unittest.TestCase):
             self.assertEqual(w['prior_candidate']['start'], a)
 
     def test_manifest(self):
-        listed = dict(reversed(line.split('  ', 1)) for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines())
+        listed = dict(reversed(line.split('  ', 1)) for line in (PACKET / 'MANIFEST.sha256').read_text(encoding='utf-8').splitlines())
         files = {p.relative_to(PACKET).as_posix() for p in PACKET.rglob('*') if p.is_file() and '__pycache__' not in p.parts}
         self.assertEqual(set(listed), files - {'MANIFEST.sha256'})
         for name, digest in listed.items():
