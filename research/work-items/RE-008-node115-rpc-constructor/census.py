@@ -68,7 +68,7 @@ def relocs(obj, sec):
 
 
 def extract(folder):
-    obj, = [ELFFile(io.BytesIO(f.read_bytes())) for f in folder.glob("*.o")
+    obj, = [ELFFile(io.BytesIO(f.read_bytes())) for f in sorted(folder.glob("*.o"))
             if b".text.construct\0" in f.read_bytes()]
     sym, = obj.get_section_by_name(".symtab").get_symbol_by_name("construct")
     sec = obj.get_section(sym["st_shndx"])
