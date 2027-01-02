@@ -47,7 +47,7 @@ def load(args):
     directory = args.target_dir / "x86_64-unknown-linux-gnu/release/deps"
     for unit, indices in selected.items():
         crate, number = ("std", "0") if unit == "std" else ("tracing_core", unit)
-        f, = directory.glob(f"traceprobe-*.{crate}-*-cgu.{number}.rcgu.o.rcgu.o")
+        f, = sorted(directory.glob(f"traceprobe-*.{crate}-*-cgu.{number}.rcgu.o.rcgu.o"))
         obj = db.Object(f.read_bytes())
         for i in indices:
             key = unit+":"+str(i)
