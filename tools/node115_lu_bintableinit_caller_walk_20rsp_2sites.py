@@ -1123,8 +1123,8 @@ def main(argv=()):
     # prior record counts as skipped instead of being silently
     # swallowed, and own claimed exhibit ranges (not just WINDOW)
     # are checked against priors.
-    paths = set(glob.glob(os.path.join(
-        ROOT, "research", "work-items", "*", "records.json")))
+    paths = set(sorted(glob.glob(os.path.join(
+        ROOT, "research", "work-items", "*", "records.json"))))
     paths |= set(prior_corpus.paths(ROOT, "*/records.json"))
     priors, skipped = scan_priors(sorted(paths))
     own, own_skipped = [], [0]
