@@ -37,7 +37,7 @@ class MapOwnerTests(unittest.TestCase):
         raise AssertionError('relocation slot not found')
 
     def test_native_regeneration_matches_retained_packet(self):
-        self.assertEqual(self.report,json.loads((subject.PACKET/'records.json').read_text()))
+        self.assertEqual(self.report,json.loads((subject.PACKET/'records.json').read_text(encoding='utf-8')))
         self.assertEqual(sum(x['bytes'] for x in self.report['owners']),15451)
         with tempfile.TemporaryDirectory() as directory:
             out=Path(directory);subject.generate(subject.TARGET,out)
@@ -223,7 +223,7 @@ class _S(str):
 def _load_pin():
     # Extract _pin() by AST: importing the verifier may run it
     # against the materialised hl-node artifact.
-    src = (_Path(__file__).resolve().parents[1] / "tools" / "map_owner_static.py").read_text()
+    src = (_Path(__file__).resolve().parents[1] / "tools" / "map_owner_static.py").read_text(encoding='utf-8')
     tree = _ast.parse(src)
     nodes = [n for n in tree.body
              if isinstance(n, _ast.FunctionDef) and n.name == "_pin"]
