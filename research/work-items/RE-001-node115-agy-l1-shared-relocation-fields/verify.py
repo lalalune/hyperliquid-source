@@ -118,6 +118,7 @@ def load_source_bytes(entry: dict) -> bytes:
         raw = bytes.fromhex(raw.decode("ascii"))
     off = src.get("offset", 0)
     ln = src.get("length", entry["size"])
+    check(0 <= off and 0 <= ln and off + ln <= len(raw), 'source extent')
     body = raw[off:off + ln]
     wid = entry["id"]
     check(len(body) == entry["size"], f"{wid} source length mismatch")
