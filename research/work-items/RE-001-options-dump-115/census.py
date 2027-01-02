@@ -234,7 +234,7 @@ def main():
     text = data[TEXT_OFF:TEXT_OFF + TEXT_SIZE]
 
     fields = parse_dump_fields(data)
-    with open(HERE / "fields.tsv", "w") as f:
+    with open(HERE / "fields.tsv", "w", encoding="utf-8") as f:
         f.write("line\tsite\tlevel\tfmt_reg\tformat\ttokens\n")
         for n, site, level, reg, fmt, toks in fields:
             f.write(f"{n}\t{site:#x}\t{level}\t{reg}\t{fmt}\t{toks}\n")
@@ -249,7 +249,7 @@ def main():
         m = re.search(r"lea\s+[^,]+,%rsi\s+#\s*([0-9a-f]+)", u)
         if m:
             arm_lit[a] = read_rodata_str(data, int(m.group(1), 16), 32)
-    with open(HERE / "enum-table.tsv", "w") as f:
+    with open(HERE / "enum-table.tsv", "w", encoding="utf-8") as f:
         f.write("index\ttarget\tname\n")
         for i, target in enum_rows:
             f.write(f"{i}\t{target:#x}\t{arm_lit.get(target, '')}\n")
@@ -257,7 +257,7 @@ def main():
           f"{len(set(t for _, t in enum_rows))} distinct targets")
 
     callers = byte_scan_callers(text)
-    with open(HERE / "callers.tsv", "w") as f:
+    with open(HERE / "callers.tsv", "w", encoding="utf-8") as f:
         f.write("target\tsite\n")
         for t, sites in sorted(callers.items()):
             for s in sorted(sites):
@@ -266,7 +266,7 @@ def main():
         print(f"callers of {t:#x}: {len(sites)}")
 
     levels = Counter()
-    with open(HERE / "levels.tsv", "w") as f:
+    with open(HERE / "levels.tsv", "w", encoding="utf-8") as f:
         f.write("site\tlevel\n")
         for s in sorted(callers[HELPER]):
             lv = level_at_site(text, s)
@@ -276,7 +276,7 @@ def main():
     print("helper levels:", dict(sorted(levels.items())))
 
     frames = parse_frames()
-    with open(HERE / "frames.txt", "w") as f:
+    with open(HERE / "frames.txt", "w", encoding="utf-8") as f:
         f.write("# FDE ranges for every function excerpted in this packet, "
                 "from\n# readelf --debug-dump=frames-interp "
                 "work/hl-node-115.bin\n")
