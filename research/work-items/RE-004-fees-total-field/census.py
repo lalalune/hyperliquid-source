@@ -31,7 +31,7 @@ def build_delta(records, bodies_sha, census_sha):
 
 
 def extract(run):
-    obj, = (ROOT/'work/fees-total-field'/run).glob('probe.probe.*.rcgu.o')
+    obj, = sorted((ROOT/'work/fees-total-field'/run).glob('probe.probe.*.rcgu.o'))
     secs, data, names, syms = pretty.parse(obj.read_bytes())
     name, _, idx, start, n = next(s for s in syms if s[1] == 2 and '5total' in s[0])
     assert start == 0 and n == SIZE == len(data[idx])
