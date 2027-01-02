@@ -31,7 +31,8 @@ def sha(b):
 
 def target_body(start, size):
     data = TARGET.read_bytes()
-    assert sha(data) == TARGET_SHA256
+    if not (sha(data) == TARGET_SHA256):
+        raise AssertionError()
     t = ELFFile(open(TARGET, "rb")).get_section_by_name(".text")
     off = start - t["sh_addr"] + t["sh_offset"]
     return data[off:off + size]
@@ -39,7 +40,8 @@ def target_body(start, size):
 
 def build(work):
     work = Path(work)
-    assert not work.exists() and str(work).startswith("work/")
+    if not (not work.exists() and str(work).startswith("work/")):
+        raise AssertionError()
     shutil.copytree(HERE / "probe", work)
     subprocess.run(["cargo", "+1.95.0", "rustc", "--release", "--locked", "-q", "--", "-C", "save-temps"],
                    cwd=work, check=True)
@@ -66,7 +68,8 @@ def instances(obj):
             o = r["r_offset"] - s["st_value"]
             if 0 <= o < s["st_size"]:
                 kind = r.entry.r_info_type
-                assert kind in KINDS, kind
+                if not (kind in KINDS):
+                    raise AssertionError(kind)
                 rows.append(dict(offset=o, width=4, kind=kind, addend=r["r_addend"],
                                  symbol=symbol_name(e, symtab.get_symbol(r["r_info_sym"]))))
         out.append((s.name, code, sorted(rows, key=lambda x: x["offset"])))
@@ -78,7 +81,8 @@ def main():
     by_alloc = dict()
     for obj in build(work):
         for name, code, rows in instances(obj):
-            assert code[0x14] == 0xbf, name
+            if not (code[0x14] == 0xbf):
+                raise AssertionError(name)
             by_alloc[struct.unpack_from("<I", code, 0x15)[0]] = (name, code, rows)
     records, blob = [], b""
     for start, size, alloc in INSTANCES:
@@ -100,8 +104,10 @@ def main():
         (HERE / "bodies.bin").write_bytes(blob)
         (HERE / "comparison.json").write_text(json.dumps(doc, indent=1) + "\n")
     else:
-        assert (HERE / "bodies.bin").read_bytes() == blob
-        assert json.loads((HERE / "comparison.json").read_text())["records"] == records
+        if not ((HERE / "bodies.bin").read_bytes() == blob):
+            raise AssertionError()
+        if not (json.loads((HERE / "comparison.json").read_text())["records"] == records):
+            raise AssertionError()
         print("reproduced bodies.bin and comparison.json")
 
 
