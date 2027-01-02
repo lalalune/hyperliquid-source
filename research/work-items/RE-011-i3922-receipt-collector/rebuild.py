@@ -46,7 +46,7 @@ def build(units):
     flags = ["rustc", "+1.95.0", "--edition=2021", "-O", "-Coverflow-checks=yes",
              f"-Ccodegen-units={units}", "-L", f"dependency={deps}"]
     for name in ("bytes", "tikv_jemallocator"):
-        lib, = deps.glob(f"lib{name}-*.rlib")
+        lib, = sorted(deps.glob(f"lib{name}-*.rlib"))
         flags.extend(["--extern", f"{name}={lib}"])
     with tempfile.TemporaryDirectory(dir=ROOT/"work") as tmp:
         path = Path(tmp)
