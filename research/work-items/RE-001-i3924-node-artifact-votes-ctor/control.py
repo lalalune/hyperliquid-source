@@ -21,7 +21,8 @@ for name, edits in VARIANTS.items():
     for f, a, b in edits:
         p = d / 'h/artifacts' / f
         s = p.read_text()
-        assert s.count(a) == 1, (name, f)
+        if not (s.count(a) == 1):
+            raise AssertionError((name, f))
         p.write_text(s.replace(a, b))
     subprocess.run(['cargo', '+1.95.0', 'rustc', '--release', '--offline', '--locked', '--manifest-path', str(d / 'h/artifacts/Cargo.toml'),
                     '--target-dir', str(d / 't'), '-p', 'node_artifacts_bin', '--', '-Csave-temps', '-Csymbol-mangling-version=v0',
