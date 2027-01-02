@@ -1841,10 +1841,10 @@ def check_disjoint():
         _require(FDE_START <= start and end <= FDE_END,
                  "exhibit %s outside the FDE" % name)
     ranges = set()
-    paths = glob.glob(str(REPO / "research" / "work-items" / "*"
-                          / "records.json"))
-    paths += glob.glob(
-        "/home/hatch/workspace/hl-wt-calls*/research/work-items/*/records.json")
+    paths = sorted(glob.glob(str(REPO / "research" / "work-items" / "*"
+                          / "records.json")))
+    paths += sorted(glob.glob(
+        "/home/hatch/workspace/hl-wt-calls*/research/work-items/*/records.json"))
     for p in sorted(set(paths)):
         if "lu-context-merge" in p:
             continue
