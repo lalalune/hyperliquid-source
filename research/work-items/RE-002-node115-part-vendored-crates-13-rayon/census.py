@@ -218,7 +218,7 @@ def build(here, out, cfg):
     for unit in cfg["codegen_units"]:
         command = ["cargo", "+1.95.0", "build", "--release", "--locked", "--quiet", "--manifest-path", str(here / "Cargo.toml"),
                    "--config", "profile.release.package.%s.codegen-units=%d" % (cfg["package"], unit)]
-        for old in (target / "release/deps").glob(cfg["binary"] + "-*.rcgu.o"):
+        for old in sorted((target / "release/deps").glob(cfg["binary"] + "-*.rcgu.o")):
             old.unlink()
         subprocess.run(command, check=True, env=dict(os.environ, RUSTFLAGS="-C save-temps -A warnings", CARGO_TARGET_DIR=str(target)))
         kept = Path(out).resolve() / f"cgu{unit}"
