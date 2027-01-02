@@ -374,6 +374,48 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x5F == 0x43 and window[pos + 1] & 0x87 == 0x85 and window[pos + 2] & 0x78 == 0x40 and window[pos + 2] & 7 and window[pos + 3] == 0x54 and window[pos + 4] >> 6 == 3:
+        # AVX512F vfixupimmpd (EVEX.512.66.0F3A.W1
+        # 54 /r ib, GNU as verified), masked
+        # register-source imm8 form, dest and
+        # first source zmm16-31, second source
+        # zmm0-15: dest in reg extended by
+        # inverted EVEX.R (+8 when clear) and
+        # inverted EVEX.R' (clear, +16), first
+        # source in inverted EVEX.vvvv with V'
+        # clear (+16, low bits in cc), second
+        # source in r/m low bits extended by
+        # inverted EVEX.B (+8 when clear) with
+        # EVEX.X set (no +16), m-mmmm=11
+        # (0F3A), pp=01, W=1, U=1, EVEX.512
+        # (L'L=10), b=0, writemask aaa=k1-k7,
+        # z zeroing, mod==3, imm8 (size 7):
+        # per qword lane the first-source
+        # double is classified into a token
+        # selecting a 4-bit response from the
+        # low 32 bits of the matching second-
+        # source table qword; set mask bit
+        # takes fixup result, clear keeps old
+        # dest or zero {z}; imm8 fault-report
+        # only. Dest/first source 0-15, second
+        # source above 15, memory, aaa=0, b
+        # set, L'L!=10, W/U/pp/mm/V'/opcode
+        # mismatch, legacy/REX fall through.
+        # cc packs aaa | z << 3 | (src1-16)
+        # << 4 | imm8 << 8; width 8.
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        src1_low = (~window[pos + 1] >> 3) & 0xF
+        aaa = window[pos + 2] & 7
+        z = window[pos + 2] >> 7
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        imm8 = window[pos]
+        pos += 1
+        cc = aaa | z << 3 | src1_low << 4 | imm8 << 8
+        return finish("vfixupimmpd", ("x", reg | evex_r | 16), ("x", rm | evex_b), 8, cc=cc)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -819,7 +861,7 @@ class Machine:
         self.real = frozenset()
         self.slots = {}
         self.regs = [0] * 16
-        self.xmm = [POISON | POISON << 64] * 16
+        self.xmm = [POISON | POISON << 64] * 32
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.steps = 0
@@ -913,7 +955,7 @@ class Machine:
             self.regs[reg] = POISON
         if not self.keep_rdx:
             self.regs[RDX] = POISON
-        self.xmm = [POISON | POISON << 64] * 16
+        self.xmm = [POISON | POISON << 64] * 32
 
     def run(self, entry, args, stack=()):
         self.regs = [POISON] * 16
@@ -1489,6 +1531,85 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vfixupimmpd":
+            # AVX512F fix up special packed
+            # double values (EVEX.512.66.0F3A.W1
+            # 54 /r ib), masked register-source
+            # imm8, dest/first source zmm16-31,
+            # second source zmm0-15 (cc packs
+            # aaa | z << 3 | (src1-16) << 4 |
+            # imm8 << 8, width 8, b=0, EVEX.512).
+            # Token per lane: 0 QNaN, 1 SNaN,
+            # 2 zero, 3 +1.0, 4 -inf, 5 +inf,
+            # 6 negative finite, 7 positive
+            # finite other than +1.0; response
+            # nibble from low 32 bits of table
+            # qword: 0 old dest, 1 src1, 2 QNaN
+            # of src1, 3 negative indefinite
+            # QNaN, 4 -inf, 5 +inf, 6 inf with
+            # src1 sign, 7 -0, 8 +0, 9 -1,
+            # 10 +1, 11 0.5, 12 90.0, 13 pi/2,
+            # 14 largest finite, 15 negative
+            # largest finite. Set mask bit
+            # takes result, clear keeps old
+            # dest, or zero {z}; imm8 selects
+            # fault reporting only (not
+            # modelled). Read mask/old/both
+            # sources before write, widen to
+            # 32, low128 synced to xmm.
+            if not hasattr(self, "k"):
+                self.k = [0] * 8
+            if not hasattr(self, "zmm"):
+                self.zmm = [0] * 32
+            if len(self.zmm) < 32:
+                self.zmm += [0] * (32 - len(self.zmm))
+            if len(self.xmm) < 32:
+                self.xmm += [0] * (32 - len(self.xmm))
+            def _full(idx):
+                return ((self.zmm[idx] & ~((1 << 128) - 1)) | (self.xmm[idx] & ((1 << 128) - 1))) & ((1 << 512) - 1)
+            def _lane(x, table, old):
+                sign = x >> 63
+                exp = (x >> 52) & 0x7FF
+                frac = x & ((1 << 52) - 1)
+                if exp == 0x7FF and frac:
+                    token = 0 if frac >> 51 & 1 else 1
+                elif exp == 0 and frac == 0:
+                    token = 2
+                elif x == 0x3FF0000000000000:
+                    token = 3
+                elif exp == 0x7FF:
+                    token = 4 if sign else 5
+                elif sign:
+                    token = 6
+                else:
+                    token = 7
+                resp = (table >> (4 * token)) & 0xF
+                vals = [old, x, x | 0x0008000000000000, 0xFFF8000000000000,
+                        0xFFF0000000000000, 0x7FF0000000000000,
+                        sign << 63 | 0x7FF0000000000000, 0x8000000000000000,
+                        0, 0xBFF0000000000000, 0x3FF0000000000000,
+                        0x3FE0000000000000, 0x4056800000000000,
+                        0x3FF921FB54442D18, 0x7FEFFFFFFFFFFFFF,
+                        0xFFEFFFFFFFFFFFFF]
+                return vals[resp]
+            src1 = _full(16 + ((row.cc >> 4) & 0xF))
+            src2 = _full(row.b[1])
+            old = _full(row.a[1])
+            mask = self.k[row.cc & 7]
+            result = 0
+            for lane in range(8):
+                sh = 64 * lane
+                if mask >> lane & 1:
+                    lane_val = _lane((src1 >> sh) & 0xFFFFFFFFFFFFFFFF,
+                                     (src2 >> sh) & 0xFFFFFFFF,
+                                     (old >> sh) & 0xFFFFFFFFFFFFFFFF)
+                elif row.cc >> 3 & 1:
+                    lane_val = 0
+                else:
+                    lane_val = (old >> sh) & 0xFFFFFFFFFFFFFFFF
+                result |= lane_val << sh
+            self.zmm[row.a[1]] = result
+            self.xmm[row.a[1]] = result & ((1 << 128) - 1)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
