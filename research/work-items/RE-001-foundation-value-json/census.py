@@ -133,8 +133,8 @@ def check_data(t, obj, other, s, va):
 
 
 def unit(root, n):
-    p, = (Path(root) / "x86_64-unknown-linux-gnu/release/deps").glob(
-        f"alt_state_decode_bin-*.alt_state_decode-*.alt_state_decode.*-cgu.{n}.rcgu.o.rcgu.o")
+    p, = sorted((Path(root) / "x86_64-unknown-linux-gnu/release/deps").glob(
+        f"alt_state_decode_bin-*.alt_state_decode-*.alt_state_decode.*-cgu.{n}.rcgu.o.rcgu.o"))
     return p
 
 
