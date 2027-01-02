@@ -7,7 +7,8 @@ from replay import IMAGE, CTX, USER, ROW, CTRL, ROOT, copy, compare
 import risk_position_update115 as cpu
 from risk_position_update115 import RDI, RSI, RDX
 
-assert __debug__
+if not (__debug__):
+    raise AssertionError()
 seeds = (314159, 271828)
 
 
@@ -22,7 +23,8 @@ def fixtures():
         homes.setdefault(h & 63, (key, h))
         if len(homes) == 64:
             break
-    assert len(homes) == 64
+    if not (len(homes) == 64):
+        raise AssertionError()
     for a in range(64):
         b = (a+16) % 64
         x, y, z = [homes[k][0] for k in (a, b, (a+56) % 64)]
@@ -71,9 +73,11 @@ def snapshots(inputs, corrupt=False):
             old = mem.read(CTX+312,8)
             vm.run(0x4472ea0 if direction else 0x447db40,{RDI:CTX,RSI:USER,RDX:n})
             if j == 0:
-                assert {0x3edb924,0x3edb929,0x3ec8420} <= vm.seen
+                if not ({0x3edb924,0x3edb929,0x3ec8420} <= vm.seen):
+                    raise AssertionError()
                 for index,slot in enumerate((a,(a+16)%64)):
-                    assert mem.read(CTRL-8*(slot+1),8) == index
+                    if not (mem.read(CTRL-8*(slot+1),8) == index):
+                        raise AssertionError()
                 if corrupt:
                     mem.put_bytes(CTRL-8*(a+1),struct.pack('<Q',1))
                     continue
@@ -81,8 +85,10 @@ def snapshots(inputs, corrupt=False):
                 yield mem.read(CTX+112,8)
                 break
             else:
-                assert 0x3ee67b7 in vm.seen and 0x3ec8320 not in vm.seen
-            assert mem.read(CTX+112,8) == 3
+                if not (0x3ee67b7 in vm.seen and 0x3ec8320 not in vm.seen):
+                    raise AssertionError()
+            if not (mem.read(CTX+112,8) == 3):
+                raise AssertionError()
             yield (bytes([mem.read(CTX+312,8)!=old])+mem.bytes_at(CTX,320)
                    +mem.bytes_at(ROW,608)+mem.bytes_at(CTRL-512,592)+mem.bytes_at(ROOT,232))
 
@@ -101,8 +107,10 @@ actual = subprocess.check_output(['work/vsequence'],input=wire)
 for name,data in [('inputs',wire),('static',b''.join(raw)),('masked',expected),('Rust',actual)]:
     print(name,len(data),hashlib.sha256(data).hexdigest())
 print('raw differences',sum(a!=b for a,b in zip(actual,b''.join(raw),strict=True)))
-assert actual == expected, next((i,a,b) for i,(a,b) in enumerate(zip(actual,expected)) if a!=b)
+if not (actual == expected):
+    raise AssertionError(next((i,a,b) for i,(a,b) in enumerate(zip(actual,expected)) if a!=b))
 print('swaps',len(inputs),'snapshots',len(raw),'occupied',len(raw)-len(inputs))
 bad = list(snapshots(inputs,True))
-assert bad == [4]*64
+if not (bad == [4]*64):
+    raise AssertionError()
 print('wrong reverse index caused extra append',len(bad))
