@@ -36,7 +36,7 @@ def build(fused=True):
         (path/"probe.rs").write_text(source)
         subprocess.run(BUILD.split(), cwd=tmp, check=True)
         found = {}
-        for obj in path.glob("probe.probe.*.rcgu.o"):
+        for obj in sorted(path.glob("probe.probe.*.rcgu.o")):
             with obj.open("rb") as handle:
                 for sym in ELFFile(handle).get_section_by_name(".symtab").iter_symbols():
                     if sym["st_info"]["type"] != "STT_FUNC" or "4next17h" not in sym.name:
