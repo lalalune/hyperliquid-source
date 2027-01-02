@@ -34,7 +34,7 @@ def compile_probe(out, threshold):
                    '-Clto=thin', '-Ccodegen-units=16', '--emit=obj',
                    f'-Cllvm-args=-inline-threshold={threshold}', P/'iter48.rs'], check=True)
     candidates, sizes = [], {}
-    for path in out.glob('iter48.iter48.*.o'):
+    for path in sorted(out.glob('iter48.iter48.*.o')):
         elf = ELFFile(io.BytesIO(path.read_bytes()))
         for sym in elf.get_section_by_name('.symtab').iter_symbols():
             if not sym['st_size'] or sym['st_info']['type'] != 'STT_FUNC':
@@ -78,7 +78,7 @@ def check_ring(out, data, frames):
     frame, = [f for f in frames if f['start'] == va]
     target = data[va-4096:frame['end']-4096]
     matches = []
-    for path in out.glob('iter48.iter48.*.o'):
+    for path in sorted(out.glob('iter48.iter48.*.o')):
         elf = ELFFile(io.BytesIO(path.read_bytes()))
         for sym in elf.get_section_by_name('.symtab').iter_symbols():
             if ('vec_deque..VecDeque' in sym.name and 'ops..drop..Drop' in sym.name
@@ -131,7 +131,7 @@ def compile_set(out, shared):
     subprocess.run(flags + ['--extern', f'jem_abi={out}/libjem_abi.rlib',
                    '-Clto=thin', '--emit=obj', P/'nameslib.rs'], check=True)
     candidates, sizes = [], {}
-    for path in out.glob('nameslib.*.o'):
+    for path in sorted(out.glob('nameslib.*.o')):
         elf = ELFFile(io.BytesIO(path.read_bytes()))
         for sym in elf.get_section_by_name('.symtab').iter_symbols():
             if not sym['st_size'] or sym['st_info']['type'] != 'STT_FUNC':
