@@ -127,7 +127,7 @@ def compare_all(model, plan, bodies, prediction):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--export", type=Path)
     parser.add_argument("--proposals", type=Path)
     parser.add_argument("--objects", type=Path)
