@@ -19,6 +19,8 @@ def sample(v):
 
 
 def chunks(record, named):
+    if len(record) != 65:
+        raise ValueError('signature record must be 65 bytes, got %d' % len(record))
     # One item per fallible write. The error discriminant distinguishes marker/data.
     yield (b'\x83' if named else b'\x93'), 0
     for i, key in enumerate(b'rsv'):
