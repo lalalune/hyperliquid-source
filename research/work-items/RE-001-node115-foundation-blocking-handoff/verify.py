@@ -158,6 +158,7 @@ def supplemental(body, target, fields):
     covered = set()
     for f in fields:
         p, k = f['offset'], f['kind']
+        require(0 <= p and p + 4 <= len(body), 'supplemental field outside body')
         here = set(range(p, p+4))
         if k == 22:
             rewritten = relaxation_bytes(body, target, p, k, f['relaxation'])
