@@ -65,7 +65,7 @@ def extract(obj, sym):
 def build(src):
     with tempfile.TemporaryDirectory(dir='work') as tmp:
         subprocess.run([*cmd, '--out-dir', tmp, src], check=True)
-        defs = [(o, l.split()[-1]) for o in Path(tmp).glob('*.o')
+        defs = [(o, l.split()[-1]) for o in sorted(Path(tmp).glob('*.o'))
                 for l in lines('nm', '-S', o) if ' T ' in l or ' t ' in l]
         result = {}
         for addr, token in [(bulk, '9bulk_push17'), (steal, '15bulk_steal_left17'),
