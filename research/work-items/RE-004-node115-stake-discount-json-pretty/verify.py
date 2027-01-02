@@ -78,6 +78,8 @@ def definitions(objs):
         secs, data, _b, syms = parse(o.read_bytes())
         for name, kind, idx, value, size in syms:
             if kind == 1 and 0 < idx < len(secs) and secs[idx]['type'] != 8 and size:
+                if name in defs:
+                    raise ValueError('duplicate definition ' + name)
                 defs[name] = (secs[idx]['name'], data[idx][value:value + size])
     return defs
 
