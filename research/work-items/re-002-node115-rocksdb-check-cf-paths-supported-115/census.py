@@ -39,7 +39,10 @@ TARGETS = {
 
 def _bin_path():
     for path in (BIN_WORK, BIN_LFS):
-        data = open(path, "rb").read()
+        try:
+            data = open(path, "rb").read()
+        except OSError:
+            continue
         if hashlib.sha256(data).hexdigest() == ARTIFACT_SHA256:
             return path
     raise RuntimeError("node #115 artifact not materialized")
