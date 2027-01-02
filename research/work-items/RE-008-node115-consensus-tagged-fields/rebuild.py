@@ -53,7 +53,7 @@ def compile_tags(dest, archive):
     args = ["rustc", "+1.95.0", "--edition=2021", "-Copt-level=3", "-Coverflow-checks=yes",
             "-Crelocation-model=pie", f"-Ldependency={deps}", f"-Ldependency={dest}"]
     for name in ("serde", "serde_json"):
-        lib, = deps.glob(f"lib{name}-*.rlib")
+        lib, = sorted(deps.glob(f"lib{name}-*.rlib"))
         args += ["--extern", f"{name}={lib}"]
     args += ["--extern", "impl_serde="+str(dest/"libimpl_serde.rlib")]
     subprocess.run(args+["--crate-name=tags", "--crate-type=rlib", "-Ccodegen-units=16",
