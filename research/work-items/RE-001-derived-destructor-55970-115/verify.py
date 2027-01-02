@@ -74,12 +74,12 @@ def main():
     # 1. digest + provenance binding
     if hashlib.sha256(data).hexdigest() != DIGEST:
         fail("binary digest mismatch")
-    prov = json.loads((ROOT / "provenance/artifacts.json").read_text())
+    prov = json.loads((ROOT / "provenance/artifacts.json").read_text(encoding="utf-8"))
     digests = [f["sha256"] for f in prov["files"]]
     if DIGEST not in digests:
         fail("digest not present in provenance/artifacts.json")
     # 2. manifest
-    manifest = (PACKET / "MANIFEST.sha256").read_text().splitlines()
+    manifest = (PACKET / "MANIFEST.sha256").read_text(encoding="utf-8").splitlines()
     seen = {}
     for line in manifest:
         digest, name = line.split("  ")
@@ -101,7 +101,7 @@ def main():
     line_re = re.compile(r"^\s*([0-9a-f]+):\t([0-9a-f ]+?)\t")
     total = 0
     for name, (start, end) in EXCERPTS.items():
-        for line in (PACKET / name).read_text().splitlines():
+        for line in (PACKET / name).read_text(encoding="utf-8").splitlines():
             m = line_re.match(line)
             if not m:
                 continue
@@ -116,7 +116,7 @@ def main():
     # 5. FDE lines present in fresh readelf output
     frames = subprocess.run(["readelf", "--debug-dump=frames", str(BIN)],
                             capture_output=True, text=True, check=True).stdout
-    for line in (PACKET / "frames.txt").read_text().splitlines():
+    for line in (PACKET / "frames.txt").read_text(encoding="utf-8").splitlines():
         if line not in frames:
             fail(f"FDE line missing from readelf output: {line}")
     # 6. census
@@ -146,7 +146,7 @@ def main():
             fail(f"census mismatch for 0x{target:x}: {confirmed}")
     relocs = subprocess.run(["readelf", "-r", str(BIN)],
                             capture_output=True, text=True).stdout
-    for line in (PACKET / "relocations.txt").read_text().splitlines():
+    for line in (PACKET / "relocations.txt").read_text(encoding="utf-8").splitlines():
         if line not in relocs:
             fail(f"relocation line missing from readelf output: {line}")
     stored = {t: [] for t in EXPECTED_RELOCS}
@@ -162,7 +162,7 @@ def main():
     if stored != EXPECTED_RELOCS:
         fail(f"relocation census mismatch: {stored}")
     # 7. records.json semantic-only
-    records = json.loads((PACKET / "records.json").read_text())
+    records = json.loads((PACKET / "records.json").read_text(encoding="utf-8"))
     blob = json.dumps(records)
     for banned in ('"instructions"', '"mnemonic"', '"operands"'):
         if banned in blob:
