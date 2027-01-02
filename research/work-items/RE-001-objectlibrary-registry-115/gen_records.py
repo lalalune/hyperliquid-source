@@ -132,10 +132,12 @@ def main():
             (0x4376FD, "")]:
         off = va_to_file_off(data, addr)
         raw = data[off:off + len(text) + 1]
-        assert raw == text.encode() + b"\x00", "%#x literal mismatch" % addr
+        if not (raw == text.encode() + b"\x00"):
+            raise AssertionError("%#x literal mismatch" % addr)
         literals.append({"addr": addr, "offset": off, "text": text})
     off = va_to_file_off(data, 0x459B20)
-    assert data[off:off + 8] == struct.pack("<Q", 0x100000001)
+    if not (data[off:off + 8] == struct.pack("<Q", 0x100000001)):
+        raise AssertionError()
     literals.append({"addr": 0x459B20, "offset": off,
                      "text": "<packed counts 0x100000001>"})
 
