@@ -55,7 +55,7 @@ def parse(obj):
     syms = []
     for pos in range(sh[symtab][4], sh[symtab][4] + sh[symtab][5], 24):
         name, info, other, shndx, value, size = struct.unpack_from("<IBBHQQ", obj, pos)
-        syms.append((obj[strbase + name:obj.index(bytes(1), strbase + name)].decode(errors="replace"), shndx, value))
+        syms.append((obj[strbase + name:obj.index(bytes(1), strbase + name)].decode(), shndx, value))
     rela = dict()
     for s in sh:
         if s[1] == 4:
