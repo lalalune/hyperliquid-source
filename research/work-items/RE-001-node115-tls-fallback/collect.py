@@ -271,7 +271,11 @@ def uleb(data,pos,end):
 
 def native_rows(raw,image,start,end):
     cursor=start;rows=[]
-    for line in raw.decode().splitlines():
+    try:
+        text=raw.decode()
+    except UnicodeDecodeError:
+        raise ValueError('objdump output is not valid UTF-8')
+    for line in text.splitlines():
         m=re.match(r'^\s*([0-9a-f]+):\s+((?:[0-9a-f]{2}[ \t]+)+)',line)
         if m:
             pc=int(m[1],16);chunk=bytes.fromhex(m[2])
