@@ -144,7 +144,7 @@ def reviewed(g):
 def mapped():
     roots = defaultdict(dict)
     for c in LANE:
-        path = next(ITEMS.glob(f'RE-0*-node115-{c}-mapped-inventory/inventory.tsv'), None)
+        path = next(sorted(ITEMS.glob(f'RE-0*-node115-{c}-mapped-inventory/inventory.tsv')), None)
         if c == 'dex-registry':
             roots[0x4527670][c] = 'state-index'
             continue
