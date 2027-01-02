@@ -208,7 +208,7 @@ class RepositoryManifestCoverageTests(unittest.TestCase):
             retained = {p for p in listed.split('\0') if p}
         except (OSError, subprocess.CalledProcessError):
             retained = {p.relative_to(root).as_posix()
-                        for top in tops for p in (root / top).rglob('*')
+                        for top in tops for p in sorted((root / top).rglob('*'))
                         if p.is_file() and '__pycache__' not in p.parts
                         and p.name != '.DS_Store' and p.suffix not in ('.pyc', '.pyo', '.pyd')}
         pinned = {item['path'] for item in
