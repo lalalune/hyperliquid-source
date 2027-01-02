@@ -62,9 +62,9 @@ class VarintCstringEmulation(unittest.TestCase):
                 with self.subTest(old=old, new=new):
                     copy = scratch / str(index)
                     shutil.copytree(crate, copy)
-                    source = (copy / name).read_text()
+                    source = (copy / name).read_text(encoding='utf-8')
                     self.assertEqual(source.count(old), 1)
-                    (copy / name).write_text(source.replace(old, new))
+                    (copy / name).write_text(source.replace(old, new), encoding='utf-8')
                     run = cargo_test(copy, scratch / "target")
                     self.assertNotEqual(run.returncode, 0)
                     expected = EXPECTED_FAILURES[crate]
