@@ -12,7 +12,7 @@ class ExecutionRow64Max(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.api = runpy.run_path(str(PACKET / "verify.py"))
-        cls.row = json.loads((PACKET / "records.json").read_text())["records"][0]
+        cls.row = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))["records"][0]
         cls.node = cls.api["Image"](cls.api["NODE"])
         cls.src = (PACKET / "bodies.bin").read_bytes()
         cls.dst = cls.node.body(cls.row["start"], cls.row["end"])
