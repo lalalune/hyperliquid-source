@@ -35,7 +35,7 @@ def build(directory):
          '-C','lto=thin','-C','codegen-units=1','-C','save-temps',
          '--remap-path-prefix',str(PACKET)+'=packet','--out-dir',str(directory),str(PACKET/'probe.rs')])
     candidates=[]
-    for p in directory.glob('*.o'):
+    for p in sorted(directory.glob('*.o')):
         with p.open('rb') as f:
             e=ELFFile(f); sym=e.get_section_by_name('.symtab')
             if sym is None: continue
