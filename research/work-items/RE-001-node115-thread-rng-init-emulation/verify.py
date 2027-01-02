@@ -103,6 +103,7 @@ def make_case(name, **values):
     case = {"name": name, "pattern": 0x11, "entropy": "ok", "status": None, "cache": 0x80000000,
             "detected": 0x80000000, "once": 0, "rcbox": "ok", "global": 0,
             "cursor": 0, "remaining": 0, "base": 0, "observed": 0}  # the last four are overwritten by MARK
+    assert set(values) <= set(case), sorted(set(values) - set(case))
     case.update(values)
     return case
 
