@@ -185,6 +185,8 @@ def varint(n):
 
 def element(fields, k, wide=False):
     """Encoding of element k: address 0x10+k.., then the u64 or the signature."""
+    if not 0 <= k <= 228:
+        raise ValueError('element index out of range: %r' % (k,))
     out = bytes((0x10 + k + i) & 0xFF for i in range(20))
     if "u64" in fields:
         return out + (varint(0x1234 + k) if wide else bytes([7 + k]))
