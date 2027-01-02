@@ -470,7 +470,7 @@ def run_negative_controls(doc: dict, placed_bin: bytes, elf: bytes, meta: tuple)
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(allow_abbrev=False)
     ap.add_argument("--binary", default=None)
     ap.add_argument("--write", action="store_true")
     ap.add_argument("--check", action="store_true")
