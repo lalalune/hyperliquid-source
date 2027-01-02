@@ -75,9 +75,11 @@ def target_info(node):
 
 def source_image(path):
     image = Image(path)
-    image.names = {int(parts[0], 16): parts[3] for line in
-                   subprocess.check_output(['nm', '-SC', path], text=True).splitlines()
-                   if len(parts := line.split(maxsplit=3)) == 4}
+    rows = [(int(parts[0], 16), parts[3]) for line in
+            subprocess.check_output(['nm', '-SC', path], text=True).splitlines()
+            if len(parts := line.split(maxsplit=3)) == 4]
+    check(len({a for a, _ in rows}) == len(rows), 'duplicate symbol address')
+    image.names = dict(rows)
     return image
 
 
