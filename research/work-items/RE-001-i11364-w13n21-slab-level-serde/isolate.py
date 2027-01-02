@@ -12,7 +12,8 @@ for name in ['isolated-a','longer-absolute-path-b']:
  shutil.copytree(packet,dest/rel,dirs_exist_ok=True)
  run=subprocess.run(['python3',str(dest/rel/'replay.py')],cwd=dest,capture_output=True,text=True)
  (root/f'work/w13n21/{name}.stderr').write_text(run.stderr)
- assert run.returncode==0,run.stderr[-5000:]
+ if not (run.returncode==0):
+     raise AssertionError(run.stderr[-5000:])
  (root/f'work/w13n21/{name}.json').write_text(run.stdout)
  # Object and symbol identities can change with source path; compare semantic observations.
  def stable(report):
@@ -22,5 +23,6 @@ for name in ['isolated-a','longer-absolute-path-b']:
     for operand in c['operands']: operand.pop('symbol')
    row['candidates'].sort(key=lambda c: json.dumps(c,sort_keys=True))
   return report
- assert stable(json.loads(run.stdout))==stable(json.loads((packet/'results.json').read_text()))
+ if not (stable(json.loads(run.stdout))==stable(json.loads((packet/'results.json').read_text()))):
+     raise AssertionError()
  print(name,'PASS: isolated inputs, complete code hashes, operands, unwind and controls equal',flush=True)
