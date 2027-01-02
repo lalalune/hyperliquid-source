@@ -106,7 +106,7 @@ def build():
             "built once with codegen-units 16 and once with codegen-units 1 (CARGO_PROFILE_RELEASE_CODEGEN_UNITS); "
             "bodies identical within a row size are kept once",
             "bodies": recs}
-    (HERE / "bodies.json").write_text(json.dumps(meta, indent=1) + "\n")
+    (HERE / "bodies.json").write_text(json.dumps(meta, indent=1, sort_keys=True) + "\n")
     print("bodies", len(recs), "bytes", len(blob), "sha256", hashlib.sha256(blob).hexdigest())
 
 
@@ -181,10 +181,10 @@ def match(register):
     out = {"schema_version": 1, "work_item": "RE-001", "target": ELF, "target_sha256": SHA, "canonical": CANON,
            "scope": "unregistered complete .text FDEs starting at or above the .text midpoint " + hex(mid),
            "summary": summary, "records": records, "rejected": rejected, "captured_binary_executed": False}
-    (HERE / "windows.json").write_text(json.dumps(out, indent=1) + "\n")
+    (HERE / "windows.json").write_text(json.dumps(out, indent=1, sort_keys=True) + "\n")
     if register:
         register_shard(reg, records, blob)
-    print(json.dumps(summary, indent=1))
+    print(json.dumps(summary, indent=1, sort_keys=True))
 
 
 def register_shard(reg, records, blob):
@@ -202,11 +202,11 @@ def register_shard(reg, records, blob):
                    "source_kind": "rustc 1.95.0 compiler object (layout-equivalent harness)",
                    "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with the compiled body of the same row size",
                    "evidence": ev, "relocations": {"path": ev, "pointer": ["records", i, "relocations"]}})
-    Path(SHARD).write_text(json.dumps({"schema_version": 1, "windows": ws}, separators=(",", ":"), ensure_ascii=False) + "\n")
+    Path(SHARD).write_text(json.dumps({"schema_version": 1, "windows": ws}, separators=(",", ":"), ensure_ascii=False, sort_keys=True) + "\n")
     if SHARD not in reg["shards"]: reg["shards"].append(SHARD)
     reg["evidence_sha256"][ev] = hashlib.sha256((HERE / "windows.json").read_bytes()).hexdigest()
     reg["evidence_sha256"][str(HERE / "bodies.bin")] = hashlib.sha256(blob).hexdigest()
-    Path("research/byte-windows.json").write_text(json.dumps(reg, separators=(",", ":"), ensure_ascii=False) + "\n")
+    Path("research/byte-windows.json").write_text(json.dumps(reg, separators=(",", ":"), ensure_ascii=False, sort_keys=True) + "\n")
 
 
 if "--generate" in sys.argv: generate()
