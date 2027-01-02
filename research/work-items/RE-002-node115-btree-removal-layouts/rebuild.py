@@ -27,7 +27,7 @@ def build(out):
     base = out / "owner"
     PAIR["build"](base)
     deps = base / "release/deps"
-    jem = only(deps.glob("libtikv_jemallocator-*.rlib"))
+    jem = only(sorted(deps.glob("libtikv_jemallocator-*.rlib")))
     inputs = (base / "probe.rs").read_text()
     pairs = re.findall(r"l1::Entry::<(.+)>::or_insert as", inputs)
     require(len(pairs) == 59, "layout carriers")
