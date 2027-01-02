@@ -92,7 +92,7 @@ def load(p, args, facts, name, rows, source, compiled):
     place = args.build / (name if name == "rsc4_btnode_a" else "sites") / "x86_64-unknown-linux-gnu/release/deps"
     paths = {r["object"] for r in rows}
     program, = {f.split(".")[0] for f in paths}
-    files = sorted(x for x in place.glob(program+".*.rcgu.o")
+    files = sorted(x for x in sorted(place.glob(program+".*.rcgu.o"))
                    if x.name.split(".")[1].startswith(("hl_", "std-", "core-", "alloc-")))
     p.symbols, _ = T["objects"](files)
     for r in rows:
