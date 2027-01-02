@@ -39,7 +39,7 @@ def sources(p, args):
     require(len(p.rows) == 4, "complete two template cohort")
     own, _ = T["objects"](sorted(args.probe.glob("indexmap_probe.indexmap_probe.*.rcgu.o")))
     p.symbols, _ = T["objects"]([f for crate in ("core", "alloc")
-                                 for f in args.deps.glob(f"hl_w20_vd_bin*-*.{crate}-*.rcgu.o")])
+                                 for f in sorted(args.deps.glob(f"hl_w20_vd_bin*-*.{crate}-*.rcgu.o"))])
     p.symbols.update(own)
     compiled, choices = {}, {}
     for name, (obj, sym) in sorted(own.items()):
