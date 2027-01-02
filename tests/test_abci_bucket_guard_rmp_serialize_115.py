@@ -19,7 +19,7 @@ class AbciBucketGuardRmpSerialize115(unittest.TestCase):
         self.assertEqual(hashlib.sha256(node).hexdigest(),
                          "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301")
         text = [s for s in elf_index.sections(node) if s["name"] == ".text"][0]
-        data = json.loads((PACKET / "compiled.json").read_text())
+        data = json.loads((PACKET / "compiled.json").read_text(encoding='utf-8'))
         body = (PACKET / "bodies.bin").read_bytes()
         copies = [0x2C7DD90, 0x4229ED0, 0x5617020]
         self.assertEqual([r["start"] for r in data["records"]], copies)
