@@ -10,7 +10,8 @@ v, c, image, hi = (prev[x] for x in ('v', 'c', 'image', 'hi'))
 builds = prev['builds']
 builds.__globals__['here'] = here
 entry, join = 0x44ad9e0, 0x44add10
-assert image.exact_fde(entry) == (entry, 0x44ae31f)
+if not (image.exact_fde(entry) == (entry, 0x44ae31f)):
+    raise AssertionError()
 print('FDE', *map(hex, image.exact_fde(entry)))
 owner = v.HEAP_BASE+0xd000
 root = owner+0x200
@@ -34,9 +35,11 @@ class Weight(prev['Shared']):
                 self.settling = True
             if row.va == v.FEE:
                 self.settling = False
-                assert m.regs[v.RDI] == v.CTX
+                if not (m.regs[v.RDI] == v.CTX):
+                    raise AssertionError()
                 k = m.memory.bytes_at(m.regs[v.RSI], 20)
-                assert k == bytes([k[0]])*20
+                if not (k == bytes([k[0]])*20):
+                    raise AssertionError()
                 self.path += str(k[0])
             return step(row)
 
@@ -66,11 +69,13 @@ class Weight(prev['Shared']):
         except Joined:
             end = 'join'
             want = max(-hi-1, min(hi, v.signed(initial)+v.signed(delta)))
-            assert v.signed(m.regs[v.RBX]) == want and m.regs[v.RAX] == max(want, 0)
+            if not (v.signed(m.regs[v.RBX]) == want and m.regs[v.RAX] == max(want, 0)):
+                raise AssertionError()
         except v.Panicked as e:
             end = self.path[-1]+' '+str(e)
         except v.Halt as e:
-            assert str(e).startswith('division by zero at'), e
+            if not (str(e).startswith('division by zero at')):
+                raise AssertionError(e)
             end = self.path[-1]+' divide'
         sites = {c.LOC_SIGNED:'S', c.LOC_UNSIGNED:'U', c.LOC_CALLEE:'O', 0x648b9c0:'C'}
         trace = '-'
@@ -82,7 +87,8 @@ class Weight(prev['Shared']):
                 trace += 'T'
             elif event[0] != 'bounds':
                 init.append(event)
-        assert init == [('init', v.FLAG1), ('init', v.FLAG2), ('once',)][:len(init)], init
+        if not (init == [('init', v.FLAG1), ('init', v.FLAG2), ('once',)][:len(init)]):
+            raise AssertionError(init)
         return f'{trace} {("1"*len(init)).ljust(3,"0")} {end}'
 
 
@@ -101,10 +107,12 @@ print(paths)
 print(Counter(expected))
 builds(inputs, expected)
 for pc, old, new in [(0x44ada2a, 0x8e, 0x8c), (0x44ada5b, 2, 3)]:
-    assert image.blob[image.offset(pc)] == old
+    if not (image.blob[image.offset(pc)] == old):
+        raise AssertionError()
     bad = Weight(image, {pc:new})
     changes = 0
     for line, want in zip(inputs, expected, strict=True):
         changes += bad.one(*map(int, line.split())) != want
-    assert changes
+    if not (changes):
+        raise AssertionError()
     print(hex(pc), hex(old), '->', hex(new), changes, 'changed')
