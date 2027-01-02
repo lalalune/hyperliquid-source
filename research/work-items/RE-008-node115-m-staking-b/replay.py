@@ -119,7 +119,7 @@ for match in re.finditer(rb"(?=[\x48\x4c]\x8d[\x05\x0d\x15\x1d\x25\x2d\x35\x3d])
 check(len(refs) == len(tables), "missing LEA")
 if sys.argv[1:] == ["--record"]:
     ordered = sorted(tables)
-    for path in [Path("research/data-windows.json"), *Path("research/data-windows").glob("*.json")]:
+    for path in [Path("research/data-windows.json"), *sorted(Path("research/data-windows").glob("*.json"))]:
         for row in json.loads(path.read_text()).get("data_windows", []):
             i = bisect.bisect_left(ordered, row["address"] + row["size"])
             if i:
