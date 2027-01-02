@@ -127,7 +127,7 @@ def verify_manifest():
         if not separator or len(digest) != 64 or not name or name in listed:
             raise AssertionError(f"malformed or duplicate manifest entry: {line!r}")
         listed[name] = digest
-    actual = sorted(path.name for path in PACKET.iterdir() if path.is_file() and path.name != "MANIFEST.sha256")
+    actual = sorted(path.name for path in sorted(PACKET.iterdir()) if path.is_file() and path.name != "MANIFEST.sha256")
     if actual != sorted(listed):
         raise AssertionError(f"manifest file set differs: {sorted(listed)} != {actual}")
     for name, digest in listed.items():
