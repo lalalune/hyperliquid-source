@@ -912,7 +912,7 @@ def negative_controls(plan, placed):
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__)
+    ap = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     ap.add_argument('--write', action='store_true')
     ap.add_argument('--nop-fill', action='store_true')
     ap.add_argument('--objects', type=Path, default=HERE / 'objects.json')
