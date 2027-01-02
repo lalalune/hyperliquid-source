@@ -67,7 +67,7 @@ def tree_digest(files):
 
 def read_tree(directory):
     return {p.relative_to(directory).as_posix(): p.read_bytes()
-            for p in directory.rglob('*') if p.is_file()}
+            for p in sorted(directory.rglob('*')) if p.is_file()}
 
 
 def read_archive(path, name, version):
@@ -104,7 +104,7 @@ def check(row, files):
 
 def verify(archives=None):
     table = rows()
-    present = {p.name for p in VENDOR.iterdir()}
+    present = {p.name for p in sorted(VENDOR.iterdir())}
     expected = {f"{r['name']}-{r['version']}" for r in table}
     if present != expected:
         raise ValueError(f'Vendored directory set differs: {sorted(present ^ expected)}')
