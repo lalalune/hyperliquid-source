@@ -67,6 +67,8 @@ SPECS = [
 
 
 def parse_elf64_sections(data: bytes):
+    if len(data) < 64:
+        raise ValueError('truncated ELF header')
     assert data[:4] == b"\x7fELF" and data[4] == 2 and data[5] == 1
     e_shoff = struct.unpack_from("<Q", data, 40)[0]
     e_shentsize, e_shnum, e_shstrndx = struct.unpack_from("<HHH", data, 58)
