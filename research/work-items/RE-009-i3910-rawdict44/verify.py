@@ -165,7 +165,7 @@ def packet():
 
 
 def main():
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(allow_abbrev=False)
     ap.add_argument("--proposal", type=Path, default=Path("."))
     ap.add_argument("--unchanged", type=Path, default=Path("."))
     args = ap.parse_args()
