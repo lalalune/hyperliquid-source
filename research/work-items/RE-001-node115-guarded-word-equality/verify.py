@@ -21,6 +21,8 @@ FILES = (
 
 def verify_manifest(packet):
     packet = Path(packet)
+    if not packet.is_dir():
+        raise ValueError('packet directory')
     expected_payloads = {'README.md', 'records.json', 'verify.py', 'MANIFEST.sha256'}
     actual_payloads = {p.name for p in packet.iterdir() if p.name != '__pycache__'}
     if actual_payloads != expected_payloads:
