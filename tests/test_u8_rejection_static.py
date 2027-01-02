@@ -47,7 +47,7 @@ class U8RejectionTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             out = Path(directory)
             subject.generate(subject.TARGET, out)
-            for f in out.iterdir():
+            for f in sorted(out.iterdir()):
                 self.assertEqual(f.read_bytes(), (subject.PACKET / f.name).read_bytes(), f.name)
 
     def test_three_local_return_paths_require_tag_store(self):
