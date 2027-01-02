@@ -28,7 +28,8 @@ def windows(root=Path(".")):
         f = report["functions"][r["function"]]
         crate = "rust-core" if f["kind"] == "drop_in_place" else "rust-alloc"
         code = blob[f["source_offset"]:f["source_offset"] + f["length"]]
-        assert hashlib.sha256(code).hexdigest() == r["source_body_sha256"]
+        if not (hashlib.sha256(code).hexdigest() == r["source_body_sha256"]):
+            raise AssertionError()
         out.append({"id": "node115-upper-l1map-ops-%x" % r["start"], "label": LABEL[f["kind"]] + " (0x%x)" % r["start"],
                     "component": "foundation", "dependency": crate, "target": "node115",
                     "start": r["start"], "end": r["end"], "target_body_sha256": r["target_body_sha256"],
@@ -53,8 +54,10 @@ def main():
         reg["evidence_sha256"].update(digests)
         Path("research/byte-windows.json").write_text(json.dumps(reg, separators=(",", ":"), ensure_ascii=False) + "\n")
     reg = json.loads(Path("research/byte-windows.json").read_text())
-    assert unchanged(SHARD, shard.encode()), "shard is stale"
-    assert SHARD in reg["shards"] and all(reg["evidence_sha256"].get(k) == v for k, v in digests.items())
+    if not (unchanged(SHARD, shard.encode())):
+        raise AssertionError("shard is stale")
+    if not (SHARD in reg["shards"] and all(reg["evidence_sha256"].get(k) == v for k, v in digests.items())):
+        raise AssertionError()
     print("windows", len(json.loads(shard)["windows"]), "shard ok")
 
 
