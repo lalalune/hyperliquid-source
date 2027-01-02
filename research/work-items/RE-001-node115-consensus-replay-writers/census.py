@@ -9,6 +9,13 @@ import subprocess
 import sys
 import tempfile
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent
 LINER = HERE.parent/'RE-001-node115-liner-inputs'
 WINDOW_PREFIX = 'node115-consensus-replay-writer-'
@@ -161,7 +168,7 @@ def run(root):
     objs=l.objects(paths)
     linked=l.compare(img,ends,frames,objs,l.ROT)
     prior=json.loads((LINER/'census.json').read_bytes())['records'][1]
-    assert all(prior[k]==v for k,v in linked.items())
+    assert _strict_all(prior[k]==v for k,v in linked.items())
     functions=find(paths)
     ctrl=find((root/'target/release/deps').glob('hl-*.base-*.o'))
     records=[]
