@@ -37,6 +37,8 @@ ONCE_CALL = (9, "Once4call", 0x64DF9F0, -4)
 
 
 def lookup_bindings(symbol, lookup, lazy, flag, table, location):
+    if flag < 4:
+        raise ValueError('flag offset below field width')
     state = (2, symbol, lazy, flag - 4)
     value = (2, symbol, lazy, -4)
     return [(4, lookup[0], lookup[1], -4), state, value, value, state,
