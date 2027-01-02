@@ -23,6 +23,8 @@ gate.require(p['certificate']['map_sum']['fail_if'] == 'sum ja 1.0', 'sum gate')
 gate.require(len(p['certificate']['floor_calls']) == 2, 'floor call count')
 
 def altered(va, replacement):
+    if not replacement:
+        raise ValueError('empty replacement')
     data = bytearray(raw)
     section = next(v for v in sections(raw) if v['type'] != 8 and v['address'] <= va and va+len(replacement) <= v['address']+v['size'])
     offset = section['offset'] + va-section['address']
