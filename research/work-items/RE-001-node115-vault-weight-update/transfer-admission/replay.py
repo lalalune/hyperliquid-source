@@ -51,19 +51,22 @@ for i in range(3072):
     keys = [addr]+children
     with patch.object(m,'value_of',lambda c,k: values[keys.index(k)]):
         got,_,_ = m.run_case(machine,lay,case)
-    assert got['regs_ok']
+    if not (got['regs_ok']):
+        raise AssertionError()
     trace = '-'
     output = 'panic' if got['panic'] else 'err'+str(m.u(got['regions']['out'],16,2))
     for call in got['calls']:
         if call[0]=='value':
             trace += str(keys.index(call[1]))
         elif call[0]=='avail':
-            assert call[2]==key
+            if not (call[2]==key):
+                raise AssertionError()
             trace += 'A'
         elif call[0]=='ovf':
             trace += {lay.ovf['vault-sum']:'C',lay.ovf['leader-total']:'T'}[call[1]]
         elif call[0]=='log':
-            assert call[1]==0x34
+            if not (call[1]==0x34):
+                raise AssertionError()
             trace += 'L'
         elif call[0]=='debit':
             settle, = [r for r in got['calls'] if r[0]=='settle']
@@ -86,7 +89,8 @@ def build(source, inputs, expected, level, mutation=None):
         for name in ("amount.rs", "lib.rs"):
             text = (base["src"].parent/name).read_text()
             if mutation and name == "lib.rs":
-                assert text.count(mutation[0]) == 1
+                if not (text.count(mutation[0]) == 1):
+                    raise AssertionError()
                 text = text.replace(*mutation)
             (root/name).write_text(text)
         flags = ["rustc", "--edition=2021", "-C", f"opt-level={level}"]
@@ -95,7 +99,8 @@ def build(source, inputs, expected, level, mutation=None):
         out = sp.check_output([root/"probe"], input="".join(inputs), text=True)
         diff = sum(a != b for a, b in zip(out.splitlines(), expected, strict=True))
         print(level, mutation, len(expected), "differences", diff, hashlib.sha256(out.encode()).hexdigest())
-        assert bool(diff) == bool(mutation)
+        if not (bool(diff) == bool(mutation)):
+            raise AssertionError()
 
 
 for level in (0,3):
