@@ -105,7 +105,7 @@ def compile_probe(root, image, control=""):
     require(not (root / "home/registry").exists(), "registry access")
     objects = []
     helpers = {}
-    for path in (root / "target" / TRIPLE / "release/deps").glob("flat_log-*.flat_log.*.rcgu.o"):
+    for path in sorted((root / "target" / TRIPLE / "release/deps").glob("flat_log-*.flat_log.*.rcgu.o")):
         o = Object(path.read_bytes())
         for names, sec, start, size in o.functions():
             for name in names:
