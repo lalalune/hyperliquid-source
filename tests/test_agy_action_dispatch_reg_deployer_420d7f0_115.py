@@ -17,7 +17,7 @@ class TestActionDispatchRegDeployer420d7f0(unittest.TestCase):
     def test_manifest_sha256(self) -> None:
         manifest = PKT / "MANIFEST.sha256"
         self.assertTrue(manifest.exists())
-        for line in manifest.read_text().splitlines():
+        for line in manifest.read_text(encoding='utf-8').splitlines():
             line = line.strip()
             if not line:
                 continue
@@ -34,7 +34,7 @@ class TestActionDispatchRegDeployer420d7f0(unittest.TestCase):
         self.assertIn("SELF-TEST PASS", r.stdout)
 
     def test_shard_schema_and_no_overlap(self) -> None:
-        doc = json.loads(SHARD.read_text())
+        doc = json.loads(SHARD.read_text(encoding='utf-8'))
         self.assertEqual(doc["schema_version"], 1)
         self.assertEqual(len(doc["windows"]), 1)
         w = doc["windows"][0]
@@ -42,11 +42,11 @@ class TestActionDispatchRegDeployer420d7f0(unittest.TestCase):
         self.assertEqual(w["end"], 0x420D9CB)
         self.assertIsNone(w["relocations"])
         # Verify 0 overlap with live byte-windows.json
-        bw = json.loads((ROOT / "research/byte-windows.json").read_text())
+        bw = json.loads((ROOT / "research/byte-windows.json").read_text(encoding='utf-8'))
         for sp in bw["shards"]:
             if sp == SHARD.relative_to(ROOT).as_posix():
                 continue
-            sd = json.loads((ROOT / sp).read_text())
+            sd = json.loads((ROOT / sp).read_text(encoding='utf-8'))
             for ow in sd.get("windows", []):
                 if ow.get("section", ".text") != ".text":
                     continue
