@@ -52,13 +52,16 @@ def cfi(pair, data, frame):
     rel = e.get_section_by_name('.rela.eh_frame')
     r, = [r for r in rel.iter_relocations() if
           e.get_section(rel['sh_link']).get_symbol(r['r_info_sym'])['st_shndx'] == s['st_shndx']]
-    assert (r['r_info_type'], r['r_addend']) == (2, 0)
+    if not ((r['r_info_type'], r['r_addend']) == (2, 0)):
+        raise AssertionError()
     obj = lib['frame_record'](e.get_section_by_name('.eh_frame').data(), r['r_offset']-8)
     node = lib['frame_record'](data, frame['fde'])
     # Account only for final DW_CFA_nop padding after the last nonzero opcode.
     padding = len(obj)-len(node)
-    assert padding in (-4, 0, 4) and not frame.get('lsda')
-    assert obj[12:] + bytes(max(0, -padding)) == node[12:] + bytes(max(0, padding))
+    if not (padding in (-4, 0, 4) and not frame.get('lsda')):
+        raise AssertionError()
+    if not (obj[12:] + bytes(max(0, -padding)) == node[12:] + bytes(max(0, padding))):
+        raise AssertionError()
     return dict(source=obj.hex(), target=node.hex(), source_extra_nops=padding)
 
 
@@ -66,15 +69,19 @@ def location(elf, symbol, coord):
     syms = elf.get_section_by_name('.symtab')
     s, = syms.get_symbol_by_name(symbol)
     sec = elf.get_section(s['st_shndx'])
-    assert s['st_value'] == 0 and s['st_size'] == 24
+    if not (s['st_value'] == 0 and s['st_size'] == 24):
+        raise AssertionError()
     ptr, size, line, col = struct.unpack('<QQII', sec.data())
-    assert ptr == 0 and (line, col) == coord
+    if not (ptr == 0 and (line, col) == coord):
+        raise AssertionError()
     r, = elf.get_section_by_name('.rela'+sec.name).iter_relocations()
-    assert (r['r_offset'], r['r_info_type'], r['r_addend']) == (0, 1, 0)
+    if not ((r['r_offset'], r['r_info_type'], r['r_addend']) == (0, 1, 0)):
+        raise AssertionError()
     path = syms.get_symbol(r['r_info_sym'])
     start = path['st_value']
     name = elf.get_section(path['st_shndx']).data()[start:start+size]
-    assert name.endswith(b'serde_json-1.0.154/src/ser.rs')
+    if not (name.endswith(b'serde_json-1.0.154/src/ser.rs')):
+        raise AssertionError()
 
 
 def measure(folder, case, data, frames, offset, outer):
@@ -100,14 +107,16 @@ def measure(folder, case, data, frames, offset, outer):
             if s['st_size'] and s['st_info']['type'] == 'STT_FUNC' and s.name not in objs:
                 section = e.get_section(s['st_shndx'])
                 if section.name.startswith('.text.') and s['st_size'] == section.data_size:
-                    assert s['st_value'] == 0
+                    if not (s['st_value'] == 0):
+                        raise AssertionError()
                     aliases[s.name] = section.name[6:]
             if s.name.startswith('anon.') and s['st_size']:
                 constants[s.name] = e, s
             if s['st_size'] and ('9serialize17' in s.name or '11write_state' in s.name) and 'orderbook_twap_writers' in s.name:
                 for tag in ('TwapInner', 'TwapOrder', '11write_state'):
                     if tag in s.name and s['st_info']['type'] == 'STT_FUNC':
-                        assert tag not in pairs
+                        if not (tag not in pairs):
+                            raise AssertionError()
                         pairs[tag] = e, s
 
     def code(addr):
@@ -115,12 +124,14 @@ def measure(folder, case, data, frames, offset, outer):
 
     def decode(addr):
         ins = list(Cs(CS_ARCH_X86, CS_MODE_64).disasm(code(addr), addr))
-        assert ins[-1].address+ins[-1].size == frames[addr]['end']
+        if not (ins[-1].address+ins[-1].size == frames[addr]['end']):
+            raise AssertionError()
         return ins
 
     def direct(addr, where, dest):
         i, = [i for i in decode(addr) if i.address == where]
-        assert (i.mnemonic, i.op_str) == ('call', hex(dest))
+        if not ((i.mnemonic, i.op_str) == ('call', hex(dest))):
+            raise AssertionError()
         return i.bytes.hex()
 
     if early:
@@ -137,9 +148,12 @@ def measure(folder, case, data, frames, offset, outer):
         decimal = asset
         load_at = asset+0x30
     load, = [i for i in decode(decimal) if i.address == load_at]
-    assert load.mnemonic == 'lea' and 'rip' in load.op_str
-    assert load.address+load.size+int.from_bytes(load.bytes[-4:], 'little', signed=True) == table
-    assert data[table:table+200] == b''.join(f'{n:02}'.encode() for n in range(100))
+    if not (load.mnemonic == 'lea' and 'rip' in load.op_str):
+        raise AssertionError()
+    if not (load.address+load.size+int.from_bytes(load.bytes[-4:], 'little', signed=True) == table):
+        raise AssertionError()
+    if not (data[table:table+200] == b''.join(f'{n:02}'.encode() for n in range(100))):
+        raise AssertionError()
     chain = [direct(seq, seq_site, caller)]
     if not state:
         chain.append(direct(caller, site, va))
@@ -148,10 +162,13 @@ def measure(folder, case, data, frames, offset, outer):
     keys = [i.address+i.size+int.from_bytes(i.bytes[-4:], 'little', signed=True)
             for i in decode(caller) if i.mnemonic == 'lea' and i.op_str.startswith('rsi, [rip')]
     if not state:
-        assert calls == list(map(dest_for, [0x4713ba0, 0x3ee7590, 0x4713ba0, va, 0x4713ba0,
-                                            spec, 0x4648c20, 0x3918430]+[0x43bd910]*4))
-        assert keys == list(map(dest_for, [0x7a03fe, 0x7a0400, 0x7a03ff, 0x7a151b]))
-        assert bytes(data[k] for k in keys) == b'utsT'
+        if not (calls == list(map(dest_for, [0x4713ba0, 0x3ee7590, 0x4713ba0, va, 0x4713ba0,
+                                            spec, 0x4648c20, 0x3918430]+[0x43bd910]*4))):
+            raise AssertionError()
+        if not (keys == list(map(dest_for, [0x7a03fe, 0x7a0400, 0x7a03ff, 0x7a151b]))):
+            raise AssertionError()
+        if not (bytes(data[k] for k in keys) == b'utsT'):
+            raise AssertionError()
     if state:
         pair = pairs['11write_state']
         key = (4, 'serialize_key', 0x4713ba0)
@@ -164,17 +181,22 @@ def measure(folder, case, data, frames, offset, outer):
         if length == 821:
             edges.append((4, 'notional', 0x39182f0))
             load, = [i for i in decode(0x39182f0) if i.address == 0x39182f8]
-            assert load.mnemonic == 'lea' and 'rip' in load.op_str
-            assert load.address+load.size+int.from_bytes(load.bytes[-4:], 'little', signed=True) == 0x7a0456
-            assert ('jmp', '0x4649110') in [(i.mnemonic, i.op_str) for i in decode(0x39182f0)]
+            if not (load.mnemonic == 'lea' and 'rip' in load.op_str):
+                raise AssertionError()
+            if not (load.address+load.size+int.from_bytes(load.bytes[-4:], 'little', signed=True) == 0x7a0456):
+                raise AssertionError()
+            if not (('jmp', '0x4649110') in [(i.mnemonic, i.op_str) for i in decode(0x39182f0)]):
+                raise AssertionError()
         else:
             edges.extend([(2, 'E', 0x7a0456), (4, 'notional', 0x4649110)])
         edges += [(2, 'S', 0x7a0457), number, (4, 'finish', 0x3918430),
                   (9, 'Error6syntax', 0x64e0b08), (2, 'unreachable', 0x7db8e6),
                   (2, 'location', 0x6493ad0), (9, 'panicking5panic', 0x64df730)]
         edges += [RESERVE]*4 + EDGES[10:12]
-        assert keys == [d for kind, tag, d in edges if kind == 2 and len(tag) == 1]
-        assert data[0x7a0454:0x7a0458] == b'neES'
+        if not (keys == [d for kind, tag, d in edges if kind == 2 and len(tag) == 1]):
+            raise AssertionError()
+        if not (data[0x7a0454:0x7a0458] == b'neES'):
+            raise AssertionError()
     elif outer:
         key = (4, 'serialize_key', 0x4713ba0)
         edges = [(2, 'u', keys[0]), key, (4, 'serialize_raw', 0x3ee7590),
@@ -191,51 +213,66 @@ def measure(folder, case, data, frames, offset, outer):
     name = pair[1].name
     (raw, rows), = objs[name]
     target = code(va)
-    assert body == raw and len(body) == len(target) == length
+    if not (body == raw and len(body) == len(target) == length):
+        raise AssertionError()
     ins = decode(va)
     for ref, row, (kind, tag, addr) in zip(refs, rows, edges, strict=True):
         addr = dest_for(addr)
         pos = ref['offset']
-        assert (ref['type'], ref['addend']) == (kind, -4)
-        assert (row['kind'], row['addend'], row['offset']) == (kind, -4, pos)
-        assert body[pos:pos+4] == bytes(4)
+        if not ((ref['type'], ref['addend']) == (kind, -4)):
+            raise AssertionError()
+        if not ((row['kind'], row['addend'], row['offset']) == (kind, -4, pos)):
+            raise AssertionError()
+        if not (body[pos:pos+4] == bytes(4)):
+            raise AssertionError()
         i, = [i for i in ins if i.address+i.size == va+pos+4]
         ref['expected'] = addr
         if kind == 2:
-            assert i.mnemonic == 'lea'
+            if not (i.mnemonic == 'lea'):
+                raise AssertionError()
             if addr in LOCATIONS:
                 location(constants[ref['symbol']][0], ref['symbol'], LOCATIONS[addr])
                 ref['serde_json_line_column'] = LOCATIONS[addr]
             elif tag == 'unreachable':
                 obj, symbol = constants[ref['symbol']]
-                assert obj.get_section(symbol['st_shndx']).data() == data[addr:addr+40]
+                if not (obj.get_section(symbol['st_shndx']).data() == data[addr:addr+40]):
+                    raise AssertionError()
             else:
-                assert bytes.fromhex(row['literal']) == tag.encode() == data[addr:addr+1]
+                if not (bytes.fromhex(row['literal']) == tag.encode() == data[addr:addr+1]):
+                    raise AssertionError()
                 ref['literal'] = tag
         else:
             if not ref['symbol']:
                 # STT_SECTION with addend -4 addresses the start of this function.
-                assert kind == 4 and row['symbol'] in objs
+                if not (kind == 4 and row['symbol'] in objs):
+                    raise AssertionError()
                 ref['symbol'] = row['symbol']
             if tag == 'execution' and 'notional' in ref['symbol']:
                 alias, = [k for k, v in aliases.items() if tag in k and v == ref['symbol']]
                 ref['alias'] = alias
                 tag = 'notional'
-            assert tag in row['symbol'] == ref['symbol'], (tag, row, ref)
+            if not (tag in row['symbol'] == ref['symbol']):
+                raise AssertionError((tag, row, ref))
             if kind == 4:
-                assert (i.mnemonic, i.op_str) == ('call', hex(addr)) and addr in frames
+                if not ((i.mnemonic, i.op_str) == ('call', hex(addr)) and addr in frames):
+                    raise AssertionError()
             else:
-                assert addr in SLOTS and 'rip' in i.op_str and i.mnemonic in ('mov', 'call')
+                if not (addr in SLOTS and 'rip' in i.op_str and i.mnemonic in ('mov', 'call')):
+                    raise AssertionError()
     good = lib['qualified']
-    assert good(va, body, target, refs)
-    assert not good(va, body, target[:-1], refs)
+    if not (good(va, body, target, refs)):
+        raise AssertionError()
+    if not (not good(va, body, target[:-1], refs)):
+        raise AssertionError()
     cases = STATES if state else SLICES if early else CASES
     other = cases[1-cases.index(case)][2 if outer else 1]
-    assert not good(va, body, code(other), refs)
+    if not (not good(va, body, code(other), refs)):
+        raise AssertionError()
     for j in range(len(target)):
         bad = bytearray(target)
         bad[j] ^= 1
-        assert not good(va, body, bad, refs)
+        if not (not good(va, body, bad, refs)):
+            raise AssertionError()
 
     controls = {}
     helpers = {r['expected']: r['symbol'] for r in refs
@@ -263,12 +300,16 @@ def measure(folder, case, data, frames, offset, outer):
                          addend=r['addend'], expected=d) for r, d in zip(rel, expected, strict=True)]
             for r in mask:
                 dest = r['expected']
-                assert r['type'] == (9 if dest in SLOTS else 4 if dest in frames else 2)
-            assert all(r['addend'] == -4 for r in mask)
-            assert good(addr, src, dst, mask)
+                if not (r['type'] == (9 if dest in SLOTS else 4 if dest in frames else 2)):
+                    raise AssertionError()
+            if not (all(r['addend'] == -4 for r in mask)):
+                raise AssertionError()
+            if not (good(addr, src, dst, mask)):
+                raise AssertionError()
             control.update(relocations=mask, comparison=bp.compare(src, dst, mask))
         else:
-            assert len(src) != len(dst)
+            if not (len(src) != len(dst)):
+                raise AssertionError()
         controls[hex(addr)] = control
     return dict(start=va, end=va+length, probe=market, root='state' if state else 'slice' if early else 'vec', symbol=name, fde=frames[va],
                 cfi=cfi(pair, data, frames[va]), order=None if state else caller, trigger_site=site,
@@ -281,35 +322,46 @@ def measure(folder, case, data, frames, offset, outer):
 
 def check(root):
     data = Path('artifacts/node/115/hl-node').read_bytes()
-    assert digest(data) == SHA
+    if not (digest(data) == SHA):
+        raise AssertionError()
     elf = ELFFile(io.BytesIO(data))
     text = elf.get_section_by_name('.text')
-    assert text['sh_addr']-text['sh_offset'] == 4096
+    if not (text['sh_addr']-text['sh_offset'] == 4096):
+        raise AssertionError()
     frames = {r['start']: r for r in lib['eh_frame_records'](data)[1]}
     rela = elf.get_section_by_name('.rela.dyn')
     slots = {}
     for r in rela.iter_relocations():
         addr = r['r_offset']
         if addr in SLOTS or addr in LOCATIONS:
-            assert addr not in slots
+            if not (addr not in slots):
+                raise AssertionError()
             slots[addr] = (r['r_info_type'], r['r_addend'],
                            elf.get_section(rela['sh_link']).get_symbol(r['r_info_sym']).name)
-    assert slots == {**SLOTS, **{a: (8, 0x449ad3, '') for a in LOCATIONS}}
+    if not (slots == {**SLOTS, **{a: (8, 0x449ad3, '') for a in LOCATIONS}}):
+        raise AssertionError()
     for addr, coord in LOCATIONS.items():
         pos, = elf.address_offsets(addr, 24)
         _, n, line, col = struct.unpack_from('<QQII', data, pos)
-        assert (n, line, col) == (59, *coord)
-        assert data[0x449ad3:0x449ad3+n].endswith(b'/serde_json/src/ser.rs')
+        if not ((n, line, col) == (59, *coord)):
+            raise AssertionError()
+        if not (data[0x449ad3:0x449ad3+n].endswith(b'/serde_json/src/ser.rs')):
+            raise AssertionError()
     for addr in (0x7a045e, 0x7a0641, 0x7a03fe, 0x7a0400, 0x7a03ff, 0x7a151b, 0x449ad3):
         for a in {addr, EARLY.get(addr, addr)}:
-            assert list(elf.address_offsets(a)) == [a]
+            if not (list(elf.address_offsets(a)) == [a]):
+                raise AssertionError()
     path = BASE/'RE-001-node115-fde-residual-ledger-s3/residual.tsv'
     rows = {r[0]: r for r in (line.split('\t') for line in path.read_text().splitlines())}
     records, blob = [], b''
-    assert data[0x7c1933:0x7c1935] == b'0x'
-    assert data[0x7db8e6:0x7db8e6+40] == b'internal error: entered unreachable code'
-    assert data[0x5f3cbb:0x5f3cbd] == b'0x'
-    assert data[0x5f2167:0x5f2167+40] == data[0x7db8e6:0x7db8e6+40]
+    if not (data[0x7c1933:0x7c1935] == b'0x'):
+        raise AssertionError()
+    if not (data[0x7db8e6:0x7db8e6+40] == b'internal error: entered unreachable code'):
+        raise AssertionError()
+    if not (data[0x5f3cbb:0x5f3cbd] == b'0x'):
+        raise AssertionError()
+    if not (data[0x5f2167:0x5f2167+40] == data[0x7db8e6:0x7db8e6+40]):
+        raise AssertionError()
     for cases, outer, label, size in [(CASES, False, '', 595), (CASES, True, 'order-', 656),
                                       (SLICES, False, 'slice-', 595),
                                       (SLICES, True, 'slice-order-', 656)]:
@@ -318,35 +370,44 @@ def check(root):
             market = case[0]
             va = case[2 if outer else 1]
             row = rows[hex(va)]
-            assert not row[-1] and int(row[1], 16) == va+size == frames[va]['end']
+            if not (not row[-1] and int(row[1], 16) == va+size == frames[va]['end']):
+                raise AssertionError()
             first, repeat = [measure(root/(label+prefix+'-'+market), case, data,
                                      frames, len(blob), outer) for prefix in ('first', 'repeat')]
-            assert first == repeat
+            if not (first == repeat):
+                raise AssertionError()
             record, body = first
             records.append(record)
             blob += body
             group.append((record, body))
         (left, a), (right, b) = group
-        assert a == b and left['symbol'] != right['symbol']
+        if not (a == b and left['symbol'] != right['symbol']):
+            raise AssertionError()
         diffs = [i for i, (r, s) in enumerate(zip(left['relocations'], right['relocations'],
                                                  strict=True)) if r['expected'] != s['expected']]
-        assert diffs == ([5, 8] if outer else [])
+        if not (diffs == ([5, 8] if outer else [])):
+            raise AssertionError()
         if outer:
             # The two specification callees have distinct placements.
             for _, _, _, _, spec, _, _ in cases:
-                assert frames[spec]['end']-spec == (613 if cases is SLICES else 696)
+                if not (frames[spec]['end']-spec == (613 if cases is SLICES else 696)):
+                    raise AssertionError()
     for case in STATES:
         market, va, size = case[:3]
         row = rows[hex(va)]
-        assert not row[-1] and int(row[1], 16) == va+size == frames[va]['end']
+        if not (not row[-1] and int(row[1], 16) == va+size == frames[va]['end']):
+            raise AssertionError()
         first, repeat = [measure(root/('state-'+prefix+'-'+market), case, data,
                                  frames, len(blob), False) for prefix in ('first', 'repeat')]
-        assert first == repeat
+        if not (first == repeat):
+            raise AssertionError()
         record, body = first
         records.append(record)
         blob += body
-    assert len({r['symbol'] for r in records}) == len(records)
-    assert len({r['start'] for r in records}) == len(records)
+    if not (len({r['symbol'] for r in records}) == len(records)):
+        raise AssertionError()
+    if not (len({r['start'] for r in records}) == len(records)):
+        raise AssertionError()
     harness = TWAP/'harness'
     sources = {str(f): digest(f.read_bytes()) for f in
                (P/'build.sh', P/'orders.sh', P/'order.rs', P/'slices.sh',
@@ -364,7 +425,8 @@ def register(doc, files):
         key = f'node115-residual-twap-json-{a:x}'
         for w in existing:
             if w['target'] == 'node115' and a < w['end'] and r['end'] > w['start']:
-                assert w['id'] == key
+                if not (w['id'] == key):
+                    raise AssertionError()
         label = ('TwapInner<M> pretty JSON Serialize, optional a and required p' if i % 4 < 2
                  else 'TwapOrder<M> pretty JSON Serialize, out-of-line T field')
         if r['root'] == 'state':
@@ -385,7 +447,8 @@ def register(doc, files):
 
 
 if __name__ == '__main__':
-    assert __debug__
+    if not (__debug__):
+        raise AssertionError()
     ap = argparse.ArgumentParser()
     ap.add_argument('root', type=Path)
     ap.add_argument('--register', action='store_true')
@@ -396,5 +459,6 @@ if __name__ == '__main__':
         register(doc, files)
     else:
         for f, b in files.items():
-            assert f.read_bytes() == b
+            if not (f.read_bytes() == b):
+                raise AssertionError()
     print(bp.summarize([r['comparison'] for r in doc['records']]))
