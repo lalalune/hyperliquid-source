@@ -279,7 +279,7 @@ def controls(data):
 
 
 def encoded(value):
-    return json.dumps(value, indent=2, sort_keys=True) + '\n'
+    return json.dumps(value, indent=2, sort_keys=True, allow_nan=False) + '\n'
 
 
 def main():
