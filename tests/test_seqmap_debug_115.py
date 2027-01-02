@@ -15,11 +15,11 @@ class SeqMapDebug115(unittest.TestCase):
                              capture_output=True, text=True, cwd=ROOT)
         self.assertEqual(run.returncode, 0, run.stderr)
         self.assertTrue(run.stdout.endswith("PASS\n"), run.stdout)
-        self.assertIn("--static\n" + run.stdout, (PACKET / "offline.log").read_text())
+        self.assertIn("--static\n" + run.stdout, (PACKET / "offline.log").read_text(encoding='utf-8'))
 
     def test_windows_are_registered_once(self):
-        records = json.loads((PACKET / "records.json").read_text())["records"]
-        shard = json.loads((ROOT / "research/byte-windows/foundation-seqmap-debug.json").read_text())["windows"]
+        records = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))["records"]
+        shard = json.loads((ROOT / "research/byte-windows/foundation-seqmap-debug.json").read_text(encoding='utf-8'))["windows"]
         prefix = str(PACKET.relative_to(ROOT)) + "/"
         def _has_prefix(w):
             cur = w
