@@ -14,14 +14,20 @@ def load():
         elf = ELFFile(f)
         for pc, addr in [(0x63bf6a5, 0x6511730), (0x63bf6c0, 0x64ffc98)]:
             i = code[pc]
-            assert i.reg_name(i.operands[1].mem.base) == "rip"
-            assert pc + i.size + i.disp == addr
+            if not (i.reg_name(i.operands[1].mem.base) == "rip"):
+                raise AssertionError()
+            if not (pc + i.size + i.disp == addr):
+                raise AssertionError()
         raw = read(elf, ".data", 0x64ffc98, 8)
-        assert int.from_bytes(raw, "little", signed=True) == 600
+        if not (int.from_bytes(raw, "little", signed=True) == 600):
+            raise AssertionError()
         print("initial spin limit 64ffc98", raw.hex())
-        assert code[0x63bf68a].op_str == "r12, rdi"
-        assert code[0x63bf68e].op_str == "rbp, [rdi + 0x40]"
-        assert code[0x63bf6ac].op_str == "dword ptr [rax], 1"
+        if not (code[0x63bf68a].op_str == "r12, rdi"):
+            raise AssertionError()
+        if not (code[0x63bf68e].op_str == "rbp, [rdi + 0x40]"):
+            raise AssertionError()
+        if not (code[0x63bf6ac].op_str == "dword ptr [rax], 1"):
+            raise AssertionError()
     return code
 
 
@@ -50,12 +56,14 @@ def trace(code, cpu, limit, later, busy, win, count):
         elif op == "movzx" and a == "edx, byte ptr [r12 + 0x68]":
             dl = 255 if n <= busy else 0
         elif op == "test":
-            assert a in ("dl, dl", "eax, eax")
+            if not (a in ("dl, dl", "eax, eax")):
+                raise AssertionError()
             z = (dl if a == "dl, dl" else eax) == 0
         elif op == "mov" and a == "rdi, rbp":
             arg = mutex
         elif op == "call":
-            assert dest(i) == 0x63f17b0 and arg == 64
+            if not (dest(i) == 0x63f17b0 and arg == 64):
+                raise AssertionError()
             events.append("T")
             eax = 0 if n >= win else 16
         elif op == "mov" and a.startswith("rcx, qword ptr [rip"):
