@@ -179,7 +179,7 @@ class TestGreen(unittest.TestCase):
             if len(parts) == 2:
                 listed.add(parts[1])
         local = {f for f in listed if not f.startswith("../")}
-        actual = set(f for f in os.listdir(PKT)
+        actual = set(f for f in sorted(os.listdir(PKT))
                      if f != "MANIFEST.sha256")
         self.assertEqual(local, actual)
         for f in listed:
