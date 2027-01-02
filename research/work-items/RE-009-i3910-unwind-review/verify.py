@@ -196,7 +196,7 @@ def inspect(image, frozen, objects, live):
 
 
 def main():
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument("--registry", action="store_true", help="also require the live Storage allocation")
     parser.add_argument("--objects", type=Path, help="also compare fresh output of rebuild.py")
     parser.add_argument("--export", type=Path, help="write regenerated reports into a fresh directory")
