@@ -270,6 +270,7 @@ def uleb(data,pos,end):
     raise ValueError('Truncated/oversized LSDA ULEB')
 
 def native_rows(raw,image,start,end):
+    if start>=end: raise ValueError('Empty native interval')
     cursor=start;rows=[]
     for line in raw.decode().splitlines():
         m=re.match(r'^\s*([0-9a-f]+):\s+((?:[0-9a-f]{2}[ \t]+)+)',line)
