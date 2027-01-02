@@ -17,10 +17,10 @@ SRC = v.ROOT/'src/action-dispatch/src/checks/freeze.rs'
 
 def build(d):
     # Keep the previous candidate intact. Export just its Spot projection.
-    native = (Q.parent/'native.rs').read_text()
+    native = (Q.parent/'native.rs').read_text(encoding="utf-8")
     segment = native[native.index('#[derive'):native.index('#[repr(u16)]')]
     (d/'model.rs').write_text('use std::collections::BTreeSet;type User=[u8;20];\n' +
-        segment.replace('    fn frozen', '    #[inline(always)] pub fn frozen'))
+        segment.replace('    fn frozen', '    #[inline(always)] pub fn frozen'), encoding="utf-8")
     (d/'layout.rs').write_bytes((Q/'layout.rs').read_bytes())
     flags = ['rustc', '+1.95.0', '--edition=2021', '-O', '-Coverflow-checks=yes']
     sp.run(flags + ['--crate-name', 'types', '--crate-type=rlib', 'layout.rs'], cwd=d, check=True)
@@ -115,8 +115,8 @@ def run():
                 source='compiler.hex',relocations=rel,target_fields=operands,
                 target_table_hex=table.hex(),target_jumps=v.TABLES[TABLE],
                 rust_jumps=jumps,mutations_rejected=controls)
-    (Q/'comparison.json').write_text(json.dumps(result,indent=2)+'\n')
-    (Q/'compiler.hex').write_text(body.hex()+'\n')
+    (Q/'comparison.json').write_text(json.dumps(result,indent=2)+'\n', encoding="utf-8")
+    (Q/'compiler.hex').write_text(body.hex()+'\n', encoding="utf-8")
     print('953 ->',len(body),'target',len(target),'raw unequal; controls',len(controls))
     return target,body,rel,operands
 
