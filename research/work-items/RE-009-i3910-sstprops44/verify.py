@@ -65,7 +65,7 @@ def controls(fresh):
 
 
 def main():
-    parser = ArgumentParser()
+    parser = ArgumentParser(allow_abbrev=False)
     parser.add_argument("--proposal",type=Path,default=Path("."))
     parser.add_argument("--fresh",type=Path)
     args = parser.parse_args()
