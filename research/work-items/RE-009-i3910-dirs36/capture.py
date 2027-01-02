@@ -63,7 +63,7 @@ def units(directory):
     objects, ids = {}, {}
     for unit in ("dirs", "std", "core", "alloc"):
         pattern = "dirs.dirs.*-cgu.0.rcgu.o" if unit == "dirs" else f"dirs.{unit}-*.rcgu.o.rcgu.o"
-        [p] = directory.glob(pattern)
+        [p] = sorted(directory.glob(pattern))
         obj = u.Object(p.read_bytes())
         ids[unit] = dict(name=p.name, sha256=sha(obj.data))
         objects[unit] = obj
