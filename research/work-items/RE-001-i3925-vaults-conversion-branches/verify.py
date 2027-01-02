@@ -79,21 +79,21 @@ def main():
         record = {'target_sha256': sha(data), 'target_start': '0x3694920', 'target_length': len(target), 'source_length': len(body), 'source_sha256': sha(body), 'target_body_sha256': sha(target), 'relocations_unqualified': relocs, 'comparison': 'extent-mismatch; no masks, no placement, no identity credit', 'fixture_rows': 761, 'layout_pairs': 9, 'comparisons_per_build': 6849}
         encoded = json.dumps(record, indent=2) + '\n'
         if '--write' in sys.argv:
-            (HERE/'records.json').write_text(encoded)
+            (HERE/'records.json').write_text(encoded, encoding="utf-8")
             (HERE/'candidate.bin').write_bytes(body)
         else:
-            assert (HERE/'records.json').read_text() == encoded
+            assert (HERE/'records.json').read_text(encoding="utf-8") == encoded
             assert (HERE/'candidate.bin').read_bytes() == body
         # Copy to an isolated crate, with explicit fixture and dependency paths.
         copy = temp / 'control'
         shutil.copytree(HERE, copy, ignore=shutil.ignore_patterns('target', '__pycache__'))
-        (copy/'Cargo.toml').write_text(manifest.read_text().replace('../../../src/node115-vault-weight-update', str(ROOT/'src/node115-vault-weight-update')))
+        (copy/'Cargo.toml').write_text(manifest.read_text(encoding="utf-8").replace('../../../src/node115-vault-weight-update', str(ROOT/'src/node115-vault-weight-update')), encoding="utf-8")
         test = copy/'tests/vectors.rs'
-        test.write_text(test.read_text().replace('../../../../src/node115-vault-weight-update/tests/extra_term_vectors.tsv', str(fixture)))
-        source = (HERE/'amount.rs').read_text()
+        test.write_text(test.read_text(encoding="utf-8").replace('../../../../src/node115-vault-weight-update/tests/extra_term_vectors.tsv', str(fixture)), encoding="utf-8")
+        source = (HERE/'amount.rs').read_text(encoding="utf-8")
         for label, old, new in [('scale', '100_000_000_000_000', '10_000_000_000_000'), ('rounding', 'product.div_ceil(SCALE)', 'product / SCALE'), ('lane', 'usize::from(!borrow)', 'usize::from(borrow)')]:
             assert old in source
-            (copy/'amount.rs').write_text(source.replace(old, new))
+            (copy/'amount.rs').write_text(source.replace(old, new), encoding="utf-8")
             env = dict(os.environ, CARGO_TARGET_DIR=str(temp/'mutants'/label))
             run(['cargo', '+1.95.0', 'test', '--offline', '--locked', '--manifest-path', str(copy/'Cargo.toml'), '--no-run'], env=env)
             run(['cargo', '+1.95.0', 'test', '--offline', '--locked', '--manifest-path', str(copy/'Cargo.toml'), '--test', 'vectors'], env=env, success=False)
