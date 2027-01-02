@@ -24,7 +24,7 @@ md.detail = True
 def read(section, va, size):
     s = elf.get_section_by_name(section)
     delta = va - s["sh_addr"]
-    assert 0 <= delta <= s["sh_size"] - size
+    assert size >= 0 and 0 <= delta <= s["sh_size"] - size
     off = s["sh_offset"] + delta
     return raw[off:off + size]
 
