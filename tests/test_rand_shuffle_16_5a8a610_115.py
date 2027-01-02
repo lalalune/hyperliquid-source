@@ -15,8 +15,8 @@ from byte_progress import compare, load_registry
 class RandShuffle16(unittest.TestCase):
     def test_window(self):
         image = load_image(expected="a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301")
-        code = bytes.fromhex((PACKET / "rebuilt.hex").read_text())
-        records = json.loads((PACKET / "bindings.json").read_text())["records"]
+        code = bytes.fromhex((PACKET / "rebuilt.hex").read_text(encoding='utf-8'))
+        records = json.loads((PACKET / "bindings.json").read_text(encoding='utf-8'))["records"]
         evidence = str((PACKET / "bindings.json").relative_to(ROOT))
         windows = [w for w in load_registry(ROOT)["windows"] if w.get("evidence") == evidence]
         self.assertEqual([(w["start"], w["end"]) for w in windows], [(0x5A8A610, 0x5A8A610 + 619)])
