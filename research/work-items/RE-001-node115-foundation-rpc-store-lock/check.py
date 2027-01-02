@@ -6,6 +6,13 @@ from pathlib import Path
 import struct
 import sys
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 sys.path[:0] = ["research/work-items/RE-001-node115-foundation-lock-sender-scope", "tools"]
 import rebuild as lock
 from vaults_registry_i3925 import load, upsert_windows
@@ -164,8 +171,8 @@ def main():
         upsert_windows([row], shard="research/byte-windows/fp-foundation.json", evidence=pins)
     else:
         assert overlaps == [row]
-        assert all(path.read_bytes() == value for path, value in files.items())
-        assert all(registry["evidence_sha256"][k] == v for k, v in pins.items())
+        assert _strict_all(path.read_bytes() == value for path, value in files.items())
+        assert _strict_all(registry["evidence_sha256"][k] == v for k, v in pins.items())
 
 
 if __name__ == "__main__":
