@@ -1,11 +1,21 @@
 import hashlib
 import json
 
+def _strict_object_pairs_266_0034(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
+
 D = "research/work-items/RE-009-node115-abci-third-writer-field-copies"
 P = "research/byte-windows/fp-abci.json"
-d = json.load(open(P))
+d = json.load(open(P), object_pairs_hook=_strict_object_pairs_266_0034)
 W = d["windows"]
-recs = json.load(open(D + "/compiled.json"))["records"]
+recs = json.load(open(D + "/compiled.json"), object_pairs_hook=_strict_object_pairs_266_0034)["records"]
 W[:] = [x for x in W if not x["id"].startswith("node115-fp-abci-third-writer-copy-")]
 for i, r in enumerate(recs):
     src = dict(r["source"])
@@ -22,7 +32,7 @@ W.sort(key=lambda x: x["start"])
 raw = open(P).read()
 open(P, "w").write(json.dumps(d, indent=1, ensure_ascii=False) + "\n" if raw.startswith("{\n") else json.dumps(d, separators=(",", ":"), ensure_ascii=False) + "\n")
 M = "research/byte-windows.json"
-m = json.load(open(M))
+m = json.load(open(M), object_pairs_hook=_strict_object_pairs_266_0034)
 m["evidence_sha256"][D + "/compiled.json"] = hashlib.sha256(open(D + "/compiled.json", "rb").read()).hexdigest()
 open(M, "w").write(json.dumps(m, separators=(",", ":"), ensure_ascii=False) + "\n")
 print("ok", len(recs), "windows", sum(r["end"] - r["start"] for r in recs), "B")
