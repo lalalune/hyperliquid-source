@@ -58,17 +58,21 @@ def section(obj,a):
     if a==ROWS:
         first, *_ = fields(obj,section(obj,OPT))
         name = ref_name(obj,first[3])
-        assert KEY[a] in name
+        if not (KEY[a] in name):
+            raise AssertionError()
         sec = obj.get_section_by_name('.text.'+name)
         sym, = obj.get_section_by_name('.symtab').get_symbol_by_name(name)
-        assert sym['st_info']['type']=='STT_FUNC' and sym['st_value']==0
-        assert sym['st_size']==sec.data_size and obj.get_section(sym['st_shndx']).name==sec.name
+        if not (sym['st_info']['type']=='STT_FUNC' and sym['st_value']==0):
+            raise AssertionError()
+        if not (sym['st_size']==sec.data_size and obj.get_section(sym['st_shndx']).name==sec.name):
+            raise AssertionError()
         return sec
     key = KEY[a] if a in (SLOW,ROWS) else 'drop_in_place$LT$'+KEY[a]
     q, = [q for q in obj.get_section_by_name('.symtab').iter_symbols()
           if q['st_info']['type']=='STT_FUNC' and key in q.name]
     s = obj.get_section(q['st_shndx'])
-    assert q['st_value']==0 and s.name=='.text.'+q.name and s.data_size==q['st_size']
+    if not (q['st_value']==0 and s.name=='.text.'+q.name and s.data_size==q['st_size']):
+        raise AssertionError()
     return s
 
 
@@ -77,28 +81,40 @@ def check_fields(img,ends,obj,sec,links,names):
     b = sec.data()
     for (o,k,add,q),d in zip(fields(obj,sec),links,strict=True):
         n = ref_name(obj,q)
-        assert names.setdefault(d,n)==n and add==-4 and b[o:o+4]==bytes(4)
+        if not (names.setdefault(d,n)==n and add==-4 and b[o:o+4]==bytes(4)):
+            raise AssertionError()
         if d in KEY and not (links is OBJECT and d in (OPT,ROWS)):
-            assert n==section(obj,d).name[6:]
+            if not (n==section(obj,d).name[6:]):
+                raise AssertionError()
         else:
-            assert EXTERNAL[d] in n
+            if not (EXTERNAL[d] in n):
+                raise AssertionError()
         if d in SLOTS:
-            assert k==9
+            if not (k==9):
+                raise AssertionError()
             if sec.name=='.text.'+names.get(ROWS,'') and d==FREE:
-                assert o==26 and b[o-3:o]==bytes.fromhex('4c8b25')
+                if not (o==26 and b[o-3:o]==bytes.fromhex('4c8b25')):
+                    raise AssertionError()
             else:
-                assert b[o-2:o] in (b'\xff\x15',b'\xff\x25')
-            assert img.relative[d]==SLOTS[d] and SLOTS[d] in ends
+                if not (b[o-2:o] in (b'\xff\x15',b'\xff\x25')):
+                    raise AssertionError()
+            if not (img.relative[d]==SLOTS[d] and SLOTS[d] in ends):
+                raise AssertionError()
         else:
-            assert k==4 and b[o-1] in (232,233)
+            if not (k==4 and b[o-1] in (232,233)):
+                raise AssertionError()
             if d==RESUME:
-                assert img.within(d,'.plt')
+                if not (img.within(d,'.plt')):
+                    raise AssertionError()
             else:
-                assert d in ends
+                if not (d in ends):
+                    raise AssertionError()
                 if d not in (ADD,PARENT,BUFS,LOADED):
-                    assert obj.get_section(q['st_shndx']).name=='.text.'+n
+                    if not (obj.get_section(q['st_shndx']).name=='.text.'+n):
+                        raise AssertionError()
         mask.update(range(o,o+4))
-    assert len(mask)==4*len(links)
+    if not (len(mask)==4*len(links)):
+        raise AssertionError()
     return mask
 
 
@@ -106,10 +122,12 @@ def complete(img,ends,frames,obj,a,names):
     sec = section(obj,a)
     row = raw(obj,sec)
     links = EDGES[a]
-    assert names.setdefault(a,row['symbol'])==row['symbol']
+    if not (names.setdefault(a,row['symbol'])==row['symbol']):
+        raise AssertionError()
     mask = check_fields(img,ends,obj,sec,links,names)
     b,t = sec.data(),read(img,a,ends[a]-a)
-    assert len(b)==len(t)
+    if not (len(b)==len(t)):
+        raise AssertionError()
 
     def fixed(x):
         return len(x)==len(b) and all(v==x[i] or i in mask for i,v in enumerate(b))
@@ -120,15 +138,19 @@ def complete(img,ends,frames,obj,a,names):
     def good(x):
         return fixed(x) and vector(x,a)==links
 
-    assert good(t) and not good(t[:-1]) and not good(t+b'\0')
+    if not (good(t) and not good(t[:-1]) and not good(t+b'\0')):
+        raise AssertionError()
     for i,v in enumerate(t):
-        assert not good(t[:i]+bytes([v^1])+t[i+1:])
+        if not (not good(t[:i]+bytes([v^1])+t[i+1:])):
+            raise AssertionError()
     same = [p for p,e in ends.items() if e-p==len(b)]
     hits = [[p,*vector(x,p)] for p in same if fixed(x:=read(img,p,len(t)))]
     full = [p for p,*ds in hits if ds==links]
-    assert a in full
+    if not (a in full):
+        raise AssertionError()
     u = unwind(img,obj,sec,frames[a])
-    assert u['same_fixed']
+    if not (u['same_fixed']):
+        raise AssertionError()
     row.update(start=a,end=ends[a],target=t.hex(),raw=sum(v==w for v,w in zip(b,t)),
                fixed=len(t)-len(mask),same_size=len(same),fixed_hits=hits,full=full,unwind=u,links=links)
     print(hex(a),len(t),'raw',row['raw'],'fixed',row['fixed'],'fields',len(links),
@@ -139,19 +161,23 @@ def complete(img,ends,frames,obj,a,names):
 def partial(img,ends,frames,obj,root,names):
     sec = section(obj,WORK)
     row = raw(obj,sec)
-    assert names[WORK]==row['symbol']
+    if not (names[WORK]==row['symbol']):
+        raise AssertionError()
     check_fields(img,ends,obj,sec,OBJECT,names)
     refs = dict(zip([o for o,*_ in row['fields']],OBJECT,strict=True))
     tab = obj.get_section_by_name('.gcc_except_table.'+row['symbol']).data()
     t = read(img,WORK,ends[WORK]-WORK)
     lsda = frames[WORK]['lsda']
     other = read(img,lsda,frames[TASK]['lsda']-lsda)
-    assert len(t)==918 and sec.data_size==915 and len(tab)==len(other)==116 and tab!=other
+    if not (len(t)==918 and sec.data_size==915 and len(tab)==len(other)==116 and tab!=other):
+        raise AssertionError()
     left,_,sites = decode(sec.data(),tab,refs)
     right,targets,landings = decode(t,other)
     pairs = walk(left,right)
-    assert (len(left),len(right),len(pairs))==(201,200,187)
-    assert len(set(names.values()))==len(names)
+    if not ((len(left),len(right),len(pairs))==(201,200,187)):
+        raise AssertionError()
+    if not (len(set(names.values()))==len(names)):
+        raise AssertionError()
     print('work',hex(WORK),sec.data_size,'vs',len(t),'instructions',len(left),len(right),
           'pairs',len(pairs),'fields',len(refs),len(targets),'LSDA sites',len(sites),len(landings))
 
@@ -167,17 +193,20 @@ def partial(img,ends,frames,obj,root,names):
     pc = pads[0]
     x,xs = right[pc]
     wrong = right[pads[1]][1][1]
-    assert wrong!=xs[1]
+    if not (wrong!=xs[1]):
+        raise AssertionError()
     reject(left,{**right,pc:(x,[xs[0],wrong])})
     for at in (0x64,0x14c):
-        assert t[at:at+4] in (bytes.fromhex('41010000'),bytes.fromhex('c1010000'))
+        if not (t[at:at+4] in (bytes.fromhex('41010000'),bytes.fromhex('c1010000'))):
+            raise AssertionError()
         reject(left,decode(t[:at]+bytes([t[at]^1])+t[at+1:],other)[0])
     for o,d in targets.items():
         p = t[:o]+struct.pack('<i',d+1-WORK-o-4)+t[o+4:]
         try:
             alt_graph = decode(p,other)[0]
         except AssertionError:
-            assert d in (CLEAN,RESUME)
+            if not (d in (CLEAN,RESUME)):
+                raise AssertionError()
             continue
         reject(left,alt_graph)
     controls = {}
@@ -188,20 +217,24 @@ def partial(img,ends,frames,obj,root,names):
         eh = alt.get_section_by_name('.gcc_except_table.'+rec['symbol']).data()
         rec['lsda'] = eh.hex()
         if mode=='may_unwind':
-            assert s.data_size==980
+            if not (s.data_size==980):
+                raise AssertionError()
             extra = OBJECT[:27]+[PEER]+OBJECT[27:32]+[PEER]+OBJECT[32:]
             ds = dict(zip([o for o,*_ in rec['fields']],extra,strict=True))
-            assert all('drop_slow' in f[3] for f,d in zip(rec['fields'],extra) if d==PEER)
+            if not (all('drop_slow' in f[3] for f,d in zip(rec['fields'],extra) if d==PEER)):
+                raise AssertionError()
         else:
             ds = refs
-            assert [f[:3] for f in rec['fields']]==[f[:3] for f in row['fields']]
+            if not ([f[:3] for f in rec['fields']]==[f[:3] for f in row['fields']]):
+                raise AssertionError()
         alt_graph = decode(s.data(),eh,ds)[0]
         reject(alt_graph,right)
         if mode=='short':
             rec['wrappers'] = {}
             for a in (TASK,LIMIT,REPORT):
                 shorter = section(alt,a)
-                assert shorter.data()!=section(obj,a).data()
+                if not (shorter.data()!=section(obj,a).data()):
+                    raise AssertionError()
                 rec['wrappers'][hex(a)] = raw(alt,shorter)
         controls[mode] = rec
         print(mode,s.data_size,'flow rejected')
@@ -210,7 +243,8 @@ def partial(img,ends,frames,obj,root,names):
                 pairs=pairs,controls=controls)
 def measure(root):
     img = Image(TARGET.read_bytes())
-    assert sha(img.data)==SHA
+    if not (sha(img.data)==SHA):
+        raise AssertionError()
     print('node 115',SHA)
     ends = dict(load_fdes(img.data))
     frames = {r['start']:dict(r,end=ends[r['start']]) for r in eh_frame_records(img.data)[1]
@@ -227,59 +261,78 @@ def measure(root):
     # object text is identical to the stand-in work, including both sites.
     loaded, = [load(p) for p in (root/'loaded').glob('tasks.tasks.*-cgu.1.rcgu.o')]
     typed = raw(loaded,section(loaded,WORK))
-    assert typed['source']==gap['source']
+    if not (typed['source']==gap['source']):
+        raise AssertionError()
     bindings = {}
     for a in (OPT,ROWS):
         windows[hex(a)] = complete(img,ends,frames,loaded,a,bindings)
     for d,x,y in zip(OBJECT,gap['fields'],typed['fields'],strict=True):
-        assert x[:3]==y[:3]
+        if not (x[:3]==y[:3]):
+            raise AssertionError()
         if d in (OPT,ROWS):
-            assert y[3]==bindings[d]
+            if not (y[3]==bindings[d]):
+                raise AssertionError()
         elif d==LINKS:
-            assert y[3]==section(loaded,LINKS).name[6:]
-            assert y[3].split('.llvm.')[0]==x[3]
-            assert section(loaded,LINKS).data()==section(obj,LINKS).data()
+            if not (y[3]==section(loaded,LINKS).name[6:]):
+                raise AssertionError()
+            if not (y[3].split('.llvm.')[0]==x[3]):
+                raise AssertionError()
+            if not (section(loaded,LINKS).data()==section(obj,LINKS).data()):
+                raise AssertionError()
         else:
-            assert x==y
+            if not (x==y):
+                raise AssertionError()
     gap['loaded_fields'] = typed['fields']
     # Only the typed alternate build calls the real Arc slow path.
     slow = windows[hex(SLOW)]
     alt = gap['controls']['may_unwind']
     thin_work = section(thin,WORK)
-    assert alt==dict(raw(thin,thin_work),lsda=thin.get_section_by_name(
-        '.gcc_except_table.'+thin_work.name[6:]).data().hex())
-    assert [f[3] for f in alt['fields']].count(slow['symbol'])==4
-    assert slow['unwind']['lsda'] is None
+    if not (alt==dict(raw(thin,thin_work),lsda=thin.get_section_by_name(
+        '.gcc_except_table.'+thin_work.name[6:]).data().hex())):
+        raise AssertionError()
+    if not ([f[3] for f in alt['fields']].count(slow['symbol'])==4):
+        raise AssertionError()
+    if not (slow['unwind']['lsda'] is None):
+        raise AssertionError()
     return img,ends,windows,gap,obj,thin
 
 
 def graph(img,ends):
     poll = 0x5a77350
-    assert sha(inv.CACHE.read_bytes())==CACHE_SHA
+    if not (sha(inv.CACHE.read_bytes())==CACHE_SHA):
+        raise AssertionError()
     incoming,shared,locations = [],[],[]
     paths = img.locations()
     expected = {HEAD:1,BODY:1,WRITE:3,ROWS:2,OPT:1,LINKS:2,OUTER:2,PAIR:2}
     with inv.CACHE.open() as fp:
-        assert json.loads(next(fp))==[SHA,'5.0.7']
+        if not (json.loads(next(fp))==[SHA,'5.0.7']):
+            raise AssertionError()
         for line,(a,e) in zip(fp,ends.items(),strict=True):
             p,q,_,refs = json.loads(line)
-            assert (p,q)==(a,e)
+            if not ((p,q)==(a,e)):
+                raise AssertionError()
             for o,k,d in refs:
                 pc = a+o
                 if a==poll and d in paths and paths[d].startswith(('node/','net_utils/')):
                     b = read(img,pc,7)
-                    assert dest(b,pc,3)==d
+                    if not (dest(b,pc,3)==d):
+                        raise AssertionError()
                     locations.append([pc,b.hex(),d,paths[d],*struct.unpack('<II',read(img,d+16,8))])
                 if d==WORK or (a==poll and d in expected):
                     b = read(img,pc,5)
-                    assert b[0]=={'call':232,'jump':233}[k] and dest(b,pc,1)==d
+                    if not (b[0]=={'call':232,'jump':233}[k] and dest(b,pc,1)==d):
+                        raise AssertionError()
                     (incoming if d==WORK else shared).append([a,e,pc,b.hex(),d])
-    assert Counter(x[-1] for x in shared)==Counter(expected)
-    assert Counter(x[0] for x in incoming)==Counter({TASK:2,OUTER:1,LIMIT:2,REPORT:1,poll:2})
-    assert WORK not in img.relative.values()
-    assert Counter(tuple(r[-3:]) for r in locations)==Counter({
+    if not (Counter(x[-1] for x in shared)==Counter(expected)):
+        raise AssertionError()
+    if not (Counter(x[0] for x in incoming)==Counter({TASK:2,OUTER:1,LIMIT:2,REPORT:1,poll:2})):
+        raise AssertionError()
+    if not (WORK not in img.relative.values()):
+        raise AssertionError()
+    if not (Counter(tuple(r[-3:]) for r in locations)==Counter({
         ('node/src/consensus/server.rs',653,26):2,('node/src/consensus/server.rs',690,18):2,
-        ('net_utils/src/tcp/read.rs',19,110):2,('net_utils/src/tcp/write.rs',11,17):2})
+        ('net_utils/src/tcp/read.rs',19,110):2,('net_utils/src/tcp/write.rs',11,17):2})):
+        raise AssertionError()
     # The previous envelope model agrees on all three wrappers. Determine
     # width independently from the copy lengths and disjoint live fields.
     probes = {
@@ -295,18 +348,22 @@ def graph(img,ends):
         probes[pc] = 'ba50050000'
     for pc in (0x5a773d1,0x5a77475,0x5a774ce,0x5a7753e):
         b = read(img,pc,6)
-        assert b[:2]==b'\xff\x15' and dest(b,pc,2)==0x64df508
+        if not (b[:2]==b'\xff\x15' and dest(b,pc,2)==0x64df508):
+            raise AssertionError()
         probes[pc] = b.hex()
-    assert read(img,OUTER+7,4)==bytes.fromhex('4883c770')
+    if not (read(img,OUTER+7,4)==bytes.fromhex('4883c770')):
+        raise AssertionError()
     base = 0xf20+0x70
     args = {0x5a77a2a:(HEAD,0x1c8),0x5a77aae:(BODY,0x200),0x5a78478:(WRITE,0x1d8),
             0x5a78da1:(WRITE,0x1d8),0x5a78e65:(OPT,0x170),0x5a78d84:(LINKS,0xc0),
             0x5a78ef9:(LINKS,0xc0),0x5a78f26:(OUTER,-0x70)}
     for pc,(d,offset) in args.items():
-        assert (pc,d) in {(r[2],r[4]) for r in shared}
+        if not ((pc,d) in {(r[2],r[4]) for r in shared}):
+            raise AssertionError()
         probes[pc-7] = '488dbb'+struct.pack('<i',base+offset).hex()
     for pc,b in probes.items():
-        assert poll<=pc<ends[poll] and read(img,pc,len(b)//2).hex()==b,hex(pc)
+        if not (poll<=pc<ends[poll] and read(img,pc,len(b)//2).hex()==b):
+            raise AssertionError(hex(pc))
     print('incoming',len(incoming),'poll',hex(poll),'helper edges',len(shared),'locations',len(locations))
     return dict(incoming=incoming,shared=shared,locations=locations,slots=SLOTS,
                 base=base,arguments=args,probes=probes)
@@ -314,12 +371,14 @@ def graph(img,ends):
 
 def review(root,previous,ends):
     digest = sha(previous.read_bytes())
-    assert digest=='5aba64576998da04ded2f1d7e75a11c5f936101d3d3c3e5a9f7fcca274d27d63'
+    if not (digest=='5aba64576998da04ded2f1d7e75a11c5f936101d3d3c3e5a9f7fcca274d27d63'):
+        raise AssertionError()
     with previous.open() as fp:
         src = csv.DictReader(fp,delimiter='\t')
         columns = src.fieldnames
         rows = list(src)
-    assert len(rows)==10075
+    if not (len(rows)==10075):
+        raise AssertionError()
     stream = io.StringIO()
     writer = csv.DictWriter(stream,fieldnames=columns,delimiter='\t',lineterminator='\n')
     writer.writeheader()
@@ -328,10 +387,12 @@ def review(root,previous,ends):
     selected = {}
     for row in rows:
         a = int(row['start'],16)
-        assert a>=last and int(row['end'],16)==ends[a]
+        if not (a>=last and int(row['end'],16)==ends[a]):
+            raise AssertionError()
         last = ends[a]
         if a==WORK:
-            assert (row['basis'],row['component'],row['review_status'])==('work drop','consensus','open')
+            if not ((row['basis'],row['component'],row['review_status'])==('work drop','consensus','open')):
+                raise AssertionError()
             row.update(review_status='extent',window_or_packet='RE-001-node115-consensus-timeout-chain/records.json')
         if a in KEY:
             selected[a] = row['review_status']
@@ -339,8 +400,10 @@ def review(root,previous,ends):
         if row['component']=='consensus':
             counts[row['review_status']]+=1
             n+=ends[a]-a
-    assert selected=={OPT:'reloc',WORK:'extent',TASK:'reloc',OUTER:'reloc',LIMIT:'reloc',REPORT:'reloc'}
-    assert counts==Counter(raw=170,reloc=498,extent=2,open=37) and n==480136
+    if not (selected=={OPT:'reloc',WORK:'extent',TASK:'reloc',OUTER:'reloc',LIMIT:'reloc',REPORT:'reloc'}):
+        raise AssertionError()
+    if not (counts==Counter(raw=170,reloc=498,extent=2,open=37) and n==480136):
+        raise AssertionError()
     data = stream.getvalue().encode()
     (root/'members.tsv').write_bytes(data)
     print('review',len(rows),'consensus',sum(counts.values()),n,sorted(counts.items()),sha(data))
@@ -348,7 +411,8 @@ def review(root,previous,ends):
 
 
 if __name__=='__main__':
-    assert __debug__
+    if not (__debug__):
+        raise AssertionError()
     root = Path(sys.argv[1])
     img,ends,windows,gap,obj,thin = measure(root)
     # These are two distinct compilations. Check the common envelope and
@@ -357,17 +421,22 @@ if __name__=='__main__':
     cross = {}
     for a in (TASK,LIMIT,REPORT,OUTER,SLEEP,LINKS,HANDLE):
         normal,typed = raw(obj,section(obj,a)),raw(thin,section(thin,a))
-        assert normal['source']==typed['source']
+        if not (normal['source']==typed['source']):
+            raise AssertionError()
         for d,x,y in zip(EDGES[a],normal['fields'],typed['fields'],strict=True):
-            assert x[:3]==y[:3]
+            if not (x[:3]==y[:3]):
+                raise AssertionError()
             if d in (WORK,OUTER):
-                assert y[3]==section(thin,d).name[6:]
+                if not (y[3]==section(thin,d).name[6:]):
+                    raise AssertionError()
             else:
-                assert x==y
+                if not (x==y):
+                    raise AssertionError()
         cross[hex(a)] = dict(symbol=typed['symbol'],fields=typed['fields'])
     for a,elf,n in [(TIMER,thin,210),(PAIR,obj,164),(SINGLE,obj,81)]:
         s = section(elf,a)
-        assert s.data_size==n and n!=ends[a]-a
+        if not (s.data_size==n and n!=ends[a]-a):
+            raise AssertionError()
         misses[hex(a)] = raw(elf,s)
     routes = graph(img,ends)
     inventory = review(root,Path(sys.argv[2]),ends)
@@ -377,4 +446,5 @@ if __name__=='__main__':
     if sys.argv[3:]==['--write']:
         path.write_text(data)
     else:
-        assert data==path.read_text()
+        if not (data==path.read_text()):
+            raise AssertionError()
