@@ -22,19 +22,19 @@ def _load():
 class SerdeMonomorphWave3Census115Tests(unittest.TestCase):
     def setUp(self):
         self.mod = _load()
-        self.census = json.loads((PACKET / 'census.json').read_text())
-        self.components = json.loads((ROOT / 'research/components.json').read_text())['components']
+        self.census = json.loads((PACKET / 'census.json').read_text(encoding='utf-8'))
+        self.components = json.loads((ROOT / 'research/components.json').read_text(encoding='utf-8'))['components']
 
     def test_packet_verifies_and_manifest(self):
         self.mod.verify()
-        lines = [l for l in (PACKET / 'MANIFEST.sha256').read_text().splitlines() if l.strip()]
+        lines = [l for l in (PACKET / 'MANIFEST.sha256').read_text(encoding='utf-8').splitlines() if l.strip()]
         self.assertGreaterEqual(len(lines), 14)
         for line in lines:
             digest, rel = line.split('  ', 1)
             self.assertEqual(hashlib.sha256((PACKET / rel).read_bytes()).hexdigest(), digest, rel)
 
     def test_disjoint_from_registry_and_peers(self):
-        bw = json.loads((ROOT / 'research/byte-windows.json').read_text())
+        bw = json.loads((ROOT / 'research/byte-windows.json').read_text(encoding='utf-8'))
         other = [
             (w['start'], w['end'])
             for w in bw['windows']
