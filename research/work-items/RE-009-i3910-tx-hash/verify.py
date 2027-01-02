@@ -419,7 +419,7 @@ def run():
 
 
 if __name__ == "__main__":
-    p = argparse.ArgumentParser(description=__doc__)
+    p = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     p.add_argument("--record", action="store_true")
     args = p.parse_args()
     b = run()
