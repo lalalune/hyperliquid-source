@@ -88,6 +88,7 @@ def extract(parsed, label, length):
             else:
                 (_, other, _, _), idx2, at = defined(parsed, name)
                 data_bytes = other[idx2]
+            require(at + LITERALS[va] <= len(data_bytes), 'literal extent')
             literals[hex(va)] = data_bytes[at:at+LITERALS[va]].hex()
         else:
             require(value == 0, 'symbol offset')
