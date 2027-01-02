@@ -50,7 +50,8 @@ def measure(folder, data, frames, market, specs):
         for s in e.get_section_by_name('.symtab').iter_symbols():
             if (s.name in objs and s['st_size'] and 'TwapOrder' in s.name and 'orderbook_twap_writers' in s.name
                     and '9serialize17' in s.name and s['st_info']['type'] == 'STT_FUNC'):
-                assert s['st_size'] not in pairs
+                if not (s['st_size'] not in pairs):
+                    raise AssertionError()
                 pairs[s['st_size']] = (e, s)
 
     def code(va):
@@ -58,7 +59,8 @@ def measure(folder, data, frames, market, specs):
 
     def decode(va):
         instructions = list(Cs(CS_ARCH_X86, CS_MODE_64).disasm(code(va), va))
-        assert instructions[-1].address + instructions[-1].size == frames[va]['end']
+        if not (instructions[-1].address + instructions[-1].size == frames[va]['end']):
+            raise AssertionError()
         return instructions
 
     controls = {}
@@ -68,67 +70,85 @@ def measure(folder, data, frames, market, specs):
     offsets = {}
     for va, n, caller, site, spec in cases:
         ins, = [i for i in decode(caller) if i.address == site]
-        assert (ins.mnemonic, ins.op_str) == ('call', hex(va))
+        if not ((ins.mnemonic, ins.op_str) == ('call', hex(va))):
+            raise AssertionError()
         pair = pairs[n]
         name = pair[1].name
         (body, rel), = objs[name]
         raw, refs = common['extract'](pair)
         target = code(va)
-        assert raw == body and len(body) == len(target) == n
+        if not (raw == body and len(body) == len(target) == n):
+            raise AssertionError()
         instructions = decode(va)
         for ref, row, addr in zip(refs, rel, edges(n, spec), strict=True):
             off = ref['offset']
-            assert (row['offset'], row['kind'], row['addend']) == (off, ref['type'], -4)
-            assert ref['addend'] == -4 and body[off:off+4] == bytes(4)
+            if not ((row['offset'], row['kind'], row['addend']) == (off, ref['type'], -4)):
+                raise AssertionError()
+            if not (ref['addend'] == -4 and body[off:off+4] == bytes(4)):
+                raise AssertionError()
             i, = [i for i in instructions if i.address+i.size == va+off+4]
             ref['expected'] = addr
             if addr in LITERALS:
-                assert ref['type'] == 2 and i.mnemonic == 'lea'
+                if not (ref['type'] == 2 and i.mnemonic == 'lea'):
+                    raise AssertionError()
                 text = LITERALS[addr]
-                assert bytes.fromhex(row['literal']) == text == data[addr:addr+len(text)]
+                if not (bytes.fromhex(row['literal']) == text == data[addr:addr+len(text)]):
+                    raise AssertionError()
                 ref['literal'] = text.decode()
                 continue
             tag = 'serialize_field' if addr == spec else TAGS[addr]
-            assert ref['type'] == 4 and (i.mnemonic, i.op_str) == ('call', hex(addr))
+            if not (ref['type'] == 4 and (i.mnemonic, i.op_str) == ('call', hex(addr))):
+                raise AssertionError()
             if not ref['symbol']:  # STT_SECTION relocation, recover the text section name.
                 ref['symbol'] = row['symbol']
-            assert tag in ref['symbol'] == row['symbol'] and addr in frames, (hex(addr), ref, row)
+            if not (tag in ref['symbol'] == row['symbol'] and addr in frames):
+                raise AssertionError((hex(addr), ref, row))
             if tag not in ('serialize_field', 'write_address'):
                 continue
             (src, rows), = objs[ref['symbol']]
             dst = code(addr)
-            assert len(src) == len(dst)
+            if not (len(src) == len(dst)):
+                raise AssertionError()
             mask = [dict(type=r['kind'], offset=r['offset'], addend=r['addend'],
                          symbol=r['symbol']) for r in rows]
             comparison = bp.compare(src, dst, mask)
             if addr == spec:
-                assert comparison['relocation_qualified']
+                if not (comparison['relocation_qualified']):
+                    raise AssertionError()
                 for r in mask:
-                    assert r['addend'] == -4 and r['type'] in (2, 4)
+                    if not (r['addend'] == -4 and r['type'] in (2, 4)):
+                        raise AssertionError()
                     r['expected'] = lib['destination'](addr, dst, r)
                 # The two destinations of this call must themselves agree in
                 # body AND resolved references, including anonymous data.
                 destinations = [(r['offset'], r['type'], r['expected']) for r in mask]
-                assert specs.setdefault(n, (src, destinations)) == (src, destinations)
+                if not (specs.setdefault(n, (src, destinations)) == (src, destinations)):
+                    raise AssertionError()
             else:
-                assert not comparison['relocation_qualified']
+                if not (not comparison['relocation_qualified']):
+                    raise AssertionError()
             controls[hex(addr)] = dict(symbol=ref['symbol'], source_sha256=digest(src),
                                        target_sha256=digest(dst), comparison=comparison,
                                        relocations=mask)
         good = lib['qualified']
-        assert good(va, body, target, refs)
-        assert not good(va, body, target[:-1], refs)
+        if not (good(va, body, target, refs)):
+            raise AssertionError()
+        if not (not good(va, body, target[:-1], refs)):
+            raise AssertionError()
         other = CASES[CASES.index((va, n, caller, site, spec)) ^ 2][0]
-        assert not good(other, body, code(other), refs)
+        if not (not good(other, body, code(other), refs)):
+            raise AssertionError()
         for off in range(n):
             bad = bytearray(target)
             bad[off] ^= 1
-            assert not good(va, body, bad, refs)
+            if not (not good(va, body, bad, refs)):
+                raise AssertionError()
         if n not in offsets:
             offsets[n] = len(blob)
             blob += body
         pos = offsets[n]
-        assert blob[pos:pos+n] == body
+        if not (blob[pos:pos+n] == body):
+            raise AssertionError()
         records.append(dict(probe=market, start=va, end=va+n, symbol=name, caller=caller, site=site,
                             call_hex=ins.bytes.hex(), fde=frames[va],
                             cfi=common['cfi'](pair, data, frames[va]), source_offset=pos,
@@ -150,12 +170,16 @@ def measure(folder, data, frames, market, specs):
         expected = [0x64e4d08, 0x41c6610 if n == 943 else 0x41c6110, 0x64e4d08, 0x7c1925]
         refs = []
         for r, dest, kind in zip(rel, expected, (9, 4, 9, 2), strict=True):
-            assert (r['kind'], r['addend']) == (kind, -4)
+            if not ((r['kind'], r['addend']) == (kind, -4)):
+                raise AssertionError()
             refs.append(dict(offset=r['offset'], type=kind, symbol=r['symbol'],
                              addend=-4, expected=dest))
-        assert refs[0]['symbol'] == refs[2]['symbol']
-        assert data[0x7c1925:0x7c1933] == b'expected tuple'
-        assert lib['qualified'](addr, body, code(addr), refs)
+        if not (refs[0]['symbol'] == refs[2]['symbol']):
+            raise AssertionError()
+        if not (data[0x7c1925:0x7c1933] == b'expected tuple'):
+            raise AssertionError()
+        if not (lib['qualified'](addr, body, code(addr), refs)):
+            raise AssertionError()
         alternatives[hex(addr)] = dict(symbol=name, body_hex=body.hex(), relocations=refs,
                                         comparison=bp.compare(body, code(addr), refs))
     return dict(target_sha256=SHA, records=records, controls=controls,
@@ -164,27 +188,34 @@ def measure(folder, data, frames, market, specs):
 
 def check(root):
     data = Path('artifacts/node/115/hl-node').read_bytes()
-    assert digest(data) == SHA
+    if not (digest(data) == SHA):
+        raise AssertionError()
     elf = ELFFile(io.BytesIO(data))
     text = elf.get_section_by_name('.text')
-    assert text['sh_addr']-text['sh_offset'] == 4096
+    if not (text['sh_addr']-text['sh_offset'] == 4096):
+        raise AssertionError()
     for va, literal in LITERALS.items():
-        assert list(elf.address_offsets(va, len(literal))) == [va]
+        if not (list(elf.address_offsets(va, len(literal))) == [va]):
+            raise AssertionError()
     frames = {r['start']: r for r in lib['eh_frame_records'](data)[1]}
     slot, = [r for r in elf.get_section_by_name('.rela.dyn').iter_relocations()
              if r['r_offset'] == 0x64e4d08]
-    assert (slot['r_info_type'], slot['r_addend']) == (8, 0x2eabb50)
-    assert 0x2eabb50 in frames
+    if not ((slot['r_info_type'], slot['r_addend']) == (8, 0x2eabb50)):
+        raise AssertionError()
+    if not (0x2eabb50 in frames):
+        raise AssertionError()
     path = BASE/'RE-001-node115-fde-residual-ledger-s3/residual.tsv'
     rows = {r[0]: r for r in (line.split('\t') for line in path.read_text().splitlines())}
     for va, n, *_ in CASES:
         row = rows[hex(va)]
-        assert not row[-1] and int(row[1], 16) == va+n == frames[va]['end']
+        if not (not row[-1] and int(row[1], 16) == va+n == frames[va]['end']):
+            raise AssertionError()
     def both(prefix):
         specs = {}
         a, left = measure(root/(prefix+'-perp'), data, frames, 'perp', specs)
         b, right = measure(root/(prefix+'-spot'), data, frames, 'spot', specs)
-        assert left == right
+        if not (left == right):
+            raise AssertionError()
         for rec in b['records']:
             rec['source_offset'] += len(left)
         return dict(target_sha256=SHA, records=a['records']+b['records'],
@@ -193,7 +224,8 @@ def check(root):
                                           'spot': b['rmp_newtype_controls']}), left+right
 
     doc, blob = both('first')
-    assert (doc, blob) == both('repeat')
+    if not ((doc, blob) == both('repeat')):
+        raise AssertionError()
     harness = TWAP/'harness'
     doc['sources'] = {str(f): digest(f.read_bytes()) for f in
                       (P/'build.sh', P/'address.rs', ORDER/'check.py', TWAP/'objects.py',
@@ -210,7 +242,8 @@ def register(doc, files):
         key = f'node115-residual-twap-order-{a:x}'
         for w in existing:
             if w['target'] == 'node115' and a < w['end'] and r['end'] > w['start']:
-                assert w['id'] == key
+                if not (w['id'] == key):
+                    raise AssertionError()
         windows.append(dict(
             id=key, component='orderbook', target='node115', start=a, end=r['end'],
             label=f'TwapOrder<M> MessagePack Serialize, out-of-line Address ({a:#x})',
@@ -227,7 +260,8 @@ def register(doc, files):
 
 
 if __name__ == '__main__':
-    assert __debug__
+    if not (__debug__):
+        raise AssertionError()
     ap = argparse.ArgumentParser()
     ap.add_argument('root', type=Path)
     ap.add_argument('--register', action='store_true')
@@ -238,5 +272,6 @@ if __name__ == '__main__':
         register(doc, files)
     else:
         for f, b in files.items():
-            assert f.read_bytes() == b
+            if not (f.read_bytes() == b):
+                raise AssertionError()
     print(bp.summarize([r['comparison'] for r in doc['records']]))
