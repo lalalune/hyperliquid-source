@@ -14,7 +14,7 @@ SPEC.loader.exec_module(h)
 class LiquidatorTransfer(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.packet = json.loads((HERE / "records.json").read_text())
+        cls.packet = json.loads((HERE / "records.json").read_text(encoding='utf-8'))
         cls.image = h.d.read_target(h.d.NODE.read_bytes())
 
     def test_native_pairs_and_negative_rebuilds(self):
