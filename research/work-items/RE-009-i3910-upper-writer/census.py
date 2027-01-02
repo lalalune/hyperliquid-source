@@ -120,7 +120,7 @@ def register_storage():
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument("suffix", choices=("a", "b"))
     parser.add_argument("--write", action="store_true")
     parser.add_argument("--register", action="store_true")
