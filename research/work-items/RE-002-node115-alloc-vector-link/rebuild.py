@@ -90,7 +90,7 @@ def compile_inputs(deps, rows):
 
 def rallocx_wrapper(deps, cc):
     # The 11-byte wrapper lies below the earlier C census's 16-byte cutoff.
-    path, = deps.parent.glob("build/tikv-jemalloc-sys-*/out/build")
+    path, = sorted(deps.parent.glob("build/tikv-jemalloc-sys-*/out/build"))
     with tempfile.TemporaryDirectory() as tmp:
         obj = Path(tmp) / "jemalloc.o"
         subprocess.run([cc, "-std=gnu11", "-fvisibility=hidden", "-O3", "-funroll-loops",
