@@ -7,7 +7,8 @@ import sys
 import tempfile
 from pathlib import Path
 
-assert __debug__
+if not (__debug__):
+    raise AssertionError()
 here = Path(__file__).resolve().parent
 sys.path.insert(0, 'tools')
 prior = here.parent / 'RE-001-node115-vault-weight-update/base-movements/replay.py'
@@ -19,23 +20,31 @@ tree = ctx + 0x4000
 print('RE-001 #3925 part-vaults-05', base['digest'])
 window = base['window']
 caller = window(0x44ae810, 0x44af2e1, 0x44aed93, 0x44aede2)
-assert caller[0x44aed93] == ('call', 'qword ptr [rip + 0x20383d7]')
-assert image.relative()[0x64e7170] == g['debit']
-assert caller[0x44aeddd] == ('call', '0x4472ea0')
+if not (caller[0x44aed93] == ('call', 'qword ptr [rip + 0x20383d7]')):
+    raise AssertionError()
+if not (image.relative()[0x64e7170] == g['debit']):
+    raise AssertionError()
+if not (caller[0x44aeddd] == ('call', '0x4472ea0')):
+    raise AssertionError()
 print('0x64e7170 relative', hex(g['debit']))
 for start, end, lo, hi, miss in [
     (g['debit'], 0x447df3c, 0x447dc36, 0x447dd48, 0x447ded5),
     (g['credit'], 0x447329a, 0x4472f96, 0x44730a8, 0x4473235),
 ]:
-    assert image.exact_fde(start) == (start, end)
+    if not (image.exact_fde(start) == (start, end)):
+        raise AssertionError()
     rows = window(start, end, lo, hi)
-    assert rows[hi-5] == ('call', '0x3708fc0')
-    assert rows[lo+0x90] == ('je', hex(hi))
-    assert rows[lo+0xa8] == ('jb', hex(miss))
+    if not (rows[hi-5] == ('call', '0x3708fc0')):
+        raise AssertionError()
+    if not (rows[lo+0x90] == ('je', hex(hi))):
+        raise AssertionError()
+    if not (rows[lo+0xa8] == ('jb', hex(miss))):
+        raise AssertionError()
     window(start, end, miss, miss+10)
 rel = sp.check_output(['objdump', '-R', 'artifacts/node/115/hl-node'], text=True)
 symbol, = [r for r in rel.splitlines() if r.startswith('00000000064dfb50 ')]
-assert 'GLOB_DAT' in symbol and 'memcmp@' in symbol
+if not ('GLOB_DAT' in symbol and 'memcmp@' in symbol):
+    raise AssertionError()
 print(symbol)
 mem.statics[0x64dfb50] = 0x12345678
 
@@ -51,15 +60,18 @@ def evaluate(credit, key, ledger, nodes):
 
     def compare(m):
         a, b, n = (m.regs[i] for i in (di, si, dx))
-        assert n == 20 and mem.bytes_at(a, n) == key
+        if not (n == 20 and mem.bytes_at(a, n) == key):
+            raise AssertionError()
         rhs = mem.bytes_at(b, n)
         m.regs[ax] = next((x-y for x, y in zip(key, rhs) if x != y), 0) & 0xffffffff
 
     def insert(m):
         p = m.regs[si]
-        assert mem.read(p, 8) == ctx+0x128 and mem.bytes_at(p+32, 20) == key
+        if not (mem.read(p, 8) == ctx+0x128 and mem.bytes_at(p+32, 20) == key):
+            raise AssertionError()
         leaf, height, slot = struct.unpack('<QQQ', mem.bytes_at(p+8, 24))
-        assert height == 0
+        if not (height == 0):
+            raise AssertionError()
         inserts.append(f'{leaf:x} {slot}' if leaf else 'empty')
 
     vm.calls = {0x4717440: lambda m: m.regs.__setitem__(ax, 0),
@@ -67,8 +79,10 @@ def evaluate(credit, key, ledger, nodes):
                 0x3708fc0: insert}
     vm.slots = {0x12345678: compare}
     vm.run(g['credit'] if credit else g['debit'], {di: ctx, si: user, dx: 1})
-    assert mem.read(row+72, 8) == (1 if credit else 2**64-1)
-    assert len(inserts) <= 1
+    if not (mem.read(row+72, 8) == (1 if credit else 2**64-1)):
+        raise AssertionError()
+    if not (len(inserts) <= 1):
+        raise AssertionError()
     return inserts[0] if inserts else 'hit'
 
 
@@ -135,7 +149,8 @@ with tempfile.TemporaryDirectory(dir='work') as tmp:
         source = src.read_text()
         if mutant:
             old = 'key.as_slice().cmp(candidate)'
-            assert source.count(old) == 1
+            if not (source.count(old) == 1):
+                raise AssertionError()
             source = source.replace(old, 'key[..19].cmp(&candidate[..19])')
         (root/'lib.rs').write_text(source)
         (root/'amount.rs').write_bytes(src.with_name('amount.rs').read_bytes())
@@ -145,8 +160,10 @@ with tempfile.TemporaryDirectory(dir='work') as tmp:
                cwd=root, check=True)
         output = sp.check_output([root/'probe'], input=inputs)
         actual = output.decode().splitlines()
-        assert actual[-3:] == ['invalid']*3
+        if not (actual[-3:] == ['invalid']*3):
+            raise AssertionError()
         errors = sum(x != y for x, y in zip(expected, actual, strict=True))
         print('opt', level, 'compare bytes', 19 if mutant else 20, 'target cases', len(expected)-3,
               'differences', errors, 'corrupt rejected 3/3', hashlib.sha256(output).hexdigest())
-        assert (errors > 0) == mutant
+        if not ((errors > 0) == mutant):
+            raise AssertionError()
