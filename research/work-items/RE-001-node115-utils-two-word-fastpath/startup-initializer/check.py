@@ -137,4 +137,4 @@ for pos in [f[0] for f in fields]+[0xb1,0xbb,0xad+3]:
 print(json.dumps(dict(start=hex(a),size=331,target_sha256=sha(image),label="PROGRAM initializer",
     dependency=False,source_sha256=sha(probe.encode()),offset=0,symbol=symbol,compiler_hex=raw.hex(),
     placed_hex=placed.hex(),body_sha256=sha(placed),masks=[],rejected=13,exact=False,
-    before_equal=sum(x==y for x,y in zip(raw,target)),raw_equal=sum(x==y for x,y in zip(placed,target)))))
+    before_equal=sum(x==y for x,y in zip(raw,target)),raw_equal=sum(x==y for x,y in zip(placed,target))), sort_keys=True))
