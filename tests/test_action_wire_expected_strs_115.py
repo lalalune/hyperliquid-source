@@ -16,20 +16,20 @@ import byte_progress  # noqa: E402
 
 class ActionWireExpectedStrs115(unittest.TestCase):
     def test_manifest(self):
-        for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
+        for line in (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines():
             digest, name = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
 
     def test_records_against_target(self):
         strs.verify()
-        doc = json.loads((PACKET / "records.json").read_text())
+        doc = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))
         self.assertEqual(len(doc["records"]), 100)
         self.assertEqual(doc["probe_records"], 54)
         self.assertTrue(all(strs.wanted(r["text"]) for r in doc["records"]))
 
     def test_probe_source_has_each_text(self):
-        src = (PACKET / "probe-src/src/lib.rs").read_text()
-        for r in json.loads((PACKET / "records.json").read_text())["records"]:
+        src = (PACKET / "probe-src/src/lib.rs").read_text(encoding='utf-8')
+        for r in json.loads((PACKET / "records.json").read_text(encoding='utf-8'))["records"]:
             self.assertIn("&" + json.dumps(r["text"]) + " }", src)
 
     def test_owner_rule_snapshot(self):
@@ -38,11 +38,11 @@ class ActionWireExpectedStrs115(unittest.TestCase):
             if w.get("target") == "node115":
                 windows.setdefault(w["id"], (w["component"], w.get("dependency")))
         inventory = {}
-        rows = (ROOT / "research/work-items/RE-010-node115-action-wire-function-inventory/inventory.tsv").read_text()
+        rows = (ROOT / "research/work-items/RE-010-node115-action-wire-function-inventory/inventory.tsv").read_text(encoding='utf-8')
         for line in rows.splitlines()[1:]:
             row = line.split(chr(9))
             inventory[row[0]] = row[3]
-        for r in json.loads((PACKET / "target.json").read_text())["records"]:
+        for r in json.loads((PACKET / "target.json").read_text(encoding='utf-8'))["records"]:
             self.assertEqual(len(r["functions"]), len(r["function_windows"]))
             untagged = 0
             for f, w in zip(r["functions"], r["function_windows"]):
@@ -55,7 +55,7 @@ class ActionWireExpectedStrs115(unittest.TestCase):
             self.assertTrue(untagged, r["address"])
 
     def test_data_windows(self):
-        components = json.loads((ROOT / "research/components.json").read_text())["components"]
+        components = json.loads((ROOT / "research/components.json").read_text(encoding='utf-8'))["components"]
         coverage = byte_progress.load_coverage(ROOT, "research/byte-windows.json", components)
         mine = [r for r in coverage["data_windows"] if r["id"].startswith("node115-action-wire-expected-str-")]
         self.assertEqual(len(mine), 100)
