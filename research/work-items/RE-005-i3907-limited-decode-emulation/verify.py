@@ -306,6 +306,8 @@ def claims(h, name, raw):
     while low < high:
         middle = (low + high) // 2
         low, high = (low, middle) if h.bare(name, raw, middle)[0] == "ok" else (middle + 1, high)
+    if h.bare(name, raw, low)[0] != "ok":
+        raise ValueError('no limit up to %d accepts %s' % (1 << 20, name))
     return low
 
 
