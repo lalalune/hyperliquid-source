@@ -20,14 +20,14 @@ class StdFxhashReserveRehash(unittest.TestCase):
             spec.loader.exec_module(module)
             if (ROOT / "artifacts/node/115/hl-node").exists():
                 module.main([])
-            rows = module.rows_for_registry(json.loads((PACKET / "records.json").read_text()))
+            rows = module.rows_for_registry(json.loads((PACKET / "records.json").read_text(encoding='utf-8')))
         finally:
             sys.path[:] = saved
             for name, old in others.items():
                 sys.modules.pop(name, None)
                 if old is not None:
                     sys.modules[name] = old
-        listed = {w["id"]: unfilled(w, DEPENDENCY_WAVES) for w in json.loads((ROOT / "research/byte-windows/bridge-p01.json").read_text())["windows"]}
+        listed = {w["id"]: unfilled(w, DEPENDENCY_WAVES) for w in json.loads((ROOT / "research/byte-windows/bridge-p01.json").read_text(encoding='utf-8'))["windows"]}
         self.assertEqual(len(rows), 6)
         for row in rows:
             self.assertEqual(listed[row["id"]], row)
