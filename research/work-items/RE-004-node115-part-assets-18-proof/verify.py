@@ -36,6 +36,7 @@ def observed(harness, case, fail=False):
     kind, out, events, ids, _ = harness.run_range(dict(
         seed=b"assets18", r_scale=pdi, range_a=a, r_end=b, alloc_fail=fail))
     if kind == "ret":
+        assert ids is not None, "ret without ids"
         assert q.u64(out, 0) == q.u64(out, 16) == len(ids)
     else:
         assert kind in ("panic:alloc-error", "panic:mul", "panic:add") and ids is None
