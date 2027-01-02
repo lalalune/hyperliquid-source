@@ -206,6 +206,8 @@ run("rustc", "+1.95.0", "--edition=2024", "-O", packet/"probe.rs",
 
 # Independent equations for the checked normal edges. Wide sums avoid u64 overflow.
 def expected(a, b, lo, hi, d, budget, minimum, bound, flag, cap):
+    if a > b or lo > hi:
+        raise ValueError("inverted range")
     if (bound > hi if d else bound < lo):
         return "P"
     if b-a < 2*minimum or (not flag and not budget):
