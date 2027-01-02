@@ -41,7 +41,7 @@ def source(p,args):
     require(digest((JSON/"harness/Cargo.lock").read_bytes())==
             "33242a1efdbc5f1aeb6031f04ef29de7d65bde3d3a08d8165f99703d75639811","JSON lock")
     for folder,pattern in ((args.enc,"hl_w20_rsa_*"),(args.deps,"*hl_node115_rmp_json*")):
-        paths = [f for f in folder.glob(pattern+"*.rcgu.o") if
+        paths = [f for f in sorted(folder.glob(pattern+"*.rcgu.o")) if
                  f.name.split(".")[1].startswith(("hl_","rmp","alloc","core")) and f.read_bytes()[:4]==b"\x7fELF"]
         require(paths,"object input "+pattern)
         syms,_ = T["objects"](paths)
