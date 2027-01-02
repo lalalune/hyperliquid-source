@@ -280,6 +280,8 @@ def same_object(a, b):
     """Built constant a against node constant b; first-party panic locations are only required to be first-party."""
     if a['kind'] != 'location':
         return a == b
+    if b.get('kind') != 'location':
+        return False
     x, y = library(a['file']), library(b['file'])
     if not x or not y:
         return x == y
