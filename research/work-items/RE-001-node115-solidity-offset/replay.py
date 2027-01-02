@@ -37,11 +37,11 @@ def build(out):
         cmd += ["-L", f"dependency={deps}"]
         for name in crates:
             crate = name.replace("-", "_")
-            lib, = deps.glob(f"lib{crate}-*.rlib")
+            lib, = sorted(deps.glob(f"lib{crate}-*.rlib"))
             cmd += ["--extern", f"{crate}={lib}"]
     subprocess.run(cmd + [HERE / "offset.rs"], check=True)
     built, shared = {}, {}
-    for path in out.glob("offset.offset.*.rcgu.o"):
+    for path in sorted(out.glob("offset.offset.*.rcgu.o")):
         obj = ELFFile(io.BytesIO(path.read_bytes()))
         for sym in obj.get_section_by_name(".symtab").iter_symbols():
             if sym.name.startswith("anon.") and sym["st_size"] == 16:
