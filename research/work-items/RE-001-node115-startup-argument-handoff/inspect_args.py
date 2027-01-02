@@ -9,6 +9,13 @@ from elftools.dwarf.callframe import FDE
 from elftools.elf.elffile import ELFFile
 
 
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
+
 SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 WINDOWS = (
     ("array entry", 0x5CA55C0, 0x5CA55D2),
@@ -37,7 +44,7 @@ def inspect(path):
 
         bss = elf.get_section_by_name(".bss")
         assert bss["sh_type"] == "SHT_NOBITS"
-        assert all(bss["sh_addr"] <= cell <= bss["sh_addr"] + bss["sh_size"] - 8 for cell in CELLS)
+        assert _strict_all(bss["sh_addr"] <= cell <= bss["sh_addr"] + bss["sh_size"] - 8 for cell in CELLS)
         print(f".bss: {bss['sh_addr']:#x} + {bss['sh_size']:#x} (NOBITS)")
 
         fdes = [entry for entry in elf.get_dwarf_info().EH_CFI_entries() if isinstance(entry, FDE)]
