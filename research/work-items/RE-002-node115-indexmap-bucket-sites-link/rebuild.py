@@ -77,10 +77,10 @@ def sources(p, args):
         require(row["end"] == p.frames[v] == v + len(body) and len(refs) == 8, "complete extent")
         layout[key] = refs
         p.rows[v] = dict(row, alternate_id=row["id"])
-    prefixes = {f.name.split(".")[0] for f in args.deps.glob("hl_w20_vd_binc-*.hl_w20_vd_libc-*.rcgu.o")
+    prefixes = {f.name.split(".")[0] for f in sorted(args.deps.glob("hl_w20_vd_binc-*.hl_w20_vd_libc-*.rcgu.o"))
                 if V["CORE"] in f.read_bytes()}
     prefix, = prefixes
-    files = sorted(f for f in args.deps.glob(prefix + ".*.rcgu.o")
+    files = sorted(f for f in sorted(args.deps.glob(prefix + ".*.rcgu.o"))
                    if f.name.split(".")[1].startswith(("hl_w20_vd_libc", "core-", "alloc-")))
     files += sorted(args.probe.glob("map_buckets-*.map_buckets.*.rcgu.o"))
     p.symbols, _ = T["objects"](files)
