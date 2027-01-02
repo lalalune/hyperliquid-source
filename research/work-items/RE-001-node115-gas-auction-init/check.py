@@ -7,6 +7,13 @@ import sys
 
 import capstone
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 sys.path.insert(0, "tools")
 import byte_progress as bp
 import unwind_compare_115 as u
@@ -91,7 +98,7 @@ def build(root):
 def register(data, report):
     ev, src = str(P/"comparison.json"), str(P/"body.bin")
     key = "node115-gas-auction-init-3be5a00"
-    assert all(w["id"] == key for w in load()["windows"] if w["target"] == "node115"
+    assert _strict_all(w["id"] == key for w in load()["windows"] if w["target"] == "node115"
                and w["start"] < END and w["end"] > VA)
     window = dict(id=key, target="node115", start=VA, end=END, component="exchange",
                   label="Gas auction initialization with duration cap, bucket and minimum gas check",
@@ -121,8 +128,8 @@ if __name__ == "__main__":
     assert control["raw_difference_offsets"] == [91, 92, 93, 94, 97, 232, 234]
     ops = instructions(VA)
     assert sum(n for n, _, _ in ops.values()) == len(code)
-    assert all(op != "call" and "rip" not in arg for _, op, arg in ops.values())
-    assert all(int(arg, 16) in ops for _, op, arg in ops.values() if op.startswith("j"))
+    assert _strict_all(op != "call" and "rip" not in arg for _, op, arg in ops.values())
+    assert _strict_all(int(arg, 16) in ops for _, op, arg in ops.values() if op.startswith("j"))
     for i in range(len(code)):
         changed = bytearray(raw)
         changed[i] ^= 1
