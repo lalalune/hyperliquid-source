@@ -51,7 +51,7 @@ def compile_probe():
     print("RUSTFLAGS='-C relocation-model=pie'", *cargo)
     subprocess.run(cargo, check=True, env=dict(os.environ, RUSTFLAGS="-C relocation-model=pie"))
     deps = target / TRIPLE / "release/deps"
-    lib, = deps.glob("libtikv_jemallocator-*.rlib")
+    lib, = sorted(deps.glob("libtikv_jemallocator-*.rlib"))
     flags = ["rustc", "+1.95.0", "--edition", "2024", "--target", TRIPLE, "-O",
              "-C", "overflow-checks=yes", "-C", "relocation-model=pie", "--crate-type", "lib",
              "--emit", "obj", "-L", f"dependency={deps}", "--extern", f"tikv_jemallocator={lib}",
