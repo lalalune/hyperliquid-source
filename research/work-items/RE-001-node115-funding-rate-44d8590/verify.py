@@ -150,6 +150,8 @@ def sections_by_name(data: bytes) -> dict:
 
 def find_rela_dyn_map(data: bytes, secs: dict) -> dict:
     rela = secs[".rela.dyn"]
+    if rela["size"] % 24 or rela["offset"] < 0 or rela["offset"] + rela["size"] > len(data):
+        raise ValueError("rela.dyn extent")
     rel_map = {}
     for o in range(rela["offset"], rela["offset"] + rela["size"], 24):
         r_offset, r_info, r_addend = struct.unpack_from("<QQq", data, o)
