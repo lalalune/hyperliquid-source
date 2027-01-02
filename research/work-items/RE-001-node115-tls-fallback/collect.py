@@ -293,6 +293,7 @@ def lsda_rows(data,start,end):
     size,pos=uleb(data,pos+1,len(data));table_end=pos+size
     if table_end>len(data) or type_base is not None and not table_end<=type_base<=len(data):
         raise ValueError('LSDA bounds')
+    if type_base is None and table_end!=len(data): raise ValueError('trailing LSDA bytes')
     rows=[];previous=0
     while pos<table_end:
         fields=[]
