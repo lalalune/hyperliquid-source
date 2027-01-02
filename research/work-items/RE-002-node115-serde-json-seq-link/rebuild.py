@@ -50,7 +50,7 @@ def load(p,args):
         require(digest(blob)==census and digest((root/"harness/Cargo.lock").read_bytes())==lock,
                 "compiler input "+stem)
         doc = json.loads(blob)
-        files = [f for f in d.glob(stem+"-*.rcgu.o") if
+        files = [f for f in sorted(d.glob(stem+"-*.rcgu.o")) if
                  f.name.split(".")[1].startswith(("hl_node115_","serde","alloc","core","std-","itoa","ryu"))
                  and f.read_bytes()[:4]==b"\x7fELF"]
         objects,_ = T["objects"](files)
