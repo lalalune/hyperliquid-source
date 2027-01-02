@@ -80,7 +80,7 @@ def build(units=1, node_override=None):
     (ROOT / "work").mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=ROOT / "work") as tmp:
         tmp = Path(tmp).resolve()
-        for source in (HERE / "source").iterdir():
+        for source in sorted((HERE / "source").iterdir()):
             shutil.copy(source, tmp / source.name)
         if node_override is not None:
             (tmp / "node.rs").write_text(node_override, encoding="utf-8")
