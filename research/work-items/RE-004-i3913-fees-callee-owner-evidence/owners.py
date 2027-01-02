@@ -21,7 +21,8 @@ FIRST = re.compile(rb'(?:base|db|evm_rpc|global_constants|info_server|l1|net_uti
 class Node:
     def __init__(self):
         d = self.d = (ROOT / 'artifacts/node/115/hl-node').read_bytes()
-        assert hashlib.sha256(d).hexdigest() == SHA, 'node digest'
+        if not (hashlib.sha256(d).hexdigest() == SHA):
+            raise AssertionError('node digest')
         off, = struct.unpack_from('<Q', d, 40)
         n, x = struct.unpack_from('<HH', d, 60)
         rows = [struct.unpack_from('<IIQQQQIIQQ', d, off + 64 * i) for i in range(n)]
