@@ -62,7 +62,7 @@ def rebuild(scratch):
         subprocess.run(["cargo", "+1.95.0", "build", "--manifest-path", str(probe / "Cargo.toml"),
                         "--release", "--offline", "--locked", "--target", "x86_64-unknown-linux-gnu"],
                        check=True, env=env)
-        obj, = target.glob("x86_64-unknown-linux-gnu/release/deps/frames-*.objs/*net_utils*.o")
+        obj, = sorted(target.glob("x86_64-unknown-linux-gnu/release/deps/frames-*.objs/*net_utils*.o"))
         shutil.copyfile(obj, scratch / (variant + ".o"))
     subprocess.run([sys.executable, "-B", str(HERE / "polls.py"), str(scratch)], check=True)
 
