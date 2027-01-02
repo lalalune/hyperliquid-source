@@ -16,9 +16,9 @@ class OutcomeDeployClone(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.node = harness.Node()
-        cls.records = json.loads((PACKET / "records.json").read_text())["records"]
+        cls.records = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))["records"]
         cls.data = (PACKET / "bodies.bin").read_bytes()
-        shard = json.loads(check.SHARD.read_text())["windows"]
+        shard = json.loads(check.SHARD.read_text(encoding='utf-8'))["windows"]
         cls.windows = [w for w in shard if w["id"].startswith(check.PREFIX)]
 
     def test_records_are_the_expected_copies(self):
@@ -55,7 +55,7 @@ class OutcomeDeployClone(unittest.TestCase):
                              (want["start"], want["end"], want["target_body_sha256"]))
 
     def test_evidence_digests_are_pinned(self):
-        pinned = json.loads(check.INDEX.read_text())["evidence_sha256"]
+        pinned = json.loads(check.INDEX.read_text(encoding='utf-8'))["evidence_sha256"]
         for name in ("bodies.bin", "records.json"):
             self.assertEqual(pinned[check.REL + "/" + name], harness.sha((PACKET / name).read_bytes()))
 
