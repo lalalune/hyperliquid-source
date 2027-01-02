@@ -26,6 +26,8 @@ BUILDS = json.loads((CAPTURE / "builds.json").read_text())
 
 
 def main():
+    if len(sys.argv) < 3:
+        raise ValueError('usage: collect.py WORKTREE OUT [PACKET...]')
     tree, out = Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve()
     only = set(sys.argv[3:])
     out.mkdir(parents=True, exist_ok=True)
