@@ -363,7 +363,7 @@ def main():
     else:
         own_items = os.path.join(root, "research/work-items")
         roots = [own_items]
-        seen_names = set(os.listdir(own_items)) \
+        seen_names = set(sorted(os.listdir(own_items))) \
             if os.path.isdir(own_items) else set()
         home = os.path.expanduser("~")
         ws = os.path.join(home, "workspace")
@@ -420,7 +420,7 @@ def main():
                 listed.add(parts[1])
         local = {f for f in listed if not f.startswith("../")}
         external = {f for f in listed if f.startswith("../")}
-        actual = set(f for f in os.listdir(pkt)
+        actual = set(f for f in sorted(os.listdir(pkt))
                      if f != "MANIFEST.sha256")
         if local != actual:
             fail(f"MANIFEST local mismatch: listed-only {local - actual}, "
