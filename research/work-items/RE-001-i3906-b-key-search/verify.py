@@ -50,6 +50,7 @@ def rebuild(out=None):
 
 
 def call_destination(insn, pc):
+    ring.require(len(insn) == 5, "expected 5-byte direct call")
     opcode, displacement = struct.unpack("<Bi", insn)
     ring.require(opcode == 0xE8, "expected direct call")
     return pc + 5 + displacement
