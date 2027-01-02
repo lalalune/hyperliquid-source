@@ -16,7 +16,7 @@ class ApproveAgentEntry(unittest.TestCase):
         cls.v = importlib.util.module_from_spec(SPEC)
         SPEC.loader.exec_module(cls.v)
         cls.image = cls.v.Image(cls.v.NODE.read_bytes())
-        cls.doc = json.loads((P / "records.json").read_text())
+        cls.doc = json.loads((P / "records.json").read_text(encoding='utf-8'))
         cls.bodies = (P / "bodies.bin").read_bytes()
 
     def body(self, rec):
