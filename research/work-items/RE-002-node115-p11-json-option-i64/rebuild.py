@@ -99,7 +99,7 @@ def demangle(names):
 
 
 def build(target):
-    require(not target.exists() or not any(target.iterdir()), f'{target} must be a new or empty directory')
+    require(not target.exists() or not any(sorted(target.iterdir())), f'{target} must be a new or empty directory')
     env = dict(os.environ, RUSTFLAGS=FLAGS, CARGO_TARGET_DIR=str(target.resolve()))
     FIXED.symlink_to(ROOT)  # fails if another build is using it
     try:
