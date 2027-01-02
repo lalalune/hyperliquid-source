@@ -74,7 +74,7 @@ def analyze(args):
     prior = json.loads(fresh)
     root = args.prior / PRIOR / "harness" / W6
     require(all(digest((root / f).read_bytes()) == pin for f, pin in INPUTS.items()), "Wave 6 inputs")
-    path, = (args.wave6 / "release/deps").glob(W6+"-*.log4rs-*.log4rs.*-cgu.00.rcgu.o.rcgu.o")
+    path, = sorted((args.wave6 / "release/deps").glob(W6+"-*.log4rs-*.log4rs.*-cgu.00.rcgu.o.rcgu.o"))
     alternatives = {tuple(t["layout"]): (src, t) for src, t in dispatch.read(path, CGU)
                     if t["family"] == "RightAlignWriter"}
     require(set(alternatives) == {(56, 8), (64, 8)}, "Wave 6 layouts")
