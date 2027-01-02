@@ -441,8 +441,10 @@ def cmd_verify(target_dir: Path, cargo_home: Path, skip_build: bool = False) -> 
     node = NodeImage(NODE_PATH)
     data = json.loads(RECORDS_PATH.read_text())
     bodies = BODIES_PATH.read_bytes()
-    assert sha256_bytes(bodies) == data["bodies_sha256"], "bodies.bin digest mismatch"
-    assert data["target_sha256"] == NODE_SHA256
+    if not (sha256_bytes(bodies) == data["bodies_sha256"]):
+        raise AssertionError("bodies.bin digest mismatch")
+    if not (data["target_sha256"] == NODE_SHA256):
+        raise AssertionError()
 
     funcs = None
     if not skip_build:
@@ -455,12 +457,14 @@ def cmd_verify(target_dir: Path, cargo_home: Path, skip_build: bool = False) -> 
         off = rec["body_offset"]
         sz = rec["size"]
         stored_body = bodies[off : off + sz]
-        assert sha256_bytes(stored_body) == rec["source_body_sha256"]
+        if not (sha256_bytes(stored_body) == rec["source_body_sha256"]):
+            raise AssertionError()
         if funcs is not None:
             if rec["symbol"] not in funcs:
                 raise RuntimeError(f"Rebuilt symbol missing: {rec['symbol']}")
             live_body, live_rels, _ = funcs[rec["symbol"]]
-            assert live_body == stored_body, f"Rebuilt bytes differ from bodies.bin for {rec['start']}"
+            if not (live_body == stored_body):
+                raise AssertionError(f"Rebuilt bytes differ from bodies.bin for {rec['start']}")
             verify_match(node, s, e, rec["symbol"], live_body, live_rels)
         else:
             rels = [
