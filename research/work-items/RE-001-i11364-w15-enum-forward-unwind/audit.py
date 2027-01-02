@@ -23,7 +23,8 @@ def main():
     ap.add_argument('--write', action='store_true')
     args = ap.parse_args()
     for path, digest in json.loads((HERE / 'inputs.json').read_text()).items():
-        assert hashlib.sha256((ROOT / path).read_bytes()).hexdigest() == digest, 'input pin ' + path
+        if not (hashlib.sha256((ROOT / path).read_bytes()).hexdigest() == digest):
+            raise AssertionError('input pin ' + path)
     rev = json.loads((HERE / 'provenance.json').read_text())['origin_main_checked']
     hashes = {}
     def read(path):
@@ -39,13 +40,15 @@ def main():
         all_registered.update({r['start']: r for r in data['windows'] if r.get('target') == 'node115'})
         registry += [dict(r, registry_path=path) for r in data['windows']
                      if r.get('component') == 'serialization' and r.get('target') == 'node115' and not r.get('dependency')]
-    assert len({r['start'] for r in registry}) == len(registry), 'duplicate registered starts'
+    if not (len({r['start'] for r in registry}) == len(registry)):
+        raise AssertionError('duplicate registered starts')
     known = {}
     for index, packet in enumerate(PACKETS):
         data = read('research/work-items/' + packet + '/records.json')
         for row in data.get('rows', data.get('windows')):
             at = int(row['start'], 0)
-            assert at not in known, 'duplicate unwind source'
+            if not (at not in known):
+                raise AssertionError('duplicate unwind source')
             known[at] = (index, packet, row)
     model = runpy.run_path(str(WI / 'RE-005-node115-serialization-unwind-wave1/verify.py'))
     target = model['Target']((ROOT / model['TARGET']).read_bytes())
@@ -62,7 +65,8 @@ def main():
         t = model['target_record'](target, start)
         program = bytes.fromhex(source['program'])
         if index == 0:
-            assert program[:1] == b'\x00'
+            if not (program[:1] == b'\x00'):
+                raise AssertionError()
             program = program[1:]  # old packet includes the FDE augmentation length
         pad = 0
         if (source.get('last_in_object') and len(program) == len(t['program']) + 4
@@ -81,7 +85,8 @@ def main():
                 va = f['fde'] + 17 + struct.unpack_from('<i', f['program'], 1)[0]
                 ex = target.secs['.gcc_except_table']
                 off = ex['offset'] + va - ex['address']
-                assert ex['offset'] <= off <= ex['offset'] + ex['size'] - len(lsda)
+                if not (ex['offset'] <= off <= ex['offset'] + ex['size'] - len(lsda)):
+                    raise AssertionError()
                 lsda_equal = target.data[off:off + len(lsda)] == lsda
                 lsda_pad = 0
             else:
@@ -116,8 +121,10 @@ def main():
     if args.write:
         out.write_text(json.dumps(result, indent=2) + '\n')
     else:
-        assert json.loads(out.read_text()) == result, 'audit replay differs'
-    assert not result['missing_records'] and not result['mismatches'], 'remaining gaps recorded'
+        if not (json.loads(out.read_text()) == result):
+            raise AssertionError('audit replay differs')
+    if not (not result['missing_records'] and not result['mismatches']):
+        raise AssertionError('remaining gaps recorded')
     print('AUDIT PASS',result['registered'],'registered first-party windows;',len(known),'stored records;',
           result['records_outside_selected_scope'],'outside scope; 0 missing, 0 metadata mismatches')
     print('LSDA present',sum(r['augmentation']=='zPLR' for r in rows),
