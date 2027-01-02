@@ -416,7 +416,7 @@ def write_manifest() -> None:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(allow_abbrev=False)
     ap.add_argument("--generate", action="store_true")
     ap.add_argument("--verify", action="store_true")
     ap.add_argument("--rebuild", action="store_true")
