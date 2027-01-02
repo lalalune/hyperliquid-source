@@ -197,7 +197,7 @@ def verify(t, data, predictions, fields, pool, proof, fresh):
 
 
 def run():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(allow_abbrev=False, description=__doc__)
     parser.add_argument("--fresh", action="store_true", help="also compile all 35 commit fields on Linux")
     parser.add_argument("--export", type=Path, help="export to a separate directory")
     parser.add_argument("--proposals", type=Path, help="write replacement rows outside the packet")
