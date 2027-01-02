@@ -170,7 +170,7 @@ def read_body_hex(path: Path) -> bytes:
 
 
 def portable_symbol(sym: str) -> str:
-    sym = re.sub(r"\.llvm\.\d+", "", sym)
+    sym = re.sub(r"\.llvm\.\d+(?![0-9A-Za-z])", "", sym)
     sym = re.sub(r"Cs[0-9A-Za-z]+_", "CsHASH_", sym)
     sym = re.sub(r"\.Lanon\.[0-9a-f]+\.", ".Lanon.HASH.", sym)
     sym = re.sub(r"anon\.[0-9a-f]+\.", "anon.HASH.", sym)
