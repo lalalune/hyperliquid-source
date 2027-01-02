@@ -284,6 +284,7 @@ def native_rows(raw,image,start,end):
 
 
 def lsda_rows(data,start,end):
+    if start>=end: raise ValueError('empty LSDA extent')
     if len(data)<4 or data[0]!=255 or data[1] not in (255,155):
         raise ValueError('Unsupported LSDA header')
     pos=2; type_base=None
