@@ -111,7 +111,7 @@ class DatabaseLogs(DataSource):
                 cond.set_trigger(trigger)
 
     def check_and_trigger_conditions(self, conditions):
-        for file_name in glob.glob(self.logs_path_prefix + "*"):
+        for file_name in sorted(glob.glob(self.logs_path_prefix + "*")):
             # TODO(poojam23): find a way to distinguish between log files
             # - generated in the current experiment but are labeled 'old'
             # because they LOGs exceeded the file size limit  AND
