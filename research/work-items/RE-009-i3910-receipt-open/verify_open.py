@@ -138,7 +138,7 @@ def object_inputs(path):
 
 def extract(build):
     release = build / "target/release"
-    obj = one((release / "deps").glob("receipt_open-*.receipt_open.*-cgu.00.rcgu.o"), "root CGU")
+    obj = one(sorted((release / "deps").glob("receipt_open-*.receipt_open.*-cgu.00.rcgu.o")), "root CGU")
     roots, literals = object_inputs(obj)
     img = Image(release / "receipt-open")
     functions = {}
