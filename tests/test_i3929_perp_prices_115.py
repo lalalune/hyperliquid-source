@@ -15,7 +15,7 @@ class PerpPrices(unittest.TestCase):
         self.assertIn("15 anchors match, and each rejects a changed byte", run.stdout)
 
     def test_manifest(self):
-        for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
+        for line in (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines():
             digest, name = line.split()
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
 
