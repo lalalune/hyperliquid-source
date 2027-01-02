@@ -38,7 +38,7 @@ def build():
     with tempfile.TemporaryDirectory() as tmp:
         subprocess.run(["cargo", "+1.95.0", "rustc", "--release", "--offline", "--locked",
                         "--lib", "--target-dir", tmp, "--", "--emit=obj"], cwd=HERE, check=True)
-        obj, = (Path(tmp) / "release/deps").glob("vault_amount_lookup-*.o")
+        obj, = sorted((Path(tmp) / "release/deps").glob("vault_amount_lookup-*.o"))
         return obj.read_bytes()
 
 
