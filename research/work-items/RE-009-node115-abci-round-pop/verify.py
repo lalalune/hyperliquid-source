@@ -52,7 +52,7 @@ def removal(units, obj, name, idx, off, size):
 def build(src, deps, control=False):
     with tempfile.TemporaryDirectory(dir="work") as tmp:
         (Path(tmp)/"probe.rs").write_text(src)
-        lib, = deps.glob("libchrono-*.rlib")
+        lib, = sorted(deps.glob("libchrono-*.rlib"))
         subprocess.run(["rustc", "+1.95.0", *drain.FLAGS, "-Ldependency="+str(deps),
                         "--extern", "chrono="+str(lib), "probe.rs"], cwd=tmp, check=True)
         units = [d.Object(f.read_bytes()) for f in sorted(Path(tmp).glob("probe.probe.*.o"))]
