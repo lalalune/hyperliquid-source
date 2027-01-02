@@ -9,6 +9,13 @@ import sys
 
 import capstone
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 sys.path.insert(0, "tools")
 from vaults_registry_i3925 import load, upsert_windows
 import byte_progress as bp
@@ -408,7 +415,7 @@ for f, (table, caller, ip) in sites.items():
         assert decoded[0xd8] == decoded[0x232] == ("jne", hex(f+0x4e1))
         assert pc(f, 180) == pc(f, 524) == 0x3ef2440
         print("dispatch", hex(f), [hex(f+j) for j in (0xc1, 0xe6, 0x240, 0x4e1)])
-        assert all(o.section(s)[k:k+4] == bytes(4) for k in o.relocations(s))
+        assert _strict_all(o.section(s)[k:k+4] == bytes(4) for k in o.relocations(s))
         jump_table(f, o, s)
         seq, zero, unsigned, neg = [pc(f, k) for k in (348, 253, 1304, 588)]
         assert (zero, unsigned, neg) == (0x3bd00d0, 0x3bd0860, 0x3bd0080)
@@ -506,7 +513,7 @@ if size and sys.argv[3] in ("readers", "original-memchr", "no-raw"):
             expected.update({0x3ef1a90: (102, 207), 0x3ef3450: (71, 207)})
     if sys.argv[3] == "readers":
         assert (len(code), len(data), len(locations)) == (47, 16, 13)
-        assert all(row[0] == "equal" for row in code.values())
+        assert _strict_all(row[0] == "equal" for row in code.values())
         assert sum(len(body(a)) for a in code) == 13972
         assert sum(row[1] for row in code.values()) == 12820
         assert len(hashes) == 45 and field_types == {(2, -4): 82, (4, -4): 99, (9, -4): 138}
