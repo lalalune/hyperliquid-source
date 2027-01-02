@@ -66,7 +66,7 @@ def place(va, code, fields):
 def objects(directory):
     out = {}
     binary = directory.parent / 'hl_node115_stake_rmp'
-    exe, = [x for x in directory.glob('hl_node115_stake_rmp-*') if '.' not in x.name and x.samefile(binary)]
+    exe, = [x for x in sorted(directory.glob('hl_node115_stake_rmp-*')) if '.' not in x.name and x.samefile(binary)]
     for path in sorted(directory.glob(exe.name+'.hl_node115_stake_rmp.*.rcgu.o')):
         elf = ELFFile(path.open('rb'))
         for sym in elf.get_section_by_name('.symtab').iter_symbols():
