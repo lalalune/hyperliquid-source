@@ -142,7 +142,7 @@ def build(out, probe, control=False):
                     "--target-dir", out, "--", "-Csave-temps"],
                    env=dict(os.environ, RUSTFLAGS="-C link-arg=-Wl,--unresolved-symbols=ignore-all"),
                    check=True)
-    objects = sorted(p for p in (out/"release/deps").glob("exch.*rcgu.o")
+    objects = sorted(p for p in sorted((out/"release/deps").glob("exch.*rcgu.o"))
                      if p.name.startswith(("exch.exch.", "exch.base-")))
     defs = {}
     for path in objects:
