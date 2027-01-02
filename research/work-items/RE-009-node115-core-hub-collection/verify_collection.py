@@ -35,7 +35,7 @@ EDGES = {
 
 def sources(binary):
     deps = binary.parent / "deps"
-    stem, = [p.name for p in deps.glob("core_hub_collection-*") if p.samefile(binary)]
+    stem, = [p.name for p in sorted(deps.glob("core_hub_collection-*")) if p.samefile(binary)]
     linked = Image(binary.read_bytes())
     symbols, aliases = {}, {}
     for line in subprocess.check_output(["nm", "-S", binary], text=True).splitlines():
@@ -44,8 +44,8 @@ def sources(binary):
             symbols[int(address, 16)] = (name, int(size, 16))
             aliases.setdefault(int(address, 16), set()).add((name, int(size, 16)))
     sources = {}
-    files = list(deps.glob(stem+".core_hub_collection-*.o"))
-    files += list(deps.glob("*-"+stem.split("-")[-1]+".node115_rocksdb_checkpoint-*.o"))
+    files = list(sorted(deps.glob(stem+".core_hub_collection-*.o")))
+    files += list(sorted(deps.glob("*-"+stem.split("-")[-1]+".node115_rocksdb_checkpoint-*.o")))
     for f in sorted(files):
         blob = f.read_bytes()
         if not blob.startswith(b"\x7fELF"):
