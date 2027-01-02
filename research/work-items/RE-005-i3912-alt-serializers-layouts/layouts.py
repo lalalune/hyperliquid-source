@@ -57,7 +57,7 @@ def make_tree(root, tree, place):
     shutil.rmtree(tree, ignore_errors=True)
     (tree / 'src').mkdir(parents=True)
     (tree / HARNESS).parent.mkdir(parents=True)
-    for path in (root / 'src').iterdir():
+    for path in sorted((root / 'src').iterdir()):
         if path.name != Path(CRATE).name:
             (tree / 'src' / path.name).symlink_to(path.resolve())
     shutil.copytree(root / CRATE, tree / CRATE, ignore=shutil.ignore_patterns('target'))
