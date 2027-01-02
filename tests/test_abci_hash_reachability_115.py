@@ -20,8 +20,8 @@ class AbciHashReachability115(unittest.TestCase):
         self.assertIn('check ok', res.stdout)
 
     def test_counts_match_files(self):
-        rows = [r.split('\t') for r in (PACKET / 'reach.tsv').read_text().splitlines()[1:]]
-        summary = json.loads((PACKET / 'summary.json').read_text())
+        rows = [r.split('\t') for r in (PACKET / 'reach.tsv').read_text(encoding='utf-8').splitlines()[1:]]
+        summary = json.loads((PACKET / 'summary.json').read_text(encoding='utf-8'))
         self.assertEqual(len(rows), summary['reached_below_entries']['functions'])
         strict = [r for r in rows if r[3] == '1']
         self.assertEqual((len(strict), sum(int(r[2]) for r in strict)), (1988, 556503))
