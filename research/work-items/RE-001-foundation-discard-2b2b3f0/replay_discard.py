@@ -5,6 +5,13 @@ from pathlib import Path
 import struct
 import sys
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, 'research/work-items/RE-001-foundation-marker-poll-2b27960')
 import replay_marker as marker
@@ -124,7 +131,7 @@ def compare(t, target, frames, directory):
     # confirm that the Stage and Cell drops agree with the poll in both images.
     _, drops = marker.check(t, target, frames, funcs, defs, PEER, calls[PEER])
     assert set(drops) == {0x2aad5d0, 0x2aae3b0}
-    assert all(calls[va] == s for va, s in drops.items())
+    assert _strict_all(calls[va] == s for va, s in drops.items())
     row = dict(start=a, end=f['end'], offset=0, component='foundation', dependency='vendored-crates',
                symbol='File marker discard '+name, body_sha256=digest(body), target_body_sha256=digest(code),
                relocations=rel, destinations=list(map(hex, ALT)), names=labels, direct_helpers=helpers,
@@ -196,7 +203,7 @@ def main():
     print(c.SHA)
     cies, fs = eh_frame_records(t.raw)
     frames = {f['start']: f for f in fs if f['start'] in (DISCARD, PEER)}
-    assert all(cies[f['cie']]['personality_slot'] == 0x64efa28 for f in frames.values())
+    assert _strict_all(cies[f['cie']]['personality_slot'] == 0x64efa28 for f in frames.values())
     negative(target, args.default, args.result)
     one, two = [compare(t, target, frames, directory) for directory in args.dirs]
     assert one == two
