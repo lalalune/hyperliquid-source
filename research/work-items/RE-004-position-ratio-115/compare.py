@@ -130,7 +130,7 @@ def main(directory, write):
                        comparison=stats, masked_matches=twins)
 
     matches = []
-    for obj in directory.glob("ratio.ratio.*.rcgu.o"):
+    for obj in sorted(directory.glob("ratio.ratio.*.rcgu.o")):
         with obj.open("rb") as stream:
             if ELFFile(stream).get_section_by_name(".text.ratio"):
                 matches.append(obj)
