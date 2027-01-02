@@ -145,7 +145,7 @@ def build_offline(target_dir: Path, cargo_home: Path) -> list[Path]:
     if r.returncode != 0:
         raise RuntimeError(f"cargo build failed:\n{r.stderr[-3000:]}")
     objs = sorted(
-        p for p in deps.glob("foundation_smallmap_content_w5-*.rcgu.o")
+        p for p in sorted(deps.glob("foundation_smallmap_content_w5-*.rcgu.o"))
         if not p.name.endswith(".o.rcgu.o")
     )
     if not objs:
