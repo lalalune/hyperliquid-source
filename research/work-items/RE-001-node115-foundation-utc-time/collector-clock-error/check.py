@@ -4,7 +4,8 @@ import runpy
 import subprocess
 import tempfile
 
-assert __debug__
+if not (__debug__):
+    raise AssertionError()
 here = Path(__file__).resolve().parent
 p = here.parent/'collector-clock'
 lib = runpy.run_path(str(p/'check.py'))
@@ -20,7 +21,8 @@ def data_relocs(path, symbol):
     for line in block.splitlines()[1:]:
         print(line)
         off,kind,name = line.split()
-        assert kind=='R_X86_64_64'
+        if not (kind=='R_X86_64_64'):
+            raise AssertionError()
         rows.append((int(off,16),name))
     return rows
 
@@ -42,10 +44,14 @@ def build():
         fmt=select(found,'15SystemTimeErrorNt')
         vtable=clock[2][4]
         print('16 CGU UTC caller (unmatched)',len(clock[1]),digest(clock[1]))
-        assert len(clock[1])==264 and vtable[0:3]==(224,2,-4)
-        assert vtable[4]==image[0x6403540:0x6403560]
-        assert data_relocs(paths[clock[0]],vtable[3])==[(24,fmt[0])]
-        assert fmt[2][2][3]==fmt[2][5][3]
+        if not (len(clock[1])==264 and vtable[0:3]==(224,2,-4)):
+            raise AssertionError()
+        if not (vtable[4]==image[0x6403540:0x6403560]):
+            raise AssertionError()
+        if not (data_relocs(paths[clock[0]],vtable[3])==[(24,fmt[0])]):
+            raise AssertionError()
+        if not (fmt[2][2][3]==fmt[2][5][3]):
+            raise AssertionError()
         name=fmt[2][2][3]
         callback=(name,*found[name])
         core,=t.glob('probe.core-*.o')
@@ -57,18 +63,24 @@ def build():
             if i==4:
                 data=payload(obj,table['.data.rel.ro.'+sym])
                 rel=data_relocs(core,sym)
-                assert [x for x,_ in rel]==[24,32,40]
+                if not ([x for x,_ in rel]==[24,32,40]):
+                    raise AssertionError()
                 for (_,s),method in zip(rel,['write_str','write_char','write_fmt']):
-                    assert 'PadAdapter' in s and method in s
-                assert len(data)==48 and data==image[va-8192:va-8192+48]
+                    if not ('PadAdapter' in s and method in s):
+                        raise AssertionError()
+                if not (len(data)==48 and data==image[va-8192:va-8192+48]):
+                    raise AssertionError()
             else:
                 if i:
                     data=payload(obj,table['.rodata.'+sym])
-                assert data and data==image[va:va+len(data)]
+                if not (data and data==image[va:va+len(data)]):
+                    raise AssertionError()
             print(hex(va),data.hex())
             if i==0:
-                assert data==b'SystemTimeError'
-                assert b'InvalidUriParts'!=image[va:va+len(data)]
+                if not (data==b'SystemTimeError'):
+                    raise AssertionError()
+                if not (b'InvalidUriParts'!=image[va:va+len(data)]):
+                    raise AssertionError()
         return fmt[:3]+(None,),callback[:3]+(None,)
 
 
@@ -83,17 +95,20 @@ for lo,hi in [(0x1629765,0x1629788),(0x1629420,0x1629545),(0x1629a20,0x1629a29)]
         if line.startswith(' '):
             print(line.split(' <')[0].rstrip())
 fmt,cb=build()
-assert (fmt,cb)==build()
+if not ((fmt,cb)==build()):
+    raise AssertionError()
 r=compare(fmt,0x1629420,0x1629545,[
     (35,2,'',0x46c5e9),(82,2,'anon',0x46e7c4),(110,4,cb[0],0x1629a20),
     (137,2,'anon',0x46e7c5),(203,2,'anon',0x64078f8),(223,4,cb[0],0x1629a20),
     (248,2,'anon',0x46e7c2),(271,2,'anon',0x46e84d)],'rust-std')
 s=compare(cb,0x1629a20,0x1629a29,[(5,9,'8DurationNt',0x64e1598)],'rust-core')
-assert 'Debug3fmt' in cb[2][0][3]
+if not ('Debug3fmt' in cb[2][0][3]):
+    raise AssertionError()
 lib['save'](here,[(r,fmt[1]),(s,cb[1])])
 negative=select(lib['build'](2),'15SystemTimeErrorNt')[1]
 print('2 CGU formatter unmatched',len(negative),digest(negative),negative.hex())
-assert len(negative)==279
+if not (len(negative)==279):
+    raise AssertionError()
 with tempfile.TemporaryDirectory(dir='work') as tmp:
     test=Path(tmp)/'format'
     run('rustc','--edition=2024','-O','--test',here/'format.rs','-o',test)
