@@ -36,42 +36,56 @@ def functions(folder):
 
 def check(root):
     data = Path('artifacts/node/115/hl-node').read_bytes()
-    assert digest(data) == SHA
+    if not (digest(data) == SHA):
+        raise AssertionError()
     elf = ELFFile(io.BytesIO(data))
     text = elf.get_section_by_name('.text')
-    assert text['sh_addr']-text['sh_offset'] == 4096
+    if not (text['sh_addr']-text['sh_offset'] == 4096):
+        raise AssertionError()
     frames = {r['start']: r for r in lib['eh_frame_records'](data)[1]}
     ledger = BASE/'RE-001-node115-fde-residual-ledger-s3/residual.tsv'
     source = list(functions(root/'isolated/field'))
     pair, = [x for x in source if FIELD in x[1].name and x[1]['st_size'] == 315]
-    assert 'rmp_serde..encode..Compound' in pair[1].name
+    if not ('rmp_serde..encode..Compound' in pair[1].name):
+        raise AssertionError()
     stock, = [x for x in functions(root/'stock/adapter') if '3opt3put' in x[1].name]
     control = sorted(s['st_size'] for _, s in functions(root/'isolated/control') if FIELD in s.name)
-    assert control == [291, 291, 314]
+    if not (control == [291, 291, 314]):
+        raise AssertionError()
     body, refs = shared['extract'](*pair)
     baseline, other = shared['extract'](*stock)
-    assert body == baseline and len(body) == 315
-    assert len(refs) == len(other) == 4
+    if not (body == baseline and len(body) == 315):
+        raise AssertionError()
+    if not (len(refs) == len(other) == 4):
+        raise AssertionError()
     md = Cs(CS_ARCH_X86, CS_MODE_64)
     md.detail = True
     def decode(a):
         ops = list(md.disasm(data[a-4096:frames[a]['end']-4096], a))
-        assert ops[-1].address+ops[-1].size == frames[a]['end']
+        if not (ops[-1].address+ops[-1].size == frames[a]['end']):
+            raise AssertionError()
         return {i.address: i for i in ops}
     records = []
     for va, (caller, first, keys, edges) in CASES.items():
         row, = [line.split('\t') for line in ledger.read_text().splitlines() if line.startswith(hex(va)+'\t')]
-        assert not row[-1] and int(row[1], 16) == frames[va]['end'] == va+315
+        if not (not row[-1] and int(row[1], 16) == frames[va]['end'] == va+315):
+            raise AssertionError()
         ops = decode(caller)
         calls = []
         for site, addr, key in zip([first, first+41], keys, b'Mm', strict=True):
-            assert (ops[site].mnemonic, ops[site].op_str) == ('call', hex(va))
-            assert (ops[site-20].mnemonic, ops[site-20].op_str) == ('test', 'rcx, rcx')
-            assert (ops[site-17].mnemonic, ops[site-17].op_str) == ('je', hex(site+16))
+            if not ((ops[site].mnemonic, ops[site].op_str) == ('call', hex(va))):
+                raise AssertionError()
+            if not ((ops[site-20].mnemonic, ops[site-20].op_str) == ('test', 'rcx, rcx')):
+                raise AssertionError()
+            if not ((ops[site-17].mnemonic, ops[site-17].op_str) == ('je', hex(site+16))):
+                raise AssertionError()
             op = ops[site-15]
-            assert op.mnemonic == 'lea' and op.op_str.startswith('rdx, [rip')
-            assert op.address+op.size+op.disp == addr
-            assert list(elf.address_offsets(addr, 1)) == [addr] and data[addr] == key
+            if not (op.mnemonic == 'lea' and op.op_str.startswith('rdx, [rip')):
+                raise AssertionError()
+            if not (op.address+op.size+op.disp == addr):
+                raise AssertionError()
+            if not (list(elf.address_offsets(addr, 1)) == [addr] and data[addr] == key):
+                raise AssertionError()
             calls.append(dict(site=site, key=chr(key), address=addr,
                               raw=data[site-20-4096:site+5-4096].hex()))
         target = data[va-4096:va+315-4096]
@@ -79,10 +93,13 @@ def check(root):
         rows, helpers = [], []
         for ref, alt, name, dest in zip(refs, other, EDGES, edges, strict=True):
             for item in (ref, alt):
-                assert name in item['symbol'] and item['offset'] == ref['offset']
-                assert (item['type'], item['addend']) == (4, -4)
+                if not (name in item['symbol'] and item['offset'] == ref['offset']):
+                    raise AssertionError()
+                if not ((item['type'], item['addend']) == (4, -4)):
+                    raise AssertionError()
             call = ops[va+ref['offset']-1]
-            assert call.size == 5 and (call.mnemonic, call.op_str) == ('call', hex(dest))
+            if not (call.size == 5 and (call.mnemonic, call.op_str) == ('call', hex(dest))):
+                raise AssertionError()
             rows.append(dict(ref, expected=dest))
             helper, = [x for x in source if x[1].name == ref['symbol']]
             src, rel = shared['extract'](*helper)
@@ -93,26 +110,33 @@ def check(root):
                 ctrl.update(relocations=rel, comparison=bp.compare(src, dst, rel))
             helpers.append(ctrl)
         good = lib['qualified']
-        assert good(va, body, target, rows)
-        assert not good(va+1, body, target, rows)
-        assert not good(va, body, target[:-1], rows)
+        if not (good(va, body, target, rows)):
+            raise AssertionError()
+        if not (not good(va+1, body, target, rows)):
+            raise AssertionError()
+        if not (not good(va, body, target[:-1], rows)):
+            raise AssertionError()
         for k in range(len(target)):
             corrupt = bytearray(target)
             corrupt[k] ^= 1
-            assert not good(va, body, corrupt, rows)
+            if not (not good(va, body, corrupt, rows)):
+                raise AssertionError()
         records.append(dict(start=va, end=va+315, caller=caller, calls=calls, helpers=helpers,
                             symbol=pair[1].name, fde=frames[va], unwind=cfi(pair, data, frames[va]),
                             source_offset=0, source_body_sha256=digest(body), target_body_sha256=digest(target),
                             relocations=rows, comparison=bp.compare(body, target, rows)))
     for r, twin in zip(records, reversed(records)):
         a = r['start']
-        assert not good(a, body, data[a-4096:a+315-4096], twin['relocations'])
+        if not (not good(a, body, data[a-4096:a+315-4096], twin['relocations'])):
+            raise AssertionError()
     h = BASE/'RE-011-node115-evm-block-writers/harness'
     original = Path('src/node-runtime/vendor/rmp-serde-1.3.0/src/encode.rs')
     lines = original.read_bytes().splitlines(keepends=True)
-    assert lines[419].strip() == b'#[inline]'
+    if not (lines[419].strip() == b'#[inline]'):
+        raise AssertionError()
     lines[419] = lines[419].replace(b'inline', b'inline(never)')
-    assert b''.join(lines) == (root/'isolated/rmp-serde/src/encode.rs').read_bytes()
+    if not (b''.join(lines) == (root/'isolated/rmp-serde/src/encode.rs').read_bytes()):
+        raise AssertionError()
     files = [P/'build.sh', P/'stock.rs', P/'fields.rs', JSON, STAR, original,
              BASE/'RE-001-node115-residual-collection-drops/check.py',
              h/'Cargo.lock', *sorted(h.rglob('Cargo.toml')), *sorted(h.rglob('*.rs'))]
@@ -130,7 +154,8 @@ def register(doc, files):
         key = f'node115-residual-rmp-optional-{a:x}'
         for w in existing:
             if w['target'] == 'node115' and a < w['end'] and r['end'] > w['start']:
-                assert w['id'] == key
+                if not (w['id'] == key):
+                    raise AssertionError()
         windows.append(dict(
             id=key, component='foundation', dependency='vendored-crates', target='node115', start=a, end=r['end'],
             label=f'rmp-serde 1.3.0 optional nonzero integer M m ({a:#x})',
@@ -169,7 +194,8 @@ def stable(doc):
 
 
 if __name__ == '__main__':
-    assert __debug__
+    if not (__debug__):
+        raise AssertionError()
     ap = argparse.ArgumentParser()
     ap.add_argument('root', type=Path)
     ap.add_argument('--register', action='store_true')
@@ -179,6 +205,8 @@ if __name__ == '__main__':
     if args.register:
         register(doc, files)
     else:
-        assert (P/'bodies.bin').read_bytes() == blob
-        assert stable(json.loads((P/'comparison.json').read_bytes())) == stable(doc)
+        if not ((P/'bodies.bin').read_bytes() == blob):
+            raise AssertionError()
+        if not (stable(json.loads((P/'comparison.json').read_bytes())) == stable(doc)):
+            raise AssertionError()
     print(bp.summarize([r['comparison'] for r in doc['records']]))
