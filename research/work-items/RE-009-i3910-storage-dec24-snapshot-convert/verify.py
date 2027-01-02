@@ -129,7 +129,7 @@ def rebuild(t, write=False):
         jobs = [CONV, CONV] + [w for _, w in SOURCE_CONTROLS]
         with ThreadPoolExecutor(5) as ex:
             built = list(ex.map(clean_build, jobs))
-        fp.check(not any(Path(home).iterdir()), "CARGO_HOME stayed empty")
+        fp.check(not any(sorted(Path(home).iterdir())), "CARGO_HOME stayed empty")
     outs = [fp.records(t, [CONV], lambda w, f=f: f) for f in built[:2]]
     fp.check(outs[0][1] == outs[1][1], "two builds differ")
     doc = document(*outs[0])
