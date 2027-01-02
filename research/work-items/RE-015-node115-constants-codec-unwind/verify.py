@@ -9,6 +9,14 @@ import struct
 import subprocess
 import tempfile
 
+def _strict_object_pairs_269_0204(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
 HERE = Path(__file__).resolve().parent
 ITEMS = HERE.parent
 ROOT = ITEMS.parents[1]
@@ -76,8 +84,8 @@ def field_list(row):
 def compare(deps, tmp):
     # Freeze the original candidate set. The live catalogue has additional
     # constants consumers and many unrelated monomorphizations.
-    old = json.loads((BASE / "linked-comparison.json").read_bytes())
-    anchors = json.loads((BASE / "predictions.json").read_bytes())["anchors"]
+    old = json.loads((BASE / "linked-comparison.json").read_bytes(), object_pairs_hook=_strict_object_pairs_269_0204)
+    anchors = json.loads((BASE / "predictions.json").read_bytes(), object_pairs_hook=_strict_object_pairs_269_0204)["anchors"]
     starts = {r["start"] for r in old["records"]}
     starts.update(int(v, 16) for vs in anchors["helper_families"].values() for v in vs)
     windows = REGISTRY(ROOT)["windows"]
