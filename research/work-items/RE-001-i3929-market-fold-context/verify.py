@@ -116,7 +116,7 @@ def build(source):
                         "-Csave-temps", "probe.rs"], check=True, cwd=tmp)
         funcs = {}
 
-        for obj in path.glob("probe.probe.*.rcgu.o"):
+        for obj in sorted(path.glob("probe.probe.*.rcgu.o")):
             funcs.update(extract(obj,"try_fold"))
         return funcs
 
