@@ -65,7 +65,7 @@ def sources(e, args):
     for u, prefix, crate, num in ((A, "ptfull", "primitive_types", 0), (B, "ptfull", "primitive_types", 2),
                                   (C, "ptguard", "primitive_types", 0), (H, "pterror", "rustc_hex", 0),
                                   (W, "ptword", "primitive_types", 0)):
-        f, = d.glob(f"{prefix}-*.{crate}-*-cgu.{num}.rcgu.o.rcgu.o")
+        f, = sorted(d.glob(f"{prefix}-*.{crate}-*-cgu.{num}.rcgu.o.rcgu.o"))
         obj = e.objects[u] = db.Object(f.read_bytes())
         for s, _, i, v in obj.syms:
             if i and i < len(obj.names) and s:
