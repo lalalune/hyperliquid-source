@@ -18,7 +18,7 @@ class StaticPacketTests(unittest.TestCase):
         cls.data = (ROOT / 'artifacts/node/115/hl-node').read_bytes()
 
     def test_original_operand_and_branch_anchors(self):
-        expected = json.loads((PACKET / 'records.json').read_text())['facts']
+        expected = json.loads((PACKET / 'records.json').read_text(encoding='utf-8'))['facts']
         self.assertEqual(collector.anchors(self.data), expected)
 
     def test_every_claim_anchor_rejects_private_byte_corruption(self):
@@ -46,7 +46,7 @@ class StaticPacketTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory)
             actual = collector.collect(self.data, output)
-            self.assertEqual(actual, json.loads((PACKET / 'records.json').read_text()))
+            self.assertEqual(actual, json.loads((PACKET / 'records.json').read_text(encoding='utf-8')))
             for name in ['frames.txt', 'relocations.txt', 'records.json',
                          *[p.name for p in PACKET.glob('*.objdump.txt')]]:
                 with self.subTest(file=name):
