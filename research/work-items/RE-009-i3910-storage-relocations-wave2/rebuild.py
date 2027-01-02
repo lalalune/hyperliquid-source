@@ -1063,7 +1063,7 @@ def write_manifest(packet_dir: Path) -> None:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--write", action="store_true", help="Write placed.bin, comparison.json, and MANIFEST.sha256")
     parser.add_argument("--verify", action="store_true", help="Verify committed outputs match fresh zero-peeking build")
     args = parser.parse_args()
