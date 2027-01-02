@@ -35,7 +35,9 @@ def destination(t, ins):
     if op.type == capstone.x86.X86_OP_IMM:
         return op.imm
     assert op.type == capstone.x86.X86_OP_MEM and op.mem.base == capstone.x86.X86_REG_RIP
-    return t.rel[ins.address + ins.size + ins.disp]
+    slot = ins.address + ins.size + ins.disp
+    assert slot in t.rel, 'rip slot'
+    return t.rel[slot]
 
 
 def routes(t, code, pad):
