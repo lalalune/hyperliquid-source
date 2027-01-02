@@ -28,6 +28,7 @@ md.detail = True
 
 
 def read(va, n):
+    assert n >= 0, 'read size'
     off = image.offset(va)
     return blob[off:off+n]
 
