@@ -792,7 +792,7 @@ def generate(records, packet):
         (packet / f'{role}.objdump.txt').write_text(asm)
     (packet / 'frames.txt').write_text('\n'.join(frames) + '\n')
     (packet / 'README.md').write_text(README)
-    names = sorted(p.name for p in packet.iterdir()
+    names = sorted(p.name for p in sorted(packet.iterdir())
                    if p.name != 'MANIFEST.sha256')
     lines = []
     for name in names:
