@@ -65,7 +65,7 @@ def callers(t, row):
 def load(root, exchange):
     deps = root/('release/deps' if exchange else 'x86_64-unknown-linux-gnu/release/deps')
     exe = deps.parent/'alt_state_decode_bin'
-    linked, = [p for p in deps.glob('alt_state_decode_bin-*') if p.samefile(exe)]
+    linked, = [p for p in sorted(deps.glob('alt_state_decode_bin-*')) if p.samefile(exe)]
     files = sorted(deps.glob(linked.name+'.alt_state_decode-*.rcgu.o.rcgu.o'))
     equal(len(files), 16)
     return files
