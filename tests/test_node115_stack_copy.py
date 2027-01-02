@@ -26,8 +26,8 @@ class StackCopyTests(unittest.TestCase):
         cls.file.close()
 
     def test_packet_is_exact_regeneration_and_readme_counts(self):
-        self.assertEqual(json.loads((PACKET / 'records.json').read_text()), self.records)
-        readme = (PACKET / 'README.md').read_text()
+        self.assertEqual(json.loads((PACKET / 'records.json').read_text(encoding='utf-8')), self.records)
+        readme = (PACKET / 'README.md').read_text(encoding='utf-8')
         self.assertEqual(readme, subject.readme(self.records))
         counts = self.records['counts']
         for phrase in (f"({counts['instructions']} instructions)", f"callee count {counts['callees']}",
