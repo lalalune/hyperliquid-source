@@ -186,7 +186,7 @@ def build_census(repo_root):
     }
 
     wid_root = repo / "research" / "work-items"
-    work_dirs = sorted(p.name for p in wid_root.iterdir() if p.is_dir())
+    work_dirs = sorted(p.name for p in sorted(wid_root.iterdir()) if p.is_dir())
     other_re14 = [
         name for name in work_dirs if name.startswith("RE-014-") and name != WORK_ITEM
     ]
