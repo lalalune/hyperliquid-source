@@ -69,13 +69,13 @@ def build():
     deps = target / "release/deps"
     args = ["rustc", "+1.95.0", *FLAGS, "-L", f"dependency={deps}"]
     for name in CRATES:
-        lib, = deps.glob(f"lib{name}-*.rlib")
+        lib, = sorted(deps.glob(f"lib{name}-*.rlib"))
         args += ["--extern", f"{name}={lib}"]
     with tempfile.TemporaryDirectory(dir=work) as tmp:
         for name in SOURCES:
             (Path(tmp) / name).write_bytes((HERE / name).read_bytes())
         subprocess.run([*args, "main.rs"], cwd=tmp, check=True)
-        objects = [d.Object(p.read_bytes()) for p in Path(tmp).glob("probe.probe.*.rcgu.o")]
+        objects = [d.Object(p.read_bytes()) for p in sorted(Path(tmp).glob("probe.probe.*.rcgu.o"))]
         (obj, func), = [(obj, f) for obj in objects for f in obj.functions if SYMBOL.match(f[0])]
         symbol, idx, offset, size = func
         text, lsda = ".text." + symbol, ".gcc_except_table." + symbol
