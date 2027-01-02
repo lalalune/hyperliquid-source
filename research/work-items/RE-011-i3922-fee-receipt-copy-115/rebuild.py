@@ -58,7 +58,7 @@ def build(deps, units, tests=False):
         flags = ["rustc", "+1.95.0", "--edition=2021", "-O", "-Coverflow-checks=yes",
                  f"-Ccodegen-units={units}", "-L", f"dependency={deps}"]
         for dep in ("tikv_jemallocator", "bytes"):
-            lib, = deps.glob(f"lib{dep}-*.rlib")
+            lib, = sorted(deps.glob(f"lib{dep}-*.rlib"))
             flags += ["--extern", f"{dep}={lib}"]
         if tests:
             subprocess.run([*flags, "--test", "collect.rs", "-o", "tests"], cwd=path, check=True)
