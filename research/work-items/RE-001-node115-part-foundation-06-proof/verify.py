@@ -57,7 +57,11 @@ assert ends.keys() == wanted
 
 
 def decode(addr, data):
-    return {i.address: i for i in md.disasm(data, addr)}
+    ins = {}
+    for i in md.disasm(data, addr):
+        assert i.address not in ins, "duplicate instruction address"
+        ins[i.address] = i
+    return ins
 
 
 def body(a):
