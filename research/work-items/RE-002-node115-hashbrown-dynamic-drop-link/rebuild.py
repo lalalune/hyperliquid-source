@@ -40,12 +40,12 @@ def compare(args):
             "pinned sources")
     registry = {r["start"]: r for r in json.loads(reg)["windows"] if r["target"] == "node115"}
     p.rows, p.got_options = {}, {}
-    obj, sym, raw, refs = compile_result(args.probe.glob("dyn_table.table_lib.*.rcgu.o"))
+    obj, sym, raw, refs = compile_result(sorted(args.probe.glob("dyn_table.table_lib.*.rcgu.o")))
     require(digest(raw) == BODY and len(raw) == 365 and
             [(j, k, s.name) for j, k, _, s in refs] == [(220, 9, "_rjem_sdallocx"), (293, 9, "_rjem_sdallocx"),
                                                        (353, 9, "_rjem_sdallocx"), (361, 4, "_Unwind_Resume")],
             "deallocator and unwind symbols")
-    _, _, wrong, mono_refs = compile_result((args.probe / "mono").glob("dyn_table.dyn_table.*.rcgu.o"))
+    _, _, wrong, mono_refs = compile_result(sorted((args.probe / "mono").glob("dyn_table.dyn_table.*.rcgu.o")))
     require(len(wrong) == 334 and [j for j, _, _, _ in mono_refs] == [220, 293, 322, 330] and
             mono_refs[2][1] == 4 and not mono_refs[2][3].name, "single-crate cleanup control")
     originals = set()
