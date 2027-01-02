@@ -11,6 +11,13 @@ import hashlib, json, struct, sys
 from collections import defaultdict
 from pathlib import Path
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -44,7 +51,7 @@ for sym, dests in sorted(resolved.items()):
         shared[sym] = hex(dests.pop())
 print("shared references:", json.dumps(shared, indent=1))
 need = ("0x64f03d8", "0x15d6730", "0x64df480", "0x64df508", "0x64df9f0", "0x64df4c0", "0x6401480")
-assert all(a in shared.values() for a in need), need
+assert _strict_all(a in shared.values() for a in need), need
 
 fails = 0
 for i, (r, src, tgt) in enumerate(bodies):
