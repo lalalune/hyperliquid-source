@@ -19,15 +19,20 @@ for path in c.objects(Path(sys.argv[1]), 'map_rows'):
             if access not in name or f'::{method}::' not in name:
                 continue
             body = fn[1]
-            assert len(body) == size and a not in seen
+            if not (len(body) == size and a not in seen):
+                raise AssertionError()
             seen.add(a)
             dst = t.read(a, size)
             result = c.byte_progress.compare(body, dst, c.rows_for(fn))
             diff = result['non_relocation_difference_offsets']
-            assert len(diff) == (315 if a == 0x27d8150 else 8)
-            assert not result['relocation_qualified']
+            if not (len(diff) == (315 if a == 0x27d8150 else 8)):
+                raise AssertionError()
+            if not (not result['relocation_qualified']):
+                raise AssertionError()
             adjust = bytes.fromhex('4883c718')
-            assert adjust in body and adjust not in dst
+            if not (adjust in body and adjust not in dst):
+                raise AssertionError()
             print(hex(a), 'size', size, 'unmasked differences', len(diff),
                   'first', diff[:4], 'add rdi,24 at source offset', hex(body.index(adjust)))
-assert seen == CASES.keys()
+if not (seen == CASES.keys()):
+    raise AssertionError()
