@@ -36,7 +36,7 @@ def build(uc):
 
 def extract(uc, work, layout, symbol):
     found = []
-    for path in work.glob("handler*.o"):
+    for path in sorted(work.glob("handler*.o")):
         obj = uc.Object(path.read_bytes())
         for names, section, pos, size in obj.functions():
             if not any(symbol in n for n in names):
