@@ -75,6 +75,8 @@ def callers(im):
 def location(im, dest, obj, section):
     (p,k,d,(_,path,offset)), = obj.operands(section)
     _,size,line,col = struct.unpack('<QQII',obj.data[section])
+    if offset + d < 0 or offset + d + size > len(obj.data[path]):
+        raise ValueError('location name extent')
     name = obj.data[path][offset+d:offset+d+size].decode()
     loc = im.location(dest,im.relative())
     require((p,k)==(0,1),'source location')
