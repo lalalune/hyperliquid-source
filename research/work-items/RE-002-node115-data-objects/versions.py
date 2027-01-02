@@ -57,7 +57,7 @@ def score(root, rows, cache):
 
 
 def main():
-    registries = glob.glob(os.path.expanduser('~/.cargo/registry/src/*/'))
+    registries = sorted(glob.glob(os.path.expanduser('~/.cargo/registry/src/*/')))
     full = partial = absent = 0
     table = {}
     with (HERE / 'versions.tsv').open('w') as handle:
@@ -66,7 +66,7 @@ def main():
             versioned = re.fullmatch(r'(.+?)-(\d+\.\d+.*)', name)
             crate, found = versioned[1] if versioned else name, {}
             for registry in registries:
-                for root in glob.glob(f'{registry}{crate}-[0-9]*'):
+                for root in sorted(glob.glob(f'{registry}{crate}-[0-9]*')):
                     found[Path(root).name[len(crate) + 1:]] = score(root, rows, {})
             every = sorted(v for v, good in found.items() if good == len(rows))
             rest = sorted((-good, v) for v, good in found.items() if good != len(rows))[:3]
