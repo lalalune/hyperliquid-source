@@ -86,6 +86,7 @@ print("constants", hex(rip(0x433d9d1)), scale, hex(rip(0x433d9e5)), infinity)
 # Specialize the date helper to year zero, ordinal 1 or 2, no leap seconds.
 # The fixture domain permits exact integer subtraction before normalization.
 def projection(first, now):
+    assert len(first) == len(now) == 3, 'timestamp components'
     if first[0] == 0:
         first = now
     if not (first[0] >> 4 and now[0] >> 4):
