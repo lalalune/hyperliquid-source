@@ -15,16 +15,16 @@ PKT = ROOT / 'research/work-items/RE-002-node115-serde-family-b'
 
 class SerdeFamilyB115(unittest.TestCase):
     def test_manifest_and_lock(self):
-        rows = [x.split('  ', 1) for x in (PKT / 'MANIFEST.sha256').read_text().splitlines()]
+        rows = [x.split('  ', 1) for x in (PKT / 'MANIFEST.sha256').read_text(encoding='utf-8').splitlines()]
         have = {p.relative_to(PKT).as_posix() for p in PKT.rglob('*') if p.is_file() and '__pycache__' not in p.parts}
         self.assertEqual({p for _, p in rows}, have - {'MANIFEST.sha256'})
         for want, path in rows:
             self.assertEqual(hashlib.sha256((PKT / path).read_bytes()).hexdigest(), want, path)
-        self.assertNotIn('registry+', (PKT / 'harness/Cargo.lock').read_text())
+        self.assertNotIn('registry+', (PKT / 'harness/Cargo.lock').read_text(encoding='utf-8'))
 
     def test_windows_and_shard(self):
-        doc = json.loads((PKT / 'census.json').read_text())
-        shard = before(l1_shared_before(json.loads((ROOT / 'research/byte-windows/serde-family-b.json').read_text())['windows']))
+        doc = json.loads((PKT / 'census.json').read_text(encoding='utf-8'))
+        shard = before(l1_shared_before(json.loads((ROOT / 'research/byte-windows/serde-family-b.json').read_text(encoding='utf-8'))['windows']))
         def census_entry(w):
             # A later link packet may re-point a window and keep this packet's entry as prior_candidate.
             while w and 'RE-002-node115-serde-family-b/' not in w['evidence']:
