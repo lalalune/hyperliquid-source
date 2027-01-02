@@ -36,6 +36,8 @@ def sha(b):
 
 
 def uleb(b, i):
+    if isinstance(i, bool) or i < 0:
+        raise ValueError("uleb offset must be non-negative")
     v = s = 0
     while True:
         v |= (b[i] & 127) << s
