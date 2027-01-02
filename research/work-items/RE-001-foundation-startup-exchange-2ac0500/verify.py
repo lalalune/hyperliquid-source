@@ -40,35 +40,44 @@ def select(path):
                 continue
             for va, tag in LABELS.items():
                 if tag in fn[0]:
-                    assert va not in selected and fn[4] == 0 and obj.bytes(fn[3]) == fn[1]
+                    if not (va not in selected and fn[4] == 0 and obj.bytes(fn[3]) == fn[1]):
+                        raise AssertionError()
                     selected[va] = obj, fn
                     break  # Deadline also mentions the operation as a type parameter.
-    assert selected.keys() == LABELS.keys()
+    if not (selected.keys() == LABELS.keys()):
+        raise AssertionError()
     return selected
 
 
 def jump_table(t, obj, fn, s):
     idx = s['st_shndx']
-    assert obj.sections[idx].name == '.rodata.'+fn[0] and s['st_value'] == 0
-    assert obj.bytes(idx) == bytes(16)
-    assert sorted(obj.relocs[idx]) == [0, 4, 8, 12]
+    if not (obj.sections[idx].name == '.rodata.'+fn[0] and s['st_value'] == 0):
+        raise AssertionError()
+    if not (obj.bytes(idx) == bytes(16)):
+        raise AssertionError()
+    if not (sorted(obj.relocs[idx]) == [0, 4, 8, 12]):
+        raise AssertionError()
     target = t.read(TABLE, 16)
     expected = [0x2ac052a, 0x2ac05ca, 0x2ac054d, 0x2ac0584]
     for i, dst in enumerate(expected):
         off = 4*i
         k, sym, add = obj.relocs[idx][off]
-        assert k == 2 and sym['st_shndx'] == fn[3] and sym['st_value'] == 0
-        assert ROOT+add-off == dst
+        if not (k == 2 and sym['st_shndx'] == fn[3] and sym['st_value'] == 0):
+            raise AssertionError()
+        if not (ROOT+add-off == dst):
+            raise AssertionError()
         print('state', i+3, 'PC32', off, add, target[off:off+4].hex(), hex(dst))
 
     def valid(buf):
         return len(buf) == 16 and [TABLE+x for x in struct.unpack('<4i', buf)] == expected
 
-    assert valid(target) and not valid(target[4:]+target[:4])
+    if not (valid(target) and not valid(target[4:]+target[:4])):
+        raise AssertionError()
     for i in range(16):
         altered = bytearray(target)
         altered[i] ^= 1
-        assert not valid(altered)
+        if not (not valid(altered)):
+            raise AssertionError()
 
 
 def controls(t, code, body, rows):
@@ -79,18 +88,22 @@ def controls(t, code, body, rows):
         return qualified(buf) and all(resolve(ROOT, buf, r['offset']) == dst
                                       for r, dst in zip(rows, EDGES[ROOT], strict=True))
 
-    assert bound(code) and not any(map(bound, (code[1:], code+b'\0', t.read(ROOT+1, len(code)))))
+    if not (bound(code) and not any(map(bound, (code[1:], code+b'\0', t.read(ROOT+1, len(code)))))):
+        raise AssertionError()
     for i in range(len(code)):
         altered = bytearray(code)
         altered[i] ^= 1
-        assert not bound(bytes(altered))
+        if not (not bound(bytes(altered))):
+            raise AssertionError()
     for row, dst in zip(rows, EDGES[ROOT], strict=True):
         i = row['offset']
         alt = {2: TABLE+4, 9: MONO if dst == WALL else WALL, 4: OPEN if dst == TIMER else TIMER}
         redirect = code[:i]+struct.pack('<i', alt[row['type']]-ROOT-i-4)+code[i+4:]
-        assert qualified(redirect) and not bound(redirect)
+        if not (qualified(redirect) and not bound(redirect)):
+            raise AssertionError()
     peers = [a for a in t.bylen[len(body)] if 0x28182e0 <= a < 0x372eed0]
-    assert [a for a in peers if qualified(t.read(a, len(body)))] == [ROOT]
+    if not ([a for a in peers if qualified(t.read(a, len(body)))] == [ROOT]):
+        raise AssertionError()
     print(len(peers), 'same-length lane FDEs, one match. Rejected 515 flips, 19 redirects, shift and length errors')
 
 
@@ -99,18 +112,22 @@ def compare(t, frames, directory):
     for va in (CYCLE, DEADLINE, DELAY, ROOT):
         obj, fn = selected[va]
         frame, body = frames[va], fn[1]
-        assert frame['end'] == t.fde[va] == va+len(body)
+        if not (frame['end'] == t.fde[va] == va+len(body)):
+            raise AssertionError()
         code = t.read(va, len(body))
         rows = c.rows_for(fn)
         stats = c.byte_progress.compare(body, code, rows)
-        assert stats['relocation_qualified']
+        if not (stats['relocation_qualified']):
+            raise AssertionError()
         lsda = unwind(t, frame, obj, fn)
         print(hex(va), len(body), stats['raw_equal_bytes'], 'raw', digest(body),
               hex(frame['fde']), hex(frame['lsda']), len(lsda)//2, 'LSDA bytes')
         for row, (off, kind, s, add), dst in zip(rows, fn[2], EDGES[va], strict=True):
-            assert add == -4 and resolve(va, code, off) == dst
+            if not (add == -4 and resolve(va, code, off) == dst):
+                raise AssertionError()
             if dst == TABLE:
-                assert kind == 2
+                if not (kind == 2):
+                    raise AssertionError()
                 jump_table(t, obj, fn, s)
                 label = obj.sections[s['st_shndx']].name
             else:
@@ -118,27 +135,34 @@ def compare(t, frames, directory):
                 label, = c.demangle([key])
                 if dst in selected:
                     other, sub = selected[dst]
-                    assert kind == 4 and key == sub[0] and obj is other and s['st_shndx'] == sub[3]
+                    if not (kind == 4 and key == sub[0] and obj is other and s['st_shndx'] == sub[3]):
+                        raise AssertionError()
                 elif dst in SLOTS:
                     address, token = SLOTS[dst]
-                    assert kind == 9 and t.rel[dst] == address and token in label
+                    if not (kind == 9 and t.rel[dst] == address and token in label):
+                        raise AssertionError()
                 elif dst in LEAVES:
                     token, length = LEAVES[dst]
-                    assert kind == 4 and t.fde[dst] == dst+length and 'app::'+token+' as' in label
+                    if not (kind == 4 and t.fde[dst] == dst+length and 'app::'+token+' as' in label):
+                        raise AssertionError()
                 else:
-                    assert kind == 4 and dst == RESUME and label == '_Unwind_Resume'
+                    if not (kind == 4 and dst == RESUME and label == '_Unwind_Resume'):
+                        raise AssertionError()
             row['symbol'] = label
             print(off, kind, add, hex(dst), hex(t.rel.get(dst, 0)), label)
 
-    assert va == ROOT and frame['end'] == END and stats['raw_equal_bytes'] == 441
+    if not (va == ROOT and frame['end'] == END and stats['raw_equal_bytes'] == 441):
+        raise AssertionError()
     controls(t, code, body, rows)
     for mode, expected in [('omit', [7]), ('shift', [321, 502])]:
         variant = select(directory/mode)
         for helper in (CYCLE, DEADLINE, DELAY):
-            assert variant[helper][1][1] == selected[helper][1][1]
+            if not (variant[helper][1][1] == selected[helper][1][1]):
+                raise AssertionError()
         bad = variant[ROOT][1]
         mismatch = c.byte_progress.compare(bad[1], code, c.rows_for(bad))
-        assert mismatch['non_relocation_difference_offsets'] == expected
+        if not (mismatch['non_relocation_difference_offsets'] == expected):
+            raise AssertionError()
         print(mode, len(bad[1]), digest(bad[1]), mismatch['raw_equal_bytes'], expected)
     record = dict(start=ROOT, end=END, offset=0, component='foundation', dependency='rust-core',
                   symbol='Startup exchange '+c.demangle([fn[0]])[0], body_sha256=digest(body),
@@ -158,7 +182,8 @@ def callers(t):
         ins = {i.address: i for i in decoder.disasm(code, parent)}
         for addr in sites:
             i = ins[addr]
-            assert i.bytes[0] in (0xe8, 0xe9) and resolve(addr, i.bytes, 1) == ROOT
+            if not (i.bytes[0] in (0xe8, 0xe9) and resolve(addr, i.bytes, 1) == ROOT):
+                raise AssertionError()
             print(hex(parent), hex(addr), i.bytes.hex(), i.mnemonic, i.op_str)
 
 
@@ -167,20 +192,24 @@ def main():
     ap.add_argument('dirs', type=Path, nargs=2)
     ap.add_argument('--write', action='store_true')
     args = ap.parse_args()
-    assert args.dirs[0].resolve() != args.dirs[1].resolve()
+    if not (args.dirs[0].resolve() != args.dirs[1].resolve()):
+        raise AssertionError()
     t = c.Target()
     print(c.SHA)
     callers(t)
     cies, fs = eh_frame_records(t.raw)
     frames = {f["start"]: f for f in fs}
     for va in LABELS:
-        assert cies[frames[va]["cie"]]["personality_slot"] == 0x64efa28
+        if not (cies[frames[va]["cie"]]["personality_slot"] == 0x64efa28):
+            raise AssertionError()
     first, second = [compare(t, frames, d) for d in args.dirs]
-    assert first == second
+    if not (first == second):
+        raise AssertionError()
     for name, data in zip(('bodies.bin', 'census.json'), first):
         if args.write:
             (HERE/name).write_bytes(data)
-        assert (HERE/name).read_bytes() == data
+        if not ((HERE/name).read_bytes() == data):
+            raise AssertionError()
         print(name, digest(data))
 
 
