@@ -34,7 +34,7 @@ def generate(base, directory, image):
         return prior["read_va"](image, t, frames[t]["end"]-t)
 
     def unit(key):
-        path, = directory.glob("thinlto_w5_serde_http-*.serde_json-*-cgu."+key+".rcgu.o.rcgu.o")
+        path, = sorted(directory.glob("thinlto_w5_serde_http-*.serde_json-*-cgu."+key+".rcgu.o.rcgu.o"))
         return path, prior["NAME"]["Object"](path.read_bytes())
 
     units = {str(i).zfill(2): unit(str(i).zfill(2))[1] for i in range(12)}
