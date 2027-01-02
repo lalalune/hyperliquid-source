@@ -39,7 +39,9 @@ def dec(record):
 
 
 def registry():
-    return {w['start']: w for w in byte_progress.load_registry(ROOT)['windows'] if w.get('target', 'node115') == 'node115'}
+    rows = [w for w in byte_progress.load_registry(ROOT)['windows'] if w.get('target', 'node115') == 'node115']
+    assert len({w['start'] for w in rows}) == len(rows), 'duplicate registry start'
+    return {w['start']: w for w in rows}
 
 
 def read():
