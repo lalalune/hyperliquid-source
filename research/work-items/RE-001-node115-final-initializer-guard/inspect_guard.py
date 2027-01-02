@@ -36,21 +36,26 @@ def inspect(path):
             r for r in elf.get_section_by_name(".rela.dyn").iter_relocations()
             if r["r_offset"] == slot
         ]
-        assert (binding["r_info_type"], binding["r_info_sym"], binding["r_addend"]) == (8, 0, ENTRY)
+        if not ((binding["r_info_type"], binding["r_info_sym"], binding["r_addend"]) == (8, 0, ENTRY)):
+            raise AssertionError()
         print(f".init_array[{index}] {slot:#x} RELATIVE {ENTRY:#x}")
 
         data = elf.get_section_by_name(".data")
-        assert data["sh_addr"] <= STATE <= data["sh_addr"] + data["sh_size"] - 4
+        if not (data["sh_addr"] <= STATE <= data["sh_addr"] + data["sh_size"] - 4):
+            raise AssertionError()
         print(f".data {STATE:#x} initial bytes: {read(elf, STATE, 4).hex()}")
 
         code = read(elf, TRYLOCK, 6)
-        assert code[:2] == bytes.fromhex("ff25")
+        if not (code[:2] == bytes.fromhex("ff25")):
+            raise AssertionError()
         got = TRYLOCK + 6 + struct.unpack_from("<i", code, 2)[0]
         plt = elf.get_section_by_name(".rela.plt")
         relocation, = [r for r in plt.iter_relocations() if r["r_offset"] == got]
-        assert relocation["r_info_type"] == 7
+        if not (relocation["r_info_type"] == 7):
+            raise AssertionError()
         name = elf.get_section(plt["sh_link"]).get_symbol(relocation["r_info_sym"]).name
-        assert name == "pthread_mutex_trylock"
+        if not (name == "pthread_mutex_trylock"):
+            raise AssertionError()
         print(f"PLT {TRYLOCK:#x} -> GOT {got:#x} -> {name}")
 
         decoder = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
@@ -66,11 +71,13 @@ def inspect(path):
                     if op.type == capstone.x86.X86_OP_MEM and op.mem.base == capstone.x86.X86_REG_RIP
                 ]
                 if (address, length) in WRITES:
-                    assert refs == [STATE]
+                    if not (refs == [STATE]):
+                        raise AssertionError()
                 suffix = "".join(f" -> {ref:#x}" for ref in refs)
                 print(f"{instruction.address:#x} {instruction.bytes.hex()} "
                       f"{instruction.mnemonic} {instruction.op_str}".rstrip() + suffix)
-            assert end == address + length
+            if not (end == address + length):
+                raise AssertionError()
 
 
 if __name__ == "__main__":
