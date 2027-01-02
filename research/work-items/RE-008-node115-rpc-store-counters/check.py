@@ -72,7 +72,7 @@ def decode(b):
 
 
 def functions(folder):
-    path, = folder.glob("hl.node.*.o")
+    path, = sorted(folder.glob("hl.node.*.o"))
     obj = ELFFile(io.BytesIO(path.read_bytes()))
     funcs = {}
     for sym in obj.get_section_by_name(".symtab").iter_symbols():
