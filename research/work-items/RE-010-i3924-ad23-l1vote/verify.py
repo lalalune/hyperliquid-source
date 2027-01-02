@@ -179,7 +179,7 @@ def compile_one(recording, control=None):
             source.write_text(text.replace("if accepted {", "if accepted == 1 {"))
         subprocess.run(RUSTC + args + ["--out-dir", tmp, str(source)], cwd=ROOT, check=True)
         matches = {}
-        for path in Path(tmp).glob("*.o"):
+        for path in sorted(Path(tmp).glob("*.o")):
             data = path.read_bytes()
             if b".text.process\0" not in data:
                 continue
