@@ -13,10 +13,10 @@ class CoreOwnerCorrections5(unittest.TestCase):
         res = subprocess.run([sys.executable, "-B", str(PACKET / "check.py")], cwd=ROOT, capture_output=True, text=True)
         self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
         self.assertIn("1 windows, 705 bytes, 0 failures", res.stdout)
-        self.assertIn(res.stdout, (PACKET / "offline.log").read_text())
+        self.assertIn(res.stdout, (PACKET / "offline.log").read_text(encoding='utf-8'))
 
     def test_manifest(self):
-        for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
+        for line in (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines():
             digest, name = line.split("  ", 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
 
