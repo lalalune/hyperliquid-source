@@ -359,6 +359,7 @@ def require(cond, msg):
 
 
 def raw_bytes(image, va, n):
+    require(n >= 0, "raw_bytes count must be non-negative")
     at = image.offset(va)
     return bytes(image.blob[at : at + n])
 
