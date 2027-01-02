@@ -9,7 +9,7 @@ from elftools.elf.elffile import ELFFile
 from hashlib import sha256
 
 lib = Path(check_output(['rustc','--print','target-libdir']).decode().strip())
-archive, = lib.glob('liballoc-*.rlib')
+archive, = sorted(lib.glob('liballoc-*.rlib'))
 member, = [x for x in check_output(['ar','t',archive]).decode().splitlines() if x.endswith('.o')]
 data = check_output(['ar','p',archive,member])
 print(archive.name,sha256(archive.read_bytes()).hexdigest(),member,sha256(data).hexdigest())
