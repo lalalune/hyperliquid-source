@@ -4,14 +4,24 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "RE-009-i3910-storage-function-inventory"))
 from inventory import F_and_callers, registry, ROOT
 from elftools.elf.elffile import ELFFile
+
+def _strict_object_pairs_265_0004(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
 F,C=F_and_callers(); reg=registry()
 elf=ELFFile(open(ROOT/'artifacts/node/115/hl-node','rb'))
 secs=[(s.name,s['sh_addr'],s['sh_addr']+s['sh_size']) for s in elf.iter_sections() if s['sh_addr']]
 sec=lambda a: next((n for n,lo,hi in secs if lo<=a<hi),'?')
-idx=json.load(open(ROOT/'research/data-windows.json'))
+idx=json.load(open(ROOT/'research/data-windows.json'), object_pairs_hook=_strict_object_pairs_265_0004)
 dws=list(idx.get('data_windows',[]))+list(idx.get('windows',[]))
 for s in idx.get('shards',[]):
-    d=json.load(open(ROOT/s)); dws+=d.get('data_windows',[])
+    d=json.load(open(ROOT/s), object_pairs_hook=_strict_object_pairs_265_0004); dws+=d.get('data_windows',[])
 iv=sorted((w['address'], w['address']+w['size'], w.get('component')) for w in dws if w.get('target','node115')=='node115' and 'address' in w)
 starts=[a for a,_,_ in iv]
 def cov(a):
