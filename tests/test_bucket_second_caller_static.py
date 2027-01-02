@@ -208,9 +208,9 @@ class BucketSecondCallerPacketTests(unittest.TestCase):
             TOOL_MOD.OUT = out
             TOOL_MOD.generate(self.data)
             committed = json.loads(
-                (PACKET / 'records.json').read_text())
+                (PACKET / 'records.json').read_text(encoding='utf-8'))
             regenerated = json.loads(
-                (out / 'records.json').read_text())
+                (out / 'records.json').read_text(encoding='utf-8'))
             self.assertEqual(regenerated, committed)
             for name in ('caller', 'bucket'):
                 self.assertEqual(
