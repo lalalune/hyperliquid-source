@@ -16,7 +16,7 @@ class NamedApproval(unittest.TestCase):
         cls.packet = runpy.run_path(str(HERE / "compare.py"))
         cls.node = cls.packet["old"].target()[0]
         cls.code = (HERE / "unlinked.bin").read_bytes()
-        cls.fields = json.loads((HERE / "records.json").read_text())["relocations"]
+        cls.fields = json.loads((HERE / "records.json").read_text(encoding='utf-8'))["relocations"]
 
     def test_archived_compiler_output(self):
         subprocess.run([sys.executable, "-B", str(HERE / "compare.py")], check=True)
@@ -50,7 +50,7 @@ class NamedApproval(unittest.TestCase):
     def test_reject_unwind_and_child_corruption(self):
         packet = runpy.run_path(str(HERE / "link.py"))
         target = packet["uw"].load_target()
-        rows = {int(k): v for k, v in json.loads((HERE / "link.json").read_text()).items()}
+        rows = {int(k): v for k, v in json.loads((HERE / "link.json").read_text(encoding='utf-8')).items()}
         start = packet["APPROVE"]
         for key, message in (("fde", "placed frame"), ("lsda", "exception table")):
             row = rows[start].copy()
