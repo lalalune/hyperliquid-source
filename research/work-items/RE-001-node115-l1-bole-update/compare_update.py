@@ -11,6 +11,13 @@ import sys
 import capstone
 from elftools.elf.elffile import ELFFile
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent
 BASE = Path('research/work-items')
 spec = importlib.util.spec_from_file_location('leg',BASE/'RE-010-node115-exchange-three-bodies/verify.py')
@@ -81,7 +88,7 @@ def references(im):
         rows.append(dict(parent=p,end=end,site=site,dest=dest,arg=arg.address,tag=tag.address,
                          body_sha256=v.digest(text[p-start:end-start]),
                          sequence=text[arg.address-start:tag.address+tag.size-start].hex()))
-    assert all(calls[a]==case[3] for a,case in CASES.items())
+    assert _strict_all(calls[a]==case[3] for a,case in CASES.items())
     assert not set(im.relative().values()).intersection(CASES)
     return rows
 
@@ -134,7 +141,7 @@ def main(left,right):
         assert len(body)==expected and len(body)!=len(target)
         reloc=[(i,k,add,sym,role(sym)) for i,k,add,sym,_ in ops]
         assert Counter(r[-1] for r in reloc)==COUNTS
-        assert all(k==(2 if label=='location' else 9) and add==-4 for _,k,add,_,label in reloc)
+        assert _strict_all(k==(2 if label=='location' else 9) and add==-4 for _,k,add,_,label in reloc)
         print(name,hex(a),hex(b),len(target),len(body),'extent mismatch',len(edges),len(ops))
         delta.append('\t'.join(['exchange',hex(a),hex(b),'extent','position update','-',
                        '|'.join(f'from{p:x}:B' for p in sites),'-','assets:6487460','-','-']))
