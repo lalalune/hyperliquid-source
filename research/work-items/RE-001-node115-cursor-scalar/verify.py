@@ -23,7 +23,7 @@ def verify():
         if not separator or name in rows or name not in expected or len(digest) != 64:
             raise ValueError('invalid manifest entry')
         rows[name] = digest
-    if set(rows) != set(expected) or {p.name for p in HERE.iterdir()} != {'README.md', 'records.json', 'verify.py', 'MANIFEST.sha256'}:
+    if set(rows) != set(expected) or {p.name for p in sorted(HERE.iterdir())} != {'README.md', 'records.json', 'verify.py', 'MANIFEST.sha256'}:
         raise ValueError('packet whitelist mismatch')
     for name, digest in rows.items():
         if hashlib.sha256(expected[name].read_bytes()).hexdigest() != digest:
