@@ -16,20 +16,25 @@ catalogue = walk.inv.catalogue
 
 def overlay(im, ends):
     registered,digest,skipped = catalogue(im,ends)
-    assert digest=='9f047fb382cddcff23cc33cc9e767c746468b0697552e632fa173c9c1473e094'
+    if not (digest=='9f047fb382cddcff23cc33cc9e767c746468b0697552e632fa173c9c1473e094'):
+        raise AssertionError()
     for path in (ROOT/'RE-001-node115-l1-ust-key',HERE):
         doc = json.loads((path/'windows.json').read_bytes())
-        assert doc['target']['sha256']==walk.own.SHA
+        if not (doc['target']['sha256']==walk.own.SHA):
+            raise AssertionError()
         buf = (path/'bodies.bin').read_bytes()
         for w,r in zip(doc['windows'],doc['records'],strict=True):
             a,b = w['start'],w['end']
-            assert a==r['start'] and b==r['end']==ends[a] and a not in registered
+            if not (a==r['start'] and b==r['end']==ends[a] and a not in registered):
+                raise AssertionError()
             p = im.offset(a)
             target = im.data[p:p+b-a]
-            assert walk.sha(target)==w['target_body_sha256']
+            if not (walk.sha(target)==w['target_body_sha256']):
+                raise AssertionError()
             off = w['source']['offset']
             body = buf[off:off+b-a]
-            assert walk.sha(body)==r['source_body_sha256']==w['source']['body_sha256']
+            if not (walk.sha(body)==r['source_body_sha256']==w['source']['body_sha256']):
+                raise AssertionError()
             result = compare(body,target,r['relocations'])
             kind = 'raw' if result['raw_equal'] else 'reloc' if result['relocation_qualified'] else 'different'
             owner = w.get('dependency',w['component'])
@@ -44,23 +49,27 @@ def record(name, rows):
     if name!='members.tsv':
         return
     old = (walk.HERE/name).read_text().splitlines()
-    assert old[0]==rows[0]
+    if not (old[0]==rows[0]):
+        raise AssertionError()
     def index(lines):
         return {row.split('\t')[1]:row.split('\t') for row in lines[1:]}
     before,after = index(old),index(rows)
-    assert before.keys()<=after.keys() and len(after)==len(rows)-1==9500
+    if not (before.keys()<=after.keys() and len(after)==len(rows)-1==9500):
+        raise AssertionError()
     delta = [rows[0]]
     for a,r in after.items():
         if a in before and before[a][:4]==r[:4]:
             continue
         r[5] = '/'.join([before[a][0],before[a][3]]) if a in before else '-'
         delta.append('\t'.join(r))
-    assert len(delta)==52
+    if not (len(delta)==52):
+        raise AssertionError()
     data = ('\n'.join(delta)+'\n').encode()
     path = HERE/'delta.tsv'
     if '--write' in sys.argv:
         path.write_bytes(data)
-    assert path.read_bytes()==data
+    if not (path.read_bytes()==data):
+        raise AssertionError()
     print('delta.tsv',len(delta)-1,walk.sha(data))
 
 
