@@ -92,6 +92,7 @@ def bindings(image, start, model):
     out = []
     for f in model["fields"]:
         off, kind = f["offset"], f["kind"]
+        require(0 <= off and off + 4 <= len(code), "field offset")
         disp, = struct.unpack_from("<i", code, off)
         target = start + off + 4 + disp
         require(kind in (2, 4, 9) and f["addend"] == -4, "unexpected displacement")
