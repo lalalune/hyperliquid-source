@@ -68,7 +68,8 @@ def fixture(vm, credit, selected, tree, spare):
     allocations = []
 
     def allocate(m):
-        assert m.regs[RDI] == spare[len(allocations)]
+        if not (m.regs[RDI] == spare[len(allocations)]):
+            raise AssertionError()
         m.regs[RAX] = addr(len(tree)+len(allocations))
         allocations.append(m.regs[RDI])
 
@@ -78,7 +79,8 @@ def fixture(vm, credit, selected, tree, spare):
         m.regs[RAX] = dst
 
     def compare(m):
-        assert m.regs[RDX] == 20
+        if not (m.regs[RDX] == 20):
+            raise AssertionError()
         a, b = (mem.bytes_at(m.regs[i], 20) for i in (RDI, RSI))
         m.regs[RAX] = ((a > b)-(a < b)) & 0xffffffff
 
@@ -86,7 +88,8 @@ def fixture(vm, credit, selected, tree, spare):
     mem.statics.update({slot: slot for slot in vm.slots})
     mem.statics[0x64df480] = 0x6355830
     vm.run(0x4472ea0 if credit else 0x447db40, {RDI: CTX, RSI: USER, RDX: 3})
-    assert allocations == spare and mem.read(ROW+72, 8) == (13 if credit else 7)
+    if not (allocations == spare and mem.read(ROW+72, 8) == (13 if credit else 7)):
+        raise AssertionError()
     return inp, bytes([mem.read(CTX+0x138, 8) != n])+snapshot(False)
 
 
@@ -95,16 +98,20 @@ def check(cases, patches):
     inputs, outputs = zip(*(fixture(vm, *case) for case in cases))
     expected = b''.join(outputs)
     actual = subprocess.check_output(['work/vleaf/probe'], input=b''.join(inputs))
-    assert actual == expected, next((i for i, pair in enumerate(zip(actual, expected))
-                                     if pair[0] != pair[1]), 'length')
-    assert {0x44730a3, 0x447dd43, 0x3709013, 0x3709089} <= vm.seen
+    if not (actual == expected):
+        raise AssertionError(next((i for i, pair in enumerate(zip(actual, expected))
+                                     if pair[0] != pair[1]), 'length'))
+    if not ({0x44730a3, 0x447dd43, 0x3709013, 0x3709089} <= vm.seen):
+        raise AssertionError()
     print(cpu.SHA256, len(cases), 'cases', len(actual), 'equal bytes',
           hashlib.sha256(expected).hexdigest())
     for va, old, new in patches:
-        assert vm.read_code(va, 1) == bytes([old])
+        if not (vm.read_code(va, 1) == bytes([old])):
+            raise AssertionError()
         mutant = machine({va: new})
         changes = sum(fixture(mutant, *case)[1] != output for case, output in zip(cases, outputs))
-        assert changes
+        if not (changes):
+            raise AssertionError()
         print(hex(va), hex(old), '->', hex(new), 'changed', changes, 'snapshots')
 
 
