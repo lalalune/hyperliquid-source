@@ -48,7 +48,7 @@ def compile_probe(threshold, units=2):
                         "--crate-type=cdylib", "--crate-name=app", "--emit=obj", f"-Ccodegen-units={units}",
                         f"-Cllvm-args=-inline-threshold={threshold}", "app.rs"], cwd=tmp, check=True)
         records = {}
-        for path in out.glob("app*.o"):
+        for path in sorted(out.glob("app*.o")):
             obj = Object(path.read_bytes())
             for names, sec, off, size in obj.functions():
                 sym = names[0]
