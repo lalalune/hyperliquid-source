@@ -33,7 +33,7 @@ require(digest == 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5
 print('RE-002 #11390 Linux x86-64 #115',digest)
 print(check_output(['rustc','-Vv']).decode().strip())
 lib = Path(check_output(['rustc','--print','target-libdir']).decode().strip())
-archive, = lib.glob('libcore-*.rlib')
+archive, = sorted(lib.glob('libcore-*.rlib'))
 member, = [x for x in check_output(['ar','t',archive]).decode().splitlines() if x.endswith('.o')]
 data = check_output(['ar','p',archive,member])
 require(sha256(data).hexdigest() == 'd9de26ab4919f58f58b75e9030a0d3fe3e5e9a249cdb79aa9cfd1ab639b29cba')
