@@ -17,7 +17,7 @@ assert [t.relative[x] for x in (F,P,O)]==[0x635de30,0x1680cab,0x1681da0]
 assert a.imports(t)[R]=='_Unwind_Resume'
 def load():
     result = {}
-    for f in (Path(sys.argv[1])).glob('field.field.*.rcgu.o'):
+    for f in sorted((Path(sys.argv[1])).glob('field.field.*.rcgu.o')):
         e = uw.Object(f.read_bytes())
         for syms,sec,pos,n in e.functions():
             for name in syms:
