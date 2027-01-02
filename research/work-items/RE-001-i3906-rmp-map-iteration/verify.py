@@ -34,6 +34,7 @@ def check(ok, detail):
 
 
 def sha(data):
+    check(isinstance(data, (bytes, bytearray, memoryview)), "sha input must be bytes")
     return hashlib.sha256(data).hexdigest()
 
 
