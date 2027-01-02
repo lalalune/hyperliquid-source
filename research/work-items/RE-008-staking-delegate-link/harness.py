@@ -32,11 +32,11 @@ args = ['rustc', '+1.95.0', '--test', '--edition=2021', '-Copt-level=3', '-Cover
 deps = folder / 'deps/release/deps'
 args += ['-Ldependency=' + str(deps)]
 for dep in ('bytes', 'anyhow', 'tikv_jemallocator', 'rmp_serde', 'serde_json'):
-    lib, = deps.glob('lib' + dep + '-*.rlib')
+    lib, = sorted(deps.glob('lib' + dep + '-*.rlib'))
     args += ['--extern', f'{dep}={lib}']
 # The harness provides its own allocator shims. Use the three measured objects unchanged.
 for i in (0, 5, 2):
-    unit, = (folder / ('caller' if i == 2 else 'default')).glob(f'node115_error_drop.node*-cgu.{i}.rcgu.o')
+    unit, = sorted((folder / ('caller' if i == 2 else 'default')).glob(f'node115_error_drop.node*-cgu.{i}.rcgu.o'))
     args.append('-Clink-arg=' + str(unit))
 subprocess.run(args + ['harness.rs', '-o', 'test-link'], cwd=folder, check=True)
 result = subprocess.run(['./test-link', '--test-threads=1'], cwd=folder, check=True,
