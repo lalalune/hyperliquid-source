@@ -34,7 +34,7 @@ def libraries(root, release):
         libs.extend([f"-Ldependency={path}/deps", "--extern", f"{lib}={path}/lib{lib}.rlib"])
         if name == "net-utils":
             for dep in ("chrono", "node115_base"):
-                obj, = (path / "deps").glob(f"lib{dep}-*.rlib")
+                obj, = sorted((path / "deps").glob(f"lib{dep}-*.rlib"))
                 libs.extend(["--extern", f"{dep}={obj}"])
     return libs
 
