@@ -28,7 +28,7 @@ def build(out):
 
 
 def compiler(out):
-    path, = (out / "release/deps").glob("visitors-*.visitors.*.rcgu.o")
+    path, = sorted((out / "release/deps").glob("visitors-*.visitors.*.rcgu.o"))
     obj = NAME["Object"](path.read_bytes())
     tables = {}
     for index, section in enumerate(obj.secs):
