@@ -21,38 +21,53 @@ def compare(cases):
         sp.run(rust + ["--extern", f"remainder={lib}", HERE / "probe.rs", "-o", exe], check=True)
         result = sp.check_output([exe], text=True, input="\n".join(cases)).splitlines()
         for key, actual in zip(cases, result, strict=True):
-            assert cases[key] == actual, (key, cases[key], actual)
+            if not (cases[key] == actual):
+                raise AssertionError((key, cases[key], actual))
     print("Rust matched", len(cases), "distinct inputs")
 
 
 def check(ins, site):
     wait, alt, scale, cmp_call, branch, sub, add = site
     join = wait + 5
-    assert v.dest(ins[wait]) == 0x63F17F0 and v.dest(ins[alt]) == 0x63F17E0
-    assert ins[alt + 5].mnemonic == "jmp" and v.dest(ins[alt + 5]) == join
-    assert ins[branch].mnemonic == "jle" and v.dest(ins[branch]) == add + 5
-    assert ins[branch - 2].op_str == "eax, eax"
-    assert [v.dest(i) for a, i in ins.items() if join <= a <= add and i.mnemonic == "call"] == [
-        0x63F1440, 0x63BFB70, 0x63BFC00, 0x63BFC40, 0x63BFC20]
-    assert v.dest(ins[cmp_call]) == 0x63BFC00 and v.dest(ins[sub]) == 0x63BFC40
-    assert ins[scale].operands[-1].imm == 1000
-    assert ins[0x63BFC0F].mnemonic == "setb"
-    assert ins[0x63BFC15].mnemonic == "sbb"
-    assert ins[0x63BFC47].mnemonic == "sub" and ins[0x63BFC27].mnemonic == "add"
-    assert {wait, alt, join, add} <= v.reachable(ins)
-    assert add not in v.reachable(ins, branch)
+    if not (v.dest(ins[wait]) == 0x63F17F0 and v.dest(ins[alt]) == 0x63F17E0):
+        raise AssertionError()
+    if not (ins[alt + 5].mnemonic == "jmp" and v.dest(ins[alt + 5]) == join):
+        raise AssertionError()
+    if not (ins[branch].mnemonic == "jle" and v.dest(ins[branch]) == add + 5):
+        raise AssertionError()
+    if not (ins[branch - 2].op_str == "eax, eax"):
+        raise AssertionError()
+    if not ([v.dest(i) for a, i in ins.items() if join <= a <= add and i.mnemonic == "call"] == [
+        0x63F1440, 0x63BFB70, 0x63BFC00, 0x63BFC40, 0x63BFC20]):
+        raise AssertionError()
+    if not (v.dest(ins[cmp_call]) == 0x63BFC00 and v.dest(ins[sub]) == 0x63BFC40):
+        raise AssertionError()
+    if not (ins[scale].operands[-1].imm == 1000):
+        raise AssertionError()
+    if not (ins[0x63BFC0F].mnemonic == "setb"):
+        raise AssertionError()
+    if not (ins[0x63BFC15].mnemonic == "sbb"):
+        raise AssertionError()
+    if not (ins[0x63BFC47].mnemonic == "sub" and ins[0x63BFC27].mnemonic == "add"):
+        raise AssertionError()
+    if not ({wait, alt, join, add} <= v.reachable(ins)):
+        raise AssertionError()
+    if not (add not in v.reachable(ins, branch)):
+        raise AssertionError()
 
 
 print("RE-001 #3906 #115", v.SHA, v.cs.__version__, v.elftools.__version__)
 with v.TARGET.open("rb") as stream:
-    assert hashlib.sha256(stream.read()).hexdigest() == v.SHA
+    if not (hashlib.sha256(stream.read()).hexdigest() == v.SHA):
+        raise AssertionError()
     elf = v.ELFFile(stream)
     v.FDE.extend([(0x1037D70, 0x63BFC00, 25), (0x1037D84, 0x63BFC20, 11),
                   (0x1037DAC, 0x63BFC40, 11)])
     ins = v.decode(elf)
     for a, name in [(0x63F1440, "gettimeofday"), (0x63F17E0, "pthread_cond_wait"),
                     (0x63F17F0, "pthread_cond_timedwait")]:
-        assert v.imported(elf, a) == name
+        if not (v.imported(elf, a) == name):
+            raise AssertionError()
 
 for lo, end in [(0x6367F76, 0x6367FA9), (0x636803B, 0x6368084), (0x636812D, 0x636817F),
                 (0x63681F0, 0x636826E), (0x63685A7, 0x63685C6), (0x6368683, 0x63686CC),
@@ -85,7 +100,8 @@ for site, starts in [
             raise AssertionError(a)
 
     def word(pair, scale):
-        assert ins[scale].mnemonic == "imul" and v.dest(ins[scale + (21 if scale == 0x636877F else 11)]) == 0x63BFB70
+        if not (ins[scale].mnemonic == "imul" and v.dest(ins[scale + (21 if scale == 0x636877F else 11)]) == 0x63BFB70):
+            raise AssertionError()
         return (pair[0] * ins[0x63BFB74].operands[-1].imm +
                 pair[1] * ins[scale].operands[-1].imm) & m
 
@@ -95,6 +111,7 @@ for site, starts in [
         eax = int(old < new) - int(new < old)
         result = total if eax <= 0 else (total + ((new - old) & m)) & m
         key = " ".join(map(str, (total, *first, *last)))
-        assert cases.setdefault(key, str(result)) == str(result)
+        if not (cases.setdefault(key, str(result)) == str(result)):
+            raise AssertionError()
     print(hex(site[0]), "both pre-wait conversions agree")
 compare(cases)
