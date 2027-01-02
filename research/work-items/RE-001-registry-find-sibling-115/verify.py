@@ -101,6 +101,7 @@ def load_segments(data):
          _memsz, _align) = struct.unpack_from("<IIQQQQQQ", data, off)
         if p_type == 1:
             out.append((p_vaddr, p_offset, p_filesz))
+    assert len(set(out)) == len(out), 'duplicate LOAD segment'
     return out
 
 
