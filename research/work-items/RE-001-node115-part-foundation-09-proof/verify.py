@@ -67,6 +67,7 @@ _, frames = eh_frame_records(node, ss)
 
 
 def read(va, size):
+    assert size >= 0, "negative read size"
     s, = [s for s in ss if s['type'] != 8 and s['address'] <= va
           and va + size <= s['address'] + s['size']]
     off = s['offset'] + va - s['address']
