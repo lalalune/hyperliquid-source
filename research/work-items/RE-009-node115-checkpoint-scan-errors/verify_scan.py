@@ -163,7 +163,7 @@ def main():
 
 def rebuild(image, deps):
     binary = deps.parent / "checkpoint-scan"
-    stem, = [p.name for p in deps.glob("checkpoint_scan-*") if p.samefile(binary)]
+    stem, = [p.name for p in sorted(deps.glob("checkpoint_scan-*")) if p.samefile(binary)]
     live = {line.split()[-1] for line in subprocess.check_output(
         ["nm", "--defined-only", binary], text=True).splitlines() if line.split()}
     symbols = {}
