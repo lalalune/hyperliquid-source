@@ -51,6 +51,7 @@ def location(im, dest, obj, section, source):
     name = obj.data[path][base+d:base+d+size].decode()
     ln,column,token = (scope['LOCATIONS'] | snapshot['LOCATIONS'])[dest]
     loc = im.location(dest,im.relative())
+    require(line >= 1 and col >= 1, 'source position')
     require((p,k,name) == (0,1,'lock-owned/lock_id.rs') and
             loc == ('base/src/lock_id.rs',ln,column) and
             source.splitlines()[line-1][col-1:].startswith(token),'borrow site')
