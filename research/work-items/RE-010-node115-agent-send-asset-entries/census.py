@@ -85,7 +85,7 @@ def build(deps, recording, units, whole=False, tests=False):
             subprocess.run(["./unit"], cwd=folder, check=True)
             return
         subprocess.run([*command, *FLAGS, f"-Ccodegen-units={units}"], cwd=folder, check=True)
-        objects = [ELFFile(io.BytesIO(p.read_bytes())) for p in folder.glob("ad_val_ref.ad_val_ref.*.rcgu.o")]
+        objects = [ELFFile(io.BytesIO(p.read_bytes())) for p in sorted(folder.glob("ad_val_ref.ad_val_ref.*.rcgu.o"))]
     obj, section = spot.definition(objects, "agent")
     body = section.data()
     rel = obj.get_section_by_name(".rela.text.agent")
