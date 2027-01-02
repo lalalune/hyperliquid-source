@@ -37,7 +37,7 @@ def build(tree, count):
     (out/'probe.rs').write_bytes(src)
     rust = ['rustc', '+1.95.0', '--edition=2021', '-L', 'dependency='+str(deps)]
     for name in ['serde', 'rmp_serde']:
-        lib, = deps.glob('lib'+name+'-*.rlib')
+        lib, = sorted(deps.glob('lib'+name+'-*.rlib'))
         rust += ['--extern', name+'='+str(lib)]
     subprocess.run(rust+['-O', '-Coverflow-checks=yes', '-Cembed-bitcode=yes',
                          '--crate-type=rlib', 'failure.rs'], cwd=out, check=True)
