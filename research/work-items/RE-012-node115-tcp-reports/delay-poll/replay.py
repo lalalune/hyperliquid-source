@@ -12,7 +12,7 @@ key, place = base['key'], base['place']
 
 def build(directory, stem, edition):
     deps = Path(directory)/'release/deps'
-    lib, = deps.glob('libtokio-*.rlib')
+    lib, = sorted(deps.glob('libtokio-*.rlib'))
     out = deps.parent/(stem+'.o')
     subprocess.run(['rustc','+1.95.0',f'--edition={edition}','-O','--emit=obj','--crate-type=lib',
                     '-L',f'dependency={deps}','--extern',f'tokio={lib}',HERE/(stem+'.rs'),
