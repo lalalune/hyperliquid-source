@@ -63,7 +63,7 @@ class TaggedVoteArmsJsonTests(unittest.TestCase):
             self.assertIsNone(match(other, code, start, self.image))
 
     def test_locked_dependencies_are_vendored(self):
-        self.assertNotIn("registry+", (PACKET / "Cargo.lock").read_text())
+        self.assertNotIn("registry+", (PACKET / "Cargo.lock").read_text(encoding='utf-8'))
 
 
 if __name__ == "__main__":
