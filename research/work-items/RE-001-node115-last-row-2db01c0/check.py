@@ -59,9 +59,11 @@ def inspect(root, image):
         for start, expected in sites.items():
             text = body(start)
             ins = list(md.disasm(text, start))
-            assert ins[-1].address + ins[-1].size == start + len(text)
+            if not (ins[-1].address + ins[-1].size == start + len(text)):
+                raise AssertionError()
             found = [i.address for i in ins if i.mnemonic == "call" and i.op_str == hex(addr)]
-            assert found == expected
+            if not (found == expected):
+                raise AssertionError()
             rows.append(dict(start=start, end=start+len(text), sha256=h.sha(text), calls=found))
         return rows
 
@@ -70,15 +72,18 @@ def inspect(root, image):
         (f, obj), = [pair for name in items if "9from_rows17" in name for pair in items[name]]
         edges = calls(va, sites)
         target = body(va)
-        assert len(f.body) == len(target)
+        if not (len(f.body) == len(target)):
+            raise AssertionError()
         helpers, names = [], []
         for x, role, addr in zip(f.fields, ROLES[profile], targets, strict=True):
             name = x["symbol"]
             if not name:
-                assert x["value"] == 0
+                if not (x["value"] == 0):
+                    raise AssertionError()
                 name, = [g.name for group in items.values() for g, o in group
                          if o is obj and g.index == x["section"]]
-            assert role in name, (role, name)
+            if not (role in name):
+                raise AssertionError((role, name))
             names.append(name)
             if addr in (FREE, PANIC, RESUME):
                 continue
@@ -91,7 +96,8 @@ def inspect(root, image):
             candidates = items.get(name, [])
             if candidates:
                 helper, owner = candidates[0]
-                assert all(g.body == helper.body for g, _ in candidates)
+                if not (all(g.body == helper.body for g, _ in candidates)):
+                    raise AssertionError()
                 info.update(compiled_length=len(helper.body), compiled_sha256=h.sha(helper.body))
                 if len(dest) == len(helper.body):
                     info.update(comparison=bp.compare(helper.body, dest, helper.relocations),
@@ -99,9 +105,11 @@ def inspect(root, image):
             helpers.append(info)
         if profile == "wide":
             diff = bp.compare(f.body, target, f.relocations)
-            assert not diff["relocation_qualified"] and diff["non_relocation_difference_offsets"][0] == 234
+            if not (not diff["relocation_qualified"] and diff["non_relocation_difference_offsets"][0] == 234):
+                raise AssertionError()
             frame = obj.frame(f.index, 0)
-            assert u.cause(frame, image.frame(va)) == "landing-pads"
+            if not (u.cause(frame, image.frame(va)) == "landing-pads"):
+                raise AssertionError()
             rejected.append(dict(start=va, source=f.body.hex(), target=target.hex(), symbol=f.name,
                                  fields=f.relocations, names=names, target_edges=targets, callers=edges,
                                  helpers=helpers, comparison=diff, source_lsda=frame["lsda"].hex(),
@@ -110,27 +118,35 @@ def inspect(root, image):
             va, sites, targets = 0x2318d90, {va: [0x2dafe8c]}, [FREE, FREE]
             target, edges, helpers = body(va), calls(va, sites), []
             names = [x["symbol"] for x in f.fields]
-            assert names == ["_rjem_sdallocx"] * 2
+            if not (names == ["_rjem_sdallocx"] * 2):
+                raise AssertionError()
         fields = [dict(r, symbol=name, destination=d)
                   for r, name, d in zip(f.relocations, names, targets, strict=True)]
-        assert all(x["addend"] == -4 and x["kind"] == (9 if x["destination"] in SLOTS else 4)
-                   for x in fields)
+        if not (all(x["addend"] == -4 and x["kind"] == (9 if x["destination"] in SLOTS else 4)
+                   for x in fields)):
+            raise AssertionError()
 
         def accept(code):
             return (len(code) == len(f.body) and bp.compare(f.body, code, fields)["relocation_qualified"]
                     and all(va + x["offset"] + 4 + struct.unpack_from("<i", code, x["offset"])[0]
                             == x["destination"] for x in fields))
 
-        assert accept(target) and not accept(target[:-1]) and not accept(target+b"\x00")
-        assert not accept(image.body(va-1, len(target))) and not accept(image.body(va+1, len(target)))
+        if not (accept(target) and not accept(target[:-1]) and not accept(target+b"\x00")):
+            raise AssertionError()
+        if not (not accept(image.body(va-1, len(target))) and not accept(image.body(va+1, len(target)))):
+            raise AssertionError()
         for i in range(len(target)):
             bad = bytearray(target)
             bad[i] ^= 1
-            assert not accept(bad)
+            if not (not accept(bad)):
+                raise AssertionError()
         frame, actual = obj.frame(f.index, 0), image.frame(va)
-        assert u.differences(frame, actual) == ([] if profile == "wide" else ["cfa"])
-        assert frame["cfa"] == actual["cfa"] + (b"" if profile == "wide" else bytes(4))
-        assert u.cause(dict(frame, range=len(target)-1), actual) == "range"
+        if not (u.differences(frame, actual) == ([] if profile == "wide" else ["cfa"])):
+            raise AssertionError()
+        if not (frame["cfa"] == actual["cfa"] + (b"" if profile == "wide" else bytes(4))):
+            raise AssertionError()
+        if not (u.cause(dict(frame, range=len(target)-1), actual) == "range"):
+            raise AssertionError()
         records.append(dict(start=va, end=va+len(target), profile=profile, symbol=f.name,
                             target_hex=target.hex(), target_body_sha256=h.sha(target),
                             source_body_sha256=h.sha(f.body), source_offset=len(bodies),
@@ -149,7 +165,8 @@ def register(doc):
         key = f"node115-last-row-{a:x}"
         for w in existing:
             if w["target"] == "node115" and w["start"] < b and w["end"] > a:
-                assert w["id"] == key
+                if not (w["id"] == key):
+                    raise AssertionError()
         label = {"word": "L1Map last-value collector, u64 and f64 model",
                  "addr": "L1Map last-value collector, 20-byte key and 80-byte row",
                  "wide": "Vec::dedup_by on 128-byte TWAP rows"}[r["profile"]]
@@ -170,18 +187,23 @@ def register(doc):
 
 
 if __name__ == "__main__":
-    assert __debug__ and sys.argv[3:] in ([], ["--write"], ["--register"])
-    assert Path(sys.argv[1]).resolve() != Path(sys.argv[2]).resolve()
+    if not (__debug__ and sys.argv[3:] in ([], ["--write"], ["--register"])):
+        raise AssertionError()
+    if not (Path(sys.argv[1]).resolve() != Path(sys.argv[2]).resolve()):
+        raise AssertionError()
     node = h.Node()
-    assert all(node.pointers[k] == v for k, v in SLOTS.items())
+    if not (all(node.pointers[k] == v for k, v in SLOTS.items())):
+        raise AssertionError()
     image = u.Image(node.data, u.TARGET_NAMES)
     data, doc = inspect(sys.argv[1], image)
-    assert (data, doc) == inspect(sys.argv[2], image)
+    if not ((data, doc) == inspect(sys.argv[2], image)):
+        raise AssertionError()
     print("Linux x86-64 #115", h.SHA256)
     for name, blob in [(SRC, data), (EV, (json.dumps(doc, indent=1)+"\n").encode())]:
         if "--write" in sys.argv:
             Path(name).write_bytes(blob)
-        assert Path(name).read_bytes() == blob
+        if not (Path(name).read_bytes() == blob):
+            raise AssertionError()
         print(name, h.sha(blob))
     for r in doc["records"] + doc["rejected"]:
         c = r["comparison"]
