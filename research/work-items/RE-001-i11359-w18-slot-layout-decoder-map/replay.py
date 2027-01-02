@@ -47,18 +47,26 @@ def digest(p):
     return hashlib.sha256(p.read_bytes()).hexdigest()
 
 def check_rows(rows):
-    assert len(rows) == 59
-    assert [r['slot'] for r in rows] == list(range(59))
-    assert len({r['field'] for r in rows}) == 59
-    assert rows[0]['field'] == 'locus' and len(rows[0]['locus_inputs']) == 16
-    assert all(r['pointer_index'] == r['slot'] + 15 for r in rows[1:])
+    if not (len(rows) == 59):
+        raise AssertionError()
+    if not ([r['slot'] for r in rows] == list(range(59))):
+        raise AssertionError()
+    if not (len({r['field'] for r in rows}) == 59):
+        raise AssertionError()
+    if not (rows[0]['field'] == 'locus' and len(rows[0]['locus_inputs']) == 16):
+        raise AssertionError()
+    if not (all(r['pointer_index'] == r['slot'] + 15 for r in rows[1:])):
+        raise AssertionError()
     for r in rows[1:]:
-        assert int(r['box_field'],16) == r['checkpoint_compact_offset']
-    assert [r['slot'] for r in rows if r['rust_compact_projection']] == COMPACT_SLOTS
+        if not (int(r['box_field'],16) == r['checkpoint_compact_offset']):
+            raise AssertionError()
+    if not ([r['slot'] for r in rows if r['rust_compact_projection']] == COMPACT_SLOTS):
+        raise AssertionError()
 
 def build():
     data = native.TARGET.read_bytes()
-    assert hashlib.sha256(data).hexdigest() == SHA
+    if not (hashlib.sha256(data).hexdigest() == SHA):
+        raise AssertionError()
     inputs = {str(Path('tools') / n) for n in ['abci_hash_slots_115.py','freeze_snapshot_115.py']}
     def load(packet, name):
         p = WORK / packet / name
@@ -67,7 +75,8 @@ def build():
     fields = load(FIELD_PACKET,'records.json')
     constructors = load('RE-002-node115-elf-root-constructors','records.json')
     shapes = load('RE-002-node115-elf-root-shapes','records.json')
-    assert constructors['target_sha256'] == shapes['target_sha256'] == SHA
+    if not (constructors['target_sha256'] == shapes['target_sha256'] == SHA):
+        raise AssertionError()
     by_constructor = {r['start']: r for r in constructors['records']}
     by_visitor = {r['start']: r for r in shapes['records']}
     field_rows = {r['index']:r for r in fields if r['scope']=='exchange'}
@@ -77,12 +86,15 @@ def build():
         packet = 'RE-009-node115-rmp-' + suffix
         path = WORK / packet
         inputs.add(str((path/'README.md').relative_to(ROOT)))
-        assert (path/'README.md').is_file()
+        if not ((path/'README.md').is_file()):
+            raise AssertionError()
         code = sorted(str(p.relative_to(ROOT)) for p in path.glob('compare*.py'))
-        assert code, packet
+        if not (code):
+            raise AssertionError(packet)
         inputs.update(code)
         for slot in slots:
-            assert slot not in projections
+            if not (slot not in projections):
+                raise AssertionError()
             projections[slot] = {'packet':str(path.relative_to(ROOT)), 'scope':scope, 'python':code}
     rows = native.bind(data)['slots']
     raw = []
@@ -104,13 +116,15 @@ def build():
         row['native_allocated_children'] = constructor['count'] if constructor else None
         if constructor:
             body = read_va(data,constructor['start'],constructor['end']-constructor['start'])
-            assert hashlib.sha256(body).hexdigest() == constructor['sha256']
+            if not (hashlib.sha256(body).hexdigest() == constructor['sha256']):
+                raise AssertionError()
             row['constructor_fde'] = [hex(constructor['start']),hex(constructor['end'])]
         shape = by_visitor.get(int(row['method_0'],16))
         row['rust_shape_model'] = None
         if shape:
             body = read_va(data,shape['start'],shape['end']-shape['start'])
-            assert hashlib.sha256(body).hexdigest() == shape['sha256']
+            if not (hashlib.sha256(body).hexdigest() == shape['sha256']):
+                raise AssertionError()
             model = shapes['models'][shape['model']]
             row['rust_shape_model'] = {'path':'research/work-items/RE-002-node115-elf-root-shapes/shapes.rs','type':model['type'],'shape':model['shape']}
         row['named_projection'] = projections.get(slot)
@@ -123,12 +137,15 @@ def build():
     inputs.update([str(Path('research/work-items')/FIELD_PACKET/'verify.py'), 'tools/abci_state_fields_115.py', 'tools/foundation_lsda_call_site.py', NAMED,COMPACT,'src/node115-abci/src/state/read.rs','src/node115-abci/src/abci_hash/vtg_tracker.rs'])
     named = (ROOT/NAMED).read_text()
     names = re.findall(r'"([^"]+)"', named.split('const EXCHANGE:')[1].split('];')[0])
-    assert names == [r['field'] for r in rows[1:]]
-    assert 'pub fn encode_named_checkpoint' in named
+    if not (names == [r['field'] for r in rows[1:]]):
+        raise AssertionError()
+    if not ('pub fn encode_named_checkpoint' in named):
+        raise AssertionError()
     compact = (ROOT/COMPACT).read_text().split('Ok(vec![')[1].rsplit('])',1)[0]
     matched = re.findall(r'(?:limit|scalar|flag)\((\d+),|index: (\d+),|(last_hlp_cancel_time)\(image\)',compact)
     actual = [int(a or b) if a or b else 15 for a,b,c in matched]
-    assert actual == COMPACT_SLOTS, actual
+    if not (actual == COMPACT_SLOTS):
+        raise AssertionError(actual)
     check_rows(rows)
     return {'target_sha256':SHA,'rows':rows,'raw_descriptors':raw,
             'inputs':{p:digest(ROOT/p) for p in sorted(inputs)},
@@ -149,13 +166,15 @@ def controls(rows):
         else: raise AssertionError(name)
 
 def main():
-    assert __debug__, 'do not use -O'
+    if not (__debug__):
+        raise AssertionError('do not use -O')
     subprocess.run([sys.executable,'-B',str(WORK/FIELD_PACKET/'verify.py')],check=True)
     result=build()
     if '--write' in sys.argv:
         (PACKET/'measurements.json').write_text(json.dumps(result,indent=2)+'\n')
     else:
-        assert result == json.loads((PACKET/'measurements.json').read_text())
+        if not (result == json.loads((PACKET/'measurements.json').read_text())):
+            raise AssertionError()
     controls(result['rows'])
     print(json.dumps(result['counts'],sort_keys=True))
     print('PASS: target bytes, 59 field/descriptor joins, recorded constructor and shape bodies, source and packet pins')
