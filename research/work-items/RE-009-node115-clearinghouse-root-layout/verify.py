@@ -11,6 +11,13 @@ from types import ModuleType
 
 from compare_cls import compare, load_scalars
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 sys.path.insert(0, str(Path.cwd() / "tools"))
 from clearinghouse_fields_115 import bind
 from elf_index import unwind_index
@@ -197,7 +204,7 @@ def fixtures(folder, rustc, tmp):
     flat[5][1] = leaf(b"\x00\x01")
     match = ref("match.json", [[0, flat], [1, word(2)]])
     result = run(source, match)
-    assert all(v for k, v in result.items() if k.endswith("_matches"))
+    assert _strict_all(v for k, v in result.items() if k.endswith("_matches"))
     changed_order = ref("flags.json", [[0, [*flat[:5], [5, leaf(b"\x01\x00")], *flat[6:]]], [1, word(2)]])
     result = run(source, changed_order)
     assert result["ordered_count_matches"] and result["field_stream_layout_matches"]
@@ -207,7 +214,7 @@ def fixtures(folder, rustc, tmp):
     result = run(source, ref("short.json", [[0, flat[:-1]], [1, word(2)]]))
     assert not result["field_stream_layout_matches"]
     result = run(case("empty.rmp", []), ref("empty.json", [[1, word(0)]]))
-    assert all(v for k, v in result.items() if k.endswith("_matches"))
+    assert _strict_all(v for k, v in result.items() if k.endswith("_matches"))
 
     for bad_source, bad_ref, reason in (
         (case("not-bool.rmp", [1]), match, "expected a boolean"),
