@@ -78,44 +78,59 @@ def data(img, items, obj, name, d):
         offset,size = sym["st_value"],sym["st_size"]
     n = literals.get(d,24)
     b = v.read(img,d,n)
-    assert size==n and sec.data()[offset:offset+n]==b
+    if not (size==n and sec.data()[offset:offset+n]==b):
+        raise AssertionError()
     if d in literals:
         return [d,b.hex()]
     r, = obj.get_section_by_name(".rela"+sec.name).iter_relocations()
-    assert (r["r_offset"],r["r_info_type"])==(offset,1)
+    if not ((r["r_offset"],r["r_info_type"])==(offset,1)):
+        raise AssertionError()
     at = r["r_addend"]
-    assert at == (97 if d in (v.P, v.Q) else 0)
+    if not (at == (97 if d in (v.P, v.Q) else 0)):
+        raise AssertionError()
     s = obj.get_section_by_name(".symtab").get_symbol(r["r_info_sym"])
     size,line,col = struct.unpack_from("<QII",b,8)
     file = obj.get_section(s["st_shndx"]).data()[s["st_value"]+at:s["st_value"]+at+size]
-    assert file==v.read(img,img.relative[d],size)
+    if not (file==v.read(img,img.relative[d],size)):
+        raise AssertionError()
     leaf = file.split(b"/btree/")[-1]
-    assert leaf==({ENTRY:b"map/entry.rs",v.P:b"navigate.rs",v.Q:b"navigate.rs"}.get(d,b"node.rs")) and (line,col)==locations[d]
+    if not (leaf==({ENTRY:b"map/entry.rs",v.P:b"navigate.rs",v.Q:b"navigate.rs"}.get(d,b"node.rs")) and (line,col)==locations[d]):
+        raise AssertionError()
     return [d,b.hex(),img.relative[d],file.decode(),line,col]
 
 
 def compare(img, ends, frames, items, obj, sec, a, names):
     b = sec.data()
     row = v.raw(obj,sec)
-    assert sec.name==".text."+row["symbol"]
+    if not (sec.name==".text."+row["symbol"]):
+        raise AssertionError()
     t = v.read(img,a,ends[a]-a)
-    assert len(t)==len(b)
+    if not (len(t)==len(b)):
+        raise AssertionError()
     mask, refs = set(), []
     for (o,k,ad,n),d in zip(row["fields"],links[a],strict=True):
-        assert ad==-4 and b[o:o+4]==bytes(4)
+        if not (ad==-4 and b[o:o+4]==bytes(4)):
+            raise AssertionError()
         if d in literals or d in locations:
-            assert k==2 and b[o-2]==0x8d
+            if not (k==2 and b[o-2]==0x8d):
+                raise AssertionError()
             refs.append(data(img,items,obj,n,d))
         else:
-            assert tokens[d] in n and names.setdefault(d,n)==n
+            if not (tokens[d] in n and names.setdefault(d,n)==n):
+                raise AssertionError()
             if d in slots or d in (COPY,MOVE):
-                assert k==9
-                assert b[o-2:o] in (b"\xff\x15",b"\xff\x25") or (b[o-2]==0x8b and b[o-1]&0xc7==5)
+                if not (k==9):
+                    raise AssertionError()
+                if not (b[o-2:o] in (b"\xff\x15",b"\xff\x25") or (b[o-2]==0x8b and b[o-1]&0xc7==5)):
+                    raise AssertionError()
             else:
-                assert k==4 and b[o-1] in (232,233)
-                assert (img.within(d,".plt") if d==U else d in ends)
+                if not (k==4 and b[o-1] in (232,233)):
+                    raise AssertionError()
+                if not (img.within(d,".plt") if d==U else d in ends):
+                    raise AssertionError()
         mask.update(range(o,o+4))
-    assert len(mask)==len(links[a])*4
+    if not (len(mask)==len(links[a])*4):
+        raise AssertionError()
 
     def fixed(x):
         return len(x)==len(b) and all(i in mask or w==x[i] for i,w in enumerate(b))
@@ -126,13 +141,16 @@ def compare(img, ends, frames, items, obj, sec, a, names):
     def valid(x):
         return fixed(x) and vector(x,a)==links[a]
 
-    assert valid(t) and not valid(t[:-1]) and not valid(t+b"\0")
+    if not (valid(t) and not valid(t[:-1]) and not valid(t+b"\0")):
+        raise AssertionError()
     for i,w in enumerate(t):
-        assert not valid(t[:i]+bytes([w^1])+t[i+1:])
+        if not (not valid(t[:i]+bytes([w^1])+t[i+1:])):
+            raise AssertionError()
     same = [p for p,e in ends.items() if e-p==len(t)]
     hits = [[p,*vector(x,p)] for p in same if fixed(x:=v.read(img,p,len(t)))]
     bound = [p for p,*vec in hits if vec==links[a]]
-    assert a in bound
+    if not (a in bound):
+        raise AssertionError()
     u = v.unwind(img,obj,sec,frames[a])
     row.update(start=a,end=ends[a],target=t.hex(),links=links[a],literals=refs,
                fixed_hits=hits,bound=bound,same_size=len(same),unwind=u,
@@ -143,19 +161,24 @@ def compare(img, ends, frames, items, obj, sec, a, names):
 
 
 def callers(img, ends):
-    assert v.sha(v.inv.CACHE.read_bytes())==v.CACHE_SHA
+    if not (v.sha(v.inv.CACHE.read_bytes())==v.CACHE_SHA):
+        raise AssertionError()
     sites = {p:[] for p in (REMOVE,TREE,CONVERT,DROP,SECOND,TAIL,ALT,ALT_SECOND,ALT_TAIL)}
     with v.inv.CACHE.open() as f:
-        assert json.loads(next(f))==[v.SHA,"5.0.7"]
+        if not (json.loads(next(f))==[v.SHA,"5.0.7"]):
+            raise AssertionError()
         for (a,e),line in zip(ends.items(),f,strict=True):
             p,q,_,refs = json.loads(line)
-            assert (p,q)==(a,e)
+            if not ((p,q)==(a,e)):
+                raise AssertionError()
             for o,k,d in refs:
                 if d in sites:
                     b = v.read(img,p+o,5)
-                    assert k in ("call","jump") and v.dest(b,p+o,1)==d
+                    if not (k in ("call","jump") and v.dest(b,p+o,1)==d):
+                        raise AssertionError()
                     sites[d].append([p,e,p+o,b.hex()])
-    assert [(p,pc) for p,_,pc,_ in sites[REMOVE]]==[(0x5a63100,0x5a63e59),(0x5a6e1e0,0x5a6f59a)]
+    if not ([(p,pc) for p,_,pc,_ in sites[REMOVE]]==[(0x5a63100,0x5a63e59),(0x5a6e1e0,0x5a6f59a)]):
+        raise AssertionError()
     for d,refs in sites.items():
         print("incoming",hex(d),len(refs),[hex(r[0]) for r in refs])
     return sites
@@ -163,29 +186,37 @@ def callers(img, ends):
 
 def inventory(ends, sites, rows):
     review = v.HERE.parent/"RE-001-node115-consensus-read-drop/review.tsv"
-    assert v.sha(review.read_bytes())=="746a977d33a77427606be7f7ad321098847c24ab3ea1e42991d7df7828152b97"
+    if not (v.sha(review.read_bytes())=="746a977d33a77427606be7f7ad321098847c24ab3ea1e42991d7df7828152b97"):
+        raise AssertionError()
     old = v.HERE/"members.tsv"
-    assert v.sha(old.read_bytes())=="5c85737d596d7b8834124d709c9839d0e2af6e1e41222fd6c305d6c36fd2a937"
+    if not (v.sha(old.read_bytes())=="5c85737d596d7b8834124d709c9839d0e2af6e1e41222fd6c305d6c36fd2a937"):
+        raise AssertionError()
     with review.open() as f:
         values = {int(r["start"],16):r for r in csv.DictReader(f,delimiter="\t")}
     with old.open() as f:
         held = {int(r["start"],16) for r in csv.DictReader(f,delimiter="\t")
                 if r["prior_review"]=="hold-consensus"}
-    assert len(held)==6 and not held.intersection(links)
-    assert values.keys() & links.keys()=={SECOND,TAIL,ALT_SECOND,ALT_TAIL}
+    if not (len(held)==6 and not held.intersection(links)):
+        raise AssertionError()
+    if not (values.keys() & links.keys()=={SECOND,TAIL,ALT_SECOND,ALT_TAIL}):
+        raise AssertionError()
     for child,parent in [(SECOND,DROP),(TAIL,DROP),(DROP,REMOVE),(ALT_SECOND,ALT),
                          (ALT_TAIL,ALT),(ALT,LEAF),(TREE,REMOVE),(CONVERT,REMOVE)]:
-        assert {r[0] for r in sites[child]}=={parent}
+        if not ({r[0] for r in sites[child]}=={parent}):
+            raise AssertionError()
     for caller,*_ in sites[REMOVE]:
-        assert values[caller]["component"]=="node-runtime"
+        if not (values[caller]["component"]=="node-runtime"):
+            raise AssertionError()
     held.update(values.keys() & links.keys())
     for a in held:
         r = values.pop(a)
-        assert r["component"]=="consensus" and r["status"]=="reloc"
+        if not (r["component"]=="consensus" and r["status"]=="reloc"):
+            raise AssertionError()
     values[REMOVE] = dict(component="foundation",status="reloc",end=hex(ends[REMOVE]))
     limit = 0
     for a in sorted(values):
-        assert a>=limit and ends[a]==int(values[a]["end"],16)
+        if not (a>=limit and ends[a]==int(values[a]["end"],16)):
+            raise AssertionError()
         limit = ends[a]
     for component in sorted({r["component"] for r in values.values()}):
         members = [a for a,r in values.items() if r["component"]==component]
@@ -198,27 +229,34 @@ def inventory(ends, sites, rows):
         role = ("foundation" if a==REMOVE else "hold-consensus" if a in held else
                 "drop-glue" if a in (DROP,ALT) else "rust-alloc")
         parents = {r[0] for r in sites.get(a,[])} | {p for p,l in links.items() if a in l}
-        assert parents
+        if not (parents):
+            raise AssertionError()
         result.append([hex(a),hex(ends[a]),role,"raw" if a==SEARCH else "reloc",
                        rows[hex(a)]["raw"],rows[hex(a)]["fixed"],",".join(map(hex,sorted(parents)))])
     return result
 
 
 def main(root):
-    assert __debug__
+    if not (__debug__):
+        raise AssertionError()
     img = v.Image(v.TARGET.read_bytes())
-    assert v.sha(img.data)==v.SHA
+    if not (v.sha(img.data)==v.SHA):
+        raise AssertionError()
     src = Path("src/node115-base/src/l1_map.rs")
-    assert v.sha(src.read_bytes())=="078e5d6b1a638c2642d48f4c360d5cdb114a634bb6e99f8783a0caa649743fdf"
+    if not (v.sha(src.read_bytes())=="078e5d6b1a638c2642d48f4c360d5cdb114a634bb6e99f8783a0caa649743fdf"):
+        raise AssertionError()
     print("node 115",v.SHA)
     ends = dict(v.load_fdes(img.data))
-    assert all(img.relative[d]==p and p in ends for d,p in slots.items())
+    if not (all(img.relative[d]==p and p in ends for d,p in slots.items())):
+        raise AssertionError()
     elf = ELFFile(io.BytesIO(img.data))
     dyn = elf.get_section_by_name(".rela.dyn")
     for d in (COPY,MOVE):
         r, = [x for x in dyn.iter_relocations() if x["r_offset"]==d]
-        assert r["r_info_type"]==6 and r["r_addend"]==0
-        assert elf.get_section(dyn["sh_link"]).get_symbol(r["r_info_sym"]).name==tokens[d]
+        if not (r["r_info_type"]==6 and r["r_addend"]==0):
+            raise AssertionError()
+        if not (elf.get_section(dyn["sh_link"]).get_symbol(r["r_info_sym"]).name==tokens[d]):
+            raise AssertionError()
     frames = {r["start"]:dict(r,end=ends[r["start"]]) for r in v.eh_frame_records(img.data)[1]
               if r["start"] in links}
     items = objects(root/"map")
@@ -233,25 +271,35 @@ def main(root):
             sym, = [s for s in obj.get_section_by_name(".symtab").iter_symbols()
                     if s.name==names[a] and s["st_shndx"]!="SHN_UNDEF"]
             sec = obj.get_section(sym["st_shndx"])
-        assert sym["st_info"]["type"]=="STT_FUNC" and sym["st_value"]==0
-        assert sym["st_size"]==sec.data_size and sec.name==".text."+names[a]
+        if not (sym["st_info"]["type"]=="STT_FUNC" and sym["st_value"]==0):
+            raise AssertionError()
+        if not (sym["st_size"]==sec.data_size and sec.name==".text."+names[a]):
+            raise AssertionError()
         rows[hex(a)] = compare(img,ends,frames,items,obj,sec,a,names)
     for a in links:
         u = rows[hex(a)]["unwind"]
         if a==LEAF:
-            assert bytes.fromhex(u["source_hex"])[21:]==bytes.fromhex(u["target_hex"])[21:]+bytes(4)
+            if not (bytes.fromhex(u["source_hex"])[21:]==bytes.fromhex(u["target_hex"])[21:]+bytes(4)):
+                raise AssertionError()
         else:
-            assert u["same_fixed"]
-    assert names[DROP]==names[v.TREE]
-    assert names[ALT]!=names[DROP]
-    assert rows[hex(DROP)]["bound"]==[DROP] and rows[hex(ALT)]["bound"]==[ALT]
-    assert rows[hex(REMOVE)]["bound"]==[REMOVE]
+            if not (u["same_fixed"]):
+                raise AssertionError()
+    if not (names[DROP]==names[v.TREE]):
+        raise AssertionError()
+    if not (names[ALT]!=names[DROP]):
+        raise AssertionError()
+    if not (rows[hex(DROP)]["bound"]==[DROP] and rows[hex(ALT)]["bound"]==[ALT]):
+        raise AssertionError()
+    if not (rows[hex(REMOVE)]["bound"]==[REMOVE]):
+        raise AssertionError()
     for a in (TREE,REMOVE,CONVERT):
-        assert names[DROP] in [n for _,_,_,n in rows[hex(a)]["fields"]]
+        if not (names[DROP] in [n for _,_,_,n in rows[hex(a)]["fields"]]):
+            raise AssertionError()
     other = objects(root/"default")
     obj,sym,sec = other[names[REMOVE]]
     negative = v.raw(obj,sec)
-    assert sec.data_size==sym["st_size"]==776
+    if not (sec.data_size==sym["st_size"]==776):
+        raise AssertionError()
     print("default inline threshold",sec.data_size)
     sites = callers(img,ends)
     print("totals",len(rows),sum(ends[a]-a for a in links),sum(r["raw"] for r in rows.values()),
@@ -270,5 +318,7 @@ if __name__=="__main__":
         (HERE/"members.tsv").write_text(table)
         (HERE/"records.json").write_text(result)
     else:
-        assert (HERE/"members.tsv").read_text()==table
-        assert (HERE/"records.json").read_text()==result
+        if not ((HERE/"members.tsv").read_text()==table):
+            raise AssertionError()
+        if not ((HERE/"records.json").read_text()==result):
+            raise AssertionError()
