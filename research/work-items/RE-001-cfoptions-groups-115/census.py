@@ -84,7 +84,8 @@ def main() -> None:
 
     data = BIN.read_bytes()
     sites = scan_callers(data, TARGET)
-    assert len(sites) == 37, f"expected 37 RegisterOptions sites, got {len(sites)}"
+    if not (len(sites) == 37):
+        raise AssertionError(f"expected 37 RegisterOptions sites, got {len(sites)}")
 
     _, frames = eh_frame_records(data)
     fdes = sorted((f["start"], f["end"]) for f in frames)
@@ -93,7 +94,8 @@ def main() -> None:
     def enclosing(addr: int) -> tuple[int, int]:
         i = bisect.bisect_right(starts, addr) - 1
         s, e = fdes[i]
-        assert s <= addr < e, f"no FDE encloses {addr:#x}"
+        if not (s <= addr < e):
+            raise AssertionError(f"no FDE encloses {addr:#x}")
         return s, e
 
     rows = ["site\ttarget\tenclosing_fde\tnote"]
@@ -104,10 +106,14 @@ def main() -> None:
     (HERE / "callers.tsv").write_text("\n".join(rows) + "\n")
 
     lea = {t: scan_lea(data, t) for t in LEA_TARGETS}
-    assert lea[0x43FA91] == [0x6087473], f"MutableCFOptions lea sites: {lea[0x43FA91]}"
-    assert lea[0x433249] == [0x6087CC1], f"ImmutableCFOptions lea sites: {lea[0x433249]}"
-    assert lea[0x6506B20] == [0x608748A, 0x608EC34, 0x608F329], f"map 0x6506b20 lea sites: {lea[0x6506B20]}"
-    assert lea[0x6506AE0] == [0x6087CDE, 0x6090E46], f"map 0x6506ae0 lea sites: {lea[0x6506AE0]}"
+    if not (lea[0x43FA91] == [0x6087473]):
+        raise AssertionError(f"MutableCFOptions lea sites: {lea[0x43FA91]}")
+    if not (lea[0x433249] == [0x6087CC1]):
+        raise AssertionError(f"ImmutableCFOptions lea sites: {lea[0x433249]}")
+    if not (lea[0x6506B20] == [0x608748A, 0x608EC34, 0x608F329]):
+        raise AssertionError(f"map 0x6506b20 lea sites: {lea[0x6506B20]}")
+    if not (lea[0x6506AE0] == [0x6087CDE, 0x6090E46]):
+        raise AssertionError(f"map 0x6506ae0 lea sites: {lea[0x6506AE0]}")
 
     literals = [
         "address\tbytes\tmeaning",
