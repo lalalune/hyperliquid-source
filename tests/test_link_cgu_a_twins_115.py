@@ -15,7 +15,7 @@ class LinkCguATwins(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
     def test_claims(self):
-        pairs = json.loads((PKT / "records.json").read_text())["pairs"]
+        pairs = json.loads((PKT / "records.json").read_text(encoding='utf-8'))["pairs"]
         self.assertEqual([p["structural_diff_lines"] for p in pairs], [44, 44])
         self.assertEqual([p["cgu_a_registered"] for p in pairs],
                          [["node115-re006-oblinka-23cd2d0"], ["node115-re006-oblinka-23cd700"]])
