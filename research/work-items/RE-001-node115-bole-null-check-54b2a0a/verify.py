@@ -20,14 +20,17 @@ CALL_VA = 0x54B2724
 def main():
     data = TARGET.read_bytes()
     digest = hashlib.sha256(data).hexdigest()
-    assert digest == EXPECTED_SHA256, f"target digest mismatch: {digest}"
+    if not (digest == EXPECTED_SHA256):
+        raise AssertionError(f"target digest mismatch: {digest}")
     sec_list = sections(data)
     text = [s for s in sec_list if s["name"] == ".text"]
-    assert len(text) == 1
+    if not (len(text) == 1):
+        raise AssertionError()
 
     def at(va, size):
         matches = [s for s in text if s["address"] <= va and va + size <= s["address"] + s["size"]]
-        assert len(matches) == 1, f"VA not uniquely mapped in .text: {va:#x}"
+        if not (len(matches) == 1):
+            raise AssertionError(f"VA not uniquely mapped in .text: {va:#x}")
         s = matches[0]
         off = s["offset"] + va - s["address"]
         return data[off:off + size]
@@ -58,32 +61,39 @@ def main():
     }
     for va, expected in checks.items():
         actual = at(va, len(bytes.fromhex(expected))).hex()
-        assert actual == expected, f"instruction bytes differ at {va:#x}: {actual}"
+        if not (actual == expected):
+            raise AssertionError(f"instruction bytes differ at {va:#x}: {actual}")
 
     call = at(CALL_VA, 6)
     displacement = struct.unpack("<i", call[2:6])[0]
     slot = CALL_VA + 6 + displacement
-    assert slot == SLOT, f"RIP-relative call resolves to {slot:#x}, expected {SLOT:#x}"
+    if not (slot == SLOT):
+        raise AssertionError(f"RIP-relative call resolves to {slot:#x}, expected {SLOT:#x}")
 
     rela = [s for s in sec_list if s["name"] == ".rela.dyn"]
-    assert len(rela) == 1
+    if not (len(rela) == 1):
+        raise AssertionError()
     found = []
     for off in range(rela[0]["offset"], rela[0]["offset"] + rela[0]["size"], 24):
         offset, info, addend = struct.unpack_from("<QQq", data, off)
         if offset == SLOT:
             found.append((info & 0xFFFFFFFF, info >> 32, addend))
-    assert found == [(8, 0, HELPER)], f"unexpected slot relocation: {found}"
+    if not (found == [(8, 0, HELPER)]):
+        raise AssertionError(f"unexpected slot relocation: {found}")
 
     _, fdes = eh_frame_records(data, sec_list)
     parent = [f for f in fdes if f["start"] <= 0x54B29EA < f["end"]]
     helper = [f for f in fdes if f["start"] == HELPER]
-    assert [(f["start"], f["end"]) for f in parent] == [(0x54A9C70, 0x54B66A2)]
-    assert len(helper) == 1 and helper[0]["end"] == 0x3699613
+    if not ([(f["start"], f["end"]) for f in parent] == [(0x54A9C70, 0x54B66A2)]):
+        raise AssertionError()
+    if not (len(helper) == 1 and helper[0]["end"] == 0x3699613):
+        raise AssertionError()
 
     corrupted = bytearray(call)
     corrupted[2] = (corrupted[2] + 1) & 0xFF
     corrupted_target = CALL_VA + 6 + struct.unpack("<i", corrupted[2:6])[0]
-    assert corrupted_target != SLOT, "corrupted displacement unexpectedly kept the GOT slot"
+    if not (corrupted_target != SLOT):
+        raise AssertionError("corrupted displacement unexpectedly kept the GOT slot")
 
     print(f"target SHA-256: {digest}")
     print(f"branch input bytes, GOT relocation, and parent/helper FDEs: verified")
