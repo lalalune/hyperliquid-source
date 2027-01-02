@@ -97,7 +97,7 @@ def check(directory, earlier):
         return None, None
 
     deps = directory / 'release/deps'
-    root, = (p.name for p in deps.glob('ip_admission-????????????????')
+    root, = (p.name for p in sorted(deps.glob('ip_admission-????????????????'))
              if p.samefile(deps.parent/'ip-admission'))
     bodies = []
 
