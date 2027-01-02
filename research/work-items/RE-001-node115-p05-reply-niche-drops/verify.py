@@ -63,6 +63,7 @@ def operands_of(obj, symbol):
 
 def read(image, address, size):
     at = image.offset(address)
+    require(0 <= at and 0 <= size and at + size <= len(image.blob), 'read extent')
     return bytes(image.blob[at:at + size])
 
 def rejected(*args):
