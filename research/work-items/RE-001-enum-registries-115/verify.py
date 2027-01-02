@@ -29,6 +29,15 @@ import sys
 import tempfile
 from pathlib import Path
 
+def _strict_object_pairs_273_0240(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent.parent
 BIN = ROOT / "work" / "hl-node-115.bin"
@@ -54,10 +63,10 @@ def normalized_excerpt(text):
 
 
 def main():
-    records = json.loads((HERE / "records.json").read_text())
+    records = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_273_0240)
     digest = records["artifact"]["sha256"]
     prov = json.loads((ROOT / "provenance" / "artifacts.json")
-                      .read_text())
+                      .read_text(), object_pairs_hook=_strict_object_pairs_273_0240)
     match = any(digest in json.dumps(v) for v in prov.values()) \
         or digest in json.dumps(prov)
     check("artifact digest in provenance/artifacts.json", match, digest[:16])
