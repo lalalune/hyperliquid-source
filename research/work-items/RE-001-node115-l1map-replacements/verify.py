@@ -144,7 +144,7 @@ def compiler(mode, data):
 
 
 def compare_unplaced(a, code, target, fields):
-    require(all(f.get('width', 4) == 4 and f['addend'] == -4
+    require(all(0 <= f['offset'] <= len(code) - 4 and f.get('width', 4) == 4 and f['addend'] == -4
                 and code[f['offset']:f['offset']+4] == bytes(4) for f in fields),
             'nonzero or unexpected compiler field')
     result = compare(code, target, fields)
