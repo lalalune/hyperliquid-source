@@ -75,7 +75,12 @@ def compute(rows, defs):
 
 
 def closure(rows, units):
-    deps = {r.split("\t")[0]: r.split("\t")[9].split(",") for r in rows}
+    deps = {}
+    for r in rows:
+        f = r.split("\t")
+        if f[0] in deps:
+            raise ValueError(f"duplicate unit row: {f[0]}")
+        deps[f[0]] = f[9].split(",")
     todo, seen = list(units), set()
     while todo:
         here = todo.pop()
