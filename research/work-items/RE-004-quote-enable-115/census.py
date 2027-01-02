@@ -98,7 +98,7 @@ PREFIX = [
 
 def support(path, wanted, read, fdes):
     results = {}
-    for file in path.glob("quote.quote.*.o"):
+    for file in sorted(path.glob("quote.quote.*.o")):
         with file.open("rb") as stream:
             elf = ELFFile(stream)
             tab = elf.get_section_by_name(".symtab")
@@ -204,7 +204,7 @@ def main():
                              (0x7c624d, b"Out of bounds access", rows[8])]:
         assert image[addr:addr+len(label)] == label
         actual = []
-        for file in path.glob("quote.quote.*.o"):
+        for file in sorted(path.glob("quote.quote.*.o")):
             with file.open("rb") as stream:
                 section = ELFFile(stream).get_section_by_name(row["symbol"])
                 if section:
