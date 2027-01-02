@@ -64,7 +64,7 @@ def inspect():
 
 def compile_object(tmp):
     subprocess.run(['rustc','+1.95.0','--edition=2021','-O','--crate-type=lib','--emit=obj','-Ccodegen-units=16','-Crelocation-model=pic',str(P/'candidate.rs'),'--out-dir',str(tmp)],check=True)
-    for obj in tmp.glob('*.o'):
+    for obj in sorted(tmp.glob('*.o')):
         e=ELFFile(io.BytesIO(obj.read_bytes()));s=e.get_section_by_name('.text.category')
         if s is None:continue
         raw=s.data();linked=bytearray(raw);rel=e.get_section_by_name('.rela.text.category');syms=e.get_section(rel['sh_link']);rels=[]
