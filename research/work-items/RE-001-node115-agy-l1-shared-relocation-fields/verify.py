@@ -137,6 +137,7 @@ def load_relocations(entry: dict) -> list:
 
 
 def validate_gottpoff_ie_le(sb: bytes, tb: bytes, off: int, start: int) -> list:
+    check(len(sb) == len(tb), f"{start:#x}: gottpoff body length mismatch")
     check(off >= 3 and off + 4 <= len(sb), f"{start:#x}+{off}: gottpoff-ie-le out of bounds")
     s3 = sb[off - 3:off]
     t3 = tb[off - 3:off]
