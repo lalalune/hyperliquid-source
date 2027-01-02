@@ -61,7 +61,7 @@ with TemporaryDirectory(dir="work") as tmp:
         oracle=Path(sys.argv[1])/"src/node115-base"
         check_output(["cargo","build","--release","--offline","--locked","--manifest-path",oracle/"Cargo.toml","-p","chrono","--target-dir",root.resolve()])
         libs=root/"release/deps"
-        chrono,=libs.glob("libchrono-*.rlib")
+        chrono,=sorted(libs.glob("libchrono-*.rlib"))
         check_output(cmd)
         check_output([*flags,"-L",root,"-L",libs,*deps,"--extern",f"located_stamp={root}/liblocated_stamp.rlib","--extern",f"chrono={chrono}",Path(__file__).with_name("check.rs"),"-o",root/"test"])
         print(check_output([root/"test"],text=True).strip(),file=sys.stderr)
