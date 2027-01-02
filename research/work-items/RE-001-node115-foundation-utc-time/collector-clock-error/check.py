@@ -31,7 +31,7 @@ def build():
         subprocess.run(['bash',p/'build.sh',t,'16'],check=True)
         found={}
         paths={}
-        for f in t.glob('probe.chrono-*.o'):
+        for f in sorted(t.glob('probe.chrono-*.o')):
             obj=f.read_bytes()
             for names,body,_ in lib['functions'](obj):
                 for name in names:
@@ -48,7 +48,7 @@ def build():
         assert fmt[2][2][3]==fmt[2][5][3]
         name=fmt[2][2][3]
         callback=(name,*found[name])
-        core,=t.glob('probe.core-*.o')
+        core,=sorted(t.glob('probe.core-*.o'))
         obj=core.read_bytes()
         table={s['name']:s for s in sections(obj)}
         for i,va in [(0,0x46c5e9),(1,0x46e7c4),(3,0x46e7c5),(4,0x64078f8),
