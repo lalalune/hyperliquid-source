@@ -51,7 +51,7 @@ class RawSignatureTrackerOwner(unittest.TestCase):
 
     def test_manifest(self):
         listed = dict(reversed(line.split('  ')) for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines())
-        self.assertEqual(set(listed), {p.name for p in PACKET.iterdir() if p.is_file()} - {'MANIFEST.sha256'})
+        self.assertEqual(set(listed), {p.name for p in sorted(PACKET.iterdir()) if p.is_file()} - {'MANIFEST.sha256'})
         for name, sha in listed.items():
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), sha, name)
 
