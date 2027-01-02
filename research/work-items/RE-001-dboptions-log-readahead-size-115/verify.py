@@ -26,6 +26,15 @@ import struct
 import subprocess
 import sys
 
+def _strict_object_pairs_272_0240(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 BIN = "work/hl-node-115.bin"
@@ -134,7 +143,7 @@ def main():
     segs = segments(data)
 
     # 1. artifact digest
-    art = json.load(open(os.path.join(ROOT, "provenance", "artifacts.json")))
+    art = json.load(open(os.path.join(ROOT, "provenance", "artifacts.json")), object_pairs_hook=_strict_object_pairs_272_0240)
     want = None
     for a in art.get("files", []):
         if a.get("path") == "artifacts/node/115/hl-node":
