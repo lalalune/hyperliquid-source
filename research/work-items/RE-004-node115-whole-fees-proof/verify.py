@@ -66,6 +66,8 @@ def body(start):
 
 
 def decode(start, data):
+    if not data:
+        raise ValueError('empty function body')
     ins = {i.address: i for i in md.disasm(data, start)}
     assert sum(i.size for i in ins.values()) == len(data)
     return ins
