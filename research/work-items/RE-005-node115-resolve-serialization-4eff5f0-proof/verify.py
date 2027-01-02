@@ -84,6 +84,8 @@ assert needed == fde.keys()
 
 
 def body(a):
+    if a < 4096:
+        raise ValueError("body address below image base")
     return blob[a-4096:a-4096+u(fde[a]+12)]
 
 
