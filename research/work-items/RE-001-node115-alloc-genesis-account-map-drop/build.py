@@ -36,24 +36,28 @@ def load(name, path):
 def main(register):
     gen, base = load("genesis_rebuild", GEN), load("vdinsert_base", BASE)
     data = Path(base.ELF).read_bytes()
-    assert hashlib.sha256(data).hexdigest() == base.SHA
+    if not (hashlib.sha256(data).hexdigest() == base.SHA):
+        raise AssertionError()
     img = base.Image(data)
     fdes = {int(r["start_va"], 16): int(r["end_va"], 16) for r in csv.DictReader(open("work/index/node-115-fde.tsv"), delimiter=chr(9))
             if r["section"] == ".text"}
-    assert fdes[START] == END
+    if not (fdes[START] == END):
+        raise AssertionError()
     out = Path(os.environ.get("TMPDIR", "work")).resolve() / "alloc-genesis-account-map-drop"
     syms = gen.compile_objects(out)
     target = img.rd(START, END - START)
     hits = sorted(n for n, (b, f, l) in syms.items() if "Drop$GT$4drop" in n and len(b) == END - START)
     print("278-byte Drop bodies", len(hits))
-    assert len(hits) == 1, hits
+    if not (len(hits) == 1):
+        raise AssertionError(hits)
     name = hits[0]
     body, fields, lsda = syms[name]
     res = compare(body, target, fields)
     print("symbol", name)
     print("comparison", json.dumps({k: res[k] for k in ("bytes", "raw_equal_bytes", "relocation_bytes", "non_relocation_bytes",
                                                        "equal_non_relocation_bytes", "relocation_qualified")}))
-    assert res["relocation_qualified"]
+    if not (res["relocation_qualified"]):
+        raise AssertionError()
     dests = []
     for r in fields:
         v, = struct.unpack_from("<i", target, r["offset"])
