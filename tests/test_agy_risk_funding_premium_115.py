@@ -23,14 +23,14 @@ def have_rustc_195() -> bool:
 
 class TestAgyRiskFundingPremium115(unittest.TestCase):
     def test_manifest_hygiene_and_self_test(self) -> None:
-        for line in (PKT / "MANIFEST.sha256").read_text().splitlines():
+        for line in (PKT / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines():
             h, fn = line.split("  ", 1)
             self.assertEqual(hashlib.sha256((PKT / fn).read_bytes()).hexdigest(), h, fn)
-        lock = (PKT / "harness/Cargo.lock").read_text()
+        lock = (PKT / "harness/Cargo.lock").read_text(encoding='utf-8')
         self.assertNotIn("registry+", lock)
         self.assertNotIn("source = ", lock)
         for rs in (PKT / "harness").rglob("*.rs"):
-            self.assertIn("#![forbid(unsafe_code)]", rs.read_text(), str(rs))
+            self.assertIn("#![forbid(unsafe_code)]", rs.read_text(encoding='utf-8'), str(rs))
         r = subprocess.run(
             [sys.executable, "-B", str(PKT / "verify.py"), "--self-test"],
             cwd=ROOT, capture_output=True, text=True, check=False,
@@ -49,7 +49,7 @@ class TestAgyRiskFundingPremium115(unittest.TestCase):
         self.assertIn("REBUILD PASS:", r.stdout)
 
     def test_registry_raw_equal_prior_candidate_and_zero_overlaps(self) -> None:
-        bw_raw = (ROOT / "research/byte-windows.json").read_text()
+        bw_raw = (ROOT / "research/byte-windows.json").read_text(encoding='utf-8')
         self.assertEqual(len(bw_raw.splitlines()), 1, "research/byte-windows.json must remain compact single-line")
         bw = json.loads(bw_raw)
         self.assertIn("research/byte-windows/agy-risk-funding-premium.json", bw["shards"])
@@ -64,7 +64,7 @@ class TestAgyRiskFundingPremium115(unittest.TestCase):
 
         reg = byte_progress.load_registry(ROOT)
         by_id = {w["id"]: w for w in reg["windows"]}
-        doc = json.loads((PKT / "records.json").read_text())
+        doc = json.loads((PKT / "records.json").read_text(encoding='utf-8'))
         raw = (ROOT / "artifacts/node/115/hl-node").read_bytes()
         text_sec = next(s for s in byte_progress.sections(raw) if s["name"] == ".text")
         rebuilt_blob = (PKT / "rebuilt.bin").read_bytes()
