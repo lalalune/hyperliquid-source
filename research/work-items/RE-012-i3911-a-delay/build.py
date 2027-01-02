@@ -32,7 +32,7 @@ def build(work, out, control=False, source=None):
             '--crate-name=line', '--crate-type=bin', '--emit=obj', '-Crelocation-model=pie',
             '-Ccodegen-units=3', '-Clto=thin', '--out-dir', str(out)]
     for name in ('node115_base', 'anyhow', 'chrono', 'serde', 'serde_json', 'tikv_jemallocator', 'net_utils'):
-        lib, = deps.glob('lib' + name + '-*.rlib')
+        lib, = sorted(deps.glob('lib' + name + '-*.rlib'))
         label = 'source_base' if name == 'node115_base' else name
         args += ['--extern', f'{label}={lib}']
     subprocess.run(args + ['-L', 'dependency=' + str(deps), str(out / 'driver.rs')], check=True,
