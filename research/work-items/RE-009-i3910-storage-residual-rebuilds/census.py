@@ -712,7 +712,7 @@ def verify():
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--generate", type=Path)
     parser.add_argument("--delta", type=Path)
     parser.add_argument("--verify", action="store_true")
