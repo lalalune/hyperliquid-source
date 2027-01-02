@@ -9,6 +9,13 @@ import struct
 import sys
 from pathlib import Path
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 BASE = Path('research/work-items/RE-001-node115-latency-buckets')
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(BASE))
@@ -341,7 +348,7 @@ def inventory(img,ends):
             assert members[src]['component']=='foundation'
             call(src,int(row['site'],16),d)
             shared[d].add(src)
-    assert all(v=={0x50db930,0x50dbcb0,0x50dc030,0x50dc3d0,R} for v in shared.values())
+    assert _strict_all(v=={0x50db930,0x50dbcb0,0x50dc030,0x50dc3d0,R} for v in shared.values())
     # Count transport-internal calls and callers absent from the prior eight sets too.
     starts=sorted(ends)
     md=Cs(CS_ARCH_X86,CS_MODE_64)
@@ -362,7 +369,7 @@ def inventory(img,ends):
                 call(src,ip,d)
         i+=1
     assert set(direct)==shared[A]|{0x50dad90,0x50db0f0,CACHE,0x50dc740,LOCK,0x50dd140}
-    assert all(s.keys()==shared.keys() for s in direct.values())
+    assert _strict_all(s.keys()==shared.keys() for s in direct.values())
     for src in sorted(direct):
         ins=list(md.disasm(read(img,src,ends[src]-src),src))
         assert any(u.mnemonic=='call' and u.op_str=='0x159fca0' for u in ins)
@@ -386,7 +393,7 @@ def inventory(img,ends):
         members[a]=dict(component=new,comparison=state,end=hex(end))
     assert len(members)==9905
     unique=sorted(members)
-    assert all(int(members[a]['end'],16)==ends[a]<=b for a,b in zip(unique,unique[1:]))
+    assert _strict_all(int(members[a]['end'],16)==ends[a]<=b for a,b in zip(unique,unique[1:]))
     counts={c:Counter(r['comparison'] for r in members.values() if r['component']==c)
             for c in sorted({r['component'] for r in members.values()})}
     for c,stats in counts.items():
