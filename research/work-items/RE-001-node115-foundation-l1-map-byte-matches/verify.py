@@ -356,7 +356,8 @@ def verify(self_test: bool = False) -> None:
         if first_sample is None:
             first_sample = (cbytes, tbytes, rels)
 
-    assert first_sample is not None
+    if not (first_sample is not None):
+        raise AssertionError()
     nc_passed = 0
     if self_test:
         # NC1: tampered target digest rejected
