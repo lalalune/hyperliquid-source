@@ -6,7 +6,8 @@ import capstone as cs
 node = Path('artifacts/node/115/hl-node')
 data = node.read_bytes()
 digest = hashlib.sha256(data).hexdigest()
-assert digest == 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
+if not (digest == 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'):
+    raise AssertionError()
 print(digest, sys.version, cs.__version__)
 frames = sp.check_output(['readelf','-wf',node],text=True).splitlines()
 from itertools import product
@@ -22,7 +23,8 @@ for a,b in [(0x5378939,0x5378b27),(0x4dcc0a0,0x4dcc0e5),(0x4dcc186,0x4dcc1b3),
     for i in md.disasm(data[a-4096:b-4096],a):
         print(hex(i.address),i.bytes.hex(),(i.mnemonic+' '+i.op_str).strip())
         code[i.address]=i
-    assert i.address+i.size==b
+    if not (i.address+i.size==b):
+        raise AssertionError()
 def run(tree,slot,tag,short,checks,mutation=0):
     # Enter at the occupied value accessor after the stack reservation.
     mem=bytearray(14000)
@@ -82,7 +84,8 @@ def run(tree,slot,tag,short,checks,mutation=0):
             dest=read(u)
             a,b=r['rdi'],r['rsi']
             if dest==0x5373ab0:
-                assert (a,b,r['rdx'],r['rcx'])==(value,11,22,33)
+                if not ((a,b,r['rdx'],r['rcx'])==(value,11,22,33)):
+                    raise AssertionError()
                 trace.extend([1,mem[a],mem[a+32]])
                 r['rax']=checks&1
                 checks>>=1
@@ -95,12 +98,15 @@ def run(tree,slot,tag,short,checks,mutation=0):
     raise ValueError('loop')
 cases=list(product(range(2),range(11),[95,134,134+(1<<32)],range(2),range(4)))
 rust=sp.check_output([sys.argv[1]],text=True).splitlines()
-assert len(rust)==len(cases)
+if not (len(rust)==len(cases)):
+    raise AssertionError()
 for c,line in zip(cases,rust):
-    assert run(*c)==line,(c,line,run(*c))
+    if not (run(*c)==line):
+        raise AssertionError((c,line,run(*c)))
 print('rows',len(rust),'ordered trace sha256',hashlib.sha256(bytes.fromhex(''.join(rust))).hexdigest())
 for j in (0,10,13,15,253,264,526):print(cases[j],rust[j])
 for pc in [0x5378a64,0x5378a90,0x5378af9,0x5378b21]:
     bad=sum(run(*c,pc)!=line for c,line in zip(cases,rust))
     print(hex(pc),'inverted',bad)
-    assert bad
+    if not (bad):
+        raise AssertionError()
