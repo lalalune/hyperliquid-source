@@ -30,11 +30,11 @@ FLAGS = """rustc +1.95.0 --edition=2021 --target x86_64-unknown-linux-gnu
 def build(where, deps):
     where.mkdir()
     shutil.copyfile(HERE / "probe.rs", where / "probe.rs")
-    lib, = deps.glob("libblake3-*.rlib")
+    lib, = sorted(deps.glob("libblake3-*.rlib"))
     subprocess.run(FLAGS + ["-L", f"dependency={deps}", "--extern", f"blake3={lib}", "probe.rs"],
                    cwd=where, check=True)
     found = []
-    for obj in where.glob("probe.probe.*rcgu.o"):
+    for obj in sorted(where.glob("probe.probe.*rcgu.o")):
         with obj.open("rb") as f:
             elf = ELFFile(f)
             section = elf.get_section_by_name(".text.load")
