@@ -53,7 +53,7 @@ def build(directory,source):
          '-C','opt-level=3','-C','overflow-checks=yes','-C','codegen-units=16',
          '--out-dir',str(directory),str(source)])
     found=[]
-    for obj in directory.glob('*.o'):
+    for obj in sorted(directory.glob('*.o')):
         with obj.open('rb') as f:
             e=ELFFile(f); sec=e.get_section_by_name('.text.quoted_amount')
             if sec is None: continue
