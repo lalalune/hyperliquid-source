@@ -25,7 +25,7 @@ def load_verify():
 class TimedRecordingRoutersAndAdmission115Test(unittest.TestCase):
     def test_manifest_and_fresh_rebuild_match(self) -> None:
         manifest = PACKET / "MANIFEST.sha256"
-        lines = [l.strip() for l in manifest.read_text().splitlines() if l.strip()]
+        lines = [l.strip() for l in manifest.read_text(encoding='utf-8').splitlines() if l.strip()]
         self.assertGreaterEqual(len(lines), 5)
         for line in lines:
             expected_hex, rel_name = line.split(None, 1)
@@ -35,16 +35,16 @@ class TimedRecordingRoutersAndAdmission115Test(unittest.TestCase):
         mod = load_verify()
         img = X.load_image()
         blob, doc, _ = mod.build_all(img)
-        self.assertEqual((PACKET / "rebuilt.hex").read_text(), blob.hex() + "\n")
-        self.assertEqual(json.loads((PACKET / "records.json").read_text()), doc)
+        self.assertEqual((PACKET / "rebuilt.hex").read_text(encoding='utf-8'), blob.hex() + "\n")
+        self.assertEqual(json.loads((PACKET / "records.json").read_text(encoding='utf-8')), doc)
         self.assertEqual(len(doc["records"]), 5)
         self.assertEqual(sum(r["size"] for r in doc["records"]), 8307)
 
     def test_negative_corruption_controls_rejected(self) -> None:
         mod = load_verify()
         img = X.load_image()
-        rec_doc = json.loads((PACKET / "records.json").read_text())
-        rebuilt = bytes.fromhex((PACKET / "rebuilt.hex").read_text().strip())
+        rec_doc = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))
+        rebuilt = bytes.fromhex((PACKET / "rebuilt.hex").read_text(encoding='utf-8').strip())
         r0 = rec_doc["records"][0]
         body0 = bytearray(rebuilt[r0["rebuilt_offset"]:r0["rebuilt_offset"] + r0["rebuilt_length"]])
         targets0 = [rel["target_va"] for rel in r0["relocations"]]
@@ -64,7 +64,7 @@ class TimedRecordingRoutersAndAdmission115Test(unittest.TestCase):
     def test_windows_registered_and_pinned(self) -> None:
         reg = byte_progress.load_registry(ROOT)
         by_id = {w["id"]: w for w in reg["windows"]}
-        rec_doc = json.loads((PACKET / "records.json").read_text())
+        rec_doc = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))
         for r in rec_doc["records"]:
             self.assertIn(r["id"], by_id, f"missing registered window {r['id']}")
             w = by_id[r["id"]]
