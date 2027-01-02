@@ -22,9 +22,9 @@ class ActionWireRodataLow(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.v = load()
-        cls.doc = json.loads((PACKET / 'objects.json').read_text())
+        cls.doc = json.loads((PACKET / 'objects.json').read_text(encoding='utf-8'))
         cls.raw = (PACKET / 'compiled.bin').read_bytes()
-        cls.shard = json.loads(SHARD.read_text())['data_windows']
+        cls.shard = json.loads(SHARD.read_text(encoding='utf-8'))['data_windows']
 
     def test_shard_rows_follow_from_the_records(self):
         linked = (PACKET / 'linked.bin').read_bytes()
@@ -43,7 +43,7 @@ class ActionWireRodataLow(unittest.TestCase):
                 self.assertIn([offset, 2, addend], self.doc['owners'][va]['fields'])
 
     def test_steps_name_every_build(self):
-        steps = {line.split('\t')[0] for line in (PACKET / 'steps.tsv').read_text().splitlines()}
+        steps = {line.split('\t')[0] for line in (PACKET / 'steps.tsv').read_text(encoding='utf-8').splitlines()}
         self.assertEqual({o['step'] for o in self.doc['owners'].values()}, steps)
 
     @unittest.skipUnless(BINARY.exists(), 'node 115 binary not present')
