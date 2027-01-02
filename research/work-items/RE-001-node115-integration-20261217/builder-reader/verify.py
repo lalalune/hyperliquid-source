@@ -100,6 +100,7 @@ assert pairs == b"".join(b"%02d" % n for n in range(100))
 
 
 def unsigned(n):
+    assert n >= 0
     out = b""
     while n > imm(0x2ee1fb6):
         n, rem = divmod(n, imm(0x2ee1fd7))
