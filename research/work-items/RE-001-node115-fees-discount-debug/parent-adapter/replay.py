@@ -32,7 +32,7 @@ def output(*args):
 def build():
     with tempfile.TemporaryDirectory(dir="work") as tmp:
         subprocess.run([*FLAGS, HERE / "probe.rs"], check=True, cwd=tmp)
-        obj, = Path(tmp).glob("probe.probe*.rcgu.o")
+        obj, = sorted(Path(tmp).glob("probe.probe*.rcgu.o"))
         data = obj.read_bytes()
         sections = {}
         for line in output("objdump", "-h", obj).splitlines():
