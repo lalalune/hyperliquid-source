@@ -52,25 +52,30 @@ def build():
         sym, pc, body, fields = prior.function_and_relocations(
             data, [b"9drop_slow17h9a5f185599b0ce8cE"])
         print("build", args, sym, hex(pc), len(body), digest(body))
-        assert len(body) == size
+        if not (len(body) == size):
+            raise AssertionError()
         if rotation == 4:
             if selected is not None:
-                assert selected == data
+                if not (selected == data):
+                    raise AssertionError()
             selected = data
     return Image(selected), pc, body, fields
 
 
 def compare():
     target = Image(prior.target_data())
-    assert digest(target.data) == SHA
+    if not (digest(target.data) == SHA):
+        raise AssertionError()
     print("RE-001 #3906 node115", SHA)
     print(subprocess.check_output(["rustc", "+1.95.0", "-V"], text=True).strip(),
           "capstone", capstone.__version__, "pyelftools", elftools.__version__)
     source, pc, body, rels = build()
     original = target.body(START)
-    assert source.body(pc) == body and len(original) == len(body) == END-START
+    if not (source.body(pc) == body and len(original) == len(body) == END-START):
+        raise AssertionError()
     print(hex(START), hex(END), digest(original))
-    assert target.slots[0x64e4ca0] == START
+    if not (target.slots[0x64e4ca0] == START):
+        raise AssertionError()
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
     md.detail = True
     for caller in (0x4de74b0, 0x51af5c0, 0x57d6fe0, 0x5a3ba30, 0x5b0a910):
@@ -78,33 +83,43 @@ def compare():
                  if i.mnemonic == "call" and i.operands[0].type == capstone.x86.X86_OP_MEM
                  and i.operands[0].mem.base == capstone.x86.X86_REG_RIP
                  and i.address+i.size+i.disp == 0x64e4ca0]
-        assert len(sites) == 2
+        if not (len(sites) == 2):
+            raise AssertionError()
         print("caller", hex(caller), sites, "via 0x64e4ca0")
     scfi, slsda = source.unwind(pc)
     tcfi, tlsda = target.unwind(START)
-    assert scfi == tcfi + bytes(4) and slsda == tlsda
+    if not (scfi == tcfi + bytes(4) and slsda == tlsda):
+        raise AssertionError()
     print("FDE", hex(target.frames[START]["fde"]), "CFI", tcfi.hex(), "source", scfi.hex(),
           "LSDA", hex(target.frames[START]["lsda"]), tlsda.hex())
     fields, bindings, mask, seen = [], [], set(), {}
     for r, (off, kind, stem, dest, addend) in zip(rels, EXPECTED, strict=True):
-        assert r["offset"] == off and r["type"] == kind and stem in r["symbol"]
-        assert r["addend"] == -4 and r["width"] == 4
+        if not (r["offset"] == off and r["type"] == kind and stem in r["symbol"]):
+            raise AssertionError()
+        if not (r["addend"] == -4 and r["width"] == 4):
+            raise AssertionError()
         va = destination(body, pc, off)
         if kind == 9:
-            assert target.slots[dest] == addend and addend in target.frames
-            assert source.slots[va] in source.frames
+            if not (target.slots[dest] == addend and addend in target.frames):
+                raise AssertionError()
+            if not (source.slots[va] in source.frames):
+                raise AssertionError()
         elif stem == "_Unwind_Resume":
             for img, addr in ((source, va), (target, dest)):
                 jump = img.read(addr, 6)
-                assert jump[:2] == b"\xff\x25" and img.plt[destination(jump, addr, 2)] == stem
-        assert seen.setdefault(dest, va) == va
+                if not (jump[:2] == b"\xff\x25" and img.plt[destination(jump, addr, 2)] == stem):
+                    raise AssertionError()
+        if not (seen.setdefault(dest, va) == va):
+            raise AssertionError()
         fields.append(dict(offset=off, width=4, kind=kind, addend=-4))
         bindings.append(dict(symbol=r["symbol"], source=va, target=dest, relative_addend=addend))
         mask.update(range(off, off+4))
         print(f"+{off:#x} kind={kind} {r['symbol']} {va:#x} -> {dest:#x}",
               hex(addend) if addend else "direct")
-    assert helper(source, target, seen[0x5819960], 0x5819960)
-    assert helper(source, target, source.slots[seen[0x64e4cb8]], 0x5a8e7c0)
+    if not (helper(source, target, seen[0x5819960], 0x5819960)):
+        raise AssertionError()
+    if not (helper(source, target, source.slots[seen[0x64e4cb8]], 0x5a8e7c0)):
+        raise AssertionError()
 
     def same(candidate):
         return (len(candidate) == len(body)
@@ -112,11 +127,13 @@ def compare():
                 and all(destination(candidate, START, off) == dest
                         for off, _, _, dest, _ in EXPECTED))
 
-    assert same(original) and not same(original[:-1]) and not same(original+b"\xcc")
+    if not (same(original) and not same(original[:-1]) and not same(original+b"\xcc")):
+        raise AssertionError()
     for i in range(len(body)):
         bad = bytearray(original)
         bad[i] ^= 1
-        assert not same(bad)
+        if not (not same(bad)):
+            raise AssertionError()
     raw = sum(x == y for x, y in zip(original, body))
     print("raw", raw, "of", len(body), "outside fields", len(body)-len(mask),
           "mutations rejected", len(body), "plus short and long")
@@ -143,15 +160,19 @@ def main():
     registry = load()
     for w in registry["windows"]:
         if w["target"] == "node115" and w["start"] < END and w["end"] > START:
-            assert row == w, w["id"]
+            if not (row == w):
+                raise AssertionError(w["id"])
     if "--register" in sys.argv:
         for path, data in files.items():
             path.write_bytes(data)
         upsert_windows([row], shard=SHARD, evidence=pins)
     else:
-        assert all(path.read_bytes() == data for path, data in files.items())
-        assert all(registry["evidence_sha256"][k] == v for k, v in pins.items())
-        assert row in registry["windows"]
+        if not (all(path.read_bytes() == data for path, data in files.items())):
+            raise AssertionError()
+        if not (all(registry["evidence_sha256"][k] == v for k, v in pins.items())):
+            raise AssertionError()
+        if not (row in registry["windows"]):
+            raise AssertionError()
     print("verified 1 rust-alloc window", len(body), "bytes")
 
 
