@@ -179,7 +179,7 @@ def block_order(data):
                         '-C', 'codegen-units=1', '-C', 'save-temps', '--extern',
                         'bincode_fork=' + str(td / 'libbincode_fork.rlib'), '--out-dir', str(td / 'out'),
                         str(td / 'sig.rs')], check=True, capture_output=True)
-        bc = [p for p in (td / 'out').glob('sig.sig.*-cgu.0.rcgu.thin-lto-after-pm.bc')][0]
+        bc = [p for p in sorted((td / 'out').glob('sig.sig.*-cgu.0.rcgu.thin-lto-after-pm.bc'))][0]
         subprocess.run([llvm_tool('opt'), '-passes=instnamer', '-S', str(bc), '-o', str(td / 'named.ll')],
                        check=True, capture_output=True)
         ir = (td / 'named.ll').read_text()
@@ -240,7 +240,7 @@ def prelink_order(data):
                         '-C', 'codegen-units=1', '-C', 'save-temps', '--extern',
                         'bincode_fork=' + str(td / 'libbincode_fork.rlib'), '--out-dir', str(td / 'out'),
                         str(td / 'sig.rs')], check=True, capture_output=True)
-        bc = [p for p in (td / 'out').glob('sig.sig.*-cgu.0.rcgu.thin-lto-after-import.bc')][0]
+        bc = [p for p in sorted((td / 'out').glob('sig.sig.*-cgu.0.rcgu.thin-lto-after-import.bc'))][0]
         subprocess.run([llvm_tool('opt'), '-passes=instnamer', '-S', str(bc), '-o', str(td / 'named.ll')],
                        check=True, capture_output=True)
         ir = (td / 'named.ll').read_text()
