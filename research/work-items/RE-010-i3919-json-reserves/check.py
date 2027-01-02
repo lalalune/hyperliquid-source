@@ -38,7 +38,7 @@ def compiled(directory, kind):
 def frames(directory, kind):
     """Unwind records of the readers by stated address."""
     out = {}
-    for path in (directory / kind / 'objects').glob('*.o'):
+    for path in sorted((directory / kind / 'objects').glob('*.o')):
         obj = uw.Object(path.read_bytes())
         for names, section, at, size in obj.functions():
             for name in names:
