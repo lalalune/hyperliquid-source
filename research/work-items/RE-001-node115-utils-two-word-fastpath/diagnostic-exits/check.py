@@ -161,4 +161,4 @@ assert sum("error-panic" in s for s in cases)==16
 assert sum("warn-exit0" in s for s in cases)==17
 print(json.dumps(dict(target=sha(image),callers=2,kind_bytes=256,warning=[15,16],
                       fixtures=len(cases),panic=sum("error-panic" in s for s in cases),
-                      projected_cli_errors=sum(s.endswith("cli-error") for s in cases))))
+                      projected_cli_errors=sum(s.endswith("cli-error") for s in cases)), sort_keys=True))
