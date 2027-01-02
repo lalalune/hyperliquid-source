@@ -7,9 +7,9 @@ root = Path(sys.argv[1])
 subprocess.run([sys.executable, "-B", "research/work-items/RE-001-foundation-map-json/stage.py",
                 root], check=True)
 model = Path("research/work-items/RE-002-node115-serde-family-b/harness/l/src/misc.rs")
-kind, = [s for s in model.read_text().splitlines() if "pub struct PublisherVisorVersionReport" in s]
+kind, = [s for s in model.read_text(encoding="utf-8").splitlines() if "pub struct PublisherVisorVersionReport" in s]
 p = root / "l/src/lib.rs"
-s = p.read_text()
+s = p.read_text(encoding="utf-8")
 mark = "#[inline(never)]\npub fn exercise_all(b: &[u8]) {"
 assert s.count(mark) == 1
 p.write_text(s.replace(mark, kind + """
@@ -28,9 +28,9 @@ const _: () = {
     use_it::<Vec<(User, State)>>(b);
     walk::<CValidator, Report>(std::hint::black_box(Default::default()));
     walk::<Oid, Pending>(std::hint::black_box(Default::default()));
-    walk::<User, State>(std::hint::black_box(Default::default()));"""))
+    walk::<User, State>(std::hint::black_box(Default::default()));"""), encoding="utf-8")
 book = root / "l/src/book.rs"
-s = book.read_text()
+s = book.read_text(encoding="utf-8")
 needle = 'alias = "sz", default)] pub sz: M::Sz'
 assert s.count(needle) == 1
-book.write_text(s.replace(needle, 'alias = "sz", default)] pub sz: Option<M::Sz>'))
+book.write_text(s.replace(needle, 'alias = "sz", default)] pub sz: Option<M::Sz>'), encoding="utf-8")
