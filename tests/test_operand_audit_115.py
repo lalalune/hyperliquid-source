@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def load_same_data():
-    src = (ROOT / "tools" / "operand_audit_115.py").read_text()
+    src = (ROOT / "tools" / "operand_audit_115.py").read_text(encoding='utf-8')
     fn = next(n for n in ast.parse(src).body
               if isinstance(n, ast.FunctionDef) and n.name == "same_data")
     ns = {"re": re, "struct": struct,
@@ -81,7 +81,7 @@ class SameDataTargetTests(unittest.TestCase):
 
 
 def load_audit_exit():
-    src = (ROOT / "tools" / "operand_audit_115.py").read_text()
+    src = (ROOT / "tools" / "operand_audit_115.py").read_text(encoding='utf-8')
     fn = next(n for n in ast.parse(src).body
               if isinstance(n, ast.FunctionDef) and n.name == "audit_exit")
     ns = {}
