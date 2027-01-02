@@ -32,7 +32,7 @@ for name,unit in [('equal',h),('same',r)]:
         source_sha256=sha(Path('src/node115-slice20-equal/tag95_native.rs').read_bytes()),
         section_offset=0,size=len(raw),compiler_sha256=sha(raw),compiler_hex=raw.hex(),
         dependency=None,uses='rust-alloc and rust-core',relocations=rel,
-        raw_equal=raw==target,comparison_mode='extent-mismatch',masks=[])))
+        raw_equal=raw==target,comparison_mode='extent-mismatch',masks=[]), sort_keys=True))
 
 def items(n):
     return [i.to_bytes(2,'big')+bytes([i%256])*18+struct.pack('<Q',i**5) for i in range(n)]
