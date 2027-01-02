@@ -111,4 +111,4 @@ def inspect(target=TARGET):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--target", type=Path, default=TARGET)
-    print(json.dumps(inspect(parser.parse_args().target), indent=2))
+    print(json.dumps(inspect(parser.parse_args().target), indent=2, sort_keys=True))
