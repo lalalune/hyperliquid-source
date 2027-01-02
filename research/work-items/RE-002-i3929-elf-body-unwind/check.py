@@ -15,7 +15,7 @@ def digest(data):
 
 
 def probe(directory):
-    path, = [p for p in (Path(directory)/"release/deps").glob("hl_hf_probe-*.hl_hf_probe.*cgu.05.rcgu.o") if p.read_bytes()[:4] == b"\x7fELF"]
+    path, = [p for p in sorted((Path(directory)/"release/deps").glob("hl_hf_probe-*.hl_hf_probe.*cgu.05.rcgu.o")) if p.read_bytes()[:4] == b"\x7fELF"]
     data = path.read_bytes()
     obj = u.Object(data)
     (names, sec, offset, length), = (row for row in obj.functions()
