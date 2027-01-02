@@ -30,6 +30,7 @@ def decode(f, elf, record, cie, aug, start, size):
     length, back, rel, extent = struct.unpack('<IIiI', f.read(16))
     assert length >= 12 and record + 4 - back == cie
     assert (record + 8 + rel, extent) == (start, size)
+    assert size > 0, "empty FDE body"
     text = elf.get_section_by_name('.text')
     assert 0 <= start - text['sh_addr'] <= text['sh_size'] - size
     f.seek(start + text['sh_offset'] - text['sh_addr'])
