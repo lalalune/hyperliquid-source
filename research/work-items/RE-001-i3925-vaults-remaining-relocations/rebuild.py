@@ -171,7 +171,7 @@ def parse_target_elf(root: Path):
             sym_idx = ri >> 32
             st_name = struct.unpack_from("<I", blob, dynsym["offset"] + sym_idx * 24)[0]
             end = blob.find(b"\x00", dynstr["offset"] + st_name)
-            name = blob[dynstr["offset"] + st_name : end].decode("ascii", "replace")
+            name = blob[dynstr["offset"] + st_name : end].decode("ascii")
             glob_dat.setdefault(name, []).append(ro)
     return blob, secs, rela_rel, glob_dat
 
@@ -600,7 +600,7 @@ def predict_window_relocations(w: dict, sbytes: bytes, rels: list[dict], oracles
             if len(matched_lens) == 1:
                 ln = next(iter(matched_lens))
                 lit, va = cands_by_len[ln][0]
-                add_pred(off, va, f"rodata_uniq_{lit.decode('ascii', 'ignore')}")
+                add_pred(off, va, f"rodata_uniq_{lit.decode('ascii')}")
 
     return preds
 
@@ -787,7 +787,7 @@ def run_placement(root: Path, reg_path: Path):
             "nv_rmp_str": {str(k): hex(v) for k, v in sorted(oracles["nv_rmp_str"].items())},
             "nv_ser3_key": {str(k): hex(v) for k, v in sorted(oracles["nv_ser3_key"].items())},
             "nv_ser4_end": {str(k): hex(v) for k, v in sorted(oracles["nv_ser4_end"].items())},
-            "uniq_rodata": {k.decode("ascii", "ignore"): hex(v) for k, v in sorted(oracles["uniq_rodata"].items())},
+            "uniq_rodata": {k.decode("ascii"): hex(v) for k, v in sorted(oracles["uniq_rodata"].items())},
         },
         "records": records,
     }
