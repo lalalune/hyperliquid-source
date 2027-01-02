@@ -116,7 +116,7 @@ class TestWave20RmpSerdeA115(unittest.TestCase):
             self.assertEqual(hashlib.sha256((PACKET / rel).read_bytes()).hexdigest(), digest, rel)
 
     def test_harness_forbids_unsafe(self):
-        for p in (PACKET / 'harness').rglob('*.rs'):
+        for p in sorted((PACKET / 'harness').rglob('*.rs')):
             src = p.read_text()
             self.assertNotIn('unsafe {', src, p)
         for rel in ('bin_a/src/main.rs', 'bin_ps/src/main.rs', 'bin_vec/src/main.rs', 'bin_ps2/src/main.rs',
