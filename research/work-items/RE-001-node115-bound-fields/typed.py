@@ -19,7 +19,8 @@ def build(lib, out):
     row = model[begin:end if end >= 0 else None]
     tag = TAGS["0x64785d0"]
     template = f"Owned<[u64; 14], {tag}>"
-    assert row.count(template) == 1
+    if not (row.count(template) == 1):
+        raise AssertionError()
     updated = row.replace(template, "Option<Annotation>")
     wrapper = (HERE/"optional.rs").read_text()
     (out/"optional.rs").write_text(wrapper+"\n"+model[:model.index("#[repr(C)]\npub struct Root")]+updated)
@@ -41,40 +42,52 @@ def check(t, out):
     defs = {name: (section, pos, size) for names, section, pos, size in obj.functions() for name in names}
     sec, pos, size = defs["visit_0x3d1d470"]
     code = obj.body(sec, pos, size)[0]
-    assert sha(code) == record["source_body_sha256"]
+    if not (sha(code) == record["source_body_sha256"]):
+        raise AssertionError()
     fields = obj.relocations(sec)
-    assert len(fields) == len(record["relocations"])
+    if not (len(fields) == len(record["relocations"])):
+        raise AssertionError()
     for r in record["relocations"]:
         kind, sym, add = fields[pos+r["offset"]]
-        assert (kind, add) == (r["kind"], r["addend"])
-    assert refs(t, record["start"], t.body(record["start"]))[346][1] == 0x64785d0
+        if not ((kind, add) == (r["kind"], r["addend"])):
+            raise AssertionError()
+    if not (refs(t, record["start"], t.body(record["start"]))[346][1] == 0x64785d0):
+        raise AssertionError()
     table = fields[pos+346][1]
     _, _, table_sec, start, _ = obj.syms[table]
-    assert obj.section(table_sec)[start:start+40] == t.read(0x64785d0, 40)
+    if not (obj.section(table_sec)[start:start+40] == t.read(0x64785d0, 40)):
+        raise AssertionError()
     kind, sym, add = obj.relocations(table_sec)[start]
-    assert (kind, add) == (1, 0) and t.relative[0x64785d0] == 0x3d115f0
+    if not ((kind, add) == (1, 0) and t.relative[0x64785d0] == 0x3d115f0):
+        raise AssertionError()
     drop = obj.symbol(sym)
-    assert "Field$LT$core..option..Option$LT$optional..token..Annotation" in drop
+    if not ("Field$LT$core..option..Option$LT$optional..token..Annotation" in drop):
+        raise AssertionError()
     sc, off, n = defs[drop]
     code = obj.body(sc, off, n)[0]
-    assert code.hex() == "31c0483b070f8100000000c3"
+    if not (code.hex() == "31c0483b070f8100000000c3"):
+        raise AssertionError()
     kind, sym, add = obj.relocations(sc)[off+7]
-    assert (kind, add) == (4, -4)
+    if not ((kind, add) == (4, -4)):
+        raise AssertionError()
     inner = obj.symbol(sym)
-    assert inner.endswith("E") and "drop_in_place$LT$optional..token..Annotation" in inner
+    if not (inner.endswith("E") and "drop_in_place$LT$optional..token..Annotation" in inner):
+        raise AssertionError()
     sc, off, n = defs[inner]
     actual = obj.body(sc, off, n)[0]
     rows = [dict(offset=k-off, kind=kind, width=4, addend=add)
             for k, (kind, sym, add) in sorted(obj.relocations(sc).items()) if off <= k < off+n]
     cmp = compare(actual, t.body(0x3d0bff0), rows)
-    assert n == 189 and not cmp["relocation_qualified"]
+    if not (n == 189 and not cmp["relocation_qualified"]):
+        raise AssertionError()
     print("visitor", size, record["source_body_sha256"], "table", hex(0x64785d0), "drop", code.hex())
     print("inner negative", actual.hex(), rows, cmp["non_relocation_difference_offsets"])
 
 
 if __name__ == "__main__":
     t = Target()
-    assert __debug__ and sha(t.data) == a.SHA
+    if not (__debug__ and sha(t.data) == a.SHA):
+        raise AssertionError()
     print("node #115", a.SHA)
     deps, out = map(Path, sys.argv[1:])
     build(deps/"reader/release/deps", out)
