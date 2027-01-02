@@ -53,6 +53,8 @@ def digest(b):
 
 
 def text_at(blob, at):
+    if not 0 <= at < len(blob):
+        raise ValueError(f"text offset {at} outside blob")
     return blob[at:blob.index(b"\0", at)].decode(errors="replace")
 
 
