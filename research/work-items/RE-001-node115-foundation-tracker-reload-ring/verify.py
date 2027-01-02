@@ -43,7 +43,8 @@ def build(cfg):
 
 
 def symbol(value):
-    return r"^_RNvM\w+18FileModTimeTracker\w+" + value + r"E17reload_if_changed"
+    import re
+    return r"^_RNvM\w+18FileModTimeTracker\w+" + re.escape(value) + r"E17reload_if_changed"
 
 
 CALLEES = {r"3Utc3now": 0x1629690, r"7Cadence4tick": 0x154ce40, r"13modified_time": 0x15027d0,
