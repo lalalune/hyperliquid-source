@@ -1208,7 +1208,7 @@ def summary(records):
 
 
 def main():
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument("--write", action="store_true")
     parser.add_argument("--remaining", action="store_true", help="print only rows without exact agreement")
     args = parser.parse_args()
