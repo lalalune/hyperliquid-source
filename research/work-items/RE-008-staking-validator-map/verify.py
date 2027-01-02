@@ -47,29 +47,37 @@ def load(folder, unit):
 
 def select(obj, tags):
     fn, = [f for f in obj.funcs if all(s in f[0] for s in tags) and "7staking" not in f[0]]
-    assert fn[4] == 0
+    if not (fn[4] == 0):
+        raise AssertionError()
     return fn
 
 
 def descriptor(t, obj, index, dst, fmt):
     raw = obj.bytes(index)
-    assert raw == t.read(dst, len(raw))
+    if not (raw == t.read(dst, len(raw))):
+        raise AssertionError()
     (off, (kind, ref, add)), = obj.relocs[index].items()
     pointer = t.rel[dst + off]
-    assert kind == 1 and add == 0
+    if not (kind == 1 and add == 0):
+        raise AssertionError()
     row = dict(raw=raw.hex(), pointer=hex(pointer))
     if off == 24:
-        assert len(raw) == 32 and "8Expected3fmt" in ref.name
-        assert (dst, pointer) in [(0x641e6d0, 0x26a13d0), (0x641ce90, 0x5c4f180)]
+        if not (len(raw) == 32 and "8Expected3fmt" in ref.name):
+            raise AssertionError()
+        if not ((dst, pointer) in [(0x641e6d0, 0x26a13d0), (0x641ce90, 0x5c4f180)]):
+            raise AssertionError()
         if dst == 0x641e6d0:
-            assert ref.name == fmt
+            if not (ref.name == fmt):
+                raise AssertionError()
         row.update(method=ref.name)
     else:
-        assert off == 0 and len(raw) in (16, 24)
+        if not (off == 0 and len(raw) in (16, 24)):
+            raise AssertionError()
         i, start, _ = obj.referent(ref, add)
         n, = struct.unpack_from("<Q", raw, 8)
         string = obj.bytes(i)[start:start+n]
-        assert len(string) == n and string == t.read(pointer, n)
+        if not (len(string) == n and string == t.read(pointer, n)):
+            raise AssertionError()
         row.update(text=string.decode())
         if string.endswith(b"/decode.rs"):
             row.update(location=list(struct.unpack_from("<II", raw, 16)))
@@ -81,14 +89,20 @@ def compare(t, a, obj, fn, fmt, data, blob):
     native = t.read(a, t.fde[a]-a)
     rel = [dict(offset=x, width=4, kind=k, addend=d) for x, k, s, d in fields]
     match = visitors.matches
-    assert match(code, native, rel), (hex(a), len(code))
-    assert not match(code[:-1], native, rel)
-    assert not match(bytes([code[0]^1])+code[1:], native, rel)
+    if not (match(code, native, rel)):
+        raise AssertionError((hex(a), len(code)))
+    if not (not match(code[:-1], native, rel)):
+        raise AssertionError()
+    if not (not match(bytes([code[0]^1])+code[1:], native, rel)):
+        raise AssertionError()
     counts, bad, _ = state.operand_check(t, obj, fn, a)
-    assert not bad, bad
+    if not (not bad):
+        raise AssertionError(bad)
     for j, (x, kind, sym, add) in enumerate(fields):
-        assert kind in (2, 4, 9) and code[x:x+4] == bytes(4)
-        assert not match(code, native, rel[:j]+rel[j+1:])
+        if not (kind in (2, 4, 9) and code[x:x+4] == bytes(4)):
+            raise AssertionError()
+        if not (not match(code, native, rel[:j]+rel[j+1:])):
+            raise AssertionError()
         dst = visitors.rel(t, a+x)
         row = rel[j]
         i = sym["st_shndx"]
@@ -96,19 +110,23 @@ def compare(t, a, obj, fn, fmt, data, blob):
         if kind == 9:
             row.update(pointee=hex(t.rel[dst]))
         if kind != 2:
-            assert add == -4
+            if not (add == -4):
+                raise AssertionError()
             continue
         if not isinstance(i, int):
             if dst == 0x24a7c50:
-                assert dst in t.fde and "7Display3fmt" in sym.name
+                if not (dst in t.fde and "7Display3fmt" in sym.name):
+                    raise AssertionError()
             else:
                 literal = {0x5ee141: b"CValidator", 0x5f3edb: b"Wei"}[dst]
-                assert t.read(dst, len(literal)) == literal
+                if not (t.read(dst, len(literal)) == literal):
+                    raise AssertionError()
                 row.update(target_literal=literal.decode())
             continue
         if obj.sections[i].name.startswith(".data.rel.ro"):
             entry = descriptor(t, obj, i, dst, fmt)
-            assert data.setdefault(hex(dst), entry) == entry
+            if not (data.setdefault(hex(dst), entry) == entry):
+                raise AssertionError()
         elif obj.relocs.get(i):
             # The classifier checks every target label until the next subtable.
             start = sym["st_value"] + add + 4
@@ -119,8 +137,10 @@ def compare(t, a, obj, fn, fmt, data, blob):
             for y in range(start, end, 4):
                 k, label, d = obj.relocs[i][y]
                 pc = label["st_value"] + d - (y-start)
-                assert k == 2 and label["st_shndx"] == sec and 0 <= pc < len(code)
-                assert pc == dst + struct.unpack("<i", t.read(dst+y-start, 4))[0] - a
+                if not (k == 2 and label["st_shndx"] == sec and 0 <= pc < len(code)):
+                    raise AssertionError()
+                if not (pc == dst + struct.unpack("<i", t.read(dst+y-start, 4))[0] - a):
+                    raise AssertionError()
                 labels.append(pc)
             row.update(table=labels)
     result = dict(start=a, end=t.fde[a], symbol=name, source_offset=len(blob), source_sha256=sha(code),
@@ -136,40 +156,57 @@ def map_record(t, obj, control, names):
     negative = select(control, METHOD)[1]
     end = t.fde[MAP]
     native = t.read(MAP, end-MAP)
-    assert (len(native), len(body), len(negative)) == (1234, 1218, 1250)
-    assert t.read(end, 1) == b"\xcc" and MAP+1 not in t.fde
+    if not ((len(native), len(body), len(negative)) == (1234, 1218, 1250)):
+        raise AssertionError()
+    if not (t.read(end, 1) == b"\xcc" and MAP+1 not in t.fde):
+        raise AssertionError()
     ops = tracker.instructions(t, MAP)
-    assert ops[MAP+0x19].op_str == "ebx, 0x4000"
-    assert ops[MAP+0x35].op_str == "r15d, 6"
-    assert ops[MAP+0xfc].op_str == "ecx, 0xa"
-    assert ops[MAP+0x126].op_str == "r14b, 9"
-    assert ops[MAP+0x12a].op_str == hex(MAP+0x30c)
-    assert ops[MAP+0x19c].op_str == hex(MAP+0x349)
-    assert ops[MAP+0x2ea].op_str == hex(MAP+0x430)
-    assert ops[MAP+0x3fc].op_str == "rbx" and ops[MAP+0x3bf].op_str.startswith("rbx, qword ptr [rip")
+    if not (ops[MAP+0x19].op_str == "ebx, 0x4000"):
+        raise AssertionError()
+    if not (ops[MAP+0x35].op_str == "r15d, 6"):
+        raise AssertionError()
+    if not (ops[MAP+0xfc].op_str == "ecx, 0xa"):
+        raise AssertionError()
+    if not (ops[MAP+0x126].op_str == "r14b, 9"):
+        raise AssertionError()
+    if not (ops[MAP+0x12a].op_str == hex(MAP+0x30c)):
+        raise AssertionError()
+    if not (ops[MAP+0x19c].op_str == hex(MAP+0x349)):
+        raise AssertionError()
+    if not (ops[MAP+0x2ea].op_str == hex(MAP+0x430)):
+        raise AssertionError()
+    if not (ops[MAP+0x3fc].op_str == "rbx" and ops[MAP+0x3bf].op_str.startswith("rbx, qword ptr [rip")):
+        raise AssertionError()
     operands = [q.address + q.size - 4 for q in ops.values() if "rip" in q.op_str or q.bytes[0] == 232]
     refs = []
     for (x, k, sym, d), site, (dst, tag) in zip(rel, operands, TARGETS, strict=True):
-        assert d == -4 and body[x:x+4] == bytes(4) and visitors.rel(t, site) == dst
+        if not (d == -4 and body[x:x+4] == bytes(4) and visitors.rel(t, site) == dst):
+            raise AssertionError()
         ref = dict(source=x, target=site-MAP, kind=k, symbol=sym.name or obj.sections[sym["st_shndx"]].name, destination=hex(dst))
         if k == 2:
             i, pos, _ = obj.referent(sym, 0)
-            assert obj.bytes(i)[pos:] == tag.encode() == t.read(dst, len(tag))
+            if not (obj.bytes(i)[pos:] == tag.encode() == t.read(dst, len(tag))):
+                raise AssertionError()
             ref.update(text=tag)
         else:
-            assert tag in ref["symbol"] and k == (9 if dst in GOT else 4)
+            if not (tag in ref["symbol"] and k == (9 if dst in GOT else 4)):
+                raise AssertionError()
             if dst in GOT:
-                assert t.rel[dst] == GOT[dst]
+                if not (t.rel[dst] == GOT[dst]):
+                    raise AssertionError()
                 ref.update(pointee=hex(GOT[dst]))
             if dst in names:
-                assert names[dst] == sym.name
+                if not (names[dst] == sym.name):
+                    raise AssertionError()
         refs.append(ref)
     hdr = t.sec[".eh_frame_hdr"][0]
     fde = hdr + struct.unpack("<i", t.read(hdr+16+8*t.starts.index(MAP), 4))[0]
-    assert visitors.rel(t, fde+8)-4 == MAP and t.read(fde+12, 5) == struct.pack("<IB", len(native), 4)
+    if not (visitors.rel(t, fde+8)-4 == MAP and t.read(fde+12, 5) == struct.pack("<IB", len(native), 4)):
+        raise AssertionError()
     sentinel = struct.pack("<Q", (1 << 63)+1)
     counts = [b.count(sentinel) for b in (native, body, negative)]
-    assert counts == [4, 1, 4]
+    if not (counts == [4, 1, 4]):
+        raise AssertionError()
     return dict(start=MAP, end=end, fde=hex(fde), lsda=hex(visitors.rel(t, fde+17)-4),
                 symbol=symbol, target_body_sha256=sha(native), source_body_sha256=sha(body),
                 control_sha256=sha(negative), source_length=len(body), control_length=len(negative),
@@ -187,21 +224,28 @@ def run(t, folder, control):
         fn = select(obj, tags)
         names[addr] = fn[0]
         records.append(compare(t, addr, obj, fn, fmt, data, helpers))
-    assert len(data) == 10
-    assert data["0x641ef60"]["text"] == "struct ValidatorState with 2 elements"
-    assert data["0x641ee90"]["text"] == "struct Delegations with 2 elements"
-    assert t.read(visitors.rel(t, 0x26a13de), 17) == b"a tuple of size 2"
+    if not (len(data) == 10):
+        raise AssertionError()
+    if not (data["0x641ef60"]["text"] == "struct ValidatorState with 2 elements"):
+        raise AssertionError()
+    if not (data["0x641ee90"]["text"] == "struct Delegations with 2 elements"):
+        raise AssertionError()
+    if not (t.read(visitors.rel(t, 0x26a13de), 17) == b"a tuple of size 2"):
+        raise AssertionError()
     item, body, negative = map_record(t, objs[3], control, names)
     names[MAP] = item["symbol"]
     seq = 0x27d88d0
     tags = ("4Rows", "10CValidator", "14ValidatorState", "9visit_seq", "9SeqAccess")
     normal = select(objs[3], tags)
     alternate = select(control, tags)
-    assert len(normal[1]) == 927
-    assert sha(alternate[1]) == "65c858e4c5c823a285ba89ff79d5df851631c82cba42c851a769262107fbfaa8"
+    if not (len(normal[1]) == 927):
+        raise AssertionError()
+    if not (sha(alternate[1]) == "65c858e4c5c823a285ba89ff79d5df851631c82cba42c851a769262107fbfaa8"):
+        raise AssertionError()
     trial = compare(t, seq, control, alternate, fmt, data, helpers)
     trial.update(build="no constant hoisting", baseline_length=len(normal[1]), baseline_sha256=sha(normal[1]))
-    assert normal[0] == alternate[0]
+    if not (normal[0] == alternate[0]):
+        raise AssertionError()
     names[seq] = normal[0]
     records.append(trial)
     # Pair the two paths by their shared callee identities, even when offset order changes.
@@ -209,26 +253,33 @@ def run(t, folder, control):
     shared[hex(PAIR)] = names[PAIR]
     for field in trial["fields"]:
         if field["kind"] == 2:
-            assert field["destination"] == "0x5f7454"
+            if not (field["destination"] == "0x5f7454"):
+                raise AssertionError()
         else:
-            assert field["symbol"] == shared[field["destination"]], field
+            if not (field["symbol"] == shared[field["destination"]]):
+                raise AssertionError(field)
     chain = []
     for a, site, dst in EDGES:
         q = tracker.instructions(t, a)[site]
-        assert q.bytes[0] == 232 and int(q.op_str, 16) == dst
+        if not (q.bytes[0] == 232 and int(q.op_str, 16) == dst):
+            raise AssertionError()
         if (a in RULES or a == seq) and dst in names:
             r, = [r for r in records if r["start"] == a]
             field, = [m for m in r["fields"] if m["offset"] == site+1-a]
             label = field["symbol"].removeprefix(".text.")
-            assert field["kind"] == 4
+            if not (field["kind"] == 4):
+                raise AssertionError()
             if (a, dst) == (PAIR, KEY):
-                assert "_4UserNt" in label
+                if not ("_4UserNt" in label):
+                    raise AssertionError()
                 alias, = [fn for fn in objs[0].funcs if fn[0] == label]
                 typed = select(objs[0], RULES[KEY])
-                assert alias[3:] == typed[3:] and alias[1] == typed[1]
+                if not (alias[3:] == typed[3:] and alias[1] == typed[1]):
+                    raise AssertionError()
                 field.update(alias_of=typed[0])
             else:
-                assert label == names[dst], (a, dst, label)
+                if not (label == names[dst]):
+                    raise AssertionError((a, dst, label))
         chain.append([hex(a), hex(site), q.bytes.hex(), hex(dst)])
     report = dict(sha256=state.SHA, records=[item], chain=chain, helpers=records, descriptors=data)
     return report, body, helpers, negative
@@ -244,7 +295,8 @@ if __name__ == "__main__":
     t = state.Target()
     control = load(args.control, 3)
     report, body, helpers, negative = run(t, args.first, control)
-    assert (report, body, helpers, negative) == run(t, args.second, load(args.control2, 3))
+    if not ((report, body, helpers, negative) == run(t, args.second, load(args.control2, 3))):
+        raise AssertionError()
     print("Linux x86-64 node #115", state.SHA)
     print("Two builds agree. 0x2789b10 target 1234 source", len(body), "control", len(negative))
     for r in report["helpers"]:
@@ -256,5 +308,6 @@ if __name__ == "__main__":
         path = HERE / filename
         if args.write:
             path.write_bytes(data)
-        assert path.read_bytes() == data
+        if not (path.read_bytes() == data):
+            raise AssertionError()
         print(filename, sha(data))
