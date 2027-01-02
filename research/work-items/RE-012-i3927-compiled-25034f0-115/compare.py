@@ -28,7 +28,7 @@ def digest(data):
 
 def candidate(folder):
     hits = []
-    for obj in folder.glob("*.o"):
+    for obj in sorted(folder.glob("*.o")):
         with obj.open("rb") as f:
             elf = ELFFile(f)
             syms = elf.get_section_by_name(".symtab")
