@@ -51,7 +51,7 @@ def make_copy(name):
                                          SLUG))
     prior_root = os.path.join(ROOT, "research", "work-items")
     copied_root = os.path.join(tmp, "research", "work-items")
-    for slug in os.listdir(prior_root):
+    for slug in sorted(os.listdir(prior_root)):
         if slug != SLUG:
             os.symlink(os.path.join(prior_root, slug),
                        os.path.join(copied_root, slug))
@@ -175,7 +175,7 @@ def main():
                     "lockwait_caller_1site_resolver_fixed_378.hex",
                     "lockwait_caller_1site_resolver_fixed_378.objdump.txt"}
     check("packet dir file set exact (no temp files)",
-          set(os.listdir(PACKET)) == expect_files,
+          set(sorted(os.listdir(PACKET))) == expect_files,
           str(sorted(os.listdir(PACKET))))
 
     # 10. records.json parses; window and site fields are as decoded.
