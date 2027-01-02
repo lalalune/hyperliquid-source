@@ -26,17 +26,17 @@ class LinkFanout(unittest.TestCase):
 
     def test_broadcast_unwind_and_controls(self):
         output = subprocess.check_output([sys.executable, "-B", str(UNWIND / "verify.py")], cwd=ROOT, text=True)
-        self.assertEqual(output, (UNWIND / "offline.log").read_text())
+        self.assertEqual(output, (UNWIND / "offline.log").read_text(encoding='utf-8'))
         self.assertIn("lsda 49 corruptions rejected", output)
         self.assertIn("fde 63 corruptions rejected", output)
 
     def test_model_and_controls(self):
         output = subprocess.check_output([sys.executable, "-B", str(PACKET / "routes.py")], cwd=ROOT, text=True)
-        self.assertEqual(output, (PACKET / "routes.log").read_text())
+        self.assertEqual(output, (PACKET / "routes.log").read_text(encoding='utf-8'))
         self.assertEqual(output.count(" detected\n"), 6)
 
     def test_closed_with_permits_and_full_do_not_end_iteration(self):
-        rows = (PACKET / "cases.tsv").read_text().splitlines()
+        rows = (PACKET / "cases.tsv").read_text(encoding='utf-8').splitlines()
         self.assertEqual(len(rows), 190)
         self.assertEqual(len(set(rows)), 190)
         for form in ("ring", "wrapped", "tree"):
@@ -51,7 +51,7 @@ class LinkFanout(unittest.TestCase):
         for packet in (PACKET, UNWIND):
             evidence = (p for p in packet.iterdir() if p.is_file() and p.name != "MANIFEST.sha256")
             expected = sorted(evidence, key=lambda p: p.name)
-            rows = (packet / "MANIFEST.sha256").read_text().splitlines()
+            rows = (packet / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines()
             self.assertEqual(rows, [f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.relative_to(ROOT).as_posix()}"
                                     for p in expected])
 
