@@ -215,6 +215,8 @@ def key(kid):
 
 def rows(kids, base):
     """A map's wire vector: 20-byte key then a varint u64; the value is base + row index."""
+    if len(set(kids)) != len(kids):
+        raise ValueError("duplicate map key in rows")
     return varint(len(kids)) + b"".join(key(k) + varint(base + i) for i, k in enumerate(kids))
 
 
