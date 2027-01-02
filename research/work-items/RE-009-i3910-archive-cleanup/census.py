@@ -138,7 +138,7 @@ def check_maps(directory, dyn, stub, panic, results, blob):
                        (0x2aaa2f4, SLICE), (0x2aaa332, SLICE)]:
         require(read(call, 1) == b"\xe8" and call+5+word(read(call+1, 4), 0) == dest, "map xref")
     require(dyn[0x64df4a0] == ("relative", 0x635de30), "sdallocx slot")
-    path = one(p for p in directory.glob("*.rcgu.o") if 430 in symbols(p).values())
+    path = one(p for p in sorted(directory.glob("*.rcgu.o")) if 430 in symbols(p).values())
     syms = symbols(path)
     def named(n, part):
         return one(k for k, size in syms.items() if size == n and part in k)
