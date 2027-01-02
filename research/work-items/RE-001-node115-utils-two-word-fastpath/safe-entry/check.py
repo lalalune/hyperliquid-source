@@ -80,4 +80,4 @@ assert ins.address+ins.size==a+282
 print(json.dumps(dict(target_sha256=sha(image),start=hex(a),size=len(b),offset=0,label=label,
     dependency="clap 2.34.0",crate_sha256=crate,source_sha256=sha(b),placed_sha256=sha(target),
     raw_equal=sum(x==y for x,y in zip(b,target)),placed_equal=len(b),masks=[],
-    relocations=[[*f,hex(t)] for f,t in zip(fields,bindings)],rejected_rebindings=len(fields))))
+    relocations=[[*f,hex(t)] for f,t in zip(fields,bindings)],rejected_rebindings=len(fields)), sort_keys=True))
