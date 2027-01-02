@@ -98,7 +98,7 @@ def collect():
 
 
 def main():
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument("--export", type=Path)
     args = parser.parse_args()
     for name, payload in collect().items():
