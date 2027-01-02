@@ -5,6 +5,13 @@ from pathlib import Path
 
 import capstone as cs
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 elf = Path("artifacts/node/115/hl-node").read_bytes()
 digest = hashlib.sha256(elf).hexdigest()
 assert digest == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
@@ -40,7 +47,7 @@ def walk(pc, domains, reg=None, bias=0, result=None):
         if op == "ret":
             assert result is not None
             if result != 81:
-                assert all(len(d) == 1 for d in domains)
+                assert _strict_all(len(d) == 1 for d in domains)
                 assert result not in names
                 names[result] = bytes(next(iter(d)) for d in domains)
             return
