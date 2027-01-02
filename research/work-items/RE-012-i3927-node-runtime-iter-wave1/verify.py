@@ -428,7 +428,7 @@ def run_source_negative_controls(node: TargetNode) -> int:
 def write_manifest() -> None:
     tracked = sorted(
         p.relative_to(HERE).as_posix()
-        for p in HERE.rglob("*")
+        for p in sorted(HERE.rglob("*"))
         if p.is_file() and p.name != "MANIFEST.sha256" and "__pycache__" not in p.parts
     )
     lines = [f"{sha256_bytes((HERE / rel).read_bytes())}  {rel}\n" for rel in tracked]
