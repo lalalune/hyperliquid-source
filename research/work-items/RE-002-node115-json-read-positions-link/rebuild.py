@@ -48,7 +48,7 @@ def generate(base, directory, ordered, control, image):
         return prior["read_va"](image, v, size)
 
     def unit(root, pattern):
-        path, = root.glob(pattern)
+        path, = sorted(root.glob(pattern))
         return prior["NAME"]["Object"](path.read_bytes())
 
     units = {i: unit(directory, "serde_json-*-cgu."+i+".rcgu.o") for i in ("00", "01", "04")}
