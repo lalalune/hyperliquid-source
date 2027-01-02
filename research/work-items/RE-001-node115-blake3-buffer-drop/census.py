@@ -38,13 +38,13 @@ SLOTS = [0x64df510,MOVE,0x64c34d0,0x64df570,0x64c3960,0x64df570,0x64df578,RESUME
 
 
 def build(deps):
-    jem, = deps.glob("libtikv_jemallocator-*.rlib")
-    blake, = deps.glob("libblake3-*.rlib")
+    jem, = sorted(deps.glob("libtikv_jemallocator-*.rlib"))
+    blake, = sorted(deps.glob("libblake3-*.rlib"))
     with tempfile.TemporaryDirectory(dir=ROOT/"work") as tmp:
         subprocess.run(RUST.split()+["-L", f"dependency={deps}", "--extern",
                        f"tikv_jemallocator={jem}", "--extern", f"blake3={blake}",
                        "probe.rs", "--out-dir", tmp], cwd=HERE, check=True)
-        return {p.name: p.read_bytes() for p in Path(tmp).glob("probe.*.rcgu.o") if ".probe." in p.name or ".std-" in p.name}
+        return {p.name: p.read_bytes() for p in sorted(Path(tmp).glob("probe.*.rcgu.o")) if ".probe." in p.name or ".std-" in p.name}
 
 
 def select(objects):
