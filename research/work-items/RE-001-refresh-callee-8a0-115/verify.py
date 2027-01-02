@@ -198,7 +198,7 @@ def frame_ranges():
         ["readelf", "--debug-dump=frames", str(BINARY)],
         capture_output=True, text=True, check=True).stdout
     ranges = []
-    for match in re.finditer(r"pc=([0-9a-f]+)\.\.([0-9a-f]+)", text):
+    for match in re.finditer(r"pc=([0-9a-fA-F]+)\.\.([0-9a-fA-F]+)", text):
         ranges.append((int(match.group(1), 16), int(match.group(2), 16)))
     return ranges
 
