@@ -35,7 +35,9 @@ def require(condition, message):
 
 
 def text_offset(image):
-    text, = (row for row in sections(image) if row["name"] == ".text")
+    rows = [row for row in sections(image) if row["name"] == ".text"]
+    require(len(rows) == 1, "exactly one .text section")
+    text = rows[0]
     return text["offset"] - text["address"]
 
 
