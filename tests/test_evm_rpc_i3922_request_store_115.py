@@ -13,7 +13,7 @@ PACKET = ROOT / "research/work-items/RE-011-i3922-request-store-115"
 
 class RequestStore115Test(unittest.TestCase):
     def test_manifest(self):
-        for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
+        for line in (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines():
             digest, name = line.split()
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
 
@@ -24,7 +24,7 @@ class RequestStore115Test(unittest.TestCase):
         self.assertIn("507 byte swapped-table build", run.stdout)
 
     def test_cleanup_bindings(self):
-        doc = json.loads((PACKET / "records.json").read_text())
+        doc = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))
         self.assertEqual(doc["snapshot_start"], 0x232ae70)
         snapshot, context, store, first, second = doc["records"]
         self.assertEqual([r["start"] for r in [first, second]], [0x22fc9b0, 0x29f5570])
