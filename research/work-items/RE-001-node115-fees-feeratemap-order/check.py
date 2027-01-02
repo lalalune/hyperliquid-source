@@ -8,6 +8,13 @@ import re
 from struct import pack, unpack_from
 import sys
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 if not __debug__:
     raise SystemExit("Assertions required")
 
@@ -88,7 +95,7 @@ for i in range(0, len(controls), 3):
     rest = controls[:i] + controls[i+3:]
     left = bands(a for a, p in rest)
     right = bands(p for a, p in rest)
-    assert all(left(a) == code(a) and right(p) == data(p) for a, p in controls[i:i+3])
+    assert _strict_all(left(a) == code(a) and right(p) == data(p) for a, p in controls[i:i+3])
 print("leave-one-group-out assignments stable 54/54")
 pool = copies(msg)
 for a in T:
@@ -99,7 +106,7 @@ for a in T:
 choices = [v for v in product(pool, repeat=3) if v[0] < v[1] < v[2]]
 assert len(pool) == 3 and len(choices) == 1
 prediction, = choices
-assert all(code(a) == data(p) for a, p in zip(T, prediction))
+assert _strict_all(code(a) == data(p) for a, p in zip(T, prediction))
 print('ordered prediction', *map(hex, prediction))
 
 base = Path(__file__).parent.parent / 'RE-001-node115-first-party-byte-census'
