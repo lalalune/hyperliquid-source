@@ -65,7 +65,7 @@ def build(label, work=WORK, variant=None, pie=False, units=16, stream_variant=No
                 rlib = out/('lib'+lib+'.rlib')
             else:
                 root = alloc if lib == 'tikv_jemallocator' else deps
-                rlib, = root.glob('lib'+lib+'-*.rlib')
+                rlib, = sorted(root.glob('lib'+lib+'-*.rlib'))
             args += ['--extern', lib+'='+str(rlib)]
         if pie and name == 'report_rows':
             args += ['-Crelocation-model=pie']
