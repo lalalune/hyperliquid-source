@@ -72,7 +72,7 @@ def build():
     blob, recs = b'', []
     for mode, flags in FLAGS.items():
         deps = dest / 'target/release/deps'
-        for stale in list(deps.glob('*json_entry_variants-*')) + list((dest / 'target/release/.fingerprint').glob('json_entry_variants-*')):
+        for stale in list(sorted(deps.glob('*json_entry_variants-*'))) + list(sorted((dest / 'target/release/.fingerprint').glob('json_entry_variants-*'))):
             subprocess.run(['rm', '-rf', str(stale)], check=True)
         subprocess.run(['cargo', '+1.95.0', 'rustc', '--manifest-path', str(HERE / 'Cargo.toml'), '--offline', '--locked',
                         '--lib', '--release', '--', '--emit=obj', *flags], cwd=root, env=env, check=True)
