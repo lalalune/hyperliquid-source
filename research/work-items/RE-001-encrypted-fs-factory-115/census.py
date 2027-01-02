@@ -247,33 +247,38 @@ def main() -> None:
 
     data = BIN.read_bytes()
     secs = sections(data)
-    assert __import__("hashlib").sha256(data).hexdigest() == DIGEST
+    if not (__import__("hashlib").sha256(data).hexdigest() == DIGEST):
+        raise AssertionError()
 
     refs = scan_lea_refs(
         data, list(EXPECTED_LEA) + [VT_WRAPPER_BASE, VT_CONFIG_BASE])
     for addr, want in EXPECTED_LEA.items():
-        assert sorted(refs[addr]) == sorted(want), (
-            f"lea refs for {addr:#x}: got {[hex(x) for x in sorted(refs[addr])]}")
-    assert sorted(refs[VT_WRAPPER_BASE]) == sorted(EXPECTED_LEA_WRAPPER_BASE), (
-        "lea refs for wrapper vtable base 0x64cf1f0 mismatch")
+        if not (sorted(refs[addr]) == sorted(want)):
+            raise AssertionError(f"lea refs for {addr:#x}: got {[hex(x) for x in sorted(refs[addr])]}")
+    if not (sorted(refs[VT_WRAPPER_BASE]) == sorted(EXPECTED_LEA_WRAPPER_BASE)):
+        raise AssertionError("lea refs for wrapper vtable base 0x64cf1f0 mismatch")
     for site in EXPECTED_LEA_CONFIG_SUBSET:
-        assert site in refs[VT_CONFIG_BASE], (
-            f"Configurable vtable lea site {site:#x} missing")
+        if not (site in refs[VT_CONFIG_BASE]):
+            raise AssertionError(f"Configurable vtable lea site {site:#x} missing")
 
     for target, want in EXPECTED_E8.items():
         got = scan_e8_callers(data, target)
-        assert sorted(got) == sorted(want), (
-            f"E8 callers of {target:#x}: got {[hex(x) for x in sorted(got)]}")
+        if not (sorted(got) == sorted(want)):
+            raise AssertionError(f"E8 callers of {target:#x}: got {[hex(x) for x in sorted(got)]}")
     got = scan_e8_callers(data, INSERT)
     for site in EXPECTED_E8_INSERT_IN_INIT:
-        assert site in got, f"insert call site {site:#x} missing"
+        if not (site in got):
+            raise AssertionError(f"insert call site {site:#x} missing")
     got = scan_e8_callers(data, RELEASE)
     for site in EXPECTED_E8_RELEASE_IN_PACKET:
-        assert site in got, f"release call site {site:#x} missing"
+        if not (site in got):
+            raise AssertionError(f"release call site {site:#x} missing")
     got = scan_e8_callers(data, REGISTER_OPTIONS)
-    assert len(got) == 37, f"RegisterOptions sites: {len(got)} != 37"
+    if not (len(got) == 37):
+        raise AssertionError(f"RegisterOptions sites: {len(got)} != 37")
     for site in EXPECTED_E8_REGISTER_OPTIONS_IN_PACKET:
-        assert site in got, f"RegisterOptions site {site:#x} missing"
+        if not (site in got):
+            raise AssertionError(f"RegisterOptions site {site:#x} missing")
 
     _, frames = eh_frame_records(data)
     fdes = sorted((f["start"], f["end"]) for f in frames)
@@ -282,7 +287,8 @@ def main() -> None:
     def enclosing(addr: int) -> tuple[int, int]:
         i = bisect.bisect_right(starts, addr) - 1
         s, e = fdes[i]
-        assert s <= addr < e, f"no FDE encloses {addr:#x}"
+        if not (s <= addr < e):
+            raise AssertionError(f"no FDE encloses {addr:#x}")
         return s, e
 
     frame_rows = [
@@ -307,7 +313,8 @@ def main() -> None:
     ]
     for _, s, e in frame_rows[1:]:
         es, ee = enclosing(int(s, 16))
-        assert (es, ee) == (int(s, 16), int(e, 16)), f"FDE mismatch for {s}"
+        if not ((es, ee) == (int(s, 16), int(e, 16))):
+            raise AssertionError(f"FDE mismatch for {s}")
     (HERE / "frames.txt").write_text(
         "\n".join("\t".join(r) for r in frame_rows) + "\n")
 
@@ -316,42 +323,42 @@ def main() -> None:
     for vtable, slots in VTABLE_SLOTS.items():
         for slot, want in slots:
             got = vtable_slot(data, secs, relocs, vtable, slot)
-            assert got == want, (
-                f"vtable {vtable:#x} slot {slot}: got {got:#x}, want {want:#x}")
+            if not (got == want):
+                raise AssertionError(f"vtable {vtable:#x} slot {slot}: got {got:#x}, want {want:#x}")
     for vtable, (typeinfo, name) in TYPEINFOS.items():
         ti = relocs.get(vtable - 0x8)
-        assert ti is not None and ti[2] == typeinfo, (
-            f"vtable {vtable:#x} typeinfo: {ti}")
+        if not (ti is not None and ti[2] == typeinfo):
+            raise AssertionError(f"vtable {vtable:#x} typeinfo: {ti}")
         got_name = relocs.get(typeinfo + 0x8)
-        assert got_name is not None and cstr(data, got_name[2]) == name, (
-            f"typeinfo name for {vtable:#x}: {got_name}")
+        if not (got_name is not None and cstr(data, got_name[2]) == name):
+            raise AssertionError(f"typeinfo name for {vtable:#x}: {got_name}")
     # Slot identities: the three FileSystem vtables share most slots.
     for slot, (impl, wrapper, base) in SLOT_IDENTITIES.items():
-        assert vtable_slot(data, secs, relocs, VT_IMPL, slot) == impl, (
-            f"impl slot {slot}")
-        assert vtable_slot(data, secs, relocs, VT_WRAPPER, slot) == wrapper, (
-            f"wrapper slot {slot}")
-        assert vtable_slot(data, secs, relocs, VT_FS, slot) == base, (
-            f"base slot {slot}")
+        if not (vtable_slot(data, secs, relocs, VT_IMPL, slot) == impl):
+            raise AssertionError(f"impl slot {slot}")
+        if not (vtable_slot(data, secs, relocs, VT_WRAPPER, slot) == wrapper):
+            raise AssertionError(f"wrapper slot {slot}")
+        if not (vtable_slot(data, secs, relocs, VT_FS, slot) == base):
+            raise AssertionError(f"base slot {slot}")
     # Extents: 62 function slots for each FileSystem vtable, 14 for
     # Configurable. vtable_len counts a trailing 0x0 slot where present
     # (impl: 63, Configurable: 15); wrapper/base abut the next vtable's
     # typeinfo slot, so they count exactly 62.
-    assert vtable_len(data, secs, relocs, VT_IMPL) == 63, (
-        f"impl vtable length {vtable_len(data, secs, relocs, VT_IMPL)}")
+    if not (vtable_len(data, secs, relocs, VT_IMPL) == 63):
+        raise AssertionError(f"impl vtable length {vtable_len(data, secs, relocs, VT_IMPL)}")
     for vt in (VT_WRAPPER, VT_FS):
-        assert vtable_len(data, secs, relocs, vt) == 62, (
-            f"vtable {vt:#x} length {vtable_len(data, secs, relocs, vt)}")
-    assert vtable_len(data, secs, relocs, VT_CONFIG) == 15, (
-        f"Configurable vtable length {vtable_len(data, secs, relocs, VT_CONFIG)}")
+        if not (vtable_len(data, secs, relocs, vt) == 62):
+            raise AssertionError(f"vtable {vt:#x} length {vtable_len(data, secs, relocs, vt)}")
+    if not (vtable_len(data, secs, relocs, VT_CONFIG) == 15):
+        raise AssertionError(f"Configurable vtable length {vtable_len(data, secs, relocs, VT_CONFIG)}")
     # GOT slots.
     got = relocs.get(GOT_SINGLE_THREADED)
-    assert got is not None and got[0] == 6 and got[2] == 0, (
-        f"GOT __libc_single_threaded: got {got}")
+    if not (got is not None and got[0] == 6 and got[2] == 0):
+        raise AssertionError(f"GOT __libc_single_threaded: got {got}")
     for slot, want in zip(GOT_CALLBACKS, (0x5FD5460, 0x5FD7470)):
         got = relocs.get(slot)
-        assert got is not None and got[0] == 8 and got[2] == want, (
-            f"GOT callback slot {slot:#x}: got {got}")
+        if not (got is not None and got[0] == 8 and got[2] == want):
+            raise AssertionError(f"GOT callback slot {slot:#x}: got {got}")
 
     # ---- tables ----
     # callers.tsv: every lea/E8 site in the packet with its enclosing FDE.
@@ -438,13 +445,20 @@ def main() -> None:
         "\n".join("\t".join(r) for r in rows) + "\n")
 
     # Sanity: the literal strings really are in the binary.
-    assert cstr(data, 0x4539B0).startswith(b"EncryptionProvid")
-    assert cstr(data, 0x4453A1) == b"provider"
-    assert cstr(data, 0x44470E) == b"EncryptedFileSystem"
-    assert cstr(data, 0x4552D0).startswith(b"EncryptedFileSys")
-    assert cstr(data, 0x4552C0).startswith(b"ReadOnlyFileSyst")
-    assert cstr(data, 0x4510E0).startswith(b"CountedFileSyste")
-    assert cstr(data, 0x4565B0).startswith(b"MemoryFileSystem")
+    if not (cstr(data, 0x4539B0).startswith(b"EncryptionProvid")):
+        raise AssertionError()
+    if not (cstr(data, 0x4453A1) == b"provider"):
+        raise AssertionError()
+    if not (cstr(data, 0x44470E) == b"EncryptedFileSystem"):
+        raise AssertionError()
+    if not (cstr(data, 0x4552D0).startswith(b"EncryptedFileSys")):
+        raise AssertionError()
+    if not (cstr(data, 0x4552C0).startswith(b"ReadOnlyFileSyst")):
+        raise AssertionError()
+    if not (cstr(data, 0x4510E0).startswith(b"CountedFileSyste")):
+        raise AssertionError()
+    if not (cstr(data, 0x4565B0).startswith(b"MemoryFileSystem")):
+        raise AssertionError()
     print("census OK")
 
 
