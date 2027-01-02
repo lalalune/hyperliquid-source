@@ -49,7 +49,7 @@ def check_body(body):
 
 def fresh(folder):
     candidates=[]
-    for p in folder.glob('bridge_tail_context.libbridge_tail.*.o'):
+    for p in sorted(folder.glob('bridge_tail_context.libbridge_tail.*.o')):
         e=ELFFile(io.BytesIO(p.read_bytes()));syms=e.get_section_by_name('.symtab')
         for s in syms.iter_symbols():
             if 'append_dynamic_bytes' in s.name and s['st_info']['type']=='STT_FUNC' and s['st_size']:
