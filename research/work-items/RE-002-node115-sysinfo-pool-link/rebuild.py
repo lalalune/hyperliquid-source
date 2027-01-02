@@ -61,7 +61,7 @@ def load(args):
     paths = {"pool-"+f"{n:02}": f"systemepoch-*.sysinfo-*-cgu.{n:02}.rcgu.o.rcgu.o" for n in range(16)}
     paths["pool-alloc"] = "systemepoch-*.alloc-*.rcgu.o.rcgu.o"
     for u, pattern in paths.items():
-        path, = d.glob(pattern)
+        path, = sorted(d.glob(pattern))
         obj = e.objects[u] = db.Object(path.read_bytes())
         for s, _, i, v in obj.syms:
             if s and i:
@@ -261,7 +261,7 @@ def earlier(e, args):
     old = {}
     d = args.target_dir/"x86_64-unknown-linux-gnu/release/deps"
     for i in (8, 9, 12):
-        file, = d.glob(f"systempool-*.sysinfo-*-cgu.{i:02}.rcgu.o.rcgu.o")
+        file, = sorted(d.glob(f"systempool-*.sysinfo-*-cgu.{i:02}.rcgu.o.rcgu.o"))
         old[i] = db.Object(file.read_bytes())
     checks = []
     for u, unit, pairs in ((A, 12, [(6, 3), (3, 6), (10, 9), (13, 12)]),
