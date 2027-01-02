@@ -79,7 +79,7 @@ def check(va, obj, name):
 
 def compare(root):
     built = [(o,n,b,r)
-             for o in Path(root, 'release/deps').glob('bridge_hashes_probe.bridge_hashes_probe.*.rcgu.o')
+             for o in sorted(Path(root, 'release/deps').glob('bridge_hashes_probe.bridge_hashes_probe.*.rcgu.o'))
              for n,b,r in v.functions(o)]
     (obj,name,body,rels), = [x for x in built if x[1] == 'message_tokens']
     va = 0x3da7c40
