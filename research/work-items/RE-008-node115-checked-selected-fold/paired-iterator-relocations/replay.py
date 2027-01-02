@@ -28,7 +28,7 @@ def build(folder, units):
     cmd('rustc', '-O', '-C', f'codegen-units={units}', '--crate-type', 'rlib',
         HERE / 'iter.rs', '-o', 'libiter.rlib', cwd=folder)
     cmd('ar', 'x', 'libiter.rlib', cwd=folder)
-    obj, = [o for o in Path(folder).glob('*.o') if ' T stake_next' in cmd('nm', o)]
+    obj, = [o for o in sorted(Path(folder).glob('*.o')) if ' T stake_next' in cmd('nm', o)]
     return obj
 
 
