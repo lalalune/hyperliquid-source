@@ -68,7 +68,8 @@ def tables(method):
 def nearest(options, anchor):
     ordered = sorted(options, key=lambda x: abs(x - anchor))
     if len(ordered) > 1:
-        assert abs(ordered[0] - anchor) < abs(ordered[1] - anchor)
+        if not (abs(ordered[0] - anchor) < abs(ordered[1] - anchor)):
+            raise AssertionError()
     return ordered[0]
 
 
@@ -80,8 +81,10 @@ def place(body, base, offsets, targets):
     result = bytearray(body)
     for off, dest in targets.items():
         kind, _, addend = offsets[off]
-        assert kind in ("R_X86_64_PC32", "R_X86_64_GOTPCREL", "R_X86_64_PLT32")
-        assert result[off:off+4] == bytes(4)
+        if not (kind in ("R_X86_64_PC32", "R_X86_64_GOTPCREL", "R_X86_64_PLT32")):
+            raise AssertionError()
+        if not (result[off:off+4] == bytes(4)):
+            raise AssertionError()
         struct.pack_into("<i", result, off, dest + addend - base - off)
     return result
 
@@ -91,7 +94,8 @@ def code(start):
 
 
 def compare(label, body):
-    assert len(body) == len(target)
+    if not (len(body) == len(target)):
+        raise AssertionError()
     print(label, sum(x == y for x, y in zip(body, target)), "/", len(target), sha(body))
 
 
@@ -100,7 +104,8 @@ print(platform.system(), platform.machine(), platform.python_version())
 print(output("rustc", "+1.95.0", "-V"), output("objdump", "--version").splitlines()[0])
 print(*FLAGS, "probe.rs")
 node = NODE.read_bytes()
-assert sha(node) == SHA == json.loads(Path("work/index/node-115-fde.json").read_text())["binary_sha256"]
+if not (sha(node) == SHA == json.loads(Path("work/index/node-115-fde.json").read_text())["binary_sha256"]):
+    raise AssertionError()
 print("node115", SHA, "probe.rs", sha((HERE / "probe.rs").read_bytes()))
 ends = {}
 for line in Path("work/index/node-115-fde.tsv").read_text().splitlines()[1:]:
@@ -110,32 +115,41 @@ for line in Path("work/index/node-115-fde.tsv").read_text().splitlines()[1:]:
 relative = {slot: dest for slot, kind, dest in struct.iter_unpack(
     "<QQq", node[0x6be8:0x6be8+0x163cc8]) if kind == 8}
 sections, rels = build()
-assert (sections, rels) == build()
+if not ((sections, rels) == build()):
+    raise AssertionError()
 print("two identical section and relocation maps")
 parent, = (k for k, v in sections.items() if "Debug" in k and len(v) == 590)
 body = sections[parent]
 ops = rels[parent]
-assert len(ops) == 18
-assert all(a == -4 and k == ("R_X86_64_GOTPCREL" if off == 267 else "R_X86_64_PC32")
-           for off, (k, _, a) in ops.items())
-assert "DebugStruct5field" in ops[267][1]
-assert relative[0x64dfad0] == 0x167d950 and relative[0x6407988+24] == 0x1687260
+if not (len(ops) == 18):
+    raise AssertionError()
+if not (all(a == -4 and k == ("R_X86_64_GOTPCREL" if off == 267 else "R_X86_64_PC32")
+           for off, (k, _, a) in ops.items())):
+    raise AssertionError()
+if not ("DebugStruct5field" in ops[267][1]):
+    raise AssertionError()
+if not (relative[0x64dfad0] == 0x167d950 and relative[0x6407988+24] == 0x1687260):
+    raise AssertionError()
 
 discount_table, = tables(DISCOUNT)
 list_table, = tables(LIST)
 destinations = {260: 0x6407988, 267: 0x64dfad0, 537: 0x46e92e, 558: 0x46e84c}
-assert node[0x46e92e:0x46e930] == b" }" and node[0x46e84c:0x46e84d] == b"}"
+if not (node[0x46e92e:0x46e930] == b" }" and node[0x46e84c:0x46e84d] == b"}"):
+    raise AssertionError()
 methods = {}
 for off, method in [(68, LIST), (120, DIRECT), (157, DISCOUNT), (201, BORROWED)]:
     table = ops[off][1]
-    assert sections[table] == HEADER
+    if not (sections[table] == HEADER):
+        raise AssertionError()
     kind, symbol, addend = rels[table][24]
-    assert len(rels[table]) == 1 and kind == "R_X86_64_64" and addend == 0
+    if not (len(rels[table]) == 1 and kind == "R_X86_64_64" and addend == 0):
+        raise AssertionError()
     methods[method] = ".text." + symbol
     options = tables(method)
     destinations[off] = nearest(options, discount_table)
     print(hex(off), table, "+24", symbol, "=>", hex(method), "tables", *map(hex, options))
-assert "5floatdNtB7_5Debug3fmt" in methods[DIRECT] and "Discount" in methods[DISCOUNT]
+if not ("5floatdNtB7_5Debug3fmt" in methods[DIRECT] and "Discount" in methods[DISCOUNT]):
+    raise AssertionError()
 for method in [LIST, DISCOUNT, BORROWED]:
     print(hex(method), "probe/target sizes", len(sections[methods[method]]), len(code(method)))
 
@@ -143,30 +157,40 @@ for method in [LIST, DISCOUNT, BORROWED]:
 borrow = methods[BORROWED]
 float_refs = {25: 0x450180, 37: 0x459298, 51: 0x459b50,
               89: 0x167c040, 107: 0x167bc20, 123: 0x167c360}
-assert rels[borrow].keys() == float_refs.keys()
-assert place(sections[borrow], BORROWED, rels[borrow], float_refs) == code(BORROWED)
+if not (rels[borrow].keys() == float_refs.keys()):
+    raise AssertionError()
+if not (place(sections[borrow], BORROWED, rels[borrow], float_refs) == code(BORROWED)):
+    raise AssertionError()
 print("borrowed 127/127", sha(code(BORROWED)))
 # Direct consumes [rdi], borrowed consumes [[rdi]]. Compare the remainder
 # instruction-for-instruction, resolving all six displacements independently.
 direct, borrowed = code(DIRECT), code(BORROWED)
-assert direct[:7].hex() == "4889f0f20f1007"
-assert borrowed[:10].hex() == "4889f0488b0ff20f1001"
+if not (direct[:7].hex() == "4889f0f20f1007"):
+    raise AssertionError()
+if not (borrowed[:10].hex() == "4889f0488b0ff20f1001"):
+    raise AssertionError()
 cursor = 10
 for off, dest in float_refs.items():
-    assert direct[cursor-3:off-3] == borrowed[cursor:off]
+    if not (direct[cursor-3:off-3] == borrowed[cursor:off]):
+        raise AssertionError()
     disp, = struct.unpack_from("<i", direct, off - 3)
-    assert DIRECT + off - 3 + disp - rels[borrow][off][2] == dest
+    if not (DIRECT + off - 3 + disp - rels[borrow][off][2] == dest):
+        raise AssertionError()
     cursor = off + 4
-assert len(direct) == cursor - 3 == 124
+if not (len(direct) == cursor - 3 == 124):
+    raise AssertionError()
 print("direct", direct.hex(), "same six destinations", *map(hex, float_refs.values()))
 
 # Independently follow the list-loop LEA and GOT load.
 loop = code(LIST)
-assert loop[79:82] == bytes.fromhex("488d1d") and loop[94:97] == bytes.fromhex("488b2d")
+if not (loop[79:82] == bytes.fromhex("488d1d") and loop[94:97] == bytes.fromhex("488b2d")):
+    raise AssertionError()
 element = LIST + 86 + struct.unpack_from("<i", loop, 82)[0]
 entry = LIST + 101 + struct.unpack_from("<i", loop, 97)[0]
-assert element in tables(BORROWED) and element != destinations[201]
-assert relative[entry] == 0x167e150
+if not (element in tables(BORROWED) and element != destinations[201]):
+    raise AssertionError()
+if not (relative[entry] == 0x167e150):
+    raise AssertionError()
 print("list", hex(list_table), "element", hex(element), "entry GOT", hex(entry), loop[79:138].hex())
 
 # Predict names from compiler strings. Exclude substrings of the other names.
@@ -184,7 +208,8 @@ for off, word in words.items():
     print(hex(off), word, "hits", len(hits), "eligible", len(candidates))
 
 # Compare only after all predictions. Baseline is the earlier ten placements.
-assert destinations.keys() == ops.keys()
+if not (destinations.keys() == ops.keys()):
+    raise AssertionError()
 old = {68, 157, 225, 260, 267, 295, 318, 414, 537, 558}
 before = place(body, PARENT, ops, {o: destinations[o] for o in old})
 after = place(body, PARENT, ops, destinations)
@@ -193,20 +218,26 @@ compare("fresh", body)
 compare("ten", before)
 compare("eighteen", after)
 compare("target", target)
-assert sha(before) == "1de7a23830c692c60953009c7c446440ca5ab9b9b03b2896851ff01c97dea60a"
-assert after == target
+if not (sha(before) == "1de7a23830c692c60953009c7c446440ca5ab9b9b03b2896851ff01c97dea60a"):
+    raise AssertionError()
+if not (after == target):
+    raise AssertionError()
 restored = after.copy()
 for off in sorted(ops):
     dest = destinations[off]
     print("old" if off in old else "new", hex(off), ops[off][0], hex(dest), after[off:off+4].hex())
     restored[off:off+4] = bytes(4)
-    assert place(body, PARENT, ops, destinations | {off: dest + 8}) != target
-assert restored == body
+    if not (place(body, PARENT, ops, destinations | {off: dest + 8}) != target):
+        raise AssertionError()
+if not (restored == body):
+    raise AssertionError()
 for off, method in [(120, DIRECT), (201, BORROWED)]:
     alt, = set(tables(method)) - {destinations[off]}
-    assert place(body, PARENT, ops, destinations | {off: alt}) != target
+    if not (place(body, PARENT, ops, destinations | {off: alt}) != target):
+        raise AssertionError()
     print("rejected alternate", hex(off), hex(alt))
 flipped = after.copy()
 flipped[0] ^= 1
-assert flipped != target
+if not (flipped != target):
+    raise AssertionError()
 print("reversible; 18 shifted destinations and opcode flip rejected")
