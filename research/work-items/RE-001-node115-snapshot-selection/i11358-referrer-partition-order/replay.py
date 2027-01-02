@@ -10,10 +10,13 @@ for f in (0xf2f3cc,0xf309a4,0x134c5f8,0xf2da70,0xf3a9d8,0xf3aba0):
 compare(0x4e73cd0,0x4e913b0,{0x64eb3d0:0x64eb600,0x4f9c660:0x4fa0780},ins)
 for delta in (0,0x1d6e0):
     base = 0x4e73cd0+delta
-    assert slots[rip(ins[0x4e74123+delta])] == base
-    assert rip(ins[0x4e73d80+delta]) == 0x64dfb50
+    if not (slots[rip(ins[0x4e74123+delta])] == base):
+        raise AssertionError()
+    if not (rip(ins[0x4e73d80+delta]) == 0x64dfb50):
+        raise AssertionError()
     for site in (0x4e73d87,0x4e73d97):
-        assert ins[site+delta].op_str == 'r14'
+        if not (ins[site+delta].op_str == 'r14'):
+            raise AssertionError()
     show(0x4e73d80+delta,0x4e73d9a+delta)
 for a,b in [(0x4e73cef,0x4e73d1a),(0x4e73d40,0x4e73d49),(0x4e73e3f,0x4e7413d),
             (0x4e74140,0x4e74414)]:
@@ -39,7 +42,8 @@ def transfer(code, pc, end, bases, memory):
             vectors[d.reg] = [memory[address+k] for k in range(16)]
         else:
             memory.update(enumerate(vectors[s.reg],address))
-    assert pc == end
+    if not (pc == end):
+        raise AssertionError()
 
 
 def partition(code, keys, pivot, inclusive):
@@ -64,12 +68,14 @@ def partition(code, keys, pivot, inclusive):
             negative = keys[pivot] < key if inclusive else key < keys[pivot]
             condition = code[0x4e741b6 if inclusive else 0x4e73ee5].mnemonic
             front = {'cmovs':negative,'cmovns':not negative}[condition]
-            assert front == (not negative if inclusive else negative)
+            if not (front == (not negative if inclusive else negative)):
+                raise AssertionError()
             a,b = (0x4e741c6,0x4e741f7) if inclusive else (0x4e73ef8,0x4e73f24)
             transfer(code,a,b,dict(rbp=src,r13=src,rcx=offset,
                                    rax=scratch if front else back-80),mem)
         count += front
-    assert count == sum(x<=keys[pivot] if inclusive else x<keys[pivot] for x in keys)
+    if not (count == sum(x<=keys[pivot] if inclusive else x<keys[pivot] for x in keys)):
+        raise AssertionError()
     # memcpy of the prefix. The other end is restored in pairs, then one odd row.
     mem.update((k,mem[scratch+k]) for k in range(80*count))
     pairs = (n-count)&~1
@@ -78,7 +84,8 @@ def partition(code, keys, pivot, inclusive):
     for t in range(0,pairs,2):
         first = end-80+step*(t//2)
         second = ((mask^t)*80)&MASK
-        assert (end+second)&MASK == first-80
+        if not ((end+second)&MASK == first-80):
+            raise AssertionError()
         dest = 80*(count+t)
         if inclusive:
             transfer(code,0x4e742f3,0x4e74364,dict(r9=first,r8=end,rsi=second,rcx=dest),mem)
@@ -90,7 +97,8 @@ def partition(code, keys, pivot, inclusive):
         else:
             transfer(code,0x4e740b4,0x4e740e9,dict(r10=end,rdx=80*~pairs,rax=80*count,rcx=80*pairs),mem)
     expected = sorted(range(n),key=lambda j: keys[j]>keys[pivot] if inclusive else keys[j]>=keys[pivot])
-    assert [mem[k] for k in range(80*n)] == [80*j+k for j in expected for k in range(80)]
+    if not ([mem[k] for k in range(80*n)] == [80*j+k for j in expected for k in range(80)]):
+        raise AssertionError()
     return count
 
 
