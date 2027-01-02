@@ -52,7 +52,7 @@ class ActionWireBinaryInventory(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.table, cls.match = rows('action-wire.tsv'), rows('to-match.tsv')
-        cls.summary = json.loads((PACKET / 'summary.json').read_text())
+        cls.summary = json.loads((PACKET / 'summary.json').read_text(encoding='utf-8'))
 
     def test_validator_and_signer_parents(self):
         packet = PACKET.with_name('RE-010-i3912-validator-signer-parents-115')
@@ -154,7 +154,7 @@ class ActionWireBinaryInventory(unittest.TestCase):
         self.assertTrue(problems(self.table, self.summary, self.match[1:]))
 
     def test_progress_uses_this_list(self):
-        row = json.loads((ROOT / 'research/progress.json').read_text())['components']['action-wire']
+        row = json.loads((ROOT / 'research/progress.json').read_text(encoding='utf-8'))['components']['action-wire']
         self.assertEqual(row['total_function_windows'], self.summary['total_function_windows']['functions'])
         self.assertLessEqual(row['raw_equal_bodies'] + row['normalized_only_bodies'], row['total_function_windows'])
         self.assertIn('research/work-items/RE-010-node115-action-wire-binary-inventory/README.md', row['evidence'])
@@ -234,7 +234,7 @@ class ActionWireBinaryInventory(unittest.TestCase):
                 readers[address] = method
         self.assertEqual(len(readers), 63)
         calls = PACKET.with_name('RE-010-i3912-vote-deploy-selectors-115') / 'offline.log'
-        edges = [line.split()[-1] for line in calls.read_text().splitlines() if line.startswith('visit_bytes ')]
+        edges = [line.split()[-1] for line in calls.read_text(encoding='utf-8').splitlines() if line.startswith('visit_bytes ')]
         linked = [a for a in edges if a in readers]
         self.assertEqual((len(linked), len(set(linked))), (21, 18))
         self.assertTrue(all(readers[a] == 'visit_bytes' for a in linked))
@@ -358,8 +358,8 @@ class ActionWireBinaryInventory(unittest.TestCase):
 
     def test_rules_do_not_open_the_registry(self):
         for path in (PACKET / 'tool').glob('*.py'):
-            self.assertNotIn("read_text())['shards']", path.read_text(), path.name)
-            self.assertNotIn('load_registry', path.read_text(), path.name)
+            self.assertNotIn("read_text())['shards']", path.read_text(encoding='utf-8'), path.name)
+            self.assertNotIn('load_registry', path.read_text(encoding='utf-8'), path.name)
 
     @unittest.skipUnless(TARGET.is_file(), 'node #115 is not in this checkout')
     def test_extents(self):
