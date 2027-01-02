@@ -29,6 +29,8 @@ ASSETS_PATH_PREFIXES = (
 def parse_elf_sections(data: bytes) -> dict[str, tuple[int, int, int]]:
     e_shoff = struct.unpack_from("<Q", data, 0x28)[0]
     e_shentsize, e_shnum, e_shstrndx = struct.unpack_from("<HHH", data, 0x3A)
+    if e_shstrndx >= e_shnum:
+        raise ValueError('shstrndx out of range')
     shstr_off = struct.unpack_from("<Q", data, e_shoff + e_shstrndx * e_shentsize + 24)[0]
     sections: dict[str, tuple[int, int, int]] = {}
     for i in range(e_shnum):
