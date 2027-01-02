@@ -197,14 +197,14 @@ def main():
         "negative_controls_differing_cases": mutations,
         "limits": ["not a runtime differential test", "no assertion about native floating environment setup", "no NaN payload identity claim"],
     }
-    summary_text = json.dumps(summary, indent=2) + "\n"
+    summary_text = json.dumps(summary, indent=2, sort_keys=True) + "\n"
     if args.write:
         fixture.write_text(contents)
         summary_path.write_text(summary_text)
     else:
         assert fixture.read_text() == contents, "reference fixture differs"
         assert summary_path.read_text() == summary_text, "reference summary differs"
-    print(json.dumps(summary, indent=2))
+    print(json.dumps(summary, indent=2, sort_keys=True))
 
 
 if __name__ == "__main__":
