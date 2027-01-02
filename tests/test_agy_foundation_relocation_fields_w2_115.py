@@ -12,7 +12,7 @@ PKT = ROOT / "research/work-items/RE-001-node115-agy-foundation-relocation-field
 
 class TestAgyFoundationRelocationFieldsW2115(unittest.TestCase):
     def test_manifest_and_verify_self_test(self) -> None:
-        for line in (PKT / "MANIFEST.sha256").read_text().splitlines():
+        for line in (PKT / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines():
             h, fn = line.split("  ", 1)
             self.assertEqual(hashlib.sha256((PKT / fn).read_bytes()).hexdigest(), h, fn)
         r = subprocess.run(
