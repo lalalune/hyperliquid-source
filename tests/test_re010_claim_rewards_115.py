@@ -555,7 +555,7 @@ class ClaimRewards115Tests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as name:
             out = Path(name)
             research.generate(self.image, out)
-            generated = sorted(p.name for p in out.iterdir())
+            generated = sorted(p.name for p in sorted(out.iterdir()))
             self.assertEqual(len(generated), 12)
             for filename in generated:
                 with self.subTest(filename=filename):
