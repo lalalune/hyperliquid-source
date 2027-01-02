@@ -69,6 +69,8 @@ TARGET_WINDOWS: list[tuple[str, str, str, int, int, str, str]] = [
 
 
 def parse_elf_sections(obj: bytes) -> list[tuple[int, str, int, int, int, int, int, int]]:
+    if len(obj) < 64 or obj[:4] != b"\x7fELF":
+        raise ValueError('not an ELF object')
     e_shoff = struct.unpack_from("<Q", obj, 40)[0]
     e_shentsize, e_shnum, e_shstrndx = struct.unpack_from("<HHH", obj, 58)
     shstr_off = struct.unpack_from("<Q", obj, e_shoff + e_shstrndx * e_shentsize + 24)[0]
