@@ -183,6 +183,8 @@ def cfg(body, fields):
 def compare(raw, caller, expected):
     cursor = 0
     for pos, operand in sorted(expected.items()):
+        if len(operand) != 4 or pos < 0 or pos + 4 > len(raw) or len(raw) != len(caller):
+            return False
         if pos < cursor or caller[cursor:pos] != raw[cursor:pos] or caller[pos:pos+4] != operand:
             return False
         cursor = pos + 4
