@@ -25,7 +25,7 @@ class TestZforksWave2ByteMatches115(unittest.TestCase):
         self.assertIn("negative_controls=4/4", proc.stdout)
 
     def test_records_summary_and_strict_attribution(self) -> None:
-        data = json.loads((PACKET / "records.json").read_text())
+        data = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))
         self.assertEqual(
             data["target"]["sha256"],
             "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
