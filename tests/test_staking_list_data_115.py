@@ -13,7 +13,7 @@ checks.TAIL = "-staking-list-data.json"
 
 class StakingListData(checks.DataObjectsRerun):
     def test_every_object_is_read_by_a_listed_function(self):
-        doc = json.loads((checks.PACKET / "records.json").read_text())
+        doc = json.loads((checks.PACKET / "records.json").read_text(encoding='utf-8'))
         self.assertTrue(doc["records"])
         self.assertEqual(len({r["address"] for r in doc["records"]}), len(doc["records"]))
         self.assertFalse(any(r["relocations"] for r in doc["records"]))
