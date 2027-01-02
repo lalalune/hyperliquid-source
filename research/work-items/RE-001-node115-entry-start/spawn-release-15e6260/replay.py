@@ -14,7 +14,8 @@ prev = root.parent / "deque-task-5ce1980"
 log = io.StringIO()
 with contextlib.redirect_stdout(log):
     parent = runpy.run_path(str(prev / "replay.py"))
-assert log.getvalue() == (prev / "offline.txt").read_text()
+if not (log.getvalue() == (prev / "offline.txt").read_text()):
+    raise AssertionError()
 ctx = parent["ctx"]
 body, slot, edge, window = (parent[k] for k in ("body","slot","edge","window"))
 print(ctx["digest"], "deque replay", hashlib.sha256(log.getvalue().encode()).hexdigest())
@@ -29,12 +30,14 @@ def record(start, end, prefix):
 def sequence(site, expected):
     for text in expected.split("|"):
         i = ins[site]
-        assert i.mnemonic+" "+i.op_str == text, (hex(site),i.mnemonic,i.op_str,text)
+        if not (i.mnemonic+" "+i.op_str == text):
+            raise AssertionError((hex(site),i.mnemonic,i.op_str,text))
         site += i.size
 
 def landing(start, fde):
     offset = fde-ctx["elf"].get_section_by_name(".eh_frame")["sh_addr"]
-    assert re.search(rf"^{offset:08x} .* FDE .* pc={start:016x}\.\.",ctx["frames"],re.M)
+    if not (re.search(rf"^{offset:08x} .* FDE .* pc={start:016x}\.\.",ctx["frames"],re.M)):
+        raise AssertionError()
     ctx["fde"][start] = fde
     table, rows = ctx["lsda"](start)
     print(table.hex())
@@ -43,7 +46,8 @@ def landing(start, fde):
     return rows
 
 def route(rows, site, pad):
-    assert [(p,a) for lo,hi,p,a in rows if lo<=site<hi] == [(pad,0)]
+    if not ([(p,a) for lo,hi,p,a in rows if lo<=site<hi] == [(pad,0)]):
+        raise AssertionError()
 
 record(0x15e6260,0x15e637a,"i3929-p01tc")
 record(0x15fc4a0,0x15fc5b1,"i3929-tr")
@@ -58,14 +62,17 @@ for site,dest in [(0x15e629a,0x15fc4a0),(0x15e62ab,0x16005e0),(0x15e62fe,0x5cf39
 sequence(0x15e629f,"mov rbx, rax|mov rdi, r15|mov rsi, rax|mov rdx, rax")
 sequence(0x15fc4d3,"mov qword ptr [rsp], rcx")
 lea = ins[0x15fc4e0]
-assert lea.mnemonic == "lea" and lea.op_str.startswith("rax, [rip +")
+if not (lea.mnemonic == "lea" and lea.op_str.startswith("rax, [rip +")):
+    raise AssertionError()
 ops = lea.address+lea.size+lea.operands[1].mem.disp
-assert ops == 0x64025a0
+if not (ops == 0x64025a0):
+    raise AssertionError()
 sequence(0x15fc4e7,"mov qword ptr [rsp + 0x10], rax")
 sequence(0x15fc561,"movaps xmm1, xmmword ptr [rsp + 0x10]")
 sequence(0x15fc578,"movaps xmmword ptr [rax + 0x10], xmm1|movaps xmmword ptr [rax], xmm0")
 layout = window(ops+56,24)
-assert struct.unpack("<QQQ",layout) == (80,32,40)
+if not (struct.unpack("<QQQ",layout) == (80,32,40)):
+    raise AssertionError()
 print("links scheduler id",layout.hex())
 slot(ops+16,0x15e4ea0)
 slot(ops+48,0x15e6130)
@@ -97,13 +104,15 @@ def place(destinations):
         data[off:off+4] = struct.pack("<i",dest+r["r_addend"]-0x150d9f0-off)
     return bytes(data)
 refs = [0x94cff5,0x64c5f20,0x64df730]
-assert place(refs) == target
+if not (place(refs) == target):
+    raise AssertionError()
 print("two builds",hashlib.sha256(parent["obj"]).hexdigest(),raw.hex())
 print("raw",sum(x==y for x,y in zip(raw,target,strict=True)),"placed 64/64 masks 0",target.hex())
 for i in range(3):
     shifted = refs.copy()
     shifted[i] += 1
-    assert place(shifted) != target
+    if not (place(shifted) != target):
+        raise AssertionError()
 for check,args in [(slot,(ops+32,0x15e4ea0)),(route,(rows,0x15e62fe,0x15e631b)),
                    (sequence,(0x160074a,"call qword ptr [rax + 0x20]"))]:
     try:
