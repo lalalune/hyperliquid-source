@@ -110,7 +110,7 @@ def main(root):
     subprocess.run(['cargo','+1.95.0','build','--quiet','--locked','--offline','--release',
                     '-j1','--manifest-path',str(MANIFEST),'--target-dir',str(cache)],check=True)
     deps=cache/'release/deps'
-    jem,=deps.glob('libtikv_jemallocator-*.rlib')
+    jem,=sorted(deps.glob('libtikv_jemallocator-*.rlib'))
     print('Cargo dependency',MANIFEST,jem.name)
     print('common',*FLAGS,*OBJECT)
     previous=stage(root/'before','margin')
