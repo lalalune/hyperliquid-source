@@ -182,7 +182,7 @@ def compile_unit(source_file: str, crate_name: str, cgu: int) -> tuple[dict[str,
             str(PACKET_DIR / source_file),
         ]
         subprocess.check_call(cmd)
-        objs = sorted(Path(p) for p in glob.glob(str(out_dir / "*.o")))
+        objs = sorted(Path(p) for p in sorted(glob.glob(str(out_dir / "*.o"))))
         if not objs:
             raise RuntimeError(f"No .o files emitted for {source_file}")
         return parse_elf_objects(objs), cmd
