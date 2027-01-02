@@ -65,8 +65,14 @@ def host(functions):
 def glob_dat(data):
     elf = ELFFile(io.BytesIO(data))
     rela, dynsym = elf.get_section_by_name(".rela.dyn"), elf.get_section_by_name(".dynsym")
-    return {r["r_offset"]: dynsym.get_symbol(r["r_info_sym"]).name
-            for r in rela.iter_relocations() if r["r_info_type"] == 6}
+    out = {}
+    for r in rela.iter_relocations():
+        if r["r_info_type"] != 6:
+            continue
+        if r["r_offset"] in out:
+            raise ValueError("duplicate GLOB_DAT slot %#x" % r["r_offset"])
+        out[r["r_offset"]] = dynsym.get_symbol(r["r_info_sym"]).name
+    return out
 
 
 def probe_bytes(obj, sym, addend, n):
