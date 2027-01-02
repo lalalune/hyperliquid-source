@@ -24,56 +24,74 @@ DEST = [0x64df508, 0x64df4a0, 0x64df480, 0x64df480, 0x64df480, 0x64df4a0, 0x64df
 
 def inspect(directory, image, node):
     tree_body, caller = tree["inspect"](directory, image)
-    assert tree_body == Path(tree["SRC"]).read_bytes()
+    if not (tree_body == Path(tree["SRC"]).read_bytes()):
+        raise AssertionError()
     helper, = [x for x in caller["helpers"] if x["start"] == VA]
-    assert image.body(0x23b122b, 5) == b"\xe8" + struct.pack("<i", VA-0x23b1230)
+    if not (image.body(0x23b122b, 5) == b"\xe8" + struct.pack("<i", VA-0x23b1230)):
+        raise AssertionError()
     items = last.functions(directory/"shared")
     (f, obj), = items[helper["symbol"]]
     frame = image.frame(VA)
     actual = image.body(VA, frame["range"])
-    assert "9bulk_push" in f.name and len(f.body) == len(actual) == 3134
-    assert u.differences(obj.frame(f.index, 0), frame) == []
+    if not ("9bulk_push" in f.name and len(f.body) == len(actual) == 3134):
+        raise AssertionError()
+    if not (u.differences(obj.frame(f.index, 0), frame) == []):
+        raise AssertionError()
     fields, data = [], []
     for r, x, dest in zip(f.relocations, f.fields, DEST, strict=True):
         name = x["symbol"]
-        assert r["addend"] == -4 and x["value"] == 0
+        if not (r["addend"] == -4 and x["value"] == 0):
+            raise AssertionError()
         if dest in SLOTS:
             role, value = SLOTS[dest]
-            assert role in name and r["kind"] == 9 and node.pointers[dest] == value
+            if not (role in name and r["kind"] == 9 and node.pointers[dest] == value):
+                raise AssertionError()
         elif dest == 0x1c57510:
-            assert not name and r["kind"] == 4
+            if not (not name and r["kind"] == 4):
+                raise AssertionError()
             (g, owner), = [(g, o) for group in items.values() for g, o in group
                            if o is obj and g.index == x["section"]]
             name = g.name
-            assert "DedupSortedIter" in name and "drop_in_place" in name
+            if not ("DedupSortedIter" in name and "drop_in_place" in name):
+                raise AssertionError()
             tf = image.frame(dest)
-            assert len(g.body) == tf["range"] == 157
+            if not (len(g.body) == tf["range"] == 157):
+                raise AssertionError()
             drop = bp.compare(g.body, image.body(dest, tf["range"]), g.relocations)
-            assert drop["relocation_qualified"] and u.cause(owner.frame(g.index, 0), tf) == "equal"
+            if not (drop["relocation_qualified"] and u.cause(owner.frame(g.index, 0), tf) == "equal"):
+                raise AssertionError()
             value = dest
         elif dest == 0x63f0a50:
-            assert name == "_Unwind_Resume" and r["kind"] == 4
+            if not (name == "_Unwind_Resume" and r["kind"] == 4):
+                raise AssertionError()
             value = dest
         else:
-            assert r["kind"] == 2
+            if not (r["kind"] == 2):
+                raise AssertionError()
             idx = x["section"]
             name = obj.section_name(idx)
             raw = obj.section(idx)
-            assert raw and raw == node.read(dest, len(raw))
+            if not (raw and raw == node.read(dest, len(raw))):
+                raise AssertionError()
             item = dict(start=dest, body=raw.hex())
             if dest in (0x641fa70, 0x641fbd8, 0x641fae8, 0x641fb00):
-                assert len(raw) == 24 and node.pointers[dest] == 0x4344f8
+                if not (len(raw) == 24 and node.pointers[dest] == 0x4344f8):
+                    raise AssertionError()
                 size, line, col = struct.unpack_from("<QII", raw, 8)
                 rel = obj.relocations(idx)
-                assert list(rel) == [0]
+                if not (list(rel) == [0]):
+                    raise AssertionError()
                 kind, sym, add = rel[0]
                 _, _, section, off, _ = obj.syms[sym]
-                assert (kind, add, off, size) == (1, 0, 0, 91)
+                if not ((kind, add, off, size) == (1, 0, 0, 91)):
+                    raise AssertionError()
                 path = obj.section(section)
-                assert path == node.read(0x4344f8, size+1) and path.endswith(b"btree/node.rs\0")
+                if not (path == node.read(0x4344f8, size+1) and path.endswith(b"btree/node.rs\0")):
+                    raise AssertionError()
                 item.update(path=path[:-1].decode(), pointer=0x4344f8, line=line, column=col)
             else:
-                assert not obj.relocations(idx) and raw.startswith(b"assertion failed: ")
+                if not (not obj.relocations(idx) and raw.startswith(b"assertion failed: ")):
+                    raise AssertionError()
             data.append(item)
             value = dest
         fields.append(dict(r, symbol=name, destination=dest, resolved=value))
@@ -83,13 +101,16 @@ def inspect(directory, image, node):
                 and all(VA+x["offset"]+4+struct.unpack_from("<i", code, x["offset"])[0]
                         == x["destination"] for x in fields))
 
-    assert accepts(actual) and not accepts(actual[:-1]) and not accepts(actual+b"\x00")
+    if not (accepts(actual) and not accepts(actual[:-1]) and not accepts(actual+b"\x00")):
+        raise AssertionError()
     for delta in (-1, 1):
-        assert not accepts(image.body(VA+delta, len(actual)))
+        if not (not accepts(image.body(VA+delta, len(actual)))):
+            raise AssertionError()
     for i in range(len(actual)):
         bad = bytearray(actual)
         bad[i] ^= 1
-        assert not accepts(bad)
+        if not (not accepts(bad)):
+            raise AssertionError()
     return f.body, dict(target_sha256=h.SHA256, start=VA, end=VA+len(actual),
                         caller=caller["start"], caller_sha256=caller["target_body_sha256"], site=0x23b122b,
                         symbol=f.name, target_hex=actual.hex(), target_body_sha256=h.sha(actual),
@@ -103,7 +124,8 @@ def register(doc):
     key = "node115-twap-bulk-1d1e010"
     for w in m["load"]()["windows"]:
         if w["target"] == "node115" and w["start"] < doc["end"] and w["end"] > VA:
-            assert w["id"] == key
+            if not (w["id"] == key):
+                raise AssertionError()
     row = dict(id=key, target="node115", component="foundation", dependency="rust-alloc", start=VA, end=doc["end"],
                evidence=EV, source_kind="Rust 1.95.0 ThinLTO BTreeMap bulk_push",
                label="BTreeMap bulk_push for 128-byte TWAP rows (0x1d1e010)",
@@ -117,18 +139,22 @@ def register(doc):
 
 
 if __name__ == "__main__":
-    assert __debug__ and sys.argv[3:] in ([], ["--write"], ["--register"])
-    assert Path(sys.argv[1]).resolve() != Path(sys.argv[2]).resolve()
+    if not (__debug__ and sys.argv[3:] in ([], ["--write"], ["--register"])):
+        raise AssertionError()
+    if not (Path(sys.argv[1]).resolve() != Path(sys.argv[2]).resolve()):
+        raise AssertionError()
     node = h.Node()
     image = u.Image(node.data, u.TARGET_NAMES)
     body, doc = inspect(Path(sys.argv[1]), image, node)
-    assert (body, doc) == inspect(Path(sys.argv[2]), image, node)
+    if not ((body, doc) == inspect(Path(sys.argv[2]), image, node)):
+        raise AssertionError()
     print("Linux x86-64 #115", h.SHA256)
     tree["check_twins"](image, doc, body, 1)
     for name, data in [(SRC, body), (EV, (json.dumps(doc, indent=1)+"\n").encode())]:
         if "--write" in sys.argv:
             Path(name).write_bytes(data)
-        assert Path(name).read_bytes() == data
+        if not (Path(name).read_bytes() == data):
+            raise AssertionError()
         print(name, h.sha(data))
     c = doc["comparison"]
     print(hex(VA), len(body), c["raw_equal_bytes"], c["equal_non_relocation_bytes"], doc["lsda"])
