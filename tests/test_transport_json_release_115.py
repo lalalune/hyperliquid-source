@@ -26,7 +26,7 @@ class TransportJsonRelease(unittest.TestCase):
         for digest, name in listed:
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
         self.assertEqual({name for _, name in listed},
-                         {str(p.relative_to(PACKET)) for p in PACKET.rglob('*') if p.is_file() and '__pycache__' not in p.parts} - {'MANIFEST.sha256'})
+                         {str(p.relative_to(PACKET)) for p in sorted(PACKET.rglob('*')) if p.is_file() and '__pycache__' not in p.parts} - {'MANIFEST.sha256'})
 
     def test_the_library_is_the_published_release(self):
         lock = (PACKET / 'harness/Cargo.lock').read_text()
