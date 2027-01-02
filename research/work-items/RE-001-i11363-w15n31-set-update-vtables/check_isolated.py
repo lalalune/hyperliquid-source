@@ -17,6 +17,8 @@ with tempfile.TemporaryDirectory(prefix='.isolated-',dir=P) as tmp:
     result=subprocess.run(['python3',str(copy/'replay.py')],cwd=root,text=True,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
     print(result.stdout,end='')
     if result.returncode:raise SystemExit(result.returncode)
-    assert {n:digest(copy/n) for n in names}==before,'isolated file drift'
-assert {n:digest(P/n) for n in names}==before,'original input drift'
+    if not ({n:digest(copy/n) for n in names}==before):
+        raise AssertionError('isolated file drift')
+if not ({n:digest(P/n) for n in names}==before):
+    raise AssertionError('original input drift')
 print('PASS: isolated absolute root; exact fresh ELF/report parity and input SHA-256 stability')
