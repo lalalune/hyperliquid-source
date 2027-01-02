@@ -97,7 +97,7 @@ def build(d, blob, sg, variant, targets):
     subprocess.run(["cargo", "+1.95.0", "build", "--release", "--offline", "--locked", "-q", "--manifest-path", str(HERE / "probe/Cargo.toml")], check=True,
                    env=dict(os.environ, CARGO_TARGET_DIR=str(d / "t"), RUSTFLAGS="-C save-temps --cap-lints=allow"))
     (d / "o").mkdir()
-    for o in glob.glob(str(d / "t/release/deps/chain_run_inline-*.chain_run_inline.*-cgu.*.rcgu.o")):
+    for o in sorted(glob.glob(str(d / "t/release/deps/chain_run_inline-*.chain_run_inline.*-cgu.*.rcgu.o"))):
         shutil.copy(o, d / "o")
     syms = {}
     for o in sorted(glob.glob(str(d / "o/*.o"))):
