@@ -16,6 +16,7 @@ def binding_check(im):
 
 def verify():
  raw=c.TARGET.read_bytes();im=c.Image(raw);record,exports=c.collect(raw,True)
+ c.require(exports,'no native exports')
  for name,text in exports.items():c.require(text==(c.PACKET/name).read_text(),'native export differs '+name)
  c.require(record==json.loads((c.PACKET/'records.json').read_text()),'retained record differs')
  scope=c.obligations(im);rejected=[]
