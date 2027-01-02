@@ -56,7 +56,7 @@ def route(im):
 def external(folder, name, im, rel, dest):
     # ThinLTO put the second panic message and Location in a peer unit.
     hits = []
-    for path in (folder/'objects').glob('cv-*.cv.*.o'):
+    for path in sorted((folder/'objects').glob('cv-*.cv.*.o')):
         with path.open('rb') as fh:
             elf = ELFFile(fh)
             for sym in elf.get_section_by_name('.symtab').get_symbol_by_name(name) or []:
@@ -95,7 +95,7 @@ def measure(folder, im):
     name, = [n for n in fs if selected(n)]
     obj, code, refs = fs[name]
     deps = folder/'x86_64-unknown-linux-gnu/release/deps'
-    control, = [b for p in deps.glob('cv-*.cv.*.o') for n, b, _ in R.read_object(p)[0] if selected(n)]
+    control, = [b for p in sorted(deps.glob('cv-*.cv.*.o')) for n, b, _ in R.read_object(p)[0] if selected(n)]
     require(len(control) == 904, 'consuming end')
     masks = [m for m, _ in refs]
     c = compare(code, im.body(START), masks)
