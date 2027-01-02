@@ -107,7 +107,9 @@ def negative_controls(raw, linked, target, fields):
 def read(image, va, n):
     for addr, size in WINDOWS.items():
         require(va >= addr + size or va + n <= addr, "subject read during placement")
+    require(n >= 0, "negative read length")
     p = image.offset(va)
+    require(0 <= p and p + n <= len(image.blob), "read outside blob")
     return image.blob[p:p + n]
 
 
