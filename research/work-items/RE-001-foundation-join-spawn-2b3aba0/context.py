@@ -39,8 +39,10 @@ def route(t, ins, first, last):
                 if base not in ins or ins[base].mnemonic != 'lea':
                     continue
                 load, extend, add = ins[base], ins[base+7], ins[base+11]
-                assert 'rip' in load.op_str and extend.mnemonic == 'movsxd'
-                assert '*4]' in extend.op_str and add.mnemonic == 'add'
+                if not ('rip' in load.op_str and extend.mnemonic == 'movsxd'):
+                    raise AssertionError()
+                if not ('*4]' in extend.op_str and add.mnemonic == 'add'):
+                    raise AssertionError()
                 table = base+7+load.disp
                 index = 2 if pc == 0x2b41e20 else 0
                 edges.append(table+struct.unpack('<i', t.read(table+4*index, 4))[0])
@@ -62,23 +64,29 @@ def route(t, ins, first, last):
 def preserved(path, start, stop, place):
     positions = [i.address for i in path]
     a, b = positions.index(start), positions.index(stop)
-    assert a < b
+    if not (a < b):
+        raise AssertionError()
     for i in path[a+1:b]:
         if i.mnemonic == 'call':
-            assert place not in ('rsi', 'rdx')
+            if not (place not in ('rsi', 'rdx')):
+                raise AssertionError()
             continue
         writes = [i.reg_name(r) for r in i.regs_access()[1]]
         if isinstance(place, int):
-            assert 'rsp' not in writes
+            if not ('rsp' not in writes):
+                raise AssertionError()
             for op in i.operands:
                 if op.type == cs.x86.X86_OP_MEM and op.access & cs.CS_AC_WRITE:
                     if op.mem.base == cs.x86.X86_REG_RSP:
-                        assert not op.mem.index
-                        assert op.mem.disp >= place+8 or op.mem.disp+op.size <= place
+                        if not (not op.mem.index):
+                            raise AssertionError()
+                        if not (op.mem.disp >= place+8 or op.mem.disp+op.size <= place):
+                            raise AssertionError()
         else:
             aliases = {'rbx': ['ebx','bx','bh','bl'], 'rbp': ['ebp','bp','bpl'],
                        'rsi': ['esi','si','sil'], 'rdx': ['edx','dx','dh','dl']}
-            assert not set(writes).intersection([place, *aliases.get(place, [place+x for x in 'dwb'])])
+            if not (not set(writes).intersection([place, *aliases.get(place, [place+x for x in 'dwb'])])):
+                raise AssertionError()
 
 
 def verify(t, target):
@@ -90,14 +98,17 @@ def verify(t, target):
 
     def expect(i, text):
         print(hex(i.address), i.bytes.hex(), (i.mnemonic+" "+i.op_str).rstrip())
-        assert (i.mnemonic+' '+i.op_str).rstrip() == text
+        if not ((i.mnemonic+' '+i.op_str).rstrip() == text):
+            raise AssertionError()
 
     root = decode(0x2ae1690)
     startup = (0x2b41b70, 0x2b41b81, 0x2b4263e, 0x2b42641, 'r14')
     for first, pair, cx, call, chain in CHAINS:
         path = route(t, root, first, call)
-        assert first+7+path[0].disp == TABLE
-        assert path[0].op_str.startswith('rcx, [rip')
+        if not (first+7+path[0].disp == TABLE):
+            raise AssertionError()
+        if not (path[0].op_str.startswith('rcx, [rip')):
+            raise AssertionError()
         expect(path[1], f'mov qword ptr [rsp + {pair:#x}], rcx')
         expect(path[2], f'mov qword ptr [rsp + {pair+8:#x}], rax')
         expect(path[3], f'lea rax, [rsp + {pair:#x}]')
@@ -125,7 +136,8 @@ def verify(t, target):
             preserved(path, save, restore, place)
             preserved(path, restore, site, out)
 
-    assert [t.rel[TABLE+i] for i in range(0,32,8)] == [0x5cfdce0, 0x5cfd8c0, 0x5cfd600, 0x5cfd5e0]
+    if not ([t.rel[TABLE+i] for i in range(0,32,8)] == [0x5cfdce0, 0x5cfd8c0, 0x5cfd600, 0x5cfd5e0]):
+        raise AssertionError()
     for fn, steps in [
         (0x2e4aae0, [(14,'mov r15, rdx'), (142,'mov rdx, qword ptr [r15]'),
                      (154,'call qword ptr [rax + 0x18]')]),
@@ -137,4 +149,5 @@ def verify(t, target):
         for off, text in steps:
             expect(decoded[fn+off], text.rstrip())
         if fn == 0x5cfdce0:
-            assert decoded[fn+7].op_str.startswith('rax, [rip') and fn+14+decoded[fn+7].disp == TABLE
+            if not (decoded[fn+7].op_str.startswith('rax, [rip') and fn+14+decoded[fn+7].disp == TABLE):
+                raise AssertionError()
