@@ -13,6 +13,16 @@ from pathlib import Path
 
 import capstone
 
+def _strict_object_pairs_267_0104(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 NODE = ROOT / "artifacts/node/115/hl-node"
@@ -255,14 +265,14 @@ def main():
         fresh = extract(NODE)
         if args.write:
             (HERE / "inputs.json").write_text(json.dumps(fresh, indent=1, sort_keys=True) + "\n")
-        elif fresh != json.loads((HERE / "inputs.json").read_text()):
+        elif fresh != json.loads((HERE / "inputs.json").read_text(), object_pairs_hook=_strict_object_pairs_267_0104):
             raise SystemExit("FAIL: inputs.json differs from the binary")
         print("inputs.json equals bytes read from", NODE.relative_to(ROOT))
-    inputs = json.loads((HERE / "inputs.json").read_text())
+    inputs = json.loads((HERE / "inputs.json").read_text(), object_pairs_hook=_strict_object_pairs_267_0104)
     m = analyse(inputs)
     if args.write:
         (HERE / "dispatcher-map.json").write_text(json.dumps(m, indent=1) + "\n")
-    elif m != json.loads((HERE / "dispatcher-map.json").read_text()):
+    elif m != json.loads((HERE / "dispatcher-map.json").read_text(), object_pairs_hook=_strict_object_pairs_267_0104):
         raise SystemExit("FAIL: dispatcher-map.json differs from the analysis of inputs.json")
     print(summary(m))
     if args.self_test:
