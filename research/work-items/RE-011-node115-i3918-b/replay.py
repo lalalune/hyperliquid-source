@@ -9,6 +9,16 @@ import tempfile
 import capstone as cs
 from elftools.elf.elffile import ELFFile
 
+def _strict_object_pairs_266_0034(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
+
 assert __debug__, "assertions required"
 here = Path(__file__).resolve().parent
 node = Path('artifacts/node/115/hl-node')
@@ -106,7 +116,7 @@ for write, site, arg in [(0x434c0e5, 0x434c10e, 1), (0x434c89f, 0x434c8cd, 1),
     print(f'{site:x} -> 4344040 arg7={arg}')
 assert sum(ins[x].mnemonic == 'push' for x in ins if 0x4344040 <= x < 0x434404a) == 6
 assert 6*8 + 8 + 0x7c8 == 0x800
-window = next(w for w in json.load(open('research/byte-windows/fp-evm.json'))['windows']
+window = next(w for w in json.load(open('research/byte-windows/fp-evm.json'), object_pairs_hook=_strict_object_pairs_266_0034)['windows']
               if w['start'] == 0x3d48970)
 src = window['source']
 assert hashlib.sha256(data(window['start'], 370)).hexdigest() == window['target_body_sha256']
