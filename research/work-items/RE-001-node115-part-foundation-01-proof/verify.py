@@ -108,7 +108,7 @@ def reference(case, signed):
 
     def value(l, r):
         trace.append(f"D{list(l)}-{list(r)}")
-        if l[0] < 16 or r[0] < 16:
+        if l[0] < 16 or r[0] < 16 or l[2] < 0 or r[2] < 0:
             raise ArithmeticError
         s = (day(l[0]) - day(r[0])) * 86400 + l[1] - r[1]
         s += int(l[1] > r[1] and r[2] >= 10**9) - int(l[1] < r[1] and l[2] >= 10**9)
