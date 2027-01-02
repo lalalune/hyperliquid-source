@@ -17,13 +17,13 @@ class OwnedInventory(unittest.TestCase):
         self.assertEqual(run.stdout.count("rejected"), 4)
 
     def test_count_only_independently_classified_functions(self):
-        classes = json.loads((PACKET / "records.json").read_text())["classes"]
+        classes = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))["classes"]
         rows = []
         for name in ("inventory.tsv", "candidates.tsv"):
             with (PACKET / name).open() as handle:
                 rows += csv.DictReader(handle, delimiter="\t")
         self.assertEqual(len(rows), sum(c["functions"] for c in classes.values()))
-        progress = json.loads((ROOT / "research/progress.json").read_text())["components"]["action-wire"]
+        progress = json.loads((ROOT / "research/progress.json").read_text(encoding='utf-8'))["components"]["action-wire"]
         # This older candidate list cannot establish a denominator. The
         # subsequent function inventory has a separate rule for private callees.
         inventory = PACKET.with_name("RE-010-node115-action-wire-function-inventory")
@@ -31,8 +31,8 @@ class OwnedInventory(unittest.TestCase):
         with (inventory / "inventory.tsv").open() as handle:
             classified = list(csv.DictReader(handle, delimiter="\t"))
         counted = {r["start_va"]: r for r in classified if r["set"] in ("A", "B", "C", "M")}
-        summary = json.loads((inventory / "summary.json").read_text())["total_function_windows"]
-        newer = json.loads((PACKET.with_name("RE-010-node115-action-wire-binary-inventory") / "summary.json").read_text())
+        summary = json.loads((inventory / "summary.json").read_text(encoding='utf-8'))["total_function_windows"]
+        newer = json.loads((PACKET.with_name("RE-010-node115-action-wire-binary-inventory") / "summary.json").read_text(encoding='utf-8'))
         self.assertEqual(newer["total_function_windows"]["functions"], progress["total_function_windows"])
         self.assertEqual(len(counted), summary["functions"])
         self.assertEqual(sum(int(r["size"]) for r in counted.values()), summary["bytes"])
