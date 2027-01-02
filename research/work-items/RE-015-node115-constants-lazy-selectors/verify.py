@@ -17,6 +17,14 @@ from byte_progress import digest, require
 from elf_index import sections
 from fde_extents import eh_frame_records
 
+def _strict_object_pairs_269_0204(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
 SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 ELF = ROOT / "artifacts/node/115/hl-node"
 FUNCTIONS = {0x15474D0: "scheduled_factor", 0x1568D80: "scratch_name_pair"}
@@ -79,12 +87,12 @@ def bindings(obj, refs, image, sec, links):
     require(init[:3] == (0, 1, 0) and "StaticConfig4load" in init[3][0], "initializer")
     require(field[4] == 88 and obj.section(field[2]) == at(cell, 88), "LazyLock storage")
     external = HERE.parent / "RE-002-node115-thinlto-external-slots-link/bindings.json"
-    call, = [a for k, name, a in json.loads(external.read_bytes())["bindings"]
+    call, = [a for k, name, a in json.loads(external.read_bytes(), object_pairs_hook=_strict_object_pairs_269_0204)["bindings"]
              if k == 9 and name == refs["once"][0]]
     require(links[call] == 0x5C87D50, "Once::call")
     # Require the two vtable function sections to match the pinned closure pair.
     report = HERE.parent / "RE-015-i3909-cgu-reloc-placements/linked-comparison.json"
-    known = {r["start"]: r for r in json.loads(report.read_bytes())["records"]}
+    known = {r["start"]: r for r in json.loads(report.read_bytes(), object_pairs_hook=_strict_object_pairs_269_0204)["records"]}
     vt = refs["vtable"][2]
     methods = list(obj.rels(vt))
     require([m[:3] for m in methods] == [(24, 1, 0), (32, 1, 0)], "vtable fields")
