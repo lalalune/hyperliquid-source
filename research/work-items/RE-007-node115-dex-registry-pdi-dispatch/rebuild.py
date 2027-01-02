@@ -115,7 +115,7 @@ def build_object() -> bytes:
              "--remap-path-prefix=clearinghouses.rs=l1/src/dex_registry/clearinghouses.rs"],
             cwd=PACKET_DIR, env=dict(os.environ, CARGO_TARGET_DIR=td), check=True,
         )
-        obj, = (Path(td) / "release/deps").glob("main-*.o")
+        obj, = sorted((Path(td) / "release/deps").glob("main-*.o"))
         return obj.read_bytes()
 
 
