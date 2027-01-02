@@ -42,36 +42,48 @@ def data(t, o, fn, destinations, ops):
         sec, pos, _ = o.referent(s, 0)
         raw = o.bytes(sec)
         rels = o.relocs[sec]
-        assert pos == 0
+        if not (pos == 0):
+            raise AssertionError()
         if d == 0x7bc718:
-            assert raw == bytes(132) and len(rels) == 33
+            if not (raw == bytes(132) and len(rels) == 33):
+                raise AssertionError()
             for i in range(0, 132, 4):
                 kind, label, delta = rels[i]
-                assert kind == 2 and label["st_shndx"] == fn[3]
+                if not (kind == 2 and label["st_shndx"] == fn[3]):
+                    raise AssertionError()
                 dest = OUTER + label["st_value"] + delta - i
-                assert dest in ops and struct.pack("<i", dest-d) == t.read(d+i, 4)
-                assert struct.pack("<i", (dest-d)^1) != t.read(d+i, 4)
+                if not (dest in ops and struct.pack("<i", dest-d) == t.read(d+i, 4)):
+                    raise AssertionError()
+                if not (struct.pack("<i", (dest-d)^1) != t.read(d+i, 4)):
+                    raise AssertionError()
                 arms.append(dest)
             print("dispatch", hex(d), len(arms), len(set(arms)), key.sha(t.read(d, 132)))
         elif d == 0x6479948:
-            assert raw == t.read(d, 32) == struct.pack("<4Q", 0, 0, 1, 0)
+            if not (raw == t.read(d, 32) == struct.pack("<4Q", 0, 0, 1, 0)):
+                raise AssertionError()
             kind, method, delta = rels[24]
-            assert kind == 1 and delta == 0 and "8Expected3fmt" in method.name
-            assert t.rel[d+24] == 0x3d527f0
+            if not (kind == 1 and delta == 0 and "8Expected3fmt" in method.name):
+                raise AssertionError()
+            if not (t.rel[d+24] == 0x3d527f0):
+                raise AssertionError()
         else:
-            assert d in (0x6479d30, 0x6479da8, 0x6479dc0)
+            if not (d in (0x6479d30, 0x6479da8, 0x6479dc0)):
+                raise AssertionError()
             size, line, col = struct.unpack("<QII", t.read(d+8, 16))
             native = t.read(t.rel[d], size)
             n, l, c = struct.unpack("<QII", raw[8:])
             kind, path, delta = rels[0]
-            assert kind == 1
+            if not (kind == 1):
+                raise AssertionError()
             j, start, _ = o.referent(path, delta)
             local = o.bytes(j)[start:start+n]
             suffix = b"/src/read.rs" if d == 0x6479d30 else b"/src/de.rs"
-            assert native.endswith(suffix) and local.endswith(suffix)
-            assert (line, col, l, c) == {0x6479d30: (570, 9, 597, 9),
+            if not (native.endswith(suffix) and local.endswith(suffix)):
+                raise AssertionError()
+            if not ((line, col, l, c) == {0x6479d30: (570, 9, 597, 9),
                                          0x6479da8: (1434, 17, 1434, 17),
-                                         0x6479dc0: (1445, 17, 1445, 17)}[d]
+                                         0x6479dc0: (1445, 17, 1445, 17)}[d]):
+                raise AssertionError()
             print("location", hex(d), suffix, (line, col), (l, c))
     return arms
 
@@ -85,12 +97,15 @@ def helpers(t, functions, o, fn, dests):
         if k == 2:
             continue
         if d == 0x63f0a50:
-            assert name == "_Unwind_Resume"
+            if not (name == "_Unwind_Resume"):
+                raise AssertionError()
             continue
         if d in seen:
-            assert seen[d]["symbol"] == name
+            if not (seen[d]["symbol"] == name):
+                raise AssertionError()
             continue
-        assert d in t.fde
+        if not (d in t.fde):
+            raise AssertionError()
         native = t.read(d, t.fde[d]-d)
         candidates = [f for obj, f in functions if f[0] == name and
                       (s["st_shndx"] == "SHN_UNDEF" or obj is o)]
@@ -107,20 +122,26 @@ def helpers(t, functions, o, fn, dests):
 
 def compare(t, functions, o, fn, a, offset):
     name, b, f, sec, pos = fn
-    assert pos == 0 and len(b) == len(o.bytes(sec)) == t.fde[a]-a == CASES[a][2]
+    if not (pos == 0 and len(b) == len(o.bytes(sec)) == t.fde[a]-a == CASES[a][2]):
+        raise AssertionError()
     ops = key.tracker.instructions(t, a)
     native = t.read(a, len(b))
     frame = key.visitors.unwind(t, a, o, sec)
-    assert len(bytes.fromhex(frame["table"])) == (80 if a == OUTER else 20)
+    if not (len(bytes.fromhex(frame["table"])) == (80 if a == OUTER else 20)):
+        raise AssertionError()
     fields = key.state.rows_for(fn)
     stats = byte_progress.compare(b, native, fields)
-    assert stats["relocation_qualified"] and len(f) == (39 if a == OUTER else 10)
-    assert not key.state.operand_check(t, o, fn, a)[1]
+    if not (stats["relocation_qualified"] and len(f) == (39 if a == OUTER else 10)):
+        raise AssertionError()
+    if not (not key.state.operand_check(t, o, fn, a)[1]):
+        raise AssertionError()
     destinations, slots, names = [], {}, {}
     placed = bytearray(b)
     for i, (x, k, s, add) in enumerate(f):
-        assert k in (2, 4, 9) and add == -4
-        assert b[x:x+4] == bytes(4)
+        if not (k in (2, 4, 9) and add == -4):
+            raise AssertionError()
+        if not (b[x:x+4] == bytes(4)):
+            raise AssertionError()
         d = key.visitors.rel(t, a+x)
         destinations.append(d)
         if k == 9:
@@ -128,40 +149,57 @@ def compare(t, functions, o, fn, a, offset):
         symbol = s.name or o.sections[s["st_shndx"]].name
         fields[i]["symbol"] = symbol
         base = d-4-add
-        assert names.setdefault(symbol, base) == base
+        if not (names.setdefault(symbol, base) == base):
+            raise AssertionError()
         struct.pack_into("<i", placed, x, base+add-(a+x))
-    assert placed == native
+    if not (placed == native):
+        raise AssertionError()
     offsets = data(t, o, fn, destinations, ops)
     if a == OUTER:
-        assert destinations[3] == INNER and "12FixedVisitorKj20_" in f[3][2].name
-        assert destinations[7:9] == [0x3d477c0, 0x3d3c500]
-        assert len(offsets) == 33
+        if not (destinations[3] == INNER and "12FixedVisitorKj20_" in f[3][2].name):
+            raise AssertionError()
+        if not (destinations[7:9] == [0x3d477c0, 0x3d3c500]):
+            raise AssertionError()
+        if not (len(offsets) == 33):
+            raise AssertionError()
     else:
-        assert destinations[:4] == [0x3f4cb30, 0x3f86140]*2
-        assert destinations[7] == 0x3d472e0
+        if not (destinations[:4] == [0x3f4cb30, 0x3f86140]*2):
+            raise AssertionError()
+        if not (destinations[7] == 0x3d472e0):
+            raise AssertionError()
         for x, expected in [(0x70, "4983fe20"), (0x122, "bf21000000")]:
-            assert native[x:x+len(bytes.fromhex(expected))].hex() == expected
+            if not (native[x:x+len(bytes.fromhex(expected))].hex() == expected):
+                raise AssertionError()
         for site in [0x3d44baf, 0x3d44bba, 0x3d44bd1, 0x3d44bf7, 0x3d44bfe, 0x3d44c11]:
             print("edge", hex(site), ops[site].bytes.hex(), ops[site].mnemonic, ops[site].op_str)
-        assert [int(ops[site].op_str, 16) for site in
+        if not ([int(ops[site].op_str, 16) for site in
                 (0x3d44baf, 0x3d44bba, 0x3d44bd1, 0x3d44bf7, 0x3d44bfe, 0x3d44c11)] == [
-                    0x3d44c3d, 0x3d44c88, 0x3d44c3d, 0x3d44c13, 0x3d44c63, 0x3d44c92]
-    assert slots["0x64df4a0"] == 0x635de30
-    assert not key.visitors.matches(b, t.read(a+1, len(b)), fields)
-    assert not key.visitors.matches(b[:-1], native, fields)
+                    0x3d44c3d, 0x3d44c88, 0x3d44c3d, 0x3d44c13, 0x3d44c63, 0x3d44c92]):
+            raise AssertionError()
+    if not (slots["0x64df4a0"] == 0x635de30):
+        raise AssertionError()
+    if not (not key.visitors.matches(b, t.read(a+1, len(b)), fields)):
+        raise AssertionError()
+    if not (not key.visitors.matches(b[:-1], native, fields)):
+        raise AssertionError()
     for i, (x, *_) in enumerate(f):
-        assert not key.visitors.matches(b, native, fields[:i]+fields[i+1:])
+        if not (not key.visitors.matches(b, native, fields[:i]+fields[i+1:])):
+            raise AssertionError()
         wrong = bytearray(native)
         wrong[x] ^= 1
-        assert key.visitors.matches(b, wrong, fields) and wrong != placed
-        assert struct.unpack_from("<i", wrong, x)[0]+a+x+4 != destinations[i]
+        if not (key.visitors.matches(b, wrong, fields) and wrong != placed):
+            raise AssertionError()
+        if not (struct.unpack_from("<i", wrong, x)[0]+a+x+4 != destinations[i]):
+            raise AssertionError()
     wrong = bytearray(native)
     wrong[0] ^= 1
-    assert not key.visitors.matches(b, wrong, fields)
+    if not (not key.visitors.matches(b, wrong, fields)):
+        raise AssertionError()
     print(hex(a), key.sha(b), stats["raw_equal_bytes"], stats["equal_non_relocation_bytes"])
     children = helpers(t, functions, o, fn, destinations)
-    assert (len(children), sum(c["qualified"] for c in children)) == (
-        (18, 9) if a == OUTER else (5, 1))
+    if not ((len(children), sum(c["qualified"] for c in children)) == (
+        (18, 9) if a == OUTER else (5, 1))):
+        raise AssertionError()
     print("controls passed: shift, truncation, opcode and", len(fields), "individual fields")
     row = dict(start=a, end=t.fde[a], offset=offset, component="foundation", dependency="vendored-crates",
                symbol=CASES[a][1],
@@ -188,24 +226,30 @@ if __name__ == "__main__":
     parser.add_argument("dirs", nargs=3, type=Path)
     parser.add_argument("--write", action="store_true")
     args = parser.parse_args()
-    assert __debug__ and len({d.resolve() for d in args.dirs}) == 3
+    if not (__debug__ and len({d.resolve() for d in args.dirs}) == 3):
+        raise AssertionError()
     t = key.state.Target()
     print("node115", key.state.SHA)
     for parent, end, site, target in ((0x3752ce0, 0x3753017, 0x3752e4d, OUTER),
                                       (OUTER, 0x3d4185c, 0x3d412f5, INNER)):
-        assert t.fde[parent] == end
+        if not (t.fde[parent] == end):
+            raise AssertionError()
         ins = key.tracker.instructions(t, parent)[site]
-        assert ins.bytes[0] == 232 and key.visitors.rel(t, site+1) == target
+        if not (ins.bytes[0] == 232 and key.visitors.rel(t, site+1) == target):
+            raise AssertionError()
         print(hex(parent), hex(site), ins.bytes.hex(), hex(target))
     pool, doc = run(t, args.dirs[0])
-    assert (pool, doc) == run(t, args.dirs[1])
+    if not ((pool, doc) == run(t, args.dirs[1])):
+        raise AssertionError()
     controls = load(args.dirs[2])
     for a, length in [(OUTER, 1556), (INNER, 236)]:
         _, control = choose(controls, a)
-        assert len(control[1]) == length != CASES[a][2]
+        if not (len(control[1]) == length != CASES[a][2]):
+            raise AssertionError()
         print("without io drop", hex(a), length, key.sha(control[1]))
     for name, blob in [("bodies.bin", pool), ("census.json", json.dumps(doc, indent=2).encode()+b"\n")]:
         if args.write:
             (P/name).write_bytes(blob)
-        assert (P/name).read_bytes() == blob
+        if not ((P/name).read_bytes() == blob):
+            raise AssertionError()
         print(name, key.sha(blob))
