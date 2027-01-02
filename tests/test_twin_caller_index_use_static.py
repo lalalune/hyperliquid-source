@@ -61,12 +61,12 @@ class TwinCallerIndexUseStaticTests(unittest.TestCase):
                 10,
             )
             retained_files = sorted(
-                path.name for path in PACKET.iterdir()
+                path.name for path in sorted(PACKET.iterdir())
                 if path.name != 'MANIFEST.sha256' and path.name != 'README.md'
             )
             self.assertEqual(
                 retained_files,
-                sorted(path.name for path in output.iterdir()),
+                sorted(path.name for path in sorted(output.iterdir())),
             )
             for name in retained_files:
                 self.assertEqual(
