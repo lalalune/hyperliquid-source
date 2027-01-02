@@ -80,7 +80,8 @@ def raw_scan(text_va, text):
     # 48 8d modrm rip-relative: mod=00 rm=101 -> modrm in 0x05..0x3d step 8
     i = 0
     while True:
-        i = text.find(b"\x48\x8d", i)
+        cands = [j for j in (text.find(b"\x48\x8d", i), text.find(b"\x4c\x8d", i)) if j >= 0]
+        i = min(cands) if cands else -1
         if i < 0 or i + 7 > n:
             break
         modrm = text[i + 2]
