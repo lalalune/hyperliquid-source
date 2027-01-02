@@ -108,7 +108,7 @@ def verify_sha256_manifest(manifest_path: pathlib.Path) -> None:
             )
 
     actual_files: set[str] = set()
-    for path in root.rglob("*"):
+    for path in sorted(root.rglob("*")):
         if path.is_symlink():
             raise AssertionError(
                 f"symlink not allowed in packet: {path.relative_to(root).as_posix()}"
@@ -1377,7 +1377,7 @@ class FixturePacketTests(unittest.TestCase):
             scanned = scan_packet_files_text_only(copy)
             expected_files = {
                 p.relative_to(copy).as_posix()
-                for p in copy.rglob("*")
+                for p in sorted(copy.rglob("*"))
                 if p.is_file()
             }
             self.assertEqual(set(scanned), expected_files)
@@ -1481,7 +1481,7 @@ class FixturePacketTests(unittest.TestCase):
 
         # RE-008/RE-006 materials stay outside this single bounded RE-003 packet.
         for directory in (PACKET_DIR, HARNESS_DIR):
-            for path in directory.rglob("*"):
+            for path in sorted(directory.rglob("*")):
                 rel = path.relative_to(directory).as_posix()
                 self.assertNotIn("RE-008", rel)
                 self.assertNotIn("RE-006", rel)
@@ -1498,7 +1498,7 @@ class FixturePacketTests(unittest.TestCase):
         scanned = scan_packet_files_text_only(PACKET_DIR)
         actual_files = {
             p.relative_to(PACKET_DIR).as_posix()
-            for p in PACKET_DIR.rglob("*")
+            for p in sorted(PACKET_DIR.rglob("*"))
             if p.is_file()
         }
         self.assertEqual(set(scanned), actual_files)
