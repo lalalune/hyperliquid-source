@@ -30,7 +30,7 @@ def archive(out):
     source = Path('src/node115-db/archive-block')
     private = tree / source
     private.mkdir()
-    for path in [source / 'Cargo.toml', source / 'Cargo.lock', *source.glob('*.rs')]:
+    for path in [source / 'Cargo.toml', source / 'Cargo.lock', *sorted(source.glob('*.rs'))]:
         shutil.copyfile(path, private / path.name)
     shutil.copytree(source / 'tests', private / 'tests')
     (tree / ARCHIVE).mkdir(parents=True)
