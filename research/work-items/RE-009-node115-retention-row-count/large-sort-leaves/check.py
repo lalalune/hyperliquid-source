@@ -33,7 +33,7 @@ require(slots[0x64dfb58] == 0x1686060 and relative(im,0x1686064,b'\x48\x8d\x3d')
 
 def extract(path):
     funcs = {}
-    for f in path.glob("probe.probe.*.o"):
+    for f in sorted(path.glob("probe.probe.*.o")):
         obj = Object(f.read_bytes())
         for sec,(label,body,_) in obj.functions.items():
             if any(key in label for key in ('median3_rec','small_sort_general','9quicksort9')):
