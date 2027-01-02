@@ -56,7 +56,7 @@ def bindings(im):
 
 
 def extract(folder):
-    (obj, name, body, refs), = [(p, n, b, r) for p in folder.glob('action.*.rcgu.o')
+    (obj, name, body, refs), = [(p, n, b, r) for p in sorted(folder.glob('action.*.rcgu.o'))
                                for n, b, r in R.read_object(p)[0] if '11copy_action17' in n]
     return obj, name, body, refs
 
