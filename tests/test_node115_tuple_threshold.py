@@ -54,8 +54,8 @@ class TupleThresholdTests(unittest.TestCase):
             # A native disassembler is not available to the generation path.
             with patch('subprocess.run', side_effect=AssertionError('native subprocess forbidden')):
                 subject.generate(subject.TARGET, out)
-            self.assertEqual({p.name: p.read_bytes() for p in out.iterdir()},
-                             {p.name: p.read_bytes() for p in subject.PACKET.iterdir()})
+            self.assertEqual({p.name: p.read_bytes() for p in sorted(out.iterdir())},
+                             {p.name: p.read_bytes() for p in sorted(subject.PACKET.iterdir())})
             self.verifier.verify_manifest(out, ROOT)
 
     def test_full_instruction_partition_and_callee_closure(self):
