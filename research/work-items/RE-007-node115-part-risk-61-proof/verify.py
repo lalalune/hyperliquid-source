@@ -50,11 +50,11 @@ def build(out):
     cargo("rustc", "-p", "book", "--profile", "dev", "--lib", "--",
           "-Copt-level=3", "-Cdebuginfo=0", "-Ccodegen-units=1",
           "-Cdebug-assertions=no", "-Coverflow-checks=yes", "--emit=obj")
-    obj, = (out / "debug/deps").glob("book-*.o")
+    obj, = sorted((out / "debug/deps").glob("book-*.o"))
     env["RUSTFLAGS"] = "-Csymbol-mangling-version=v0 -Csave-temps"
     cargo("build", "--release", "--bin", "risk_initial_shortfall")
     bodies = []
-    for path in (out / "release/deps").glob("risk_initial_shortfall-*.margin-*.rcgu.o.rcgu.o"):
+    for path in sorted((out / "release/deps").glob("risk_initial_shortfall-*.margin-*.rcgu.o.rcgu.o")):
         with path.open("rb") as f:
             for sec in ELFFile(f).iter_sections():
                 if sec.name.startswith(".text.") and "initial_shortfall" in sec.name:
