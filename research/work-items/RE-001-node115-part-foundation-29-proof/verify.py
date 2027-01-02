@@ -113,7 +113,9 @@ for lo, hi in [
 
 
 def dot_edge(data):
-    cmp, branch = md.disasm(data, 0x5c8e861)
+    ins = list(md.disasm(data, 0x5c8e861))
+    assert len(ins) == 2, 'dot edge decode'
+    cmp, branch = ins
     return (cmp.mnemonic == "cmp" and cmp.op_str == "byte ptr [rsi], 0x2e"
             and branch.mnemonic == "je" and branch.operands[0].imm == 0x5c8e868)
 
