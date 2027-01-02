@@ -108,7 +108,7 @@ def build(root, joined, reverse=False):
                '--emit=obj', '-Cllvm-args=-inline-threshold=225',
                '-Cllvm-args=-inline-cold-callsite-threshold=25', 'l1/src/spot_meta.rs')
     found = {}
-    for obj in root.glob('spot_meta.spot_meta.*.o'):
+    for obj in sorted(root.glob('spot_meta.spot_meta.*.o')):
         with obj.open('rb') as f:
             elf = ELFFile(f)
             symbols = elf.get_section_by_name('.symtab')
