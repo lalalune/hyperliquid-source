@@ -25,7 +25,7 @@ class AbciVecRetain(unittest.TestCase):
         self.assertEqual(res.returncode, 0, res.stderr + res.stdout)
 
     def test_records_zero_non_relocation_diffs(self):
-        recs = json.loads((PACKET / "records.json").read_text())["records"]
+        recs = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))["records"]
         self.assertEqual([(r["start"], r["end"]) for r in recs], EXTENTS)
         for r in recs:
             self.assertEqual(r["comparison"]["non_relocation_difference_offsets"], [])
@@ -34,7 +34,7 @@ class AbciVecRetain(unittest.TestCase):
     def test_registry_rows(self):
         rows = dict((w["start"], unfilled(w, DEPENDENCY_WAVES)) for w in byte_progress.load_registry(ROOT)["windows"]
                     if w["id"].startswith("node115-re008-abci-retain-"))
-        recs = [r for r in json.loads((PACKET / "records.json").read_text())["records"]
+        recs = [r for r in json.loads((PACKET / "records.json").read_text(encoding='utf-8'))["records"]
                 if r["start"] not in ALREADY_REGISTERED]
         self.assertEqual(sorted(rows), sorted(r["start"] for r in recs))
         for r in recs:
@@ -43,7 +43,7 @@ class AbciVecRetain(unittest.TestCase):
             self.assertEqual(w["source"]["body_sha256"], r["source_body_sha256"])
 
     def test_manifest(self):
-        for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
+        for line in (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines():
             digest, name = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
 
