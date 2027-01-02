@@ -14,6 +14,13 @@ import sys
 
 import capstone
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent
 ITEMS = HERE.parent
 ROOT = ITEMS.parents[1]
@@ -68,7 +75,7 @@ class Graph(rpc.Graph):
                     and self.within('.text', f['end'] - 1)}
         self.starts = sorted(self.end)
         assert len(self.starts) == 135313
-        assert all(self.end[a] <= b for a, b in zip(self.starts, self.starts[1:]))
+        assert _strict_all(self.end[a] <= b for a, b in zip(self.starts, self.starts[1:]))
         rel = self.sec['.rela.dyn']
         self.rel = {slot: dest for slot, typ, dest in struct.iter_unpack(
             '<QQq', data[rel['offset']:rel['offset'] + rel['size']]) if typ & 0xffffffff == 8}
