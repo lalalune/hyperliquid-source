@@ -11,7 +11,8 @@ prior = here.parent/"string-visitor"
 log = io.StringIO()
 with contextlib.redirect_stdout(log):
     prev = runpy.run_path(str(prior/"replay.py"))
-assert log.getvalue()==(prior/"comparison.txt").read_text()
+if not (log.getvalue()==(prior/"comparison.txt").read_text()):
+    raise AssertionError()
 read,frames,cs,sha,expected,crate = (prev[k] for k in
     ("read","frames","cs","sha","expected","crate"))
 print("node115",sha(prev["old"]["raw"]),"prior replay OK")
@@ -19,7 +20,8 @@ source = crate/"examples/string_cursor.rs"
 print("source",sha(source.read_bytes()))
 start = 0x3151e90
 end = frames[start]["end"]
-assert end==0x31526a2
+if not (end==0x31526a2):
+    raise AssertionError()
 body = read(start,end-start)
 print("FDE",hex(frames[start]["fde"]),hex(start),hex(end),sha(body))
 ins = {i.address:i for i in cs.disasm(body,start)}
@@ -29,11 +31,13 @@ for a,b in [(0x3151e9f,0x3151f28),(0x3152142,0x315214b),(0x31521c2,0x315222d),
         i = ins[a]
         print(hex(a),i.bytes.hex(),(i.mnemonic+" "+i.op_str).rstrip())
         a += i.size
-    assert a==b
+    if not (a==b):
+        raise AssertionError()
 for m,dest in enumerate([0x31521f7,0x31521c2,0x3152212],0xd9):
     table = 0x6b0dc0
     entry = read(table+4*m,4)
-    assert table+struct.unpack("<i",entry)[0]==dest
+    if not (table+struct.unpack("<i",entry)[0]==dest):
+        raise AssertionError()
     print(hex(m),entry.hex(),hex(dest))
 facts = {0x3151f07:"and r8b, 0x1f",0x3151f0d:"jb 0x3152142",
          0x3152146:"jmp 0x3152341",0x31521ce:"jae 0x3152311",
@@ -45,7 +49,8 @@ facts = {0x3151f07:"and r8b, 0x1f",0x3151f0d:"jb 0x3152142",
 def check(data):
     for pc,fact in facts.items():
         i = next(cs.disasm(data[pc-start:],pc,count=1))
-        assert i.mnemonic+" "+i.op_str==fact
+        if not (i.mnemonic+" "+i.op_str==fact):
+            raise AssertionError()
 check(body)
 for pc in facts:
     bad = bytearray(body)
@@ -88,7 +93,8 @@ for code,fmt in [(None,None),(0xd9,">B"),(0xda,">H"),(0xdb,">I")]:
 fixture = ''.join(x.hex()+'\n' for x in cases).encode()
 def validate(lines):
     for (x,answer),line in zip(cases.items(),lines,strict=True):
-        assert line==answer,(x[:12],line[:120],answer[:120])
+        if not (line==answer):
+            raise AssertionError((x[:12],line[:120],answer[:120]))
 for flags in ([],["--release"]):
     result = subprocess.check_output(["cargo","+1.95.0","run","--quiet","--offline","--locked",
         "--manifest-path",str(crate/"Cargo.toml"),"--example","string_cursor",*flags],input=fixture)
@@ -107,7 +113,8 @@ with tempfile.TemporaryDirectory(dir="work") as tmp:
                                 ("&rest[rest.len()..]","rest"),
                                 ("*input = body;","let _ = body; *input = rest;")]:
         text = source.read_text()
-        assert text.count(pattern)==1
+        if not (text.count(pattern)==1):
+            raise AssertionError()
         changed = root/source.name
         changed.write_text(text.replace(pattern,replacement))
         exe = root/"mutant"
@@ -116,5 +123,6 @@ with tempfile.TemporaryDirectory(dir="work") as tmp:
                         changed,"-o",exe],check=True)
         lines = subprocess.check_output([exe],input=fixture).decode().splitlines()
         count = sum(a!=b for a,b in zip(lines,cases.values(),strict=True))
-        assert count
+        if not (count):
+            raise AssertionError()
         print(pattern,replacement,"mismatches",count)
