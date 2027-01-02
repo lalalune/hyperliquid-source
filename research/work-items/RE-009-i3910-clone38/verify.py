@@ -392,7 +392,7 @@ def propose(folder, prior, result):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--objects", type=Path, help="retained ET_REL directory")
     parser.add_argument("--export", type=Path, help="recompute artifacts in an existing folder")
     parser.add_argument("--propose", type=Path, help="write alternatives before integration")
