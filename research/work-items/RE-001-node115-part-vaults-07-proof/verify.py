@@ -32,7 +32,8 @@ def compare(label, source, target, fields):
     assert len(source) == len(target)
     covered = set()
     for off, word in fields:
-        assert off >= 0 and not covered.intersection(range(off, off+4))
+        assert 0 <= off and off+4 <= len(source), "field past end"
+        assert not covered.intersection(range(off, off+4))
         assert i32(target, off) == word
         covered.update(range(off, off+4))
     diff = [k for k, (x, y) in enumerate(zip(source, target)) if x != y]
