@@ -44,7 +44,7 @@ def verify_manifest(root, rows, expected):
 
 def verify_archive(path):
     archive = json.loads(gzip.decompress(Path(path).read_bytes()), object_pairs_hook=c.unique)
-    c.require(archive['schema'] == 1 and type(archive['streams']) is list, 'invalid archive')
+    c.require(type(archive['schema']) is int and archive['schema'] == 1 and type(archive['streams']) is list, 'invalid archive')
     labels = set()
     total = 0
     for row in archive['streams']:
