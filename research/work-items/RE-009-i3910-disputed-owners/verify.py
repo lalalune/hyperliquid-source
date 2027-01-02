@@ -457,7 +457,7 @@ def same_size(t, size, skip):
 
 
 def main():
-    p = argparse.ArgumentParser()
+    p = argparse.ArgumentParser(allow_abbrev=False)
     p.add_argument('--write', action='store_true')
     p.add_argument('--controls', action='store_true')
     p.add_argument('--rebuild', type=Path)
