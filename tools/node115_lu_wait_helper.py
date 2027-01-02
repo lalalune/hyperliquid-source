@@ -1623,7 +1623,7 @@ def main():
         # before, claimed ranges never alias inexact spellings.
         paths = set()
         work = Path(ROOT) / "research" / "work-items"
-        for path in work.glob("*/records.json"):
+        for path in sorted(work.glob("*/records.json")):
             paths.add(os.path.realpath(path))
         claimed = set()
         for p in sorted(paths):
