@@ -71,6 +71,8 @@ def check_leaf(ins):
 
 
 def check_dispatch(data):
+    if len(data) < 28:
+        raise ValueError('short dispatch table')
     slots = [table + x for x in unpack_from("<7i", data)]
     if slots[0] != 0x2b6af4a or not all(x in caller for x in slots):
         raise ValueError("invalid dispatch")
