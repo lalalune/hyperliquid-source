@@ -109,9 +109,9 @@ with tempfile.TemporaryDirectory(dir='work') as tmp:
         if args[0] == 'test':
             assert '1 passed' in result.stdout
             print('consume_mixed_keys passed')
-    lib, = (out/'release/deps').glob('libuser_time_l1-*.rlib')
+    lib, = sorted((out/'release/deps').glob('libuser_time_l1-*.rlib'))
     subprocess.run(['ar', 'x', lib], cwd=out, check=True)
-    objects = [ELFFile(io.BytesIO(p.read_bytes())) for p in out.glob('*.o')]
+    objects = [ELFFile(io.BytesIO(p.read_bytes())) for p in sorted(out.glob('*.o'))]
     (obj, section), = [(o, s) for o in objects for s in o.iter_sections()
                     if s.name.startswith('.text.') and '6Holder5touch' in s.name]
     code = section.data()
