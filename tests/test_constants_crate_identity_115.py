@@ -22,7 +22,7 @@ class ConstantsCrateIdentity115(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.v = _verify()
-        cls.rec = json.loads((PACKET / "records.json").read_text())
+        cls.rec = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))
 
     def rejected(self, change):
         rec = copy.deepcopy(self.rec)
@@ -61,13 +61,13 @@ class ConstantsCrateIdentity115(unittest.TestCase):
     def test_source_lines_match_the_panic_locations(self):
         """Line and column come from the node's Location records, not from the sources."""
         evidence = json.loads(
-            (ROOT / "research/work-items/RE-015-global-constants-crate-115/evidence.json").read_text())
+            (ROOT / "research/work-items/RE-015-global-constants-crate-115/evidence.json").read_text(encoding='utf-8'))
         expected = {("aws_name.rs", 213): "unimplemented!", ("aws_name.rs", 295): "unwrap",
                     ("static_config.rs", 24): "assert!", ("static_config.rs", 61): "panic!"}
         seen = set()
         for loc in evidence["panic_locations"]:
             name = loc["file"].rsplit("/", 1)[1]
-            lines = (ROOT / "src/global-constants/src" / name).read_text().splitlines()
+            lines = (ROOT / "src/global-constants/src" / name).read_text(encoding='utf-8').splitlines()
             text = expected[name, loc["line"]]
             self.assertTrue(lines[loc["line"] - 1][loc["col"] - 1:].startswith(text), loc)
             seen.add((name, loc["line"]))
@@ -75,11 +75,11 @@ class ConstantsCrateIdentity115(unittest.TestCase):
 
     def test_harness_links_the_library_and_hl_node_uses_serde_json(self):
         self.assertIn('path = "../../../../../src/global-constants", features = ["node-json"]',
-                      (PACKET / "harness/app/Cargo.toml").read_text())
+                      (PACKET / "harness/app/Cargo.toml").read_text(encoding='utf-8'))
         self.assertFalse((PACKET / "harness/global_constants").exists())
-        self.assertNotIn("registry+", (PACKET / "harness/Cargo.lock").read_text())
+        self.assertNotIn("registry+", (PACKET / "harness/Cargo.lock").read_text(encoding='utf-8'))
         self.assertIn('global-constants = { path = "../global-constants", features = ["node-json"] }',
-                      (ROOT / "src/hl-node/Cargo.toml").read_text())
+                      (ROOT / "src/hl-node/Cargo.toml").read_text(encoding='utf-8'))
 
 
 if __name__ == "__main__":
