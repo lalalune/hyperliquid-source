@@ -8,6 +8,13 @@ import struct
 import sys
 from pathlib import Path
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / 'tools'))
 from unwind_compare_115 import FIELDS, Object, differences, load_target  # noqa: E402
@@ -126,7 +133,7 @@ def compare(node, build, name, va, helpers, log=print):
         elif label in build.functions:
             if kind in GOT:
                 dest = node.relative[dest]
-            assert all(f in label for f in helpers[dest]), (hex(dest), label)
+            assert _strict_all(f in label for f in helpers[dest]), (hex(dest), label)
             inner, inner_rels = build.code(label)
             wrong, _ = masked(inner, inner_rels, node.read(dest, node.size(dest)))
             row.update(resolved=dest, helper_size=node.size(dest), compiled_size=len(inner), helper_equal=wrong == [])
