@@ -215,7 +215,7 @@ def register(w, placed):
 
 
 if __name__ == '__main__':
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument('--objects')
     parser.add_argument('--generate', action='store_true')
     parser.add_argument('--register', action='store_true')
