@@ -36,7 +36,7 @@ def run(tag):
                str(HERE / 'harness/main.rs'), '-o', 'fp'], build)
     else:
         rustc(['--crate-name', 'fp_debug_bo', '-C', 'save-temps', str(HERE / 'harness/single.rs'), '-o', 'fp'], build)
-    for f in build.glob('*.rcgu.o'):
+    for f in sorted(build.glob('*.rcgu.o')):
         shutil.copy(f, objs / f.name)
     name = 'fees-builder-vtables-' + tag
     out = subprocess.run([sys.executable, '-B', 'compare.py', name, str(objs)], cwd=RE002, check=True,
