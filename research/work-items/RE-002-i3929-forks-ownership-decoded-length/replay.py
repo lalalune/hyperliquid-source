@@ -60,7 +60,7 @@ def compiler_object(directory, cfg=None):
         cmd += ['--cfg', cfg]
     subprocess.run(cmd, cwd=ROOT, check=True, capture_output=True)
     found = []
-    for p in directory.glob('*.o'):
+    for p in sorted(directory.glob('*.o')):
         elf = ELFFile(io.BytesIO(p.read_bytes()))
         syms = elf.get_section_by_name('.symtab')
         if syms is None:
