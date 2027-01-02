@@ -18,11 +18,11 @@ class P07DecimalRepeatTests(unittest.TestCase):
     def setUpClass(cls):
         cls.image = census.Image()
         cls.blob = (PACKET / "bodies.bin").read_bytes()
-        cls.doc = json.loads((PACKET / "records.json").read_text())
+        cls.doc = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))
 
     def test_population(self):
         self.assertEqual(census.check(self.image, self.blob, self.doc), (5, 3496, 3288, 41, 0))
-        shard = json.loads((ROOT / census.SHARD).read_text())
+        shard = json.loads((ROOT / census.SHARD).read_text(encoding='utf-8'))
         # The shard rows as this packet wrote them, under any rust-alloc relocation fill wave.
         self.assertEqual({**shard, "windows": [unfilled(w, DEPENDENCY_WAVES) for w in shard["windows"]]},
                          census.windows(self.doc))
