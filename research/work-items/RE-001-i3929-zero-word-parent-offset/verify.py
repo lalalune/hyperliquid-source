@@ -42,6 +42,13 @@ def sha(data):
 
 
 def encode(value):
+    def _keys(v):
+        if isinstance(v, dict):
+            check(all(isinstance(k, str) for k in v), "evidence keys must be strings")
+            for x in v.values(): _keys(x)
+        elif isinstance(v, (list, tuple)):
+            for x in v: _keys(x)
+    _keys(value)
     return (json.dumps(value, ensure_ascii=False, separators=(",", ":")) + "\n").encode()
 
 
