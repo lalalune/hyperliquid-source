@@ -8,6 +8,13 @@ import sys
 
 import capstone
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / 'RE-008-alt-state-decoders'))
 sys.path.insert(0, str(HERE.parent / 'RE-001-node115-alt-l1map-insert'))
@@ -87,7 +94,7 @@ def extract(directory, t):
                 found['struct'] = len(fn[1])
     assert found['plain'] == [436, 436] and found['keys'] == [175, 175]
     assert found['struct'] == 1527
-    assert all(s.name == found['format'] for _, _, s, _ in found[0x472e8c0][1][2][:2])
+    assert _strict_all(s.name == found['format'] for _, _, s, _ in found[0x472e8c0][1][2][:2])
     return found
 
 
@@ -109,7 +116,7 @@ def unwind(t, f, obj, fn):
                                (start, f['fde'], [*range(4, 12), *range(17, 21)])]:
         size = 4 + struct.unpack_from('<I', raw, offset)[0]
         capture = t.read(va, size)
-        assert all(x == y or n in fields for n, (x, y) in enumerate(
+        assert _strict_all(x == y or n in fields for n, (x, y) in enumerate(
             zip(capture, raw[offset:offset+size], strict=True)))
     assert t.rel[0x64efa28] == 0x5cad7b0
     return table.hex()
