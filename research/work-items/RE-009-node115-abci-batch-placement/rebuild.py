@@ -25,7 +25,7 @@ def rebuild(root, previous, extract):
                 "-Coverflow-checks=yes", "-Cllvm-args=-import-instr-limit=250",
                 "-Csave-temps", "-L", f"dependency={deps}"]
         for lib in ("rayon", "tikv_jemallocator"):
-            path, = deps.glob(f"lib{lib}-*.rlib")
+            path, = sorted(deps.glob(f"lib{lib}-*.rlib"))
             args.extend(["--extern", f"{lib}={path}"])
         builds = []
         for n in range(2):
@@ -36,7 +36,7 @@ def rebuild(root, previous, extract):
                 subprocess.run([*args, "--crate-name", name, f"-Ccodegen-units={count}",
                                 *flags, "--out-dir", out, src.relative_to(root)], cwd=root, check=True)
                 symbol, body, fields = next_unique(
-                    item for path in out.glob(f"{name}.{name}.*.rcgu.o")
+                    item for path in sorted(out.glob(f"{name}.{name}.*.rcgu.o"))
                     for item in extract(path.read_bytes(), [needle]))
                 print(n + 1, name, len(body), len(fields), "RELA", flush=True)
                 units[name] = (symbol, body, fields)
