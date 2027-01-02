@@ -23,7 +23,7 @@ def consumer(out, live):
     deps = target / "debug/deps"
     args = ["-Ldependency="+str(deps)]
     for name in ("node115_archive_block", "serde_json", "alloy_primitives"):
-        lib, = deps.glob("lib"+name+"-*.rlib")
+        lib, = sorted(deps.glob("lib"+name+"-*.rlib"))
         args.extend(["--extern", name+"="+str(lib)])
     exe = out / "read-back"
     subprocess.run(["rustc", "+1.95.0", "--edition=2024", *args, HERE / "read_back.rs",
