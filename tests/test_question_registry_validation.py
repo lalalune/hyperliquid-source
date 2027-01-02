@@ -201,7 +201,7 @@ class RefreshOwnership(unittest.TestCase):
         (root / 'provenance').mkdir()
         for rel in ('research/components.json', 'provenance/artifacts.json'):
             shutil.copy(ROOT / rel, root / rel)
-        for path in (ROOT / 'research/questions').glob('*.json'):
+        for path in sorted((ROOT / 'research/questions').glob('*.json')):
             if path.name != 'ownership-snapshot.json':
                 shutil.copy(path, root / 'research/questions' / path.name)
         return root
