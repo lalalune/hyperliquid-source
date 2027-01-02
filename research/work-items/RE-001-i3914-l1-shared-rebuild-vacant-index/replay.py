@@ -81,7 +81,7 @@ for name in ['a','b']:
         '--crate-type=lib','-Copt-level=3','-Ccodegen-units=16','--emit=obj',
         str(SOURCE),'--out-dir',str(out)],check=True)
     candidates=[]
-    for path in out.glob('*.o'):
+    for path in sorted(out.glob('*.o')):
         for symbol,body,rels in m.functions(path):
             if m.demangle(symbol)=='vacant_index::insert':
                 candidates.append({'bytes':body.hex(),'sha256':m.sha(body),'size':len(body),'relocations':rels})
