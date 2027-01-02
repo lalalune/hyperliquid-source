@@ -123,7 +123,8 @@ def main():
     # E8 rel32 at the three host RegisterOptions call sites -> 0x6099ce0.
     for site in (0x5FD73CB, 0x5FD73F1, 0x5FD7417):
         off = TEXT_OFF + (site - TEXT_VA)
-        assert data[off] == 0xE8, f"{site:#x} is not E8"
+        if not (data[off] == 0xE8):
+            raise AssertionError(f"{site:#x} is not E8")
         rel = struct.unpack_from("<i", data, off + 1)[0]
         if site + 5 + rel != 0x6099CE0:
             ok = False
