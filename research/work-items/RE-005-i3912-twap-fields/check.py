@@ -160,7 +160,7 @@ def collect(image, directory):
                                source=R.digest(x), refs=refs, comparison=comp, cfi=frame)
     require(rows.keys() == LENGTHS.keys(), 'missing helper')
     require(sorted(n for n, _ in visitors) == [5601, 7074], 'visitor controls')
-    strict = sorted([len(x), R.digest(x)] for p in (directory / 'strict').glob('twap.twap*.o')
+    strict = sorted([len(x), R.digest(x)] for p in sorted((directory / 'strict').glob('twap.twap*.o'))
                     for name, x, _ in R.read_object(p)[0]
                     if 'TwapWireSerde' in name and '__FieldVisitor' in name and '9visit_str' in name)
     require([n for n, _ in strict] == [263, 285], 'strict field control')
