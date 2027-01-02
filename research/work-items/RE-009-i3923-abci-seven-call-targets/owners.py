@@ -134,7 +134,7 @@ def report(records, callers):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument("--full", action="store_true", help="decode all .text FDEs without the byte prefilter")
     args = parser.parse_args()
     print(report(*extract(args.full)), end="")
