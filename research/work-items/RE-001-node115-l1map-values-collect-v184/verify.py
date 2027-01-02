@@ -104,6 +104,7 @@ def collected(tmp):
 
 def compare(img, start, body, rel):
     t = bytes(img.blob[img.offset(start):img.offset(start) + len(body)])
+    assert all(0 <= r['offset'] <= len(body) - 4 for r in rel), 'mask offset'
     mask = set()
     for r in rel:
         mask.update(range(r['offset'], r['offset'] + 4))
