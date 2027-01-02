@@ -59,8 +59,10 @@ def paths(t):
         print(hex(start), hex(site), t.read(site, 5).hex(), hex(dst))
 
     def label(pos, value):
-        assert t.read(pos+8, 8) == struct.pack('<Q', len(value))
-        assert t.read(t.rel[pos], len(value)) == value
+        if not (t.read(pos+8, 8) == struct.pack('<Q', len(value))):
+            raise AssertionError()
+        if not (t.read(t.rel[pos], len(value)) == value):
+            raise AssertionError()
         print('label', hex(pos), hex(t.rel[pos]), value)
 
     for a, readers in READERS.items():
@@ -81,10 +83,13 @@ def paths(t):
         (0x1bca080, 0x1bca578, 0x2813940), (0x27b4150, 0x27b424c, 0x1b8c5a0),
     ]:
         call(start, site, dst)
-    assert lea(t, 0x287b01e) == lea(t, 0x287b3a3) == 0x643ef28
-    assert lea(t, 0x211a942) == lea(t, 0x20e9362) == 0x642b698
+    if not (lea(t, 0x287b01e) == lea(t, 0x287b3a3) == 0x643ef28):
+        raise AssertionError()
+    if not (lea(t, 0x211a942) == lea(t, 0x20e9362) == 0x642b698):
+        raise AssertionError()
     label(0x642b698, b'struct UnvalidatedHip3DeployerFee with 2 elements')
-    assert lea(t, 0x1ecb7e3) == 0x64222b8
+    if not (lea(t, 0x1ecb7e3) == 0x64222b8):
+        raise AssertionError()
     label(0x64222b8, b'struct UnvalidatedReferenceOracleConfigChange with 5 elements')
     for index, word in [(7, b'setOpenInterestCaps'), (13, b'setDeployerFees')]:
         label(0x643ef28+16*index, word)
@@ -99,25 +104,31 @@ def paths(t):
          0x1fd7780, 0x1fd78c6, 0x1fd7806, FEE, 2),
     ]:
         table = lea(t, table_ref)
-        assert t.read(table_ref+7, 9) == bytes.fromhex('486304814801c8ffe0')
-        assert table + struct.unpack('<i', t.read(table+4*index, 4))[0] == arm
+        if not (t.read(table_ref+7, 9) == bytes.fromhex('486304814801c8ffe0')):
+            raise AssertionError()
+        if not (table + struct.unpack('<i', t.read(table+4*index, 4))[0] == arm):
+            raise AssertionError()
         print('arm', hex(table), index, hex(arm))
         call(root, site, wrap)
         call(wrap, dispatch, decoder)
         call(decoder, left, READERS[group][i][0])
         call(decoder, right, READERS[group][i+1][0])
     for site, size in [(0x2815956, 56), (0x27d6315, 40), (0x27dbb39, 88)]:
-        assert t.read(site, 7 if size != 88 else 6)[-4:] == struct.pack('<I', (1 << 20)//size)
+        if not (t.read(site, 7 if size != 88 else 6)[-4:] == struct.pack('<I', (1 << 20)//size)):
+            raise AssertionError()
     for site, raw in [(0x2da6fdd, '4885f67eee'), (0x2325139, 'ff5020'), (0x2325153, 'ff5020')]:
-        assert t.read(site, len(raw)//2).hex() == raw
+        if not (t.read(site, len(raw)//2).hex() == raw):
+            raise AssertionError()
 
 
 def objects(directory, count):
     units = sorted(directory.glob('retain.map_rows.*.rcgu.o'))
-    assert len(units) == count
+    if not (len(units) == count):
+        raise AssertionError()
     index = {}
     for path in units:
-        assert path.with_suffix('.thin-lto-after-pm.bc').stat().st_size
+        if not (path.with_suffix('.thin-lto-after-pm.bc').stat().st_size):
+            raise AssertionError()
         obj = c.Obj(path)
         for fn in obj.funcs:
             index.setdefault(fn[0], []).append((obj, fn))
@@ -129,14 +140,17 @@ def controls(t, start, code, source, fields, expected):
         return (c.byte_progress.compare(source, data, fields)['relocation_qualified']
                 and linked(addr, data, fields) == expected)
     for delta in [-1, 1]:
-        assert not matches(start+delta, t.read(start+delta, len(code)))
+        if not (not matches(start+delta, t.read(start+delta, len(code)))):
+            raise AssertionError()
     for i in range(len(code)):
         edited = bytearray(code)
         edited[i] ^= 1
-        assert not matches(start, edited)
+        if not (not matches(start, edited)):
+            raise AssertionError()
     band = [a for a in t.bylen[len(code)] if 0x2d98000 <= a < 0x2daf000]
-    assert [a for a in band if c.byte_progress.compare(
-        source, t.read(a, len(code)), fields)['relocation_qualified']] == [start]
+    if not ([a for a in band if c.byte_progress.compare(
+        source, t.read(a, len(code)), fields)['relocation_qualified']] == [start]):
+        raise AssertionError()
     print('unique in band of', len(band), 'same-length FDEs, rejected shifts and', len(code), 'flips')
 
 
@@ -155,13 +169,16 @@ def run(root):
         name = 'small_map::build::build::<' + types + '>'
         [(obj, fn)] = [entries[0] for s, entries in primary.items() if 'small_map5build5build' in s
                        and len(entries) == 1 and c.demangle([s])[0] == name]
-        assert frames[start]['end'] == t.fde[start] == start + len(fn[1]) == start + size
+        if not (frames[start]['end'] == t.fde[start] == start + len(fn[1]) == start + size):
+            raise AssertionError()
         body = t.read(start, size)
         rel = c.rows_for(fn)
         diff = c.byte_progress.compare(fn[1], body, rel)
-        assert diff['relocation_qualified'] and linked(start, body, rel) == expected
+        if not (diff['relocation_qualified'] and linked(start, body, rel) == expected):
+            raise AssertionError()
         counts, bad, _ = c.operand_check(t, obj, fn, start)
-        assert not bad
+        if not (not bad):
+            raise AssertionError()
         eh = unwind(t, obj, fn, frames[start])
         eh['cie_hex'] = check_cie(t, obj, fn, frames[start])
         print(hex(start), hex(t.fde[start]), name, sha(fn[1]), sha(body))
@@ -170,34 +187,42 @@ def run(root):
         controls(t, start, body, fn[1], rel, expected)
         helpers = {}
         for dest, r, (offset, k, symbol, add) in zip(expected, rel, fn[2], strict=True):
-            assert k == (9 if dest in (BCMP, FREE, PANIC) or dest >= 0x64e8000 else 4)
-            assert add == -4 and r['offset'] == offset
+            if not (k == (9 if dest in (BCMP, FREE, PANIC) or dest >= 0x64e8000 else 4)):
+                raise AssertionError()
+            if not (add == -4 and r['offset'] == offset):
+                raise AssertionError()
             r['destination'] = hex(dest)
             print(offset, k, add, dest-start-offset-4, hex(dest))
             if k == 9 and dest != BCMP:
                 r['pointee'] = hex(t.rel[dest])
             if dest in FIXED:
-                assert symbol.name.endswith(FIXED[dest])
+                if not (symbol.name.endswith(FIXED[dest])):
+                    raise AssertionError()
                 r['symbol'] = FIXED[dest]
                 continue
             target = dest
             if k == 9:
-                assert t.rel[dest] == sort
+                if not (t.rel[dest] == sort):
+                    raise AssertionError()
                 target = sort
             unit, child = resolve(obj, symbol, public)
             role = c.demangle([child[0]])[0]
             r['symbol'] = role
-            assert types in role
-            assert frames[target]['end'] == t.fde[target]
+            if not (types in role):
+                raise AssertionError()
+            if not (frames[target]['end'] == t.fde[target]):
+                raise AssertionError()
             first = helper(t, unit, child, target)
             tree = 'FromIterator' in role
-            assert first['status'] == ('length' if tree else 'code' if target == 0x4f406a0 else 'qualified')
+            if not (first['status'] == ('length' if tree else 'code' if target == 0x4f406a0 else 'qualified')):
+                raise AssertionError()
             print(hex(target), role, first['status'], first['compiled'], first['linked'])
             record = dict(four=first)
             if tree or target == sort:
                 [(other, alt)] = secondary[child[0]]
                 second = helper(t, other, alt, target)
-                assert second['status'] == ('code' if target == 0x4f406a0 else 'qualified')
+                if not (second['status'] == ('code' if target == 0x4f406a0 else 'qualified')):
+                    raise AssertionError()
                 record['ten'] = second
                 print('ten', hex(target), second['status'], second['compiled'], second['linked'])
                 if tree:
@@ -208,7 +233,8 @@ def run(root):
                     record['unwind'] = unwind(t, unit, child, frames[target])
                     check_cie(t, unit, child, frames[target])
             helpers[hex(target)] = record
-        assert len(helpers) == (6 if start == ORACLE else 7)
+        if not (len(helpers) == (6 if start == ORACLE else 7)):
+            raise AssertionError()
         caller, call, _, _ = READERS[start][0]
         rows.append(dict(start=start, end=t.fde[start], component='foundation', dependency=None,
                          caller=hex(caller), call_site=hex(call), symbol='SmallMap '+name, rust_symbol=name,
@@ -220,7 +246,8 @@ def run(root):
     fields = sum(len(r['relocations']) for r in rows)
     print('total', len(pool), 'raw', raw, 'fields', fields, 'outside', len(pool)-4*fields,
           'LSDA bytes', sum(len(r['unwind']['lsda_hex'])//2 for r in rows))
-    assert len({r['body_sha256'] for r in rows}) == len(rows) == 4
+    if not (len({r['body_sha256'] for r in rows}) == len(rows) == 4):
+        raise AssertionError()
     doc = dict(target_sha256=c.SHA, crate='map_rows', windows_total=4, bytes_total=len(pool),
                raw_equal_bytes=raw, unique_bodies=4, windows=rows)
     return {'bodies.bin': bytes(pool), 'census.json': (json.dumps(doc, indent=2)+'\n').encode()}
@@ -231,10 +258,12 @@ if __name__ == '__main__':
     parser.add_argument('root', type=Path)
     parser.add_argument('--write', action='store_true')
     args = parser.parse_args()
-    assert __debug__
+    if not (__debug__):
+        raise AssertionError()
     for file, data in run(args.root).items():
         print(file, sha(data))
         if args.write:
             (HERE/file).write_bytes(data)
         else:
-            assert (HERE/file).read_bytes() == data
+            if not ((HERE/file).read_bytes() == data):
+                raise AssertionError()
