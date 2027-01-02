@@ -41,7 +41,7 @@ for slot,addr in zip(slots[1:4], [0x141e264,0x6355900,0x635de30]):
 assert got[slots[4]][0] == 'R_X86_64_GLOB_DAT' and got[slots[4]][2].startswith('memcpy@')
 
 def extract():
-    for obj in Path(sys.argv[1]).glob('app-*.app.*rcgu.o'):
+    for obj in sorted(Path(sys.argv[1]).glob('app-*.app.*rcgu.o')):
         with obj.open('rb') as f:
             elf = ELFFile(f)
             for sec in elf.iter_sections():
