@@ -24,7 +24,7 @@ class SystemFullBalanceIdentity115Tests(unittest.TestCase):
         reg = load_registry(ROOT)
         row, = [w for w in reg["windows"] if w["id"] == "node115-i3914-l1-shared-system-full-balance-3c0bdb0"]
         self.assertEqual((row["start"], row["end"]), (0x3c0bdb0, 0x3c0bf39))
-        records = json.loads((PACKET / "records.json").read_text())
+        records = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))
         self.assertEqual(len(records["relocations"]), 9)
         self.assertTrue(records["comparison"]["relocation_qualified"])
         self.assertEqual(records["comparison"]["equal_non_relocation_bytes"], 357)
