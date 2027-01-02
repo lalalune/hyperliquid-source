@@ -176,7 +176,7 @@ def check_records():
         fail("records task mismatch")
     if records["predicate"]["address"] != "0x5f6ea90":
         fail("records predicate address mismatch")
-    if records["call_sites"][0]["site"] != "0x5fa159d":
+    if len(records["call_sites"]) != 1 or records["call_sites"][0]["site"] != "0x5fa159d":
         fail("records sole site mismatch")
     if records["artifact_sha256"] != DIGEST:
         fail("records digest mismatch")
