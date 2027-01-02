@@ -35,7 +35,7 @@ def main():
     target = Path(sys.argv[1]).resolve()
     for n in sys.argv[2:] or ['1', '2', '3', '4', '8', '16']:
         deps = target/'release/deps'
-        for old in deps.glob('l1map_operations_cgu3-*') if deps.exists() else ():
+        for old in sorted(deps.glob('l1map_operations_cgu3-*')) if deps.exists() else ():
             old.unlink()
         env = {**os.environ, 'CARGO_TARGET_DIR': str(target), 'CARGO_PROFILE_RELEASE_CODEGEN_UNITS': n,
                'RUSTFLAGS': '-Csymbol-mangling-version=v0 -Csave-temps'}
