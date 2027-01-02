@@ -23,14 +23,16 @@ from fde_extents import eh_frame_records
 
 sha = lambda b: hashlib.sha256(b).hexdigest()
 data = (root / "artifacts/node/115/hl-node").read_bytes()
-assert sha(data) == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+if not (sha(data) == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"):
+    raise AssertionError()
 print("node115", sha(data), platform.machine(), platform.python_version(), cs.__version__)
 secs = sections(data)
 _, frames = eh_frame_records(data, secs)
 base, end = 0x433d930, 0x433da51
 for start, stop in [(base, end), (0x162a290, 0x162a42b),
                     (0x3cc83c0, 0x3cc87a2), (0x3f15c10, 0x3f15db0)]:
-    assert [f["end"] for f in frames if f["start"] == start] == [stop]
+    if not ([f["end"] for f in frames if f["start"] == start] == [stop]):
+        raise AssertionError()
     print("FDE", hex(start), hex(stop), stop-start)
 
 
@@ -41,12 +43,15 @@ def read(v, size):
 
 
 body = read(base, end-base)
-assert sha(body) == "267e58119dafad638ffbe9264731c13dd17fd7c2217edc1b4a8dfc8b42af58f5"
-assert sha(read(0x162a290, 411)) == "4e6a48de01cb915adb84718584904b4aa3546e1507b109ac85851f7e2247d0f5"
+if not (sha(body) == "267e58119dafad638ffbe9264731c13dd17fd7c2217edc1b4a8dfc8b42af58f5"):
+    raise AssertionError()
+if not (sha(read(0x162a290, 411)) == "4e6a48de01cb915adb84718584904b4aa3546e1507b109ac85851f7e2247d0f5"):
+    raise AssertionError()
 md = cs.Cs(cs.CS_ARCH_X86, cs.CS_MODE_64)
 md.detail = True
 ins = {i.address: i for i in md.disasm(body, base)}
-assert sum(i.size for i in ins.values()) == len(body)
+if not (sum(i.size for i in ins.values()) == len(body)):
+    raise AssertionError()
 print("caller", sha(body), len(ins), "instructions")
 pending, seen = [base], set()
 while pending:
@@ -59,28 +64,34 @@ while pending:
         pending.append(i.operands[0].imm)
     if i.mnemonic not in ("ret", "jmp"):
         pending.append(pc+i.size)
-assert seen == set(ins)
+if not (seen == set(ins)):
+    raise AssertionError()
 for i in ins.values():
     print(f"{i.address:x} {i.bytes.hex():20} {i.mnemonic} {i.op_str}".rstrip())
 
 
 def rip(pc):
     i = ins[pc]
-    assert i.reg_name(i.operands[-1].mem.base) == "rip"
+    if not (i.reg_name(i.operands[-1].mem.base) == "rip"):
+        raise AssertionError()
     return pc + i.size + i.disp
 
 
-assert [i.address for i in ins.values() if i.mnemonic == "call"] == [
-    0x433d961, 0x433d969, 0x433d99e]
-assert [ins[v].operands[0].imm for v in (0x433d961, 0x433d969)] == [0x3cc83c0, 0x3f15c10]
+if not ([i.address for i in ins.values() if i.mnemonic == "call"] == [
+    0x433d961, 0x433d969, 0x433d99e]):
+    raise AssertionError()
+if not ([ins[v].operands[0].imm for v in (0x433d961, 0x433d969)] == [0x3cc83c0, 0x3f15c10]):
+    raise AssertionError()
 slot = rip(0x433d99e)
 rela, = [s for s in secs if s["name"] == ".rela.dyn"]
 rel, = [(n, t, a) for n, (v, t, a) in enumerate(struct.iter_unpack(
     "<QQq", data[rela["offset"]:rela["offset"]+rela["size"]])) if v == slot]
-assert rel[1:] == (8, 0x162a290)
+if not (rel[1:] == (8, 0x162a290)):
+    raise AssertionError()
 print("call via", hex(slot), "RELA file", hex(rela["offset"]+24*rel[0]), "->", hex(rel[2]))
 scale, infinity = [struct.unpack("<d", read(rip(v), 8))[0] for v in (0x433d9d1, 0x433d9e5)]
-assert (scale, infinity) == (1e9, math.inf)
+if not ((scale, infinity) == (1e9, math.inf)):
+    raise AssertionError()
 print("constants", hex(rip(0x433d9d1)), scale, hex(rip(0x433d9e5)), infinity)
 
 # Specialize the date helper to year zero, ordinal 1 or 2, no leap seconds.
@@ -143,7 +154,8 @@ bad = bytearray(body)
 bad[0x433da11-base+ins[0x433da11].imm_offset] ^= 1
 mutant = dict(ins)
 mutant[0x433da11] = next(md.disasm(bytes(bad[0x433da11-base:]), 0x433da11))
-assert mutant[0x433da11].operands[1].imm == 124
+if not (mutant[0x433da11].operands[1].imm == 124):
+    raise AssertionError()
 origin = (16, 1, 0)
 pairs = [((0, 9, 8), origin), (origin, origin), (origin, (16, 1, 1)),
          (origin, (16, 0, 999999999)), (origin, (16, 2, 250000000)),
@@ -167,7 +179,8 @@ for old, now in pairs:
         if wrong != out:
             corrupt.append(" ".join(map(str, (*fields[:12], wrong, *fields[13:]))))
 payload = ("\n".join(rows)+"\n").encode()
-assert set(counts) == {0, 1, 2, 255} and corrupt
+if not (set(counts) == {0, 1, 2, 255} and corrupt):
+    raise AssertionError()
 print("vectors", len(rows), sha(payload), sorted(counts.items()), "mutant changes", len(corrupt))
 rust = ["rustc", "+1.95.0"]
 print(subprocess.check_output(rust+["-V"], text=True).strip())
@@ -186,6 +199,7 @@ with tempfile.TemporaryDirectory(dir=root / "work") as tmp:
                             "-o", exe], check=True)
         print("opt", opt, subprocess.check_output([exe], input=payload).decode().strip())
         result = subprocess.run([exe], input=(corrupt[0]+"\n").encode(), capture_output=True)
-        assert result.returncode != 0 and b"case 0" in result.stderr
+        if not (result.returncode != 0 and b"case 0" in result.stderr):
+            raise AssertionError()
         print("ID 125 -> 124 rejected", result.returncode,
               next(x for x in result.stderr.decode().splitlines() if "case 0" in x))
