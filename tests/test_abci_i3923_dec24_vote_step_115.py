@@ -27,7 +27,7 @@ class VoteStep115(unittest.TestCase):
     def test_rejects_changed_vote_placement(self):
         from unittest.mock import Mock
 
-        live = json.loads(proof.SHARD.read_text())
+        live = json.loads(proof.SHARD.read_text(encoding='utf-8'))
         row, = live["windows"]
         for change in ({"end": row["end"] + 1}, {"target_body_sha256": "0" * 64},
                        {"source": {**row["source"], "body_sha256": "0" * 64}},
@@ -40,7 +40,7 @@ class VoteStep115(unittest.TestCase):
     def test_records_and_shard_follow_from_the_body(self):
         raw, doc, shard = proof.assemble(self.node, self.windows, self.body)
         self.assertEqual(raw, (PACKET / "bodies.bin").read_bytes())
-        self.assertEqual(doc, json.loads((PACKET / "records.json").read_text()))
+        self.assertEqual(doc, json.loads((PACKET / "records.json").read_text(encoding='utf-8')))
         self.assertEqual(shard, proof.compiler_shard(proof.SHARD, PACKET.name))
 
     def test_every_unmasked_byte_is_equal(self):
@@ -60,13 +60,13 @@ class VoteStep115(unittest.TestCase):
         self.assertEqual(log.getvalue().count("rejected:"), 11)
 
     def test_manifest_covers_the_packet_and_no_registry_is_used(self):
-        rows = dict(reversed(line.split("  ", 1)) for line in (PACKET / "MANIFEST.sha256").read_text().splitlines())
+        rows = dict(reversed(line.split("  ", 1)) for line in (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines())
         files = {p.relative_to(PACKET).as_posix() for p in PACKET.rglob("*")
                  if p.is_file() and "__pycache__" not in p.parts and p.name != "MANIFEST.sha256"}
         self.assertEqual(set(rows), files)
         for name, digest in rows.items():
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
-        self.assertNotIn("crates.io-index", (PACKET / "probe/Cargo.lock").read_text())
+        self.assertNotIn("crates.io-index", (PACKET / "probe/Cargo.lock").read_text(encoding='utf-8'))
 
 
 if __name__ == "__main__":
