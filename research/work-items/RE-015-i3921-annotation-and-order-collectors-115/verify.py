@@ -18,6 +18,14 @@ import struct
 import capstone
 from elftools.elf.elffile import ELFFile
 
+def _strict_object_pairs_268_0134(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
 HERE = Path(__file__).resolve().parent
 NODE = HERE.parents[2] / 'artifacts/node/115/hl-node'
 SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -334,7 +342,7 @@ def main():
     if a.write:
         require(a.build, '--write needs BUILD')
     else:
-        doc = json.loads(stored.read_text())
+        doc = json.loads(stored.read_text(), object_pairs_hook=_strict_object_pairs_268_0134)
         raws, placeds = (HERE / 'bodies.bin').read_bytes(), (HERE / 'placed.bin').read_bytes()
         require(sum(r['length'] for r in doc['records']) == len(raws) == len(placeds), 'stored sizes')
     out, bodies, filled = [], b'', b''
