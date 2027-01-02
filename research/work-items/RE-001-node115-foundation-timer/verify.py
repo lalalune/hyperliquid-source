@@ -39,8 +39,10 @@ def inputs(directory):
     index = scheduled['objects'](directory)
     names = {}
     for kind, (part, size, _) in KINDS.items():
-        names[kind], = [name for name, (obj, sec) in index.items()
-                        if part in name and len(obj.data[sec]) == size]
+        matches = [name for name, (obj, sec) in index.items()
+                   if part in name and len(obj.data[sec]) == size]
+        require(len(matches) == 1, f'timer input {kind}')
+        names[kind] = matches[0]
     return index, names
 
 
