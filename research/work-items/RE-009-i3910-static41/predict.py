@@ -78,7 +78,7 @@ def prediction(b):
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(allow_abbrev=False)
     ap.add_argument("--export", type=Path)
     args = ap.parse_args()
     plan = prediction(load_target())
