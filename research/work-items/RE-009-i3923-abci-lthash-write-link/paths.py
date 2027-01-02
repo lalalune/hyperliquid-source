@@ -41,7 +41,7 @@ class Link:
                         for r in elf.get_section_by_name(".rela.dyn").iter_relocations()
                         if r["r_info_type"] == 6 and not r["r_addend"]}
         objs = [o for key in ("linked", "rocksdb", "revm_bytecode", "blake3")
-                for o in p.glob("linked."+key+"*.rcgu.o")]
+                for o in sorted(p.glob("linked."+key+"*.rcgu.o"))]
         self.funcs = h.functions(objs, "", strict=False)
 
     def read(self, a, n):
