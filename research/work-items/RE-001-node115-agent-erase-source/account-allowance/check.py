@@ -2,7 +2,8 @@ import contextlib, io, runpy, subprocess, json
 from pathlib import Path
 from matrix import extra, t
 
-assert __debug__
+if not (__debug__):
+    raise AssertionError()
 with contextlib.redirect_stdout(io.StringIO()):
     raw=runpy.run_path(str(Path(__file__).parent.parent/'raw-approval/check.py'))
 rows,expected=[],[]
@@ -40,20 +41,24 @@ for row,r in zip(raw['writes'],raw['records']('writes.jsonl'),strict=True):
 for lanes,other,e in extra():
     row=raw['rows'][7].copy()
     row[4]=b'x'.hex()
-    assert row[0]==t.USER.hex() and row[5]==t.AGENT.hex()
+    if not (row[0]==t.USER.hex() and row[5]==t.AGENT.hex()):
+        raise AssertionError()
     values=' '.join(f'{row[0]},{v},{other}' for v in lanes)
     entry(row,[3,values,''],e)
     print(json.dumps([lanes,other,e]))
-assert len(rows)==590
+if not (len(rows)==590):
+    raise AssertionError()
 def run(inputs):
     return subprocess.check_output(['work/agent-account'],input=raw['data'](inputs)).decode().splitlines()
 for i,(got,want) in enumerate(zip(run(rows),expected,strict=True)):
-    assert got==want,(i,got,want)
+    if not (got==want):
+        raise AssertionError((i,got,want))
     print(i,got)
 for i,col,val in [(321,6,2),(576,7,''),(582,7,rows[574][7]),(589,7,rows[581][7])]:
     changed=rows[i].copy()
     changed[col]=val
     got=run([changed])[0]
-    assert got!=expected[i],(i,got)
+    if not (got!=expected[i]):
+        raise AssertionError((i,got))
     print('changed',i,col,got)
 print(json.dumps(dict(decisions=407,writes=167,multi_map=16,bonus_checks=sum(x.startswith('bonus') for x in expected),changed=4,mismatches=0)))
