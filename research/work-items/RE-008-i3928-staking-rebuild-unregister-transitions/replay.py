@@ -91,7 +91,7 @@ def main():
   dest=OUT/f'build{n}';prepare(dest)
   run(['rustc','--crate-name','unregister_composition','--crate-type=rlib','probe.rs',*opts,'-o','probe.rlib'],dest)
   run(['ar','x','probe.rlib'],dest)
-  functions=[m for obj in dest.glob('*.o') for m in code(obj)]
+  functions=[m for obj in sorted(dest.glob('*.o')) for m in code(obj)]
   methods=[m for m in functions if 'recovery' in m['symbol'] and '10unregister' in m['symbol']];assert len(methods)==1,len(methods)
   wrapper=next(m for m in functions if m['symbol']=='remove_aux')
   edges=[r for r in wrapper['relocations'] if '6remove' in r['symbol']];assert len(edges)==1,edges
