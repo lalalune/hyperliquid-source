@@ -20,7 +20,7 @@ SYSROOT=subprocess.run(['rustc','+1.95.0','--print','sysroot'],capture_output=Tr
 B=SYSROOT+'/lib/rustlib/x86_64-unknown-linux-gnu/bin/llvm-nm'
 local=set()
 D=B.replace('llvm-nm','llvm-dis')
-for f in glob.glob(d+'/*libseq*.bc')+glob.glob(d+'/seq_bin.[0-9a-z]*.rcgu.*.bc'):
+for f in sorted(glob.glob(d+'/*libseq*.bc'))+sorted(glob.glob(d+'/seq_bin.[0-9a-z]*.rcgu.*.bc')):
     out=subprocess.run([D,f,'-o','-'],capture_output=True,text=True).stdout
     local.update(re.findall(r'_R[A-Za-z0-9_]+',out))
 local=sorted(local)
