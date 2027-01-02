@@ -95,6 +95,7 @@ def instructions(objdump):
         match = re.match(r'\s*([0-9a-f]+):\t[0-9a-f ]+\t(.+)$', line)
         if match:
             rows.append((int(match.group(1), 16), re.sub(r'\s+', ' ', match.group(2).strip())))
+    require(all(rows[i][0] < rows[i + 1][0] for i in range(len(rows) - 1)), 'objdump rows out of order')
     require(rows and rows[0][0] == ENTRY, 'objdump missed the display entry')
     return rows
 
