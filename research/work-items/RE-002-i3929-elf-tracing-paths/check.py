@@ -27,7 +27,7 @@ results, ptr, matched = old["results"], old["ptr"], old["matched"]
 obj = Path(sys.argv[2]) / "target/release/deps/hyper.o"
 keys, methods = old["source"](obj)
 print("patched hyper", sha256(obj.read_bytes()).hexdigest(), len(keys))
-archive, = obj.parent.glob("libtracing_core-*.rlib")
+archive, = sorted(obj.parent.glob("libtracing_core-*.rlib"))
 setters = []
 for member in subprocess.check_output(["ar", "t", archive], text=True).splitlines():
     if member.endswith(".o"):
