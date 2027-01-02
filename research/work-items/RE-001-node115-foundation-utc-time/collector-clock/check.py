@@ -6,14 +6,16 @@ import struct
 import subprocess
 import tempfile
 
-assert __debug__
+if not (__debug__):
+    raise AssertionError()
 here = Path(__file__).resolve().parent
 base = runpy.run_path(str(here.parent/'compare.py'))
 digest, functions, operands = (base[k] for k in ('digest','object_functions','object_operands'))
 node = Path('artifacts/node/115/hl-node')
 image = node.read_bytes()
 sha = digest(image)
-assert sha == 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
+if not (sha == 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'):
+    raise AssertionError()
 
 
 def run(*args):
@@ -30,7 +32,8 @@ def build(units):
                 for names, body, _ in functions(obj):
                     for name in names:
                         if any(s in name for s in ('7utc_now17h','3Utc3now17h','15SystemTimeErrorNt')):
-                            assert name not in found
+                            if not (name not in found):
+                                raise AssertionError()
                             found[name] = (body,operands(obj,name),obj)
         return found
 
@@ -51,20 +54,25 @@ def verify(fdes, slots):
         for name,delta in (('.text',4096),('.rodata',0),('.data.rel.ro',8192)):
             if ' '+name+' ' in row:
                 print(row)
-                assert int(row.split()[3],16)-int(row.split()[4],16)==delta
+                if not (int(row.split()[3],16)-int(row.split()[4],16)==delta):
+                    raise AssertionError()
     for row in run('readelf','-rW',node).splitlines():
         if 'R_X86_64_RELATIVE ' in row and int(row.split()[0],16) in slots:
             print(row)
-            assert slots.pop(int(row.split()[0],16))==int(row.split()[-1],16)
-    assert not slots
+            if not (slots.pop(int(row.split()[0],16))==int(row.split()[-1],16)):
+                raise AssertionError()
+    if not (not slots):
+        raise AssertionError()
     with subprocess.Popen(['readelf','-wf',node],text=True,stdout=subprocess.PIPE) as proc:
         for line in proc.stdout:
             if ' FDE ' in line:
                 lo,hi = [int(v,16) for v in line.split('pc=')[1].split('..')]
                 if lo in fdes:
                     print(line.strip())
-                    assert fdes.pop(lo)==hi
-    assert not fdes and proc.returncode==0
+                    if not (fdes.pop(lo)==hi):
+                        raise AssertionError()
+    if not (not fdes and proc.returncode==0):
+        raise AssertionError()
 
 
 def compare(item,pc,end,fields,dependency):
@@ -72,20 +80,25 @@ def compare(item,pc,end,fields,dependency):
     target=image[pc-4096:end-4096]
     print(name,hex(pc),len(body),digest(body))
     print('target',target.hex())
-    assert len(target)==len(body) and len(refs)==len(fields)
+    if not (len(target)==len(body) and len(refs)==len(fields)):
+        raise AssertionError()
     linked=bytearray(body)
     rows=[]
     for (off,kind,add,sym,data),(offset,typ,token,va) in zip(refs,fields):
-        assert (off,kind,add)==(offset,typ,-4) and token in sym
-        assert body[off:off+4]==bytes(4)
+        if not ((off,kind,add)==(offset,typ,-4) and token in sym):
+            raise AssertionError()
+        if not (body[off:off+4]==bytes(4)):
+            raise AssertionError()
         struct.pack_into('<i',linked,off,va+add-pc-off)
         rows.append(dict(offset=off,kind=kind,addend=add,width=4,symbol=sym,va=hex(va)))
     print('differences',[(i,a,b) for i,(a,b) in enumerate(zip(linked,target)) if a!=b])
-    assert linked==target
+    if not (linked==target):
+        raise AssertionError()
     for index in [0]+[r[0] for r in refs]:
         bad=linked.copy()
         bad[index]^=1
-        assert bad!=target
+        if not (bad!=target):
+            raise AssertionError()
     count=sum(a==b for a,b in zip(body,target))
     print('raw',count,'placed',len(body),'rejected mutations',1+len(refs))
     return dict(label=name,dependency=dependency,start=pc,end=end,size=len(body),
@@ -113,12 +126,15 @@ if __name__=='__main__':
             0x6405560:0x44595a,0x6405578:0x44595a})
     call=image[0x4e3dfca-4096:0x4e3dfd0-4096]
     print('collector',call.hex())
-    assert call[:2]==b'\xff\x15' and 0x4e3dfd0+struct.unpack('<i',call[2:])[0]==0x64e0990
+    if not (call[:2]==b'\xff\x15' and 0x4e3dfd0+struct.unpack('<i',call[2:])[0]==0x64e0990):
+        raise AssertionError()
     neg=select(build(16),'Utc3now')[1]
     print('16 CGUs unmatched',len(neg),digest(neg),neg.hex())
-    assert len(neg)==264
+    if not (len(neg)==264):
+        raise AssertionError()
     a,b=build(2),build(2)
-    assert {n:v[:2] for n,v in a.items()}=={n:v[:2] for n,v in b.items()}
+    if not ({n:v[:2] for n,v in a.items()}=={n:v[:2] for n,v in b.items()}):
+        raise AssertionError()
     wrapper=select(a,'7utc_now')
     clock=select(a,'Utc3now')
     first=compare(wrapper,0x1567a40,0x1567a46,[(2,9,clock[0],0x64e0990)],None)
@@ -129,13 +145,17 @@ if __name__=='__main__':
         (244,9,'result13unwrap_failed',0x64df6a0),(251,2,'anon',0x6405578),
         (257,9,'option13unwrap_failed',0x64df830)],'chrono 0.4.38')
     refs=clock[2]
-    assert refs[3][4]==image[0x46c5fb:0x46c618]==b'system time before Unix epoch'
-    assert refs[4][4]==image[0x6403540:0x6403560]==struct.pack('<4Q',0,16,8,0)
+    if not (refs[3][4]==image[0x46c5fb:0x46c618]==b'system time before Unix epoch'):
+        raise AssertionError()
+    if not (refs[4][4]==image[0x6403540:0x6403560]==struct.pack('<4Q',0,16,8,0)):
+        raise AssertionError()
     for i,va in [(5,0x6405560),(7,0x6405578)]:
         src=refs[i][4]
         dst=image[va-8192:va-8192+24]
         print('Location',src.hex(),dst.hex())
-        assert src[16:]==dst[16:] and src[8:16]!=dst[8:16]
-    assert image[0x44595a:0x44595a+62].endswith(b'chrono/src/offset/utc.rs')
+        if not (src[16:]==dst[16:] and src[8:16]!=dst[8:16]):
+            raise AssertionError()
+    if not (image[0x44595a:0x44595a+62].endswith(b'chrono/src/offset/utc.rs')):
+        raise AssertionError()
     print('vtable',refs[4][4].hex())
     save(here,[(first,wrapper[1]),(second,clock[1])])
