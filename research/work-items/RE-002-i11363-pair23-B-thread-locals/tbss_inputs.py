@@ -48,7 +48,7 @@ def build(out, cache):
     rust("flag", "2024", R/"RE-002-node115-abci-apply-flag-key/key.rs")
     # A layout probe only, using the same type and initializer as log4rs 1.3.0.
     lib = out/"build"/ARCH/"release/deps"
-    thread, = lib.glob("libthread_id-*.rlib")
+    thread, = sorted(lib.glob("libthread_id-*.rlib"))
     (out/"tid.rs").write_text("thread_local!(pub static TID: usize = thread_id::get());\n")
     rust("tid", "2021", out/"tid.rs", "--extern", "thread_id="+str(thread), "-L", "dependency="+str(lib))
 
@@ -58,7 +58,7 @@ def extract(out):
     lib = out/"build"/ARCH/"release/deps"
     paths = [out/(n+".o") for n in ("arc-swap","depth","flag","foldhash","tid","log-mdc")]
     for name in ("chrono", "crossbeam_epoch", "hyper", "parking_lot_core", "rand", "rayon_core", "tokio", "std"):
-        path, = (system if name=="std" else lib).glob("lib"+name+"-*.rlib")
+        path, = sorted((system if name=="std" else lib).glob("lib"+name+"-*.rlib"))
         paths.append(path)
     rows = []
     for obj in load(paths):
