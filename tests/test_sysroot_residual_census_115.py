@@ -88,7 +88,7 @@ class SysrootResidualCensus115Tests(unittest.TestCase):
         names = {r for _, r in rows}
         for required in ('README.md', 'build.sh', 'census.py', 'census.json', 'bodies.bin'):
             self.assertIn(required, names)
-        harness_files = {str(p.relative_to(PACKET)) for p in (PACKET / 'harnesses').rglob('*') if p.is_file()}
+        harness_files = {str(p.relative_to(PACKET)) for p in sorted((PACKET / 'harnesses').rglob('*')) if p.is_file()}
         self.assertTrue(harness_files)
         self.assertEqual(harness_files - names, set())
         for digest, rel in rows:
@@ -895,7 +895,7 @@ class SysrootResidualCensus115Tests(unittest.TestCase):
                    'gimli', 'addr2line', 'object', 'miniz_oxide', 'adler2', 'memchr', 'hashbrown', 'cfg_if',
                    '__rustc'}
         harness = set()
-        for path in (PACKET / 'harnesses').glob('*/HARNESS.json'):
+        for path in sorted((PACKET / 'harnesses').glob('*/HARNESS.json')):
             harness |= set(json.loads(path.read_text())['harness_crates'])
         for r in self.census['records']:
             for m in roots.finditer(r['demangled']):
