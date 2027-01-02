@@ -46,7 +46,7 @@ DATA = {
 
 def sysroot(crate, token):
     directory = subprocess.check_output(["rustc", "+1.95.0", "--print", "target-libdir"], text=True)
-    lib, = Path(directory.strip()).glob(f"lib{crate}-*.rlib")
+    lib, = sorted(Path(directory.strip()).glob(f"lib{crate}-*.rlib"))
     for item in subprocess.check_output(["ar", "t", lib], text=True).splitlines():
         if item.endswith(".o"):
             data = subprocess.check_output(["ar", "p", lib, item])
@@ -65,8 +65,8 @@ def build(temp):
                              "-o", str(pic)], check=True, cwd=ROOT)
     subprocess.run(common + ["-Clto=thin", "-Csave-temps", "--out-dir", str(temp)],
                    check=True, cwd=ROOT)
-    thin, = temp.glob("format.format.*.o")
-    core, = temp.glob("format.core-*.o")
+    thin, = sorted(temp.glob("format.format.*.o"))
+    core, = sorted(temp.glob("format.core-*.o"))
     return {"pic": Object(pic.read_bytes()), "thin": Object(thin.read_bytes()),
             "core": Object(core.read_bytes())}
 
