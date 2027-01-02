@@ -1,5 +1,15 @@
 import json,re,sys,collections
-lanes=json.load(open(sys.argv[1])); rows=[l.rstrip('\n').split('\t') for l in open('work/residual.tsv')]
+
+def _strict_object_pairs_264_2334(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
+lanes=json.load(open(sys.argv[1]), object_pairs_hook=_strict_object_pairs_264_2334); rows=[l.rstrip('\n').split('\t') for l in open('work/residual.tsv')]
 items=[]
 for r in rows:
     n,c,t=int(r[0]),int(r[1]),int(r[2])
