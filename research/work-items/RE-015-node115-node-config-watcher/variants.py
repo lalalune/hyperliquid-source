@@ -30,7 +30,7 @@ def score(code: bytes, node: bytes) -> str:
 
 
 def main() -> None:
-    names = sys.argv[1:] or sorted(p.stem for p in (HERE / 'variants').glob('*.rs'))
+    names = sys.argv[1:] or sorted(p.stem for p in sorted((HERE / 'variants').glob('*.rs')))
     node = v.Elf((v.ROOT / v.TARGET_REL).read_bytes()).fn(v.FN_VA)
     keep = SRC.read_text()
     tdir = Path(os.environ.get('RE015_NCW_TARGET_DIR', Path(tempfile.gettempdir()) / 're015-ncw-target'))
