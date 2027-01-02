@@ -95,7 +95,7 @@ def baseline(p,args,compiled):
         folder = PACKET.parent/f"RE-002-node115-rust-vendor-wave{n}-census"
         census = (folder/"census.json").read_bytes()
         require(digest(census)==sha and digest((folder/stem/"Cargo.lock").read_bytes())==lock,"previous builds")
-        files = [f for f in args.deps.glob(stem+"-*.rcgu.o")
+        files = [f for f in sorted(args.deps.glob(stem+"-*.rcgu.o"))
                  if f.name.split(".")[1].startswith((stem,"core-")) and f.read_bytes()[:4]==b"\x7fELF"]
         support,_ = T["objects"](files)
         p.symbols.update(support)
