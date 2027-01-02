@@ -6,6 +6,16 @@
 """
 import glob, hashlib, json, os, sys
 
+def _strict_object_pairs_267_0104(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 TARGET = os.path.join(ROOT, "artifacts/node/115/hl-node")
@@ -74,7 +84,7 @@ def compare(deps):
 
 
 def check():
-    rows = json.load(open(RESULTS))
+    rows = json.load(open(RESULTS), object_pairs_hook=_strict_object_pairs_267_0104)
     for (name, _, start, end), row in zip(FUNCS, rows):
         tgt = target_body(start, end)
         assert row["name"] == name and row["target_body_sha256"] == sha(tgt), name
