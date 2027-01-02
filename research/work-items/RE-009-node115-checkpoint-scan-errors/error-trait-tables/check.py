@@ -9,7 +9,7 @@ from check import Object, SHA256, compare, dest, load_image, require, sha
 
 def extract(directory):
     hits = []
-    for f in Path(directory).glob('checkpoint_scan-*rcgu.o'):
+    for f in sorted(Path(directory).glob('checkpoint_scan-*rcgu.o')):
         data = f.read_bytes()
         if data.startswith(b'\x7fELF'):
             o = Object(data)
