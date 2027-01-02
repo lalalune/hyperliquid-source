@@ -97,7 +97,7 @@ class TestLuNextnode(unittest.TestCase):
         entries = [ln.split() for ln in (PACKET / "MANIFEST.sha256").read_text().splitlines() if ln.strip()]
         listed = sorted(rel for _sha, rel in entries)
         actual = sorted(
-            [str(p.relative_to(PACKET)) for p in PACKET.iterdir()
+            [str(p.relative_to(PACKET)) for p in sorted(PACKET.iterdir())
              if p.is_file() and p.name != "MANIFEST.sha256"]
             + ["../../../tools/node115_lu_nextnode.py",
                "../../../tests/test_node115_lu_nextnode.py",
