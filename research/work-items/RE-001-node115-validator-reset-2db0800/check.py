@@ -24,33 +24,44 @@ CASES = {
 def compare(t, frames, pair, a, targets):
     obj, fn = pair
     name, raw, rel, idx, off = fn
-    assert not off and len(raw) == len(obj.bytes(idx))
-    assert t.fde[a] == frames[a]['end'] == a+len(raw)
+    if not (not off and len(raw) == len(obj.bytes(idx))):
+        raise AssertionError()
+    if not (t.fde[a] == frames[a]['end'] == a+len(raw)):
+        raise AssertionError()
     info = helper(t, obj, fn, a)
-    assert info['status'] == 'qualified'
+    if not (info['status'] == 'qualified'):
+        raise AssertionError()
     body = t.read(a, len(raw))
     fields = c.rows_for(fn)
-    assert linked(a, body, fields) == targets
+    if not (linked(a, body, fields) == targets):
+        raise AssertionError()
     for field, (pos, k, s, add), dest in zip(fields, rel, targets, strict=True):
-        assert k == (9 if dest in (FREE, PANIC) else 4) and add == -4
-        assert raw[pos:pos+4] == bytes(4)
+        if not (k == (9 if dest in (FREE, PANIC) else 4) and add == -4):
+            raise AssertionError()
+        if not (raw[pos:pos+4] == bytes(4)):
+            raise AssertionError()
         if dest in FIXED:
-            assert s.name.endswith(FIXED[dest])
+            if not (s.name.endswith(FIXED[dest])):
+                raise AssertionError()
         else:
-            assert dest in frames
+            if not (dest in frames):
+                raise AssertionError()
         field['destination'] = hex(dest)
     frame = unwind(t, obj, fn, frames[a])
     frame['cie_hex'] = check_cie(t, obj, fn, frames[a])
     info.update(symbol=name, relocations=fields, unwind=frame)
     for shift in (-1, 1):
-        assert not c.byte_progress.compare(raw, t.read(a+shift, len(raw)), fields)['relocation_qualified']
+        if not (not c.byte_progress.compare(raw, t.read(a+shift, len(raw)), fields)['relocation_qualified']):
+            raise AssertionError()
     holes = {r['offset']+i for r in fields for i in range(4)}
     for i in range(len(raw)):
         bad = bytearray(body)
         bad[i] ^= 1
-        assert c.byte_progress.compare(raw, bad, fields)['relocation_qualified'] == (i in holes)
+        if not (c.byte_progress.compare(raw, bad, fields)['relocation_qualified'] == (i in holes)):
+            raise AssertionError()
         if i in holes:
-            assert linked(a, bad, fields) != targets
+            if not (linked(a, bad, fields) != targets):
+                raise AssertionError()
     print(hex(a), hex(t.fde[a]), name, sha(raw), sha(body), info['raw'], info['outside'])
     print('destinations', list(map(hex, targets)), 'LSDA', frame['lsda_hex'])
     return info
@@ -68,25 +79,31 @@ def run(t, frames, directory):
     dq, tree = [find(lambda s: s == fn[2][i][2].name) for i in (0,2)]
     for pair, label in [(dq, 'VecDeque'), (tree, 'IntoIter')]:
         s = pair[1][0]
-        assert label in s and 'ValidatorL1VoteAction' in s and '4Vote' in s
+        if not (label in s and 'ValidatorL1VoteAction' in s and '4Vote' in s):
+            raise AssertionError()
     cs = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
     rows = []
     for a, (ring, it, ring_calls, tree_calls, sites) in CASES.items():
         calls = []
         for caller, site, reg, offset in sites:
-            assert caller <= site-10 and site+5 <= frames[caller]['end']
+            if not (caller <= site-10 and site+5 <= frames[caller]['end']):
+                raise AssertionError()
             ops = list(cs.disasm(t.read(caller, site+5-caller), caller))
-            assert [(i.mnemonic, i.op_str) for i in ops[-3:]] == [
-                ('add', f'{reg}, {offset:#x}'), ('mov', f'rdi, {reg}'), ('call', hex(a))]
+            if not ([(i.mnemonic, i.op_str) for i in ops[-3:]] == [
+                ('add', f'{reg}, {offset:#x}'), ('mov', f'rdi, {reg}'), ('call', hex(a))]):
+                raise AssertionError()
             calls.append([hex(caller), hex(site), t.read(site-10, 15).hex()])
         print('callers', calls)
         targets = [ring, FREE, it, FREE, RESUME]
         info = compare(t, frames, (obj, fn), a, targets)
         body = t.read(a, len(raw))
-        assert body[148:170] == body[212:234]
-        assert body[102:109] == body[197:204] == bytes.fromhex('4969f730010000')
+        if not (body[148:170] == body[212:234]):
+            raise AssertionError()
+        if not (body[102:109] == body[197:204] == bytes.fromhex('4969f730010000')):
+            raise AssertionError()
         other = next(x for x in CASES if x != a)
-        assert linked(other, t.read(other, len(raw)), info['relocations']) != targets
+        if not (linked(other, t.read(other, len(raw)), info['relocations']) != targets):
+            raise AssertionError()
         k, v, rest, slice_drop = ring_calls
         left = compare(t, frames, dq, ring, [k, v, k, v, v, PANIC, rest, PANIC, v, PANIC,
                                             rest, slice_drop, RESUME, PANIC, PANIC])
@@ -113,7 +130,8 @@ def main():
     for name, data in [('bodies.bin', raw), ('census.json', (json.dumps(doc, indent=2)+'\n').encode())]:
         if '--write' in sys.argv:
             (HERE/name).write_bytes(data)
-        assert (HERE/name).read_bytes() == data
+        if not ((HERE/name).read_bytes() == data):
+            raise AssertionError()
         print(name, sha(data))
 
 
