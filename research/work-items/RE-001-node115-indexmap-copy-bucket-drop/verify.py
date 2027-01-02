@@ -106,21 +106,21 @@ def operands(t, spec, rels):
 
 def stage(probe, td, patches, controls):
     """Copy the harness named in probe/base.json, make its path patches absolute and apply its disclosed edits."""
-    base = json.loads((HERE / probe / 'base.json').read_text())
+    base = json.loads((HERE / probe / 'base.json').read_text(encoding="utf-8"))
     src = ROOT / base['copy']
     dest = Path(td) / 'probe'
     shutil.copytree(src, dest, ignore=shutil.ignore_patterns('target'))
     toml = dest / 'Cargo.toml'
-    text = toml.read_text()
+    text = toml.read_text(encoding="utf-8")
     for rel in sorted(set(re.findall(r'path = "([^"]+)"', text))):
         if not rel.startswith('/') and '..' in rel:
             text = text.replace('"' + rel + '"', '"' + str((src / rel).resolve()) + '"')
-    toml.write_text(text)
+    toml.write_text(text, encoding="utf-8")
     for file, anchor, insert in base['edits']:
         path = dest / file
-        body = path.read_text()
+        body = path.read_text(encoding="utf-8")
         assert body.count(anchor) == 1, (file, anchor)
-        path.write_text(body.replace(anchor, insert + anchor))
+        path.write_text(body.replace(anchor, insert + anchor), encoding="utf-8")
     return dest
 
 
@@ -172,7 +172,7 @@ def main():
     ap.add_argument('--write', action='store_true')
     args = ap.parse_args()
     t = Target()
-    specs = json.loads((HERE / 'specs.json').read_text())
+    specs = json.loads((HERE / 'specs.json').read_text(encoding="utf-8"))
     for s in specs['windows']:
         s['start'], s['end'] = int(s['start'], 16), int(s['end'], 16)
     if args.write or args.rebuild:
@@ -193,9 +193,9 @@ def main():
             (HERE / 'records.json').write_text(json.dumps({
                 'target_sha256': SHA,
                 'compiler': subprocess.check_output(['rustc', '+1.95.0', '--version'], text=True).strip(),
-                'records': rows}, indent=1) + chr(10))
+                'records': rows}, indent=1) + chr(10), encoding="utf-8")
         else:
-            old = json.loads((HERE / 'records.json').read_text())['records']
+            old = json.loads((HERE / 'records.json').read_text(encoding="utf-8"))['records']
             strip = lambda rs: [{k: v for k, v in r.items() if k not in ('symbol', 'operands')} for r in rs]
             assert blob == (HERE / 'bodies.bin').read_bytes() and strip(old) == strip(rows), 'rebuild differs'
             print('rebuild reproduces bodies.bin and the relocation lists')
@@ -217,7 +217,7 @@ def main():
                 assert same and not any(q for _l, q in same), f'{flags} still qualifies'
                 print(f'control {flags}: {s["start"]:#x} lengths {sorted({l for l, _q in same})}'
                       f' against {len(target)}, not qualified')
-    doc = json.loads((HERE / 'records.json').read_text())
+    doc = json.loads((HERE / 'records.json').read_text(encoding="utf-8"))
     blob = (HERE / 'bodies.bin').read_bytes()
     total = raw = fields = 0
     assert [r['id'] for r in doc['records']] == [s['id'] for s in specs['windows']]
