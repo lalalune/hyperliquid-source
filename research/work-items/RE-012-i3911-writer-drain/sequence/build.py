@@ -67,7 +67,7 @@ def compile_link(label):
             '-L', 'dependency='+str(deps), '-L', 'dependency='+str(alloc)]
     for name in ('node115_base', 'serde', 'serde_json', 'tikv_jemallocator',
                  'chrono', 'anyhow', 'net_utils'):
-        lib, = (alloc if name == 'tikv_jemallocator' else deps).glob('lib'+name+'-*.rlib')
+        lib, = sorted((alloc if name == 'tikv_jemallocator' else deps).glob('lib'+name+'-*.rlib'))
         args.extend(['--extern', name+'='+str(lib)])
     subprocess.run(args+['-Ccodegen-units=16', str(out/'line.rs'), '-o', str(out/'line')],
                    env=dict(os.environ, PRODUCTION_LOGS=str(out/'logs.rs'),
@@ -82,7 +82,7 @@ def tests():
     args = ['rustc', '+1.95.0', '--edition=2021', '--test', '-Copt-level=3', '-Clto=thin',
             '-Coverflow-checks=yes', '-L', 'dependency='+str(deps)]
     for name in ('node115_base', 'serde', 'serde_json'):
-        lib, = deps.glob('lib'+name+'-*.rlib')
+        lib, = sorted(deps.glob('lib'+name+'-*.rlib'))
         args.extend(['--extern', name+'='+str(lib)])
     subprocess.run(args+[str(path), '-o', str(WORK/'tests')], check=True)
     subprocess.run([str(WORK/'tests'), '--test-threads=1'], check=True)
