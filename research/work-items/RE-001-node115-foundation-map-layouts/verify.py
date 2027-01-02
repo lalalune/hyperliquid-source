@@ -29,7 +29,7 @@ def verify(image, build):
         offset = image.offset(start)
         target = image.blob[offset:offset + end - start]
         candidates = []
-        for name in sorted(build.entries[len(target)]):
+        for name in sorted(build.entries.get(len(target), [])):
             if f"{len(method)}{method}17h" not in name:
                 continue
             source, masks = build.functions[name]
