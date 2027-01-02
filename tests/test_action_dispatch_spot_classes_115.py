@@ -14,8 +14,8 @@ SPEC.loader.exec_module(h)
 class SpotClasses(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        packet = json.loads((HERE / "records.json").read_text())
-        raw = bytes.fromhex((HERE / "rebuilt.hex").read_text())
+        packet = json.loads((HERE / "records.json").read_text(encoding='utf-8'))
+        raw = bytes.fromhex((HERE / "rebuilt.hex").read_text(encoding='utf-8'))
         cls.samples = {}
         with h.d.NODE.open("rb") as node:
             for row in packet["records"]:
