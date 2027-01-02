@@ -44,9 +44,9 @@ def defects(functions, blob):
 class CompiledInstancesB(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.rows = json.loads((PACKET / 'rows.json').read_text())['functions']
+        cls.rows = json.loads((PACKET / 'rows.json').read_text(encoding='utf-8'))['functions']
         cls.blob = (PACKET / 'placed.bin').read_bytes()
-        cls.doc = json.loads((PACKET / 'instances.json').read_text())
+        cls.doc = json.loads((PACKET / 'instances.json').read_text(encoding='utf-8'))
         cls.decisions = {r['window']: r for r in table('decisions.tsv')}
         cls.found = {r['window']: r for r in cls.doc['records']}
 
@@ -97,12 +97,12 @@ class CompiledInstancesB(unittest.TestCase):
         self.assertTrue(defects(self.rows, b'\x00' + self.blob[1:]))
 
     def test_registry_uses_the_bodies(self):
-        index = json.loads((ROOT / 'research/byte-windows.json').read_text())
+        index = json.loads((ROOT / 'research/byte-windows.json').read_text(encoding='utf-8'))
         for name in ('placed.bin', 'rows.json'):
             self.assertEqual(index['evidence_sha256'][REL + '/' + name], hashlib.sha256((PACKET / name).read_bytes()).hexdigest())
         want, seen = {int(f['address'], 16): f for f in self.rows}, set()
         for shard in index['shards']:
-            text = (ROOT / shard).read_text()
+            text = (ROOT / shard).read_text(encoding='utf-8')
             if REL not in text:
                 continue
             for w in json.loads(text)['windows']:
@@ -120,7 +120,7 @@ class CompiledInstancesB(unittest.TestCase):
 
     def test_manifest(self):
         listed = {}
-        for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines():
+        for line in (PACKET / 'MANIFEST.sha256').read_text(encoding='utf-8').splitlines():
             digest, name = line.split(maxsplit=1)
             listed[name.lstrip('*./')] = digest
         for name in ('instances.py', 'judge.py', 'capture.py', 'pairs.py', 'decisions.tsv', 'builds.tsv', 'graph.json.xz', 'instances.json', 'reused.tsv', 'placed.bin', 'rows.json'):
