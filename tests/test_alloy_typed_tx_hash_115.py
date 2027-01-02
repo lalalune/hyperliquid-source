@@ -17,7 +17,7 @@ class AlloyTypedTxHashTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.image = packet.Image(packet.TARGET.read_bytes())
-        cls.recorded = json.loads((PACKET / "records.json").read_text())
+        cls.recorded = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))
         cls.bodies = packet.load(cls.recorded)
 
     def test_recorded_comparison(self):
@@ -30,27 +30,27 @@ class AlloyTypedTxHashTest(unittest.TestCase):
         packet.controls(self.image, self.bodies)
 
     def test_registry_rows(self):
-        shard = json.loads(packet.SHARD.read_text())
+        shard = json.loads(packet.SHARD.read_text(encoding='utf-8'))
         rows = [packet_row(self, w, PACKET.name) for w in shard["windows"]]
         self.assertEqual(rows, packet.windows(self.recorded))
         self.assertEqual([w["start"] for w in shard["windows"]], [0x176F0B0, 0x176F5A0])
-        index = json.loads((ROOT / "research/byte-windows.json").read_text())
+        index = json.loads((ROOT / "research/byte-windows.json").read_text(encoding='utf-8'))
         self.assertIn(packet.SHARD.relative_to(ROOT).as_posix(), index["shards"])
 
     def test_already_registered_extents_are_not_registered_again(self):
         live = set()
         for path in (ROOT / "research/byte-windows").glob("*.json"):
-            for w in json.loads(path.read_text()).get("windows", []):
+            for w in json.loads(path.read_text(encoding='utf-8')).get("windows", []):
                 if w.get("start") in packet.ALREADY_REGISTERED:
                     live.add((w["start"], w["id"]))
-        index = json.loads((ROOT / "research/byte-windows.json").read_text())
+        index = json.loads((ROOT / "research/byte-windows.json").read_text(encoding='utf-8'))
         for w in index.get("windows", []):
             if w.get("start") in packet.ALREADY_REGISTERED:
                 live.add((w["start"], w["id"]))
         self.assertEqual(live, set(packet.ALREADY_REGISTERED.items()))
 
     def test_harness_pins(self):
-        lock = (PACKET / "harness/Cargo.lock").read_text()
+        lock = (PACKET / "harness/Cargo.lock").read_text(encoding='utf-8')
         for name, version in (("alloy-consensus", "2.1.1"), ("alloy-primitives", "1.7.3"), ("keccak-asm", "0.1.6"),
                               ("ruint", "1.18.0"), ("alloy-trie", "0.9.5"), ("bytes", "1.11.1")):
             self.assertIn(f"name = \"{name}\"\nversion = \"{version}\"", lock)
