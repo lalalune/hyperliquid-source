@@ -76,6 +76,7 @@ def check(image, pc, body, rows, specs, endpoints, linked):
             require(image.relative[dest] == endpoints[role], "GOT callback")
         elif isinstance(role, tuple):
             name, size, align = role
+            require(align in (1,2,4,8,16,32,64), "vtable align")
             require(image.read(".data.rel.ro",dest,24) == struct.pack("<QQQ",0,size,align),
                     "vtable header")
             require(image.relative[dest+24] == endpoints[name], "vtable callback")
