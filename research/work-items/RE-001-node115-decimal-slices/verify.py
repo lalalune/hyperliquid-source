@@ -11,6 +11,13 @@ import sys
 
 import capstone as cs
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[2] / "tools"))
 from bole_rate115 import load_image
@@ -149,7 +156,7 @@ def check_names(im, code):
         assert code[a].op_str.startswith(reg+", ")
         assert code[a+14].op_str == "rdi, "+reg
         assert code[a+17].mnemonic == "call" and code[a+17].operands[0].imm == CTOR
-        assert all(rip(site) == dest for site in uses)
+        assert _strict_all(rip(site) == dest for site in uses)
         print(hex(a), value.decode(), hex(literal), "->", hex(dest), *(hex(s) for s in uses))
 
     # Prefix checks encoded as overlapping immediates or adjacent comparisons.
