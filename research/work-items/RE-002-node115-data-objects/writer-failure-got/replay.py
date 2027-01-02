@@ -16,7 +16,7 @@ SLOTS = [0x64df490, 0x64df6a8, 0x64df6b0, 0x64df6b8]
 
 def build(tmp):
     _, info = prior["compile_object"](tmp, Path(sys.argv[1]))
-    [obj] = tmp.glob("glue.alloc-*.rcgu.o")
+    [obj] = sorted(tmp.glob("glue.alloc-*.rcgu.o"))
     lld = Path(run("rustc", "--print", "sysroot").strip())/"lib/rustlib/x86_64-unknown-linux-gnu/bin/rust-lld"
     layout = (HERE/"layout.ld").read_text()
 
