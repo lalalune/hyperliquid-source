@@ -52,7 +52,7 @@ class Image:
 
 def object_table(out):
     found = []
-    for path in out.glob('deps/hl-*node*.o'):
+    for path in sorted(out.glob('deps/hl-*node*.o')):
         with path.open('rb') as stream:
             elf = ELFFile(stream)
             for sec in elf.iter_sections():
