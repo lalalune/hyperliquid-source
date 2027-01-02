@@ -28,7 +28,7 @@ def sha(b): return hashlib.sha256(b).hexdigest()
 
 def main():
     node = Node(); objs = list(members(sys.argv[1])); lk = Linker(node, objs)
-    own = {int(x.split()[0], 16) for x in (HERE / "starts.txt").read_text().split("\n") if x.strip()}
+    own = {int(x.split()[0], 16) for x in (HERE / "starts.txt").read_text(encoding="utf-8").split("\n") if x.strip()}
     reg = [w for w in load_registry(ROOT)["windows"] if w["target"] == "node115" and not w["id"].startswith(PREFIX)]
     iv = sorted((w["start"], w["end"]) for w in reg); st = [x[0] for x in iv]
 
@@ -83,7 +83,7 @@ def main():
     print(json.dumps(s, indent=1))
     if "--register" not in sys.argv: return
     doc = {"schema_version": 1, "target_sha256": sha(node.d), "rustc": "1.95.0 (59807616e 2026-04-14)", "summary": s, "captured_binary_executed": False, "records": recs}
-    (HERE / "bodies.bin").write_bytes(blob); (HERE / "windows.json").write_text(json.dumps(doc, separators=(",", ":")) + "\n")
+    (HERE / "bodies.bin").write_bytes(blob); (HERE / "windows.json").write_text(json.dumps(doc, separators=(",", ":")) + "\n", encoding="utf-8")
     ws = []
     for i, r in enumerate(recs):
         note = ""
@@ -98,11 +98,11 @@ def main():
             "source_kind": "rustc 1.95.0 post-ThinLTO object (recovered state type library)",
             "boundary_basis": "Complete .eh_frame .text FDE of equal length; every byte outside the recorded relocation fields is equal",
             "evidence": REL + "/windows.json", "relocations": {"path": REL + "/windows.json", "pointer": ["records", i, "relocations"]}})
-    (ROOT / SHARD).write_text(json.dumps({"schema_version": 1, "windows": ws}, separators=(",", ":")) + "\n")
-    p = ROOT / "research/byte-windows.json"; g = json.loads(p.read_text())
+    (ROOT / SHARD).write_text(json.dumps({"schema_version": 1, "windows": ws}, separators=(",", ":")) + "\n", encoding="utf-8")
+    p = ROOT / "research/byte-windows.json"; g = json.loads(p.read_text(encoding="utf-8"))
     if SHARD not in g["shards"]: g["shards"].append(SHARD)
     for f in ("windows.json", "bodies.bin"): g["evidence_sha256"][REL + "/" + f] = sha((HERE / f).read_bytes())
-    p.write_text(json.dumps(g, separators=(",", ":"), ensure_ascii=False) + "\n")
+    p.write_text(json.dumps(g, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__": main()
