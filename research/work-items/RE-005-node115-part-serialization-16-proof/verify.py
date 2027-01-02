@@ -143,6 +143,8 @@ else:
 
 
 def expected(marker, n, selector):
+    if isinstance(marker, bool) or not 0 <= marker <= 255 or isinstance(n, bool) or n < 0:
+        raise ValueError("marker/n out of range: %r %r" % (marker, n))
     if not n:
         return 0, 1, 0
     if marker < 251:
