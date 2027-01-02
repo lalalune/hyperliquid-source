@@ -16,9 +16,9 @@ SPEC.loader.exec_module(switches)
 class DispatchSwitchesAligned(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.records = json.loads((PACKET / "records.json").read_text())["records"]
+        cls.records = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))["records"]
         cls.by_name = {r["name"]: r for r in cls.records}
-        cls.raw = bytes.fromhex((PACKET / "rebuilt.hex").read_text())
+        cls.raw = bytes.fromhex((PACKET / "rebuilt.hex").read_text(encoding='utf-8'))
         cls.targets = {}
         cls.sources = {}
         with switches.NODE.open("rb") as node:
@@ -101,7 +101,7 @@ class DispatchSwitchesAligned(unittest.TestCase):
                     switches.walk(code, entry + 1)
 
     def test_native_stack_slots_and_spot_user_byte_without_translation(self):
-        rows = list(csv.DictReader((PACKET / "arms.tsv").read_text().splitlines(), delimiter="\t"))
+        rows = list(csv.DictReader((PACKET / "arms.tsv").read_text(encoding='utf-8').splitlines(), delimiter="\t"))
         direct_code = switches.decode(self.sources["direct"], 0)
         # Arm 28: direct zero-extends low byte
         site28 = next(r for r in rows if r["switch"] == "direct" and r["index"] == "28")
