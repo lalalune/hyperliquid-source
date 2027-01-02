@@ -30,10 +30,10 @@ PINS = {
 def compile_fresh(deps, root):
     libs = []
     for name in ("axum", "hyper", "tikv_jemallocator"):
-        lib, = deps.glob("lib" + name + "-*.rlib")
+        lib, = sorted(deps.glob("lib" + name + "-*.rlib"))
         libs += ["--extern", f"{name}={lib}"]
     controls = {}
-    tower, = deps.glob("libtower-*.rlib")
+    tower, = sorted(deps.glob("libtower-*.rlib"))
     subprocess.run(["rustc", "+1.95.0", "--crate-name", "proto", "--crate-type=lib", "--edition=2021",
                     "-Copt-level=3", "-Coverflow-checks=yes", "--emit=obj", "--out-dir", root,
                     "-Ccodegen-units=1", "-Ldependency=" + str(deps), *libs, "--extern", f"tower={tower}",
