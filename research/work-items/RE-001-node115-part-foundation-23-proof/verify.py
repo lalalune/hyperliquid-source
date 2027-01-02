@@ -29,6 +29,7 @@ class Trace(n.Machine):
 
 
 def reference(image, start, end, stride, cap, head, keys, query):
+    assert cap > 0 and len(keys) <= cap, "keys exceed capacity"
     live = {n.DATA + stride * ((head + i) % cap): k for i, k in enumerate(keys)}
     m = Trace(image, live)
     m.offsets = []
