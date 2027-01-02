@@ -20,37 +20,47 @@ def main():
     g = closure.Graph(closure.rpc.TARGET.read_bytes(), '--cache' in sys.argv)
     data = subprocess.check_output(['git','show',REV+':research/catalogue/byte-coverage.json'])
     catalogue = json.loads(data)
-    assert catalogue['targets']['node115']['sha256']==closure.SHA
+    if not (catalogue['targets']['node115']['sha256']==closure.SHA):
+        raise AssertionError()
     old = {}
     with (closure.HERE/'members.tsv').open() as stream:
         for row in csv.DictReader(stream,delimiter='\t'):
             c = row['registry'] if row['registry'] in closure.LANE else row['proposed']
             if c in closure.LANE:
                 a = int(row['start'],16)
-                assert a not in old and g.end[a]==int(row['end'],16)
+                if not (a not in old and g.end[a]==int(row['end'],16)):
+                    raise AssertionError()
                 old[a] = c,row['comparison']
     for row in json.loads((PAIR/'update.json').read_text())['changes']:
         a = int(row['start'],16)
-        assert g.end[a]==int(row['end'],16)
+        if not (g.end[a]==int(row['end'],16)):
+            raise AssertionError()
         old[a] = row['owner'],row['after']
-    assert old[0x2bc3310]==('dex-registry','open')
+    if not (old[0x2bc3310]==('dex-registry','open')):
+        raise AssertionError()
     old[0x2bc3310]='dex-registry','reloc'
-    assert len(old)==3543
+    if not (len(old)==3543):
+        raise AssertionError()
     now = old.copy()
     seen, added, changes = set(),defaultdict(set),[]
     def apply(w,status):
         a,c = w['start'],w['component']
-        assert a not in seen
+        if not (a not in seen):
+            raise AssertionError()
         seen.add(a)
         if 'dependency' in w and w['dependency']:
-            assert a not in old
+            if not (a not in old):
+                raise AssertionError()
             return
         if c not in closure.LANE:
-            assert a not in old
+            if not (a not in old):
+                raise AssertionError()
             return
-        assert g.end[a]==w['end']
+        if not (g.end[a]==w['end']):
+            raise AssertionError()
         if a in old:
-            assert old[a][0]==c
+            if not (old[a][0]==c):
+                raise AssertionError()
         else:
             added[c].add(a)
         now[a]=c,status
@@ -61,17 +71,22 @@ def main():
     for w in catalogue['windows']+catalogue.get('extent_mismatches',[]):
         if w['target']=='node115':
             if w['component'] in closure.LANE and 'dependency' not in w:
-                assert w['raw_equal'] or w['relocation_qualified']
+                if not (w['raw_equal'] or w['relocation_qualified']):
+                    raise AssertionError()
             apply(w,'raw' if w.get('raw_equal') else 'reloc')
     for packet in (PAIR,HERE):
         base.HERE=packet
         prefix=json.loads((packet/'plan.json').read_text())['prefix']
         for w in base.verify()['windows']:
             apply(dict(w,id=prefix+format(w['start'],'x')),'reloc')
-    assert all(a in seen or s=='open' for a,(c,s) in old.items())
-    assert len(now)==3564 and now[0x4a92560]==('l1-shared','open')
-    assert now[0x315a860]==now[0x2f94e10]==('l1-shared','reloc')
-    assert 0x2b6c660 not in now
+    if not (all(a in seen or s=='open' for a,(c,s) in old.items())):
+        raise AssertionError()
+    if not (len(now)==3564 and now[0x4a92560]==('l1-shared','open')):
+        raise AssertionError()
+    if not (now[0x315a860]==now[0x2f94e10]==('l1-shared','reloc')):
+        raise AssertionError()
+    if not (0x2b6c660 not in now):
+        raise AssertionError()
     split={c:dict(Counter(s for comp,s in now.values() if c==comp)) for c in closure.LANE}
     doc=dict(revision=REV,target_sha256=closure.SHA,coverage_sha256=closure.digest(data),
         proposals=split,changes=sorted(changes,key=lambda r:int(r['start'],16)))
