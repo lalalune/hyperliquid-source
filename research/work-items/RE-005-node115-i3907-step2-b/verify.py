@@ -386,7 +386,7 @@ def vectors(img, actual, control, parts):
 
 
 def pretty(obj):
-    return (json.dumps(obj, sort_keys=True, indent=2)+'\n').encode()
+    return (json.dumps(obj, sort_keys=True, indent=2, allow_nan=False)+'\n').encode()
 
 
 def main():
