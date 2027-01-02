@@ -6,6 +6,13 @@ from pathlib import Path
 import struct
 import sys
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / 'RE-008-alt-state-decoders'))
 import census
@@ -68,7 +75,7 @@ def cfi(t, frame, obj, fn):
         size = 4 + struct.unpack_from('<I', raw, offset)[0]
         src = raw[offset:offset+size]
         dst = t.read(va, size)
-        assert all(i in skip or x == y for i, (x, y) in enumerate(zip(src, dst, strict=True)))
+        assert _strict_all(i in skip or x == y for i, (x, y) in enumerate(zip(src, dst, strict=True)))
         print('unwind', hex(va), src.hex(), dst.hex())
 
 
@@ -114,7 +121,7 @@ def compare(t, frames, dirs):
 
         assert bound(code) == dests
         assert [(x, k) for x, k, _, _ in fields] == [(110, 4), (151, 4), (207, 4), (240, 2), (246, 9)]
-        assert all(add == -4 and body[x:x+4] == bytes(4) for x, _, _, add in fields)
+        assert _strict_all(add == -4 and body[x:x+4] == bytes(4) for x, _, _, add in fields)
         for (x, _, sym, _), dest, tag, size in zip(fields[:3], dests[:3],
                 ['peek_error', 'WireState', 'convert'], [207, 7260, 736], strict=True):
             call(t, a, x-1, dest)
