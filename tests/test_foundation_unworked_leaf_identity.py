@@ -204,7 +204,7 @@ class IdentityTest(unittest.TestCase):
 
     def test_saved_packet_strict(self):
         self.assertTrue(os.path.isdir(PACKET), "missing packet " + PACKET)
-        names = sorted(name for name in os.listdir(PACKET)
+        names = sorted(name for name in sorted(os.listdir(PACKET))
                        if os.path.isfile(os.path.join(PACKET, name)))
         self.assertEqual(names, ["MANIFEST.sha256", "README.md",
                                  "evidence.json", "frames.txt",
@@ -240,7 +240,7 @@ class IdentityTest(unittest.TestCase):
     def test_packet_tamper_rejected(self):
         tmp = tempfile.mkdtemp(prefix="unworked-leaf-packet-")
         try:
-            for name in os.listdir(PACKET):
+            for name in sorted(os.listdir(PACKET)):
                 shutil.copyfile(os.path.join(PACKET, name),
                                 os.path.join(tmp, name))
             self.tool._verify_manifest(tmp)
