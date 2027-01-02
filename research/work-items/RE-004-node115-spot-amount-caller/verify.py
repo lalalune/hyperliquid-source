@@ -58,13 +58,16 @@ def decode_lsda(image, fact):
     require(stop == len(raw), "exact LSDA call-site table extent")
     base, end = int(fact["base"], 16), int(fact["end"], 16)
     entries = []
+    prev = base
     while cursor < stop:
         offset, size, landing, action = uleb(), uleb(), uleb(), uleb()
         require(cursor <= stop and base <= base + offset <= base + offset + size <= end,
                 "LSDA call-site range")
         require(landing == 0 or base <= base + landing < end, "LSDA landing-pad range")
+        require(base + offset >= prev, "LSDA call-site order")
         entries.append([hex(base + offset), hex(base + offset + size),
                         hex(base + landing) if landing else None, action])
+        prev = base + offset + size
     return entries
 
 
