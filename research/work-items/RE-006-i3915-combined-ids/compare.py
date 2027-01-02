@@ -23,7 +23,7 @@ def build():
                         "-Crelocation-model=pie"], cwd=HERE, check=True,
                        env=dict(os.environ, RUSTFLAGS="-Cllvm-args=-inline-threshold=80"))
         found = []
-        for path in Path(tmp).glob("release/deps/state-*.state*.rcgu.o"):
+        for path in sorted(Path(tmp).glob("release/deps/state-*.state*.rcgu.o")):
             obj = ELFFile(io.BytesIO(path.read_bytes()))
             syms = obj.get_section_by_name(".symtab")
             for sym in syms.iter_symbols():
