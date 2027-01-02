@@ -38,6 +38,7 @@ def sha(b):
 def uleb(b, i):
     v = s = 0
     while True:
+        need(0 <= i < len(b), 'truncated ULEB128')
         v |= (b[i] & 127) << s
         s += 7
         i += 1
