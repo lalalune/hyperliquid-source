@@ -27,7 +27,7 @@ CASES = {
 def build(out):
     subprocess.run(["bash", HERE / "build.sh", out], check=True)
     lib = out / "libseal.rlib"
-    objects = [p.read_bytes() for p in out.glob("dup.dup.*.rcgu.o")]
+    objects = [p.read_bytes() for p in sorted(out.glob("dup.dup.*.rcgu.o"))]
     objects.extend(subprocess.check_output(["ar", "p", lib, m]) for m in
                    subprocess.check_output(["ar", "t", lib], text=True).splitlines() if m.endswith(".o"))
     symbols = {}
