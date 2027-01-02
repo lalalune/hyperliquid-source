@@ -58,7 +58,7 @@ class AgentLinkCollect115Tests(unittest.TestCase):
 
     def test_registered_once(self):
         hits = []
-        for shard in (ROOT / "research/byte-windows").glob("*.json"):
+        for shard in sorted((ROOT / "research/byte-windows").glob("*.json")):
             for w in json.loads(shard.read_text())["windows"]:
                 if w.get("target") == "node115" and w["start"] < 0x3d97647 and w["end"] > 0x3d973d0:
                     hits.append((shard.name, w["id"], w["start"], w["end"]))
