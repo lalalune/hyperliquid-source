@@ -50,9 +50,11 @@ def models(obj):
             name = obj.text(p)
             if typ == 3 and field == 24:
                 name = obj.section_name(sc)
-                assert "Done" in name and "5visit" in name and (k,add,off)==(1,0,0)
+                if not ("Done" in name and "5visit" in name and (k,add,off)==(1,0,0)):
+                    raise AssertionError()
                 (_, section, start, length), = [v for v in obj.functions() if v[1]==sc]
-                assert (start,length)==(0,3) and not obj.relocations(sc)
+                if not ((start,length)==(0,3) and not obj.relocations(sc)):
+                    raise AssertionError()
                 methods[field] = dict(name=name, callee="done", section=sc, code=obj.section(sc).hex())
                 continue
             require((k, add, typ, off, size) == (1, 0, 2, 0, 6), "method extent")
@@ -99,15 +101,18 @@ def historical_delta(records, bodies_sha, census_sha):
 
 def analyze(blob,index):
     from compare import Target, SHA
-    assert __debug__
+    if not (__debug__):
+        raise AssertionError()
     obj = unwind.Object(blob)
     tables = models(obj)
     t = Target()
-    assert sha(t.b)==SHA
+    if not (sha(t.b)==SHA):
+        raise AssertionError()
     image = unwind.Image(t.b, unwind.TARGET_NAMES)
     registry=load_registry(index)
     digest=sha(json.dumps(registry,sort_keys=True,separators=(',',':')).encode())
-    assert digest=='7673dc95fd7dcfd2b3056d8221574ed344d47973c64e245ba23364281db12c49'
+    if not (digest=='7673dc95fd7dcfd2b3056d8221574ed344d47973c64e245ba23364281db12c49'):
+        raise AssertionError()
     print("node 115",SHA,"registry",digest)
     rows={r['start']:r for r in registry['windows'] if r['target']=='node115'}
     def inside(name,p,n):
@@ -119,22 +124,26 @@ def analyze(blob,index):
             slots[a].append(s)
     def relative(p):
         k,sym,v=t.rela[p]
-        assert (k,sym)==(8,0) and v in t.fde
+        if not ((k,sym)==(8,0) and v in t.fde):
+            raise AssertionError()
         return v
     def resolve(a):
         if t.fde[a]!=a+6:
             return a
         got=slot(a,t.read(a,6))
-        assert inside('.got',got,8)
+        if not (inside('.got',got,8)):
+            raise AssertionError()
         return relative(got)
     jumps={a:slot(a,t.read(a,6)) for a,end in t.fde.items()
            if end-a==6 and t.read(a,2)==b'\xff\x25'}
     forward={a for a,s in jumps.items() if t.rela.get(s,(None,))[0:2]==(8,0)
              and t.rela[s][2] in CONSTRUCTORS}
-    assert all(resolve(a) in CONSTRUCTORS for a in forward)
+    if not (all(resolve(a) in CONSTRUCTORS for a in forward)):
+        raise AssertionError()
     initial=json.loads((PRIOR/'census.json').read_bytes())
     buf=json.loads((ITEMS/'RE-001-node115-abci-buffered-leaves/census.json').read_bytes())
-    assert initial['target_sha256']==buf.get('sha256',buf.get('target_sha256'))==SHA
+    if not (initial['target_sha256']==buf.get('sha256',buf.get('target_sha256'))==SHA):
+        raise AssertionError()
     roles={r['start']:r['symbol'] for r in buf['records']} | ROLES
     desc, uses, ignored = {},defaultdict(list),[]
     for fresh in sorted(CONSTRUCTORS|forward):
@@ -143,7 +152,8 @@ def analyze(blob,index):
                 ignored.append((hex(s),'GOT',hex(fresh)))
                 continue
             d=s-32
-            assert inside('.data.rel.ro',d,40)
+            if not (inside('.data.rel.ro',d,40)):
+                raise AssertionError()
             visit=relative(d+24)
             if fresh in rows and visit in rows:
                 continue
@@ -151,19 +161,24 @@ def analyze(blob,index):
             role=roles[writer]
             model=tables[role]
             head=t.read(d,24)
-            assert head==bytes.fromhex(model['header']) and d+8 not in t.rela and d+16 not in t.rela
-            assert (d in t.rela)==model['drop']
+            if not (head==bytes.fromhex(model['header']) and d+8 not in t.rela and d+16 not in t.rela):
+                raise AssertionError()
+            if not ((d in t.rela)==model['drop']):
+                raise AssertionError()
             drop=relative(d) if d in t.rela else None
-            assert not drop or rows[drop].get('dependency')
+            if not (not drop or rows[drop].get('dependency')):
+                raise AssertionError()
             for i in (8,16):
                 bad=bytearray(head)
                 bad[i]^=1
-                assert bad!=bytes.fromhex(model['header'])
+                if not (bad!=bytes.fromhex(model['header'])):
+                    raise AssertionError()
             desc[hex(d)]=dict(header=head.hex(),model=role,drop=hex(drop) if drop else None,
                 visit=hex(visit),fresh=hex(fresh),writer=hex(writer),constructor=hex(resolve(fresh)))
             for field,a in ((24,visit),(32,fresh)):
                 if a not in rows:
-                    assert a in jumps or a==DONE
+                    if not (a in jumps or a==DONE):
+                        raise AssertionError()
                     uses[a].append((field,d,role))
     # Reject a partial descriptor census, including omitted aliases.
     # The remaining callers use a direct or GOT call pair instead of a
@@ -177,21 +192,28 @@ def analyze(blob,index):
         (0x5106b40,0x5106bb8,0x5106bd5,0x57ba3f0,0x4d3f7f0,0x4d3f7f0,"empty")):
         extent=t.fde[parent]
         body=t.read(parent,extent-parent)
-        assert sha(body)==rows[parent]['target_body_sha256'] and rows[parent]['end']==extent
+        if not (sha(body)==rows[parent]['target_body_sha256'] and rows[parent]['end']==extent):
+            raise AssertionError()
         ins={v.address:v for v in md.disasm(body,parent)}
-        assert sum(v.size for v in ins.values())==len(body)
-        assert [i for i,v in ins.items() if first<=i<=second and v.mnemonic=='call']==[first,second]
-        assert resolve(fresh)==0x141a020 and resolve(visit)==writer
+        if not (sum(v.size for v in ins.values())==len(body)):
+            raise AssertionError()
+        if not ([i for i,v in ins.items() if first<=i<=second and v.mnemonic=='call']==[first,second]):
+            raise AssertionError()
+        if not (resolve(fresh)==0x141a020 and resolve(visit)==writer):
+            raise AssertionError()
         calls=[]
         for pc,a,field in ((first,fresh,32),(second,visit,24)):
             v=ins[pc]
             raw=bytes(v.bytes)
-            assert (v.size==5 and raw[0]==232) or (v.size==6 and raw[:2]==bytes.fromhex("ff15"))
+            if not ((v.size==5 and raw[0]==232) or (v.size==6 and raw[:2]==bytes.fromhex("ff15"))):
+                raise AssertionError()
             dst=pc+v.size+int.from_bytes(raw[-4:],"little",signed=True)
-            assert (dst if v.size==5 else relative(dst))==a
+            if not ((dst if v.size==5 else relative(dst))==a):
+                raise AssertionError()
             calls.append([pc,raw.hex(),dst,a])
             if a in jumps:
-                assert a not in rows and not uses[a]
+                if not (a not in rows and not uses[a]):
+                    raise AssertionError()
                 uses[a].append((field,None,name))
         callers[hex(parent)]=dict(end=extent,model=name,calls=calls,writer=writer,
             pair=t.read(first,second+ins[second].size-first).hex())
@@ -201,34 +223,44 @@ def analyze(blob,index):
         field,={v[0] for v in paths}
         refs=sorted(slots[a])
         ds=sorted(d for _,d,_ in paths if d is not None)
-        assert [s-field for s in refs if not inside('.got',s,8)]==ds
+        if not ([s-field for s in refs if not inside('.got',s,8)]==ds):
+            raise AssertionError()
         n=t.fde[a]-a
         raw=t.read(a,n)
         target=image.frame(a)
-        assert not target['lsda']
+        if not (not target['lsda']):
+            raise AssertionError()
         names=set()
         for _,d,role in paths:
             method=tables[role]['methods'][field]
             names.add(method['name'])
             code=bytes.fromhex(method['code'])
-            assert len(code)==n
+            if not (len(code)==n):
+                raise AssertionError()
             masks=[method['relocation']] if a!=DONE else []
             metrics=compare(code,raw,masks)
-            assert metrics['relocation_qualified']
+            if not (metrics['relocation_qualified']):
+                raise AssertionError()
             frame=obj.frame(method['section'],0)
-            assert unwind.cause(frame,target)=='equal'
-            assert unwind.cause(dict(frame,range=n-1),target)=='range'
-            assert (field==32)==('11constructor4leaf' in method['callee'])
+            if not (unwind.cause(frame,target)=='equal'):
+                raise AssertionError()
+            if not (unwind.cause(dict(frame,range=n-1),target)=='range'):
+                raise AssertionError()
+            if not ((field==32)==('11constructor4leaf' in method['callee'])):
+                raise AssertionError()
             dest=resolve(a)
             if field==32:
-                assert dest in CONSTRUCTORS
+                if not (dest in CONSTRUCTORS):
+                    raise AssertionError()
             else:
-                assert roles[dest]==method['callee']
+                if not (roles[dest]==method['callee']):
+                    raise AssertionError()
         for i in range(n):
             bad=bytearray(raw)
             bad[i]^=1
             passes=compare(code,bad,masks)['relocation_qualified']
-            assert (not passes) if i<2 or a==DONE else passes and slot(a,bad)!=jumps[a]
+            if not ((not passes) if i<2 or a==DONE else passes and slot(a,bad)!=jumps[a]):
+                raise AssertionError()
         if code not in bodies:
             bodies.extend(code)
         record=dict(start=a,end=a+n,field=field,role="leaf" if field==32 else role,
@@ -240,8 +272,10 @@ def analyze(blob,index):
             record.update(got=hex(jumps[a]),destination=hex(dest))
         records.append(record)
     holds={hex(a):list(map(hex,sorted(slots[a]))) for a in sorted(forward-uses.keys()-rows.keys())}
-    assert not holds
-    assert len(records)==78 and len(desc)==245 and len(forward)==64
+    if not (not holds):
+        raise AssertionError()
+    if not (len(records)==78 and len(desc)==245 and len(forward)==64):
+        raise AssertionError()
     print("constructor jumps",len(forward),"prior",len(forward&rows.keys()),"held",holds)
     print("descriptors",len(desc),"new",len(records),"slots",sum(len(r['incoming']) for r in records))
     print("fields",sorted(Counter(r['field'] for r in records).items()))
@@ -260,12 +294,14 @@ if __name__=="__main__":
     parser.add_argument("--write",action="store_true")
     args=parser.parse_args()
     blob=(args.first/'extra/extra.o').read_bytes()
-    assert blob==(args.second/'extra/extra.o').read_bytes()
+    if not (blob==(args.second/'extra/extra.o').read_bytes()):
+        raise AssertionError()
     bodies,doc=analyze(blob,args.index)
     for name,b in (("bodies.bin",bodies),("census.json",(json.dumps(doc,sort_keys=True,indent=2)+'\n').encode())):
         if args.write:
             (HERE/name).write_bytes(b)
-        assert (HERE/name).read_bytes()==b
+        if not ((HERE/name).read_bytes()==b):
+            raise AssertionError()
 
 
 def build_delta(records, bodies_sha, census_sha):
