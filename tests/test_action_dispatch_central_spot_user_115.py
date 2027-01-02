@@ -27,17 +27,17 @@ def rustc_ready():
 class CentralSpotUser115(unittest.TestCase):
     def test_manifest_and_registration(self):
         subprocess.run(["sha256sum", "-c", "MANIFEST.sha256"], cwd=PACKET, check=True)
-        record = json.loads((PACKET / "records.json").read_text())
+        record = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))
         copy = record["copies"][0]
         self.assertEqual((copy["start"], copy["end"]), (0x2CEB570, 0x2CEB8F5))
         self.assertEqual(copy["non_relocation_diffs"], 0)
         self.assertEqual(copy["non_relocation_equal_bytes"], 877)
         self.assertTrue(copy["cfi_equal"])
 
-        index = json.loads((ROOT / "research/byte-windows.json").read_text())
+        index = json.loads((ROOT / "research/byte-windows.json").read_text(encoding='utf-8'))
         shard = "research/byte-windows/fp-action-dispatch.json"
         self.assertIn(shard, index["shards"])
-        windows = json.loads((ROOT / shard).read_text())["windows"]
+        windows = json.loads((ROOT / shard).read_text(encoding='utf-8'))["windows"]
         matches = [w for w in windows if w["start"] < 0x2CEB8F5 and w["end"] > 0x2CEB570]
         self.assertEqual(len(matches), 1)
         w = matches[0]
@@ -56,7 +56,7 @@ class CentralSpotUser115(unittest.TestCase):
             self.assertEqual(ROOT / field, path)
             self.assertEqual(index["evidence_sha256"][field], hashlib.sha256(path.read_bytes()).hexdigest())
 
-        body = bytes.fromhex((PACKET / "rebuilt.hex").read_text().strip())
+        body = bytes.fromhex((PACKET / "rebuilt.hex").read_text(encoding='utf-8').strip())
         self.assertEqual(len(body), 901)
         self.assertEqual(hashlib.sha256(body).hexdigest(), orig["source"]["body_sha256"])
         self.assertEqual(hashlib.sha256(body).hexdigest(), record["rebuilt"]["sha256"])
@@ -64,9 +64,9 @@ class CentralSpotUser115(unittest.TestCase):
     @unittest.skipUnless(v.NODE.exists(), "node #115 binary unavailable")
     def test_committed_body_and_mutations(self):
         target_body, target_cfi = v.check_target()
-        record = json.loads((PACKET / "records.json").read_text())
+        record = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))
         copy = record["copies"][0]
-        body = bytes.fromhex((PACKET / "rebuilt.hex").read_text().strip())
+        body = bytes.fromhex((PACKET / "rebuilt.hex").read_text(encoding='utf-8').strip())
         self.assertEqual(v.sha256(target_body), copy["target_sha256"])
         self.assertEqual(target_cfi, copy["cfi_ops"])
         rels = [
