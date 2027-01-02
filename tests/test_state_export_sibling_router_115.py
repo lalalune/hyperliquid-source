@@ -218,8 +218,8 @@ class Router(unittest.TestCase):
     def test_committed_evidence_regenerates(self):
         with tempfile.TemporaryDirectory() as tmp:
             self.assertEqual(T.main(["tool", "--out", tmp]), 0)
-            names = sorted(p.name for p in Path(tmp).iterdir())
-            self.assertEqual(names, sorted(p.name for p in FOLDER.iterdir() if p.name not in ("README.md", "MANIFEST.sha256")))
+            names = sorted(p.name for p in sorted(Path(tmp).iterdir()))
+            self.assertEqual(names, sorted(p.name for p in sorted(FOLDER.iterdir()) if p.name not in ("README.md", "MANIFEST.sha256")))
             for name in names:
                 self.assertTrue(filecmp.cmp(Path(tmp) / name, FOLDER / name, shallow=False), name)
 
