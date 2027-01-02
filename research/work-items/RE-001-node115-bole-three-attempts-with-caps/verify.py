@@ -149,7 +149,9 @@ def tests():
 
 
 def fields(rel):
-    return [dict(offset=o, kind=k, addend=a) for o, k, a, *_ in rel]
+    rows = list(rel)
+    need(all(isinstance(a, int) and not isinstance(a, bool) for _, _, a, *_ in rows), 'relocation addend must be an integer')
+    return [dict(offset=o, kind=k, addend=a) for o, k, a, *_ in rows]
 
 
 def main():
