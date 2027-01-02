@@ -1042,7 +1042,7 @@ def build():
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--write", action="store_true", help="replace this packet's records.json")
     args = parser.parse_args()
     print(f"python={sys.version.split()[0]} capstone={cs.__version__} parser=static")
