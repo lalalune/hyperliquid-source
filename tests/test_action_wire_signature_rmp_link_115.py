@@ -28,7 +28,7 @@ class SignaturePlacement(unittest.TestCase):
             self.assertEqual(row["before"]["raw_equal_bytes"], old_count)
             self.assertEqual(row["after"]["raw_equal_bytes"], 389)
             self.assertEqual(row["after"]["relocation_bytes"], 0)
-            self.assertEqual(self.bodies[kind], bytes.fromhex((HERE / (kind + ".hex")).read_text()))
+            self.assertEqual(self.bodies[kind], bytes.fromhex((HERE / (kind + ".hex")).read_text(encoding='utf-8')))
             offsets = [f["offset"] for f in self.compiler[kind]["fields"]]
             self.assertEqual(row["rejected_shifts"], offsets)
             fields = {off + i for off in offsets for i in range(4)}
@@ -38,7 +38,7 @@ class SignaturePlacement(unittest.TestCase):
     def test_corrupted_or_duplicate_peers(self):
         for kind, row in self.report["writers"].items():
             fields = self.compiler[kind]["fields"]
-            raw = bytes.fromhex((placement.OLD / (kind + ".hex")).read_text())
+            raw = bytes.fromhex((placement.OLD / (kind + ".hex")).read_text(encoding='utf-8'))
             for role in placement.ROLES:
                 bad = copy.deepcopy(row["peers"])
                 bad[role][1]["destination"] += 8
