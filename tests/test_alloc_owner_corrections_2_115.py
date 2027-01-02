@@ -16,7 +16,7 @@ class AllocOwnerCorrections2(unittest.TestCase):
         self.assertIn("withdrawn 0x5863ab0 1455 bytes, registered as action-dispatch", out.stdout)
 
     def test_rows_are_distinct_and_named(self):
-        doc = json.loads((PACKET / "owners.json").read_text())
+        doc = json.loads((PACKET / "owners.json").read_text(encoding='utf-8'))
         starts = [r["start"] for r in doc["corrections"]]
         self.assertEqual(len(starts), len(set(starts)))
         self.assertFalse(set(starts) & set(h["start"] for h in doc["held"] + doc["withdrawn"]))
@@ -25,7 +25,7 @@ class AllocOwnerCorrections2(unittest.TestCase):
             self.assertTrue(r["function"])
 
     def test_log_matches_a_fresh_check(self):
-        log = (PACKET / "offline.log").read_text()
+        log = (PACKET / "offline.log").read_text(encoding='utf-8')
         self.assertIn("6 changed in this run", log)
         self.assertTrue(log.rstrip().endswith("0 changed in this run; every quote found in its packet"))
 
