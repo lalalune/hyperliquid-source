@@ -224,7 +224,7 @@ def propose(previous, report):
 
 
 def main():
-    cli = argparse.ArgumentParser(description=__doc__)
+    cli = argparse.ArgumentParser(allow_abbrev=False, description=__doc__)
     cli.add_argument("--save", action="store_true", help="create uncommitted comparison and placements")
     cli.add_argument("--propose", type=Path)
     args = cli.parse_args()
