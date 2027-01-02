@@ -28,7 +28,8 @@ ALIGN = (1, 2, 4, 8, 16, 32, 64)
 def main():
     out = Path(sys.argv[sys.argv.index("--out") + 1]) if "--out" in sys.argv else PACKET
     blob = tro.ELF.read_bytes()
-    assert hashlib.sha256(blob).hexdigest() == tro.SHA
+    if not (hashlib.sha256(blob).hexdigest() == tro.SHA):
+        raise AssertionError()
     sec = tro.sections(blob)
     rel = tro.relative(blob, sec)
     ra, ro, rs = sec[".data.rel.ro"]
