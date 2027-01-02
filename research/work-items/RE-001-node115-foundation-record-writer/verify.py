@@ -52,6 +52,7 @@ def borrowed_table(image, build, section, dest):
                [0x15e7ae0, 0x15e7b20, 0x63f9838, 0x14c5840, 0x14c5910, 0x14c5750, 0x15e0df0, 0x14c58a0])
     first = [0] if boxed else []
     entries = errors["slots"](image, build, section, dest, first + list(range(24, 88, 8)), targets)
+    require(40 in entries, 'display slot')
     display, _, child = entries[40]
     sub = errors["slots"](image, build, child, display, first + [24],
                           [entries[k][0] for k in first + [32]])
