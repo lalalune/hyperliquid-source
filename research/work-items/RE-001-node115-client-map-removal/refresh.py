@@ -5,6 +5,13 @@ from pathlib import Path
 from collections import Counter, defaultdict
 from functools import lru_cache
 import json,csv,sys,subprocess
+
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
 sys.path[:0]=['tools','research/work-items/RE-001-node115-consensus-timeout-chain']
 import compare_chain as c
 from byte_progress import load_registry,compare
@@ -111,7 +118,7 @@ relative = defaultdict(set)
 for slot, fn in img.relative.items():
     if fn in members:
         relative[fn].add(slot)
-assert all(slots[a] <= relative[a] for a in members)
+assert _strict_all(slots[a] <= relative[a] for a in members)
 print("held consensus cleanup",*[hex(a) for a in sorted(held)])
 print("packet additions",hex(REMOVE))
 print("registry-only additions",*[hex(a) for a in sorted(extra)])
