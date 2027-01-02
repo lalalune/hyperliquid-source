@@ -134,7 +134,10 @@ def tests(src):
 
 
 def fields(rel):
-    return [dict(offset=o, kind=k, addend=a) for o, k, a, *_ in rel]
+    rows = [dict(offset=o, kind=k, addend=a) for o, k, a, *_ in rel]
+    if any(r['kind'] == 0 for r in rows):
+        raise ValueError('NONE relocation is not a field')
+    return rows
 
 
 def main():
