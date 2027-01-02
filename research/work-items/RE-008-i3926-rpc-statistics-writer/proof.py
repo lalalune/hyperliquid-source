@@ -221,7 +221,7 @@ def inspect_one(a, obj, fo, section, name, names, node, local, linked, offset):
 
 def inspect(folder):
     obj, funcs = prior.functions(folder)
-    fo = elf.Object(next(folder.glob("hl.node.*.o")).read_bytes())
+    fo = elf.Object(next(sorted(folder.glob("hl.node.*.o"))).read_bytes())
     node = elf.Image(prior.raw, elf.TARGET_NAMES)
     local = elf.Image((folder / "hl").read_bytes())
     prior.caller_evidence()
@@ -238,7 +238,7 @@ def inspect(folder):
     # the separate timed-append packet, including both error drops.
     name = names[LINE]
     matches = []
-    for path in folder.glob("hl.base-*.o"):
+    for path in sorted(folder.glob("hl.base-*.o")):
         aux = elf.Object(path.read_bytes())
         if any(name in ns for ns, *_ in aux.functions()):
             matches.append((ELFFile(io.BytesIO(path.read_bytes())), aux))
@@ -268,7 +268,7 @@ def clock(folder):
     old, = [r for r in json.loads((records / "census.json").read_text())["records"]
             if r["start"] == CLOCK]
     defs = {}
-    for file in folder.glob("probe.probe.*.o"):
+    for file in sorted(folder.glob("probe.probe.*.o")):
         data = file.read_bytes()
         o = elf.Object(data)
         for ns, i, off, n in o.functions():
