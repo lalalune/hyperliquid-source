@@ -13,6 +13,15 @@ from elftools.elf.elffile import ELFFile
 sys.path.insert(0, "tools")
 from fde_extents import eh_frame_records
 
+def _strict_object_pairs_270_0238(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
 
 def check(cond, msg):
     if not cond:
@@ -42,7 +51,7 @@ def read(addr, size):
 
 frames = eh_frame_records(data)[1]
 ends = {f["start"]: f["end"] for f in frames}
-windows = json.loads(Path("research/catalogue/byte-coverage.json").read_text())["windows"]
+windows = json.loads(Path("research/catalogue/byte-coverage.json").read_text(), object_pairs_hook=_strict_object_pairs_270_0238)["windows"]
 registered = {w["start"]: w for w in windows if w["target"] == "node115"}
 
 
