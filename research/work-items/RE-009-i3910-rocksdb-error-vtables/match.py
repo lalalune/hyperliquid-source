@@ -277,7 +277,7 @@ def register():
 
 
 def main():
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(allow_abbrev=False)
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--build", type=Path)
     mode.add_argument("--objects", type=Path)
