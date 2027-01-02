@@ -5,6 +5,13 @@ import runpy
 import subprocess
 import sys
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 ROOT = Path.cwd()
 PACKET = Path(__file__).resolve().parent.relative_to(ROOT)
 prior = runpy.run_path('research/work-items/RE-001-foundation-map-promotion/census.py')
@@ -117,7 +124,7 @@ def main(root):
         assert stats['relocation_qualified']
         sites = guard['incoming'](text, base, a, frames)
         assert [(s['caller'], s['site']) for s in sites] == callers
-        assert all(s['opcode'] == 'call' for s in sites)
+        assert _strict_all(s['opcode'] == 'call' for s in sites)
         print(hex(a), size, method, 'raw', stats['raw_equal_bytes'], 'calls', sites)
         tables = unwind(obj, fn, t, frame)
         assert tables['object_lsda'] == tables['target_lsda'] and len(tables['object_lsda']) == {BULK: 104, RING: 32, QUEUE: 56, VECTOR: 56}[a]
@@ -183,7 +190,7 @@ def main(root):
             source_body_sha256=v.sha(code), target_body_sha256=v.sha(raw), source_offset=len(blob),
             comparison=stats, relocations=rels, references=refs, peers=twins, unwind=tables))
         blob += code
-    assert all(r['unwind']['object_cfi'] == r['unwind']['target_cfi'] for r in records)
+    assert _strict_all(r['unwind']['object_cfi'] == r['unwind']['target_cfi'] for r in records)
     assert select(cross, RING)[1][1] != select(ring, RING)[1][1]
     print('deque collector lengths in cross-crate and ring builds',
           len(select(cross, RING)[1][1]), len(select(ring, RING)[1][1]))
