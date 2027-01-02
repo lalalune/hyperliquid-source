@@ -17,7 +17,7 @@ class ObjectTests(unittest.TestCase):
     def test_owner_offsets_and_actual_relocations(self):
         data = (PACKET / "precheck.bin").read_bytes()
         obj = check.unwind.Object(data)
-        doc = json.loads((PACKET / "comparison.json").read_text())
+        doc = json.loads((PACKET / "comparison.json").read_text(encoding='utf-8'))
         self.assertEqual(doc["object_sha256"], check.digest(data))
         self.assertEqual(doc["vectors_sha256"], check.digest(check.VECTORS.read_bytes()))
         self.assertEqual(doc["helpers_sha256"], check.digest((PACKET / "helpers.json").read_bytes()))
@@ -48,7 +48,7 @@ class TargetTests(unittest.TestCase):
 
     def test_full_records(self):
         actual = check.evaluate(self.node,self.data)
-        stored = json.loads((PACKET/"comparison.json").read_text())
+        stored = json.loads((PACKET/"comparison.json").read_text(encoding='utf-8'))
         for key,value in actual.items():
             self.assertEqual(check.encode(value),check.encode(stored[key]))
         self.assertEqual(len(check.cases(self.node).splitlines()),138)
