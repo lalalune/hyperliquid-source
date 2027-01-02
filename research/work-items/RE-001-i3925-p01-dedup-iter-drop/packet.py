@@ -92,7 +92,7 @@ class Build:
     def __init__(self, objdir):
         # post-ThinLTO objects only: each has the thin-lto-after-pm bitcode beside it (dependency CGUs end in .rcgu.o.rcgu.o, the binary crate own CGUs in .rcgu.o)
         # long crate names give the bitcode a hashed prefix, so compare the part after the first .
-        pm = set(os.path.basename(q).split(".", 1)[-1][:-len("thin-lto-after-pm.bc")] for q in glob.glob(str(objdir) + "/*.thin-lto-after-pm.bc"))
+        pm = set(os.path.basename(q).split(".", 1)[-1][:-len("thin-lto-after-pm.bc")] for q in sorted(glob.glob(str(objdir) + "/*.thin-lto-after-pm.bc")))
         self.objs = [Obj(p) for p in sorted(glob.glob(str(objdir) + "/*.rcgu.o")) if os.path.exists(p[:-1] + "thin-lto-after-pm.bc") or os.path.basename(p)[:-1].split(".", 1)[-1] in pm]
         self.by_name = collections.defaultdict(list)
         self.at = dict()
