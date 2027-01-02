@@ -129,7 +129,10 @@ def run(command, cwd, check=True):
 
 def passed(output):
     """`test result` counts per test binary, in cargo's order."""
-    return [tuple(int(n) for n in m) for m in re.findall(r'test result: \w+\. (\d+) passed; (\d+) failed', output)]
+    rows = [tuple(int(n) for n in m) for m in re.findall(r'test result: \w+\. (\d+) passed; (\d+) failed', output)]
+    if not rows:
+        raise ValueError('no test result lines in cargo output')
+    return rows
 
 
 def cargo_tests(profile):
