@@ -1187,6 +1187,8 @@ def pack_date(year, ordinal):
 
 
 def packed_date_sub(raw, days):
+    if days < 0:
+        return None
     if days > 0x80000000:
         return None
     signed = struct.unpack("<i", struct.pack("<I", raw & 0xFFFFFFFF))[0]
