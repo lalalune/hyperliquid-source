@@ -47,7 +47,10 @@ HERE = Path(__file__).resolve().parent
 
 def _bin_path():
     for candidate in (Path(__file__).resolve().parents[3] / 'artifacts' / 'node' / '115' / 'hl-node',):
-        data = open(candidate, "rb").read()
+        try:
+            data = open(candidate, "rb").read()
+        except OSError:
+            continue
         if hashlib.sha256(data).hexdigest() == tool.ARTIFACT_SHA256:
             return candidate
     raise RuntimeError("node #115 artifact not materialized")
