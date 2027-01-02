@@ -6,8 +6,18 @@ import ownership as O
 img,fd,rows=O.graph(4); ext=dict(fd); loc=img.locations()
 W={}
 import glob
+
+def _strict_object_pairs_265_0004(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
 for p in ["research/byte-windows.json"]+glob.glob("research/byte-windows/*.json"):
-    for w in json.load(open(p)).get("windows",[]):
+    for w in json.load(open(p), object_pairs_hook=_strict_object_pairs_265_0004).get("windows",[]):
         if w["target"]=="node115": W[w["start"]]=(w["component"],w.get("dependency"),w["label"][:70])
 D={r[0]:r for r in rows}
 import struct
