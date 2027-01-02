@@ -17,6 +17,13 @@ check run on the records before that rerun (93 of 101 differed).
 import hashlib, json, struct, sys
 from pathlib import Path
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "tools"))
 import byte_progress
@@ -71,7 +78,7 @@ def main():
     print("summary", json.dumps(summ, sort_keys=True))
     assert not differ, ("abci twins with differing destinations are still recorded", [r["id"] for r in differ])
     ids = set(w["id"] for w in windows)
-    assert all(r["id"] in ids for r in same), "kept abci twin not registered"
+    assert _strict_all(r["id"] in ids for r in same), "kept abci twin not registered"
     print("every recorded abci twin resolves every masked site to the canonical destination")
 
 
