@@ -45,7 +45,7 @@ def restore(root, dest, forward=False, unchanged=Path(".")):
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(allow_abbrev=False)
     ap.add_argument("destination", type=Path, help="fresh directory in an existing parent")
     ap.add_argument("--source", type=Path, default=Path("."))
     ap.add_argument("--unchanged", type=Path, default=Path("."), help="base of a partial source staging tree")
