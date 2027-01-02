@@ -102,7 +102,7 @@ GOT = {
 def context(im):
     for site, raw in SITES.items():
         require(read(im, site, len(raw)//2) == bytes.fromhex(raw), f'site {site:#x}')
-    require(all(im.relative()[k] == v for k, v in SLOTS.items()), "observer slots")
+    require(all(im.relative().get(k) == v for k, v in SLOTS.items()), "observer slots")
     require(im.exact_fde(0x1547530)[1] == 0x1547530 + 5747, "record extent")
     require(im.exact_fde(0x1548bb0)[1] == 0x1548bb0 + 909, "constructor extent")
     return {hex(a): raw for a, raw in SITES.items()}
