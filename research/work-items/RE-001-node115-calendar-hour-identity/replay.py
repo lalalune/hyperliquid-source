@@ -51,7 +51,7 @@ print("cargo build --release --offline (lto=thin, overflow-checks, codegen-units
 subprocess.check_call(["cargo", "build", "--release", "--offline", "--quiet"], cwd=HERE / "probe", env=env,
                       stderr=subprocess.DEVNULL)
 pat = "13calendar_hour13calendar_hour"
-objs = sorted(p for p in (work / "release/deps").glob("calendar_hour_probe-*.rcgu.o*")
+objs = sorted(p for p in sorted((work / "release/deps").glob("calendar_hour_probe-*.rcgu.o*"))
               if re.search(rf" T \S*{pat}", run("nm", p, stderr=subprocess.DEVNULL)))
 obj = objs[-1]
 sym, = {l.split()[-1] for l in run("nm", obj).splitlines() if pat in l and " T " in l}
