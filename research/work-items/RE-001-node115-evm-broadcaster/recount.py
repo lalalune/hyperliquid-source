@@ -7,6 +7,13 @@ import sys
 
 from compare import HERE, ITEMS, VISITORS, base, closure, sha
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 REV = 'af2f3f58c4ee186d19ea6955964a594a557280db'
 OLD = ITEMS/'RE-001-node115-staking-validator-set-json'
 LANE = closure.LANE
@@ -56,7 +63,7 @@ def run():
             assert proposal.setdefault(a,owner) == owner and status[a] in ('raw','reloc')
         elif a in proposal:
             removed[hex(a)] = [proposal.pop(a), owner, names[a]]
-    assert all(known[a]=='action-wire' and a not in proposal for a in VISITORS)
+    assert _strict_all(known[a]=='action-wire' and a not in proposal for a in VISITORS)
     group = defaultdict(list)
     for a in g.starts:
         group[sha(t.read(a,g.end[a]-a))].append(a)
