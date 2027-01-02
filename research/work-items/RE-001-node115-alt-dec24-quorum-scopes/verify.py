@@ -37,6 +37,8 @@ def sha(b):
 
 
 def uleb(b, i):
+    if not isinstance(i, int) or isinstance(i, bool) or i < 0:
+        raise ValueError("uleb index must be a non-negative integer")
     v = s = 0
     while True:
         v |= (b[i] & 127) << s
