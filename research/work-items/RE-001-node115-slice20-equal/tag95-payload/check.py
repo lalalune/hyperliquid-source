@@ -26,7 +26,8 @@ def pair(x,y,a,b,u=1,v=2,left=None,right=None):
         states, answer = h['evaluate'](h['t'],h['start'],words,0,set())
         if states:
             result = r['decide'](n['code'],states[:9],states[9:],image,set())
-            assert result in (0,1)
+            if not (result in (0,1)):
+                raise AssertionError()
             _,answer = h['evaluate'](h['t'],h['start'],words,result,set())
         ok, _ = tag['decide'](l,t,answer)
     data.extend(p+q)
@@ -42,18 +43,22 @@ for x,y,j in itertools.product(range(6),range(6),range(25)):
 for u,v,left,right in n['cases']():
     pair(2,2,body,body,u,v,left,right)
 actual = subprocess.check_output([n['tmp']/'pairs'],input=data)
-assert actual == expected
+if not (actual == expected):
+    raise AssertionError()
 print('payload',len(actual),counts,sha(data),sha(actual))
 for pos in (42*24,42*24+21,42*24+22):
     bad = bytearray(data)
     bad[pos] ^= 1
     changed = subprocess.check_output([n['tmp']/'pairs'],input=bad)
-    assert changed != expected
+    if not (changed != expected):
+        raise AssertionError()
     print('detected input flip',pos)
 # Success reaches the lookup with the same stack record as the mismatch drop.
 for start,end,callee in [(0x5378715,0x5378722,0x4d3bbe0),(0x5379d60,0x5379d6a,0x53dbda0)]:
     ins = list(tag['md'].disasm(bytes(tag['b'][start-4096:end-4096]),start))
     for i in ins:
         print(hex(i.address),i.bytes.hex(),i.mnemonic,i.op_str)
-    assert ins[0].mnemonic=='lea' and ins[0].op_str=='rdi, [rsp + 8]'
-    assert ins[-1].mnemonic=='call' and ins[-1].operands[0].imm==callee
+    if not (ins[0].mnemonic=='lea' and ins[0].op_str=='rdi, [rsp + 8]'):
+        raise AssertionError()
+    if not (ins[-1].mnemonic=='call' and ins[-1].operands[0].imm==callee):
+        raise AssertionError()
