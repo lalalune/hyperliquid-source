@@ -70,7 +70,7 @@ def unwind(elf, offset, length, pc):
 def extract(folder):
     objects = [ELFFile(io.BytesIO(path.read_bytes()))
                for crate in ("app", "ext")
-               for path in (ROOT / "work" / folder).glob(f"app.{crate}.*.o")]
+               for path in sorted((ROOT / "work" / folder).glob(f"app.{crate}.*.o"))]
     funcs = [(obj, s) for obj in objects for s in obj.get_section_by_name(".symtab").iter_symbols()
              if s["st_info"]["type"] == "STT_FUNC"]
     result = {}
