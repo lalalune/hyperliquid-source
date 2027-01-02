@@ -29,20 +29,22 @@ def packw(vals):
     out = 0
     for i, v in enumerate(vals): out |= (v & 0xFFFF) << (16 * i)
     return out
+# vpermi2w operand roles: dest initially holds IDX, EVEX.vvvv is the
+# first table (FIRST), r/m is the second table (TABLE).
 IDX = [((i * 13 + 5) % 64) | (0xFFC0 if i % 3 == 0 else 0) for i in range(32)]
 TABLE = [0x1000 + 0x101 * i for i in range(32)]
-OLD = [0xA500 + i for i in range(32)]
+FIRST = [0xA500 + i for i in range(32)]
 def model(mask, z):
     out = []
     for lane in range(32):
         if mask >> lane & 1:
             sel = IDX[lane] & 63
-            out.append((TABLE if sel & 32 else OLD)[sel & 31])
+            out.append((TABLE if sel & 32 else FIRST)[sel & 31])
         else:
-            out.append(0 if z else OLD[lane])
+            out.append(0 if z else IDX[lane])
     return packw(out)
 BASE = [98, 162, 221, 195, 117, 235]
-class MaskedReg512DestHighIndexHighTable2High(unittest.TestCase):
+class MaskedReg512DestIndexHighTable1HighTable2High(unittest.TestCase):
     def test_decode(self):
         for mod in MODULES:
             with self.subTest(module=mod.__name__):
@@ -60,30 +62,36 @@ class MaskedReg512DestHighIndexHighTable2High(unittest.TestCase):
             with self.subTest(module=mod.__name__):
                 for z in [0, 1]:
                     for mask in [0, 0xFFFFFFFF, 0xAAAAAAAA, 0x55555555, 0x80000001, 0x0000FFFF, 0xFFFF0000, 0x3C3C3C3C]:
-                        m = machine(mod, k={3: mask}, zmm={21: packw(OLD), 20: packw(IDX), 19: packw(TABLE)})
+                        m = machine(mod, k={3: mask}, zmm={21: packw(IDX), 20: packw(FIRST), 19: packw(TABLE)})
                         m.step(dec(mod, [98, 162, 221, 195, 117, 235] if z else [98, 162, 221, 67, 117, 235]))
                         self.assertEqual(m.zmm[21], model(mask, z), (z, hex(mask)))
                         self.assertEqual(m.xmm[21], m.zmm[21] & ((1 << 128) - 1))
-                        self.assertEqual(m.zmm[20], packw(IDX))
+                        self.assertEqual(m.zmm[20], packw(FIRST))
                         self.assertEqual(m.zmm[19], packw(TABLE))
-                m = machine(mod, k={7: 0xFFFFFFFF}, zmm={31: packw(OLD), 30: packw(IDX), 29: packw(TABLE)})
+                m = machine(mod, k={7: 0xFFFFFFFF}, zmm={31: packw(IDX), 30: packw(FIRST), 29: packw(TABLE)})
                 m.step(dec(mod, [98, 2, 141, 199, 117, 253])); self.assertEqual(m.zmm[31], model(0xFFFFFFFF, 1))
-                m = machine(mod, k={1: 0x55555555}, zmm={16: packw(OLD), 17: packw(IDX), 18: packw(TABLE)})
+                m = machine(mod, k={1: 0x55555555}, zmm={16: packw(IDX), 17: packw(FIRST), 18: packw(TABLE)})
                 m.step(dec(mod, [98, 162, 245, 65, 117, 194]))
-                exp = packw([(TABLE if IDX[i] & 32 else OLD)[IDX[i] & 31] if i % 2 == 0 else OLD[i] for i in range(32)])
+                exp = packw([(TABLE if IDX[i] & 32 else FIRST)[IDX[i] & 31] if i % 2 == 0 else IDX[i] for i in range(32)])
                 self.assertEqual(m.zmm[16], exp)
     def test_anchors(self):
         for mod in MODULES:
-            m = machine(mod, k={3: 0}, zmm={21: packw(OLD), 20: packw(IDX), 19: packw(TABLE)})
-            m.step(dec(mod, [98, 162, 221, 67, 117, 235])); self.assertEqual(m.zmm[21], packw(OLD))
-            m = machine(mod, k={3: 0}, zmm={21: packw(OLD), 20: packw(IDX), 19: packw(TABLE)})
+            # Mask 0 merging keeps old dest, i.e. the index words.
+            m = machine(mod, k={3: 0}, zmm={21: packw(IDX), 20: packw(FIRST), 19: packw(TABLE)})
+            m.step(dec(mod, [98, 162, 221, 67, 117, 235])); self.assertEqual(m.zmm[21], packw(IDX))
+            m = machine(mod, k={3: 0}, zmm={21: packw(IDX), 20: packw(FIRST), 19: packw(TABLE)})
             m.step(dec(mod, [98, 162, 221, 195, 117, 235])); self.assertEqual(m.zmm[21], 0)
-            m = machine(mod, k={3: 1<<31}, zmm={21: packw(OLD), 20: packw(IDX), 19: packw(TABLE)})
+            m = machine(mod, k={3: 1<<31}, zmm={21: packw(IDX), 20: packw(FIRST), 19: packw(TABLE)})
             m.step(dec(mod, [98, 162, 221, 195, 117, 235]))
             self.assertEqual(m.zmm[21], model(1<<31, 1))
-            self.assertEqual(m.zmm[21] >> (16*31), (TABLE if IDX[31] & 32 else OLD)[IDX[31] & 31])
-            m = machine(mod, k={3: 0xFFFFFFFF}, zmm={19: packw(OLD), 20: packw(IDX)})
-            m.step(dec(mod, [98, 162, 221, 195, 117, 219])); self.assertEqual(m.zmm[19], packw([OLD[IDX[i] & 31] for i in range(32)]))
+            self.assertEqual(m.zmm[21] >> (16*31), (TABLE if IDX[31] & 32 else FIRST)[IDX[31] & 31])
+            # Dest/index overlaps second table (zmm19): second table
+            # words are the index words, read before the dest write.
+            m = machine(mod, k={3: 0xFFFFFFFF}, zmm={19: packw(IDX), 20: packw(FIRST)})
+            m.step(dec(mod, [98, 162, 221, 195, 117, 219]))
+            self.assertEqual(m.zmm[19], packw([(IDX if IDX[i] & 32 else FIRST)[IDX[i] & 31] for i in range(32)]))
+            # Dest/index overlaps first table (zmm20): first table
+            # words are the index words, read before the dest write.
             m = machine(mod, k={3: 0xFFFFFFFF}, zmm={20: packw(IDX), 19: packw(TABLE)})
             m.step(dec(mod, [98, 162, 221, 195, 117, 227]))
             self.assertEqual(m.zmm[20], packw([(TABLE if IDX[i] & 32 else IDX)[IDX[i] & 31] for i in range(32)]))
