@@ -15,10 +15,10 @@ class UnwindSweepAbciList115(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.target, cls.rows = mod.uc.load_target(), mod.compiled()
-        cls.body = [line.split("\t") for line in (PACKET / "results.tsv").read_text().splitlines()[1:]]
+        cls.body = [line.split("\t") for line in (PACKET / "results.tsv").read_text(encoding='utf-8').splitlines()[1:]]
 
     def test_manifest(self):
-        listed = dict(reversed(line.split("  ", 1)) for line in (PACKET / "MANIFEST.sha256").read_text().splitlines())
+        listed = dict(reversed(line.split("  ", 1)) for line in (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines())
         files = {p.relative_to(PACKET).as_posix() for p in PACKET.rglob("*") if p.is_file() and "__pycache__" not in p.parts}
         self.assertEqual(set(listed), files - {"MANIFEST.sha256"})
         for name, digest in listed.items():
@@ -38,7 +38,7 @@ class UnwindSweepAbciList115(unittest.TestCase):
             self.assertIn(merged[int(start, 16)]["result"], ("equal", result), start)
 
     def test_every_build_has_a_recipe(self):
-        packets = {line.split("\t")[0] for line in (PACKET / "recipes.tsv").read_text().splitlines()[1:]}
+        packets = {line.split("\t")[0] for line in (PACKET / "recipes.tsv").read_text(encoding='utf-8').splitlines()[1:]}
         self.assertEqual(packets, {r[4] for r in self.body})
 
     def test_changed_records_are_refused(self):
