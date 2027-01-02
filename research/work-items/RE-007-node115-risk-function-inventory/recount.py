@@ -8,6 +8,16 @@ Run from the repository root: python3 research/work-items/RE-007-node115-risk-fu
 """
 import collections, csv, glob, json, os, sys
 
+def _strict_object_pairs_265_0004(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 
@@ -17,10 +27,10 @@ def num(v):
 
 
 def windows():
-    idx = json.load(open(os.path.join(ROOT, "research/byte-windows.json")))
+    idx = json.load(open(os.path.join(ROOT, "research/byte-windows.json")), object_pairs_hook=_strict_object_pairs_265_0004)
     out = list(idx.get("windows", []))
     for f in sorted(glob.glob(os.path.join(ROOT, "research/byte-windows/*.json"))):
-        out += json.load(open(f)).get("windows", [])
+        out += json.load(open(f), object_pairs_hook=_strict_object_pairs_265_0004).get("windows", [])
     return [w for w in out if w.get("target", "node115") == "node115"]
 
 
