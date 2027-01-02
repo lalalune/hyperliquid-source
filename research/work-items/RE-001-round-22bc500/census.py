@@ -38,7 +38,12 @@ def root(image):
     funcs = [s for s in image.elf.get_section_by_name('.symtab').iter_symbols()
              if s['st_info']['type'] == 'STT_FUNC']
     fn, = [s for s in funcs if 'BTreeSet' in s.name and '9from_iter17' in s.name]
-    return fn, {s['st_value']: s for s in funcs}
+    by_addr = {}
+    for s in funcs:
+        if s['st_value'] in by_addr:
+            raise ValueError("duplicate function address %#x" % s['st_value'])
+        by_addr[s['st_value']] = s
+    return fn, by_addr
 
 
 def run(n, folder):
