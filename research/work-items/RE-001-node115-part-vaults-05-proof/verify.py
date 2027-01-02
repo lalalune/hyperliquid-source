@@ -77,6 +77,7 @@ def address(n):
 
 
 def node(keys, children=()):
+    assert len(keys) <= 11 and len(children) <= 3, (len(keys), len(children))
     buf = bytearray(512)
     struct.pack_into('<H', buf, 0xe6, len(keys))
     for i, n in enumerate(keys):
