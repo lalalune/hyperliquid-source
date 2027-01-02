@@ -168,7 +168,7 @@ def replacements(path, doc):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--write", action="store_true")
     parser.add_argument("--replacements", type=Path)
     args = parser.parse_args()
