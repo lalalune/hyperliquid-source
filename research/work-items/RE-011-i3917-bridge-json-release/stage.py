@@ -53,7 +53,7 @@ def link_tree(tree, inner):
             at.unlink()
         if not at.exists():
             at.mkdir(parents=True)
-            for x in real.iterdir():
+            for x in sorted(real.iterdir()):
                 if x.name not in ('.git', 'target', '__pycache__'):
                     (at / x.name).symlink_to(x)
 
