@@ -11,7 +11,7 @@ chain = runpy.run_path(str(p.parent / "rpc-key-finish/replay.py"))
 base = chain["base"]
 get, slots = base["image"].get, base["slots"]
 functions = chain["functions"]
-path, = Path("work/i3922/build/target/release/deps").glob("b-*.alloc-*.rcgu.o.rcgu.o")
+path, = sorted(Path("work/i3922/build/target/release/deps").glob("b-*.alloc-*.rcgu.o.rcgu.o"))
 obj = ELFFile(io.BytesIO(path.read_bytes()))
 for sym in obj.get_section_by_name(".symtab").iter_symbols():
     if sym["st_info"]["type"] == "STT_FUNC" and sym["st_shndx"] != "SHN_UNDEF":
