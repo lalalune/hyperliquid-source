@@ -16,8 +16,8 @@ class SelectorLimits(unittest.TestCase):
         limits.run(False)
 
     def test_all_comparisons_and_masked_call_controls(self):
-        rows = json.loads((PACKET / "records.json").read_text())["records"]
-        raw = bytes.fromhex((PACKET / "rebuilt.hex").read_text())
+        rows = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))["records"]
+        raw = bytes.fromhex((PACKET / "rebuilt.hex").read_text(encoding='utf-8'))
         self.assertEqual([r["index"] for r in rows], [2, 3, 4, 69, 81])
         self.assertEqual(sum(r["comparison"]["bytes"] for r in rows), 507)
         self.assertEqual(sum(r["comparison"]["raw_equal_bytes"] for r in rows), 491)
