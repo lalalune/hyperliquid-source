@@ -38,7 +38,7 @@ def slots(r,a):
     return {x-a:v for x,v in r.items() if a<=x<a+48}
 
 def check(out):
-    obj, = out.glob('probe.probe.*rcgu.o')
+    obj, = sorted(out.glob('probe.probe.*rcgu.o'))
     o = ELFFile(obj.open('rb'))
     l = ELFFile((out/'probe').open('rb'))
     t = ELFFile(node.open('rb'))
