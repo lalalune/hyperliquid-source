@@ -578,7 +578,7 @@ def run(check_registry):
 
 
 if __name__ == "__main__":
-    p = argparse.ArgumentParser(description=__doc__)
+    p = argparse.ArgumentParser(allow_abbrev=False, description=__doc__)
     p.add_argument("--registry", action="store_true", help="require the exact live registry snapshot")
     p.add_argument("--record", action="store_true", help="regenerate this packet's comparison reports")
     args = p.parse_args()
