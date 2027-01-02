@@ -130,7 +130,7 @@ def main():
     image, plan = S.Image(S.NODE.read_bytes()), json.loads((HERE / "plan.json").read_text())
     if arguments.rebuild:
         directory = arguments.rebuild.resolve()
-        require(not directory.exists() or not any(directory.iterdir()), "the build directory must be new or empty")
+        require(not directory.exists() or not any(sorted(directory.iterdir())), "the build directory must be new or empty")
         directory.mkdir(parents=True, exist_ok=True)
         records, data = K.make_records(image, rebuild(image, plan, directory))
         missing = sorted(set(plan["targets"]) - {hex(r["start"]) for r in records})
