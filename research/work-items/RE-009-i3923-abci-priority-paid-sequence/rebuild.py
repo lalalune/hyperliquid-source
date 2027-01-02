@@ -35,7 +35,7 @@ pub struct Wei(u64);
     subprocess.run(['cargo','+1.95.0','metadata','--offline','--manifest-path',root/'probe/Cargo.toml',
                     '--format-version','1'],stdout=subprocess.DEVNULL,check=True)
     (root/'baseline').mkdir()
-    for p in (root/'target/release/deps').glob('app-*.rcgu.o'):
+    for p in sorted((root/'target/release/deps').glob('app-*.rcgu.o')):
         p.rename(root/'baseline'/p.name)
 
 
@@ -65,7 +65,7 @@ def rebuild(out):
             compile_paid(root,variant)
             if variant!='base':
                 (out/variant).mkdir()
-                for obj in (root/'target/release/deps').glob('app-*.rcgu.o'):
+                for obj in sorted((root/'target/release/deps').glob('app-*.rcgu.o')):
                     shutil.copyfile(obj,out/variant/obj.name)
 
 
