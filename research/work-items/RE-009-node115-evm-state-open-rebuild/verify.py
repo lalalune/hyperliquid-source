@@ -123,7 +123,7 @@ def rebuild(base):
     (ws / 'dbt/src/lib.rs').write_text(fix((HERE / 'model/lib.rs.in').read_text()))
     (ws / 'app/src/main.rs').write_text(fix((HERE / 'model/main.rs.in').read_text()))
     deps = ws / 'target/release/deps'
-    for o in glob.glob(str(deps / 'app-*.o')):
+    for o in sorted(glob.glob(str(deps / 'app-*.o'))):
         os.unlink(o)
     env = dict(os.environ, CARGO_TARGET_DIR=str(ws / 'target'), ROCKSDB_LIB_DIR=str(work / 'emptylib'), ROCKSDB_STATIC='1',
                RUSTFLAGS='-C save-temps -C link-arg=-Wl,--unresolved-symbols=ignore-all')
