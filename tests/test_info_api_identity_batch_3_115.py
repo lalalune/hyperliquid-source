@@ -23,7 +23,7 @@ class InfoApiIdentityBatch3Test(unittest.TestCase):
     def test_registered_windows_use_this_packet(self):
         registry = load_registry(ROOT)
         rows = {r["start"]: r for r in registry["windows"]}
-        for record in json.loads((PACKET / "records.json").read_text())["records"]:
+        for record in json.loads((PACKET / "records.json").read_text(encoding='utf-8'))["records"]:
             row = rows[record["start"]]
             self.assertEqual((row["id"], row["end"], row["component"]),
                              (record["id"], record["end"], "info-api"))
