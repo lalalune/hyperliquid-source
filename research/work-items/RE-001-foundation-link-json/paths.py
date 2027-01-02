@@ -12,13 +12,16 @@ def trace(v, t, objects, frames):
         for i, name in enumerate(labels.split()):
             slot = a + 16*i
             n = int.from_bytes(t.read(slot+8, 8), "little")
-            assert n == len(name) and t.read(t.rel[slot], n) == name.encode()
+            if not (n == len(name) and t.read(t.rel[slot], n) == name.encode()):
+                raise AssertionError()
             print(hex(slot), hex(t.rel[slot]), n, name)
 
     def lea(site, dest):
         code = t.read(site, 7)
-        assert code[:2] in (b"\x48\x8d", b"\x4c\x8d") and code[2] & 0xc7 == 5
-        assert site + 7 + v.i32(code, 3) == dest
+        if not (code[:2] in (b"\x48\x8d", b"\x4c\x8d") and code[2] & 0xc7 == 5):
+            raise AssertionError()
+        if not (site + 7 + v.i32(code, 3) == dest):
+            raise AssertionError()
         print("lea", hex(site), code.hex(), hex(dest))
 
     edge(0x2789770, 0x1e3d700)
@@ -26,19 +29,23 @@ def trace(v, t, objects, frames):
     edge(0x2675fd0, 0x1f5ab90)
     lea(0x2676083, 0x5f6e9a)
     lea(0x267608a, 0x643b200)
-    assert t.read(0x5f6e9a, 13) == b"DelayedAction"
-    assert t.read(0x2676075, 11) == bytes.fromhex("b90d00000041b906000000")
+    if not (t.read(0x5f6e9a, 13) == b"DelayedAction"):
+        raise AssertionError()
+    if not (t.read(0x2676075, 11) == bytes.fromhex("b90d00000041b906000000")):
+        raise AssertionError()
     table(0x643b200, "user action id is_frontend expires_after broadcaster")
     for site in (0x2676030, 0x2676149, 0x22f9bc3):
         code = t.read(site, 7)
-        assert code[1] == 0x69 and v.i32(code, 3) == 328
+        if not (code[1] == 0x69 and v.i32(code, 3) == 328):
+            raise AssertionError()
         print("stride", hex(site), code.hex())
     edge(0x278b6a0, 0x25d9d70)
     table(0x6432bd8, "Requested TradingUser StakingUser")
     table(0x6432b18, "staking_user trading_user")
     lea(0x25d9e69, 0x5f0014)
     jumps = [0x5f0014 + x for x in struct.unpack("<4i", t.read(0x5f0014, 16))]
-    assert jumps == [0x25d9e79, 0x25d9f8a, 0x25d9e9b, 0x25d9ed3]
+    if not (jumps == [0x25d9e79, 0x25d9f8a, 0x25d9e9b, 0x25d9ed3]):
+        raise AssertionError()
     print("variant table", list(map(hex, jumps)))
     for start, fields in zip(jumps, [0x6432b18, 0x6432b18, 0x6432b28]):
         lea(start, fields)
@@ -47,13 +54,16 @@ def trace(v, t, objects, frames):
         obj = objects[unit]
         symbol, code, fields, _, _ = fn
         n = len(code)
-        assert a+n == frames[a]["end"]
+        if not (a+n == frames[a]["end"]):
+            raise AssertionError()
         rels = [dict(offset=x, width=4, kind=k, addend=d) for x, k, _, d in fields]
         stats = v.compare(code, t.read(a, n), rels)
-        assert stats["relocation_qualified"]
+        if not (stats["relocation_qualified"]):
+            raise AssertionError()
         print("helper only", hex(a), symbol, stats)
         counts, errors, _ = v.state.operand_check(t, obj, fn, a)
-        assert not errors, errors
+        if not (not errors):
+            raise AssertionError(errors)
         print(counts)
         if unit == 3:
             v.unwind(obj, fn, t, frames[a])
@@ -73,7 +83,8 @@ def trace(v, t, objects, frames):
             child, = [f for f in objects[0].funcs if f[0] == symbol]
             list(compare(0, child, dest))
             needed.remove(dest)
-    assert not needed
+    if not (not needed):
+        raise AssertionError()
 
     # Compare the equal-shaped cleanup pair independently of the map reader.
     # Each has its own E8 from the target. Neither enters the registry here.
@@ -83,9 +94,12 @@ def trace(v, t, objects, frames):
         drop, = [f for f in objects[unit].funcs if 'drop_in_placeT' in f[0]
                  and '13DelayedAction' in f[0] and '4Time' in f[0] and len(f[1]) == 195]
         calls = list(compare(unit, drop, addr))
-        assert [a for a, sym in calls if '6Action' in sym] == [0x2309b80, 0x2309b80]
-        assert all('drop_in_place' in sym for a, sym in calls if a == 0x2309b80)
+        if not ([a for a, sym in calls if '6Action' in sym] == [0x2309b80, 0x2309b80]):
+            raise AssertionError()
+        if not (all('drop_in_place' in sym for a, sym in calls if a == 0x2309b80)):
+            raise AssertionError()
     for site in [0x27899fd]:
         code = t.read(site, 5)
-        assert code[0] == 0xe8 and site+5+v.i32(code, 1) == 0x22f9b80
+        if not (code[0] == 0xe8 and site+5+v.i32(code, 1) == 0x22f9b80):
+            raise AssertionError()
         print("call", hex(site), code.hex(), hex(0x22f9b80))
