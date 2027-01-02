@@ -315,7 +315,7 @@ def _to_int(val: object) -> int | None:
         s = val.strip()
         if s.startswith(("0x", "0X")):
             try:
-                return int(s, 16)
+                return None if '_' in s else int(s, 16)
             except ValueError:
                 return None
         if s.isdigit():
