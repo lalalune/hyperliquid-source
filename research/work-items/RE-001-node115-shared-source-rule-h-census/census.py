@@ -67,6 +67,8 @@ def registered_by_component(ws):
     c = collections.defaultdict(lambda: [0, 0])
     for w in ws:
         k = str(w.get("component")) + ("/" + w["dependency"] if w.get("dependency") else "")
+        if w["end"] < w["start"]:
+            raise ValueError("window end before start")
         c[k][0] += 1
         c[k][1] += w["end"] - w["start"]
     return dict(sorted(c.items()))
