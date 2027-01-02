@@ -422,11 +422,16 @@ def run_negative_controls(records: list[dict], placed_bodies: list[bytes], targe
 
     # 5. Wrong-digest check
     wrong_digest_rejected = hashlib.sha256(b"wrong").hexdigest() != TARGET_SHA256
-    assert trunc_rejected == len(records)
-    assert shift_rejected == len(records)
-    assert bitflip_rejected == bitflip_total and bitflip_total > 0
-    assert reloc_perturb_rejected == reloc_perturb_total and reloc_perturb_total == 120
-    assert wrong_digest_rejected
+    if not (trunc_rejected == len(records)):
+        raise AssertionError()
+    if not (shift_rejected == len(records)):
+        raise AssertionError()
+    if not (bitflip_rejected == bitflip_total and bitflip_total > 0):
+        raise AssertionError()
+    if not (reloc_perturb_rejected == reloc_perturb_total and reloc_perturb_total == 120):
+        raise AssertionError()
+    if not (wrong_digest_rejected):
+        raise AssertionError()
     return {
         "truncation_rejected": trunc_rejected,
         "shift_rejected": shift_rejected,
