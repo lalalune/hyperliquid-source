@@ -19,7 +19,7 @@ class StatePartClones(unittest.TestCase):
 
     def test_map_operations(self):
         """All map operations of the fee, block and policy functions are equal functions; 15 of 40 in the oracle clones are stand-ins."""
-        doc = json.loads((PACKET / "census.json").read_text())
+        doc = json.loads((PACKET / "census.json").read_text(encoding='utf-8'))
         count = {False: [0, 0], True: [0, 0]}
         for w in doc["windows"]:
             for r in w["references"]:
@@ -28,14 +28,14 @@ class StatePartClones(unittest.TestCase):
         self.assertEqual(count, {False: [0, 14], True: [15, 25]})
 
     def test_registered_windows_are_the_packet_windows(self):
-        plan = json.loads((PACKET / "plan.json").read_text())
-        shard = json.loads((ROOT / plan["shard"]).read_text())
-        doc = json.loads((PACKET / "census.json").read_text())
+        plan = json.loads((PACKET / "plan.json").read_text(encoding='utf-8'))
+        shard = json.loads((ROOT / plan["shard"]).read_text(encoding='utf-8'))
+        doc = json.loads((PACKET / "census.json").read_text(encoding='utf-8'))
         key = lambda w: (w["start"], w["end"], w["component"], w.get("dependency"))
         self.assertEqual(sorted(map(key, shard["windows"]), key=str), sorted(map(key, doc["windows"]), key=str))
 
     def test_manifest(self):
-        for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
+        for line in (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines():
             digest, name = line.split("  ", 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
 
