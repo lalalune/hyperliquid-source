@@ -296,6 +296,8 @@ HEADER = "case\tkind\tinput\tlimit\trefuse\tstatus\toutput\tconsumed\tbytes_read
 def brief(calls):
     """malloc(96);calloc(5);dealloc(96) as m96 z5 f96; consecutive repeats as 3*m96."""
     words = [w.replace("calloc(", "z").replace("dealloc(", "f").replace("realloc(", "r").replace("malloc(", "m").rstrip(")") for w in calls.split(";")]
+    if calls and any(not re.fullmatch(r"[mzfr][0-9]+", w) for w in words):
+        raise ValueError("unknown allocation call in %r" % (calls,))
     out = []
     for w in words:
         if out and out[-1][0] == w:
