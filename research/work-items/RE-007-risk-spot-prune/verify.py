@@ -55,7 +55,7 @@ def build():
         sp.run(['bash', PACKET / 'build.sh', tmp], check=True)
         found = []
         objects = {obj: ELFFile(io.BytesIO(obj.read_bytes()))
-                   for obj in Path(tmp).glob('main.main.*.rcgu.o')}
+                   for obj in sorted(Path(tmp).glob('main.main.*.rcgu.o'))}
         for obj, elf in objects.items():
             for sym in elf.get_section_by_name('.symtab').iter_symbols():
                 if sym['st_info']['type'] != 'STT_FUNC' or '5prune17h' not in sym.name:
