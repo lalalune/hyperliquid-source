@@ -83,6 +83,8 @@ def check_manifest():
     seen = set()
     for line in lines:
         digest, name = line.split("  ", 1)
+        if name != Path(name).name:
+            fail("manifest name escapes packet: %s" % name)
         seen.add(name)
         actual = hashlib.sha256((PACKET / name).read_bytes()).hexdigest()
         if actual != digest:
