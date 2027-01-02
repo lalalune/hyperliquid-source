@@ -42,6 +42,8 @@ pattern = re.compile(r"^\s*([0-9a-f]+):\s+((?:[0-9a-f]{2}\s+)+)(.*)$", re.M)
 rows = {int(addr, 16): (bytes.fromhex(code), asm) for addr, code, asm in pattern.findall(raw)}
 
 def verify_window(window):
+    if len(window) != end - start:
+        raise ValueError('window length')
     cursor = start
     for address, (code, _) in rows.items():
         if address != cursor or window[cursor-start:cursor-start+len(code)] != code:
