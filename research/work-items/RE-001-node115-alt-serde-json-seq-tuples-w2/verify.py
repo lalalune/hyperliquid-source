@@ -65,6 +65,8 @@ def verify_window(w, raw, text_addr, text_off, plt_range, fdes, bodies):
         raise ValueError(f"Non-relocation mismatch in {w[chr(105)+chr(100)]}")
     for r in w["relocations"]:
         off = r["offset"]
+        if not isinstance(off, int) or isinstance(off, bool) or off < 0 or off + 4 > len(tb):
+            raise ValueError("Relocation offset outside window")
         if r["kind"] in (2, 4) and off >= 1 and tb[off - 1] in (0xE8, 0xE9):
             disp = struct.unpack_from("<i", tb, off)[0]
             dest = start + off + 4 + disp
