@@ -18,12 +18,14 @@ def run():
     g = closure.Graph(t.raw,'--cache' in sys.argv)
     raw = subprocess.check_output(['git','show',REV+':research/catalogue/byte-coverage.json'])
     data = json.loads(raw)
-    assert data['targets']['node115']['sha256'] == base.SHA
+    if not (data['targets']['node115']['sha256'] == base.SHA):
+        raise AssertionError()
     prior = (OLD/'inventory.tsv').read_bytes()
     with (OLD/'inventory.tsv').open() as stream:
         rows = {int(r['start'],16):r for r in csv.DictReader(stream,delimiter='\t')}
     proposal = {a:r['proposal'] for a,r in rows.items() if r['proposal'] != '-'}
-    assert len(proposal) == 3607
+    if not (len(proposal) == 3607):
+        raise AssertionError()
     known,status,names = {},{},{}
     for w in data['windows']+data['extent_mismatches']:
         if w['target'] != 'node115':
@@ -31,19 +33,23 @@ def run():
         a = w['start']
         owner = 'dep/'+w['dependency'] if w.get('dependency') else w['component']
         if g.end.get(a) != w['end']:
-            assert owner not in LANE and a not in proposal
+            if not (owner not in LANE and a not in proposal):
+                raise AssertionError()
             continue
-        assert a not in known
+        if not (a not in known):
+            raise AssertionError()
         known[a],names[a] = owner,w['id']
         status[a] = 'raw' if w.get('raw_equal') else 'reloc' if w.get('relocation_qualified') else 'miss'
     for packet in (ITEMS/'RE-001-node115-staking-nodeip-enum', OLD, HERE):
         base.HERE = packet
         prefix = json.loads((packet/'plan.json').read_text())['prefix']
         doc = base.verify()
-        assert doc['target_sha256'] == base.SHA
+        if not (doc['target_sha256'] == base.SHA):
+            raise AssertionError()
         for w in doc['windows']:
             a = w['start']
-            assert a not in known and g.end[a] == w['end']
+            if not (a not in known and g.end[a] == w['end']):
+                raise AssertionError()
             known[a] = 'dep/'+w['dependency'] if w['dependency'] else w['component']
             names[a],status[a] = prefix+format(a,'x'),'reloc'
     changes = {}
@@ -51,23 +57,31 @@ def run():
         if c in LANE:
             if a not in proposal:
                 changes[hex(a)] = ['-',c,names[a]]
-            assert proposal.setdefault(a,c) == c
+            if not (proposal.setdefault(a,c) == c):
+                raise AssertionError()
         elif a in proposal:
             changes[hex(a)] = [proposal.pop(a),c,names[a]]
     records = json.loads((HERE/'records.json').read_text())
-    assert records['target_sha256'] == base.SHA
+    if not (records['target_sha256'] == base.SHA):
+        raise AssertionError()
     for key,r in records['visitors'].items():
         a = int(key,16)
         parent = int(r['edges'][0][0],16)
         classifier = int(r['edges'][1][-1],16)
-        assert a not in proposal and a not in known
-        assert known[parent] == known[classifier] == 'staking'
-        assert g.referrers(a) == {parent} and g.end[a] == int(r['outer']['end'],16)
-        assert sha(t.read(a,g.end[a]-a)) == r['outer']['target_sha256']
+        if not (a not in proposal and a not in known):
+            raise AssertionError()
+        if not (known[parent] == known[classifier] == 'staking'):
+            raise AssertionError()
+        if not (g.referrers(a) == {parent} and g.end[a] == int(r['outer']['end'],16)):
+            raise AssertionError()
+        if not (sha(t.read(a,g.end[a]-a)) == r['outer']['target_sha256']):
+            raise AssertionError()
         proposal[a],status[a],names[a] = 'staking','miss','records.json#'+key
         changes[key] = ['-','staking',names[a]]
-    assert all(a not in proposal for a in [0x1f0c9c0,0x1f4a3a0,0x598de10,0x598f6c0])
-    assert all(proposal[a] == 'staking' and status[a] == 'miss' for a in [0x182ac30,0x2fb0a00])
+    if not (all(a not in proposal for a in [0x1f0c9c0,0x1f4a3a0,0x598de10,0x598f6c0])):
+        raise AssertionError()
+    if not (all(proposal[a] == 'staking' and status[a] == 'miss' for a in [0x182ac30,0x2fb0a00])):
+        raise AssertionError()
     groups = defaultdict(list)
     for a in g.starts:
         groups[sha(t.read(a,g.end[a]-a))].append(a)
@@ -82,7 +96,8 @@ def run():
         def outside(block):
             return {a for k,a in closure.walk(g,own,block) if k=='f' and a not in known and a not in proposal}
         near,far = outside(known),outside(stops)
-        assert near <= far
+        if not (near <= far):
+            raise AssertionError()
         counts = Counter(status.get(a,'open') for a in own)
         stats['components'][c] = dict(proposed=len(own),split=counts,
             bytes=sum(g.end[a]-a for a in own),raw_copy_members=len(own & twins.keys()),
@@ -92,11 +107,13 @@ def run():
         for a in sorted(own):
             refs = g.referrers(a)
             evidence = names.get(a,'prior#'+hex(a))
-            assert a in names or rows[a]['proposal']==c
+            if not (a in names or rows[a]['proposal']==c):
+                raise AssertionError()
             out.append([hex(a),hex(g.end[a]),c,status.get(a,'open'),evidence,twins.get(a,'-'),
                         closure.join(loc[a]),closure.join(anchors[a]),len(refs),
                         closure.join(hex(x) for x in sorted(refs)[:3])])
-    assert len(out) == len(proposal)
+    if not (len(out) == len(proposal)):
+        raise AssertionError()
     stats.update(proposed=len(out),split=Counter(row[3] for row in out))
     closure.HERE = HERE
     write = '--write' in sys.argv
