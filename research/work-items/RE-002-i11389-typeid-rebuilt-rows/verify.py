@@ -398,7 +398,7 @@ def rebuild(name, target_root=None):
     # Only the final crate keeps its temporary files, and this directory serves one build only, so every .rcgu.o in it is an object of the
     # final link.  The crate name cannot be relied on: rustc replaces a file name over 143 characters by a hash and the end of the name.
     def files(*patterns):
-        return sorted({x for d in ('deps', 'examples') for q in patterns for x in glob.glob(str(t / f'release/{d}/{q}'))})
+        return sorted({x for d in ('deps', 'examples') for q in patterns for x in sorted(glob.glob(str(t / f'release/{d}/{q}')))})
     def clean():
         for x in files('*.rcgu.*', f'{stem}-*', f'{stem}.*'):
             if os.path.isfile(x):
