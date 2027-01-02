@@ -76,7 +76,7 @@ def anchors(data):
         require(raw.hex() == table['raw'], 'changed dispatch data')
         targets = [hex(base + offset) for (offset,) in struct.iter_unpack('<i', raw)]
         require(targets == table['targets'], 'inconsistent relative dispatch targets')
-    return dict(CONFIG['facts'])
+    return json.loads(json.dumps(CONFIG['facts']))
 
 
 def collect(data, output):
