@@ -113,7 +113,8 @@ class Rig(x.Machine):
         self.place(at, old[:start] + self.memory.bytes_at(data, size).decode("latin-1") + old[start + count:])
 
     def index(self, m):
-        assert self.regs[x.RDI] == MAP
+        if not (self.regs[x.RDI] == MAP):
+            raise AssertionError()
         key = self.text(self.regs[x.RSI])
         if key not in self.entries:
             self.entries[key] = self.take(32)
@@ -122,7 +123,8 @@ class Rig(x.Machine):
 
     def status(self, m):
         out, message = self.regs[x.RDI], self.regs[x.RCX]
-        assert self.regs[x.RDX] & 0xFFFFFFFF == 0 and self.memory.read(self.regs[x.R8] + 8, 8) == 0
+        if not (self.regs[x.RDX] & 0xFFFFFFFF == 0 and self.memory.read(self.regs[x.R8] + 8, 8) == 0):
+            raise AssertionError()
         self.message = self.text(message)
         self.memory.put_bytes(out, bytes([self.regs[x.RSI] & 0xFF]) + bytes(5))
         self.memory.write(out + 8, 8, self.take(8))
@@ -139,8 +141,10 @@ class Rig(x.Machine):
 
     def parse(self, text):
         self.begin(text)
-        assert self.run(PARSER, {x.RDI: OUT, x.RSI: SOURCE, x.RDX: MAP}) == OUT
-        assert self.top < x.HEAP_BASE + 0x8000
+        if not (self.run(PARSER, {x.RDI: OUT, x.RSI: SOURCE, x.RDX: MAP}) == OUT):
+            raise AssertionError()
+        if not (self.top < x.HEAP_BASE + 0x8000):
+            raise AssertionError()
         return self.memory.read(OUT, 1), self.message, {key: self.text(at) for key, at in self.entries.items()}
 
 
@@ -200,7 +204,8 @@ def derive():
     target = {text: rig.parse(text) for text in texts}
     trims = {text: rig.trim(text) for text in texts}
     for at, (old, _) in CONTROL.items():
-        assert image.blob[image.offset(at)] == old
+        if not (image.blob[image.offset(at)] == old):
+            raise AssertionError()
     patched = Rig(image, {at: new for at, (_, new) in CONTROL.items()}).load()
     emptied = {text: patched.trim(text) for text in texts}
     blank = [text for text in texts if text and not text.strip(model.SPACE)]
