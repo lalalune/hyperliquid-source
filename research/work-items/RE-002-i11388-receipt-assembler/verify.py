@@ -143,6 +143,8 @@ def object_frame(obj, idx):
 def masked_cie(cie):
     """The personality pointer at +19 is a PC32 field in the object; compare the rest."""
     off = UNWIND["PERSONALITY_OFF"]
+    if len(cie) < off + 4:
+        raise ValueError('truncated CIE')
     return cie[:off] + bytes(4) + cie[off + 4:]
 
 
