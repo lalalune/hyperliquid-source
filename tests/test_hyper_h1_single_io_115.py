@@ -38,7 +38,7 @@ class _PacketTests:
         spec = importlib.util.spec_from_file_location("census_" + cls.PREFIX.replace("-", "_"), cls.packet / "census.py")
         cls.mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(cls.mod)
-        cls.doc = json.loads((cls.packet / "census.json").read_text())
+        cls.doc = json.loads((cls.packet / "census.json").read_text(encoding='utf-8'))
         cls.bodies = (cls.packet / "bodies.bin").read_bytes()
         cls.target = (ROOT / "artifacts/node/115/hl-node").read_bytes()
         cls.text, cls.loc_by_va, _, cls.fde_by_start = cls.mod.load_node115_elf(cls.target)
@@ -71,10 +71,10 @@ class _PacketTests:
     def test_harness_safety_and_pins(self):
         for d in self.HARNESS_DIRS:
             for rel in ("src/lib.rs", "src/main.rs"):
-                src = (self.packet / d / rel).read_text()
+                src = (self.packet / d / rel).read_text(encoding='utf-8')
                 self.assertIn("forbid(unsafe_code)", src)
                 self.assertNotIn("unsafe ", src)
-            toml = (self.packet / d / "Cargo.toml").read_text()
+            toml = (self.packet / d / "Cargo.toml").read_text(encoding='utf-8')
             self.assertIn('tracing = { version = "=0.1.41", features = ["log"] }', toml)
             self.assertIn('log = { version = "=0.4.35", features = ["max_level_off"] }', toml)
             self.assertIn('h2 = "=0.3.26"', toml)
