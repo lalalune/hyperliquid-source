@@ -318,7 +318,7 @@ def fixtures(source):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--proposal", type=Path, default=Path.cwd())
     parser.add_argument("--write", action="store_true")
     args = parser.parse_args()
