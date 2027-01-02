@@ -22,7 +22,7 @@ for lo, hi in bounds:
     assert (lo, hi) in extents
     for i in md.disasm(read_va(data, lo, hi-lo), lo):
         actual[f"{i.address:x}"] = f"{i.mnemonic} {i.op_str}".rstrip()
-expected = json.loads(Path(__file__).with_name("instructions.json").read_text())
+expected = json.loads(Path(__file__).with_name("instructions.json").read_text(), object_pairs_hook=_strict_object_pairs_271_0239)
 def matches(values):
     return all(values.get(k) == v for k, v in expected.items())
 assert matches(actual)
@@ -31,6 +31,15 @@ for key in tuple(expected)[::max(1,len(expected)//6)]:
 print(f"{len(expected)} selected native instructions matched in {len(bounds)} indexed ranges")
 
 import struct
+
+def _strict_object_pairs_271_0239(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
 rela = next(s for s in sections if s["name"] == ".rela.dyn")
 rows = struct.iter_unpack("<QQq",data[rela["offset"]:rela["offset"]+rela["size"]])
 slot = 0x3fd292b + 6 + 0x2517d37
