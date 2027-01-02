@@ -387,7 +387,12 @@ def fmt_meta(meta):
 
 
 def fmt_cells(rows):
-    return ",".join("%d:%d:%d" % (k, w[1], w[2]) for k, w in rows) or "-"
+    parts = []
+    for k, w in rows:
+        if len(w) < 3:
+            raise ValueError("row has fewer than three words")
+        parts.append("%d:%d:%d" % (k, w[1], w[2]))
+    return ",".join(parts) or "-"
 
 
 def tsv(rows):
