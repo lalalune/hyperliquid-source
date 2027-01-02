@@ -25,6 +25,15 @@ sys.path.insert(0, str(ROOT / "tools"))
 import census as C
 import export_excerpts as E
 
+def _strict_object_pairs_273_0240(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
 DIGEST = C.DIGEST
 
 CHECKS = []
@@ -193,7 +202,7 @@ def main() -> None:
         check(f"manager {mgr:#x} typeinfo", got == want_name)
 
     # 10. semantic-only records, full digest
-    rec = json.loads((HERE / "records.json").read_text())
+    rec = json.loads((HERE / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_273_0240)
     blob = json.dumps(rec)
     check("records bound to full node #115 digest",
           rec.get("target", {}).get("sha256", "") == DIGEST)
