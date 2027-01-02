@@ -84,7 +84,7 @@ def load(args):
                 e.definitions.setdefault(s, (unit, i, v))
     for u in (Y, Z):
         idx = u.split("-")[1]
-        f, = deps.glob(f"check509-*.openssl-*-cgu.{idx}.rcgu.o.rcgu.o")
+        f, = sorted(deps.glob(f"check509-*.openssl-*-cgu.{idx}.rcgu.o.rcgu.o"))
         e.objects[u] = db.Object(f.read_bytes())
     for first, stop, jobs in RUNS:
         va = first
