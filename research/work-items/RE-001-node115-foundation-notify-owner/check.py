@@ -24,21 +24,30 @@ def controls(src, repeat, target, seen):
     for va, off in [(0x4ecfb90, 54), (0x4ecfb50, 49)]:
         pc = seen[va]
         a, b = src.body(pc), target.body(va)
-        assert len(a) == len(b) == off+5 and repeat.body(pc) == a
-        assert a[:off] == b[:off] and a[off+4:] == b[off+4:] == b"\xc3"
+        if not (len(a) == len(b) == off+5 and repeat.body(pc) == a):
+            raise AssertionError()
+        if not (a[:off] == b[:off] and a[off+4:] == b[off+4:] == b"\xc3"):
+            raise AssertionError()
         for image in (src, repeat):
-            assert {k-pc for k in image.fields if pc <= k < pc+len(a)} == {off}
+            if not ({k-pc for k in image.fields if pc <= k < pc+len(a)} == {off}):
+                raise AssertionError()
             kind, sym, addr, add = image.fields[pc+off]
-            assert (kind, sym, add) == (9, FREE[0], -4)
-            assert image.slots[seen[FREE[1]]] == addr
-        assert arc.destination(a, pc, off) == seen[FREE[1]]
-        assert arc.destination(b, va, off) == FREE[1]
+            if not ((kind, sym, add) == (9, FREE[0], -4)):
+                raise AssertionError()
+            if not (image.slots[seen[FREE[1]]] == addr):
+                raise AssertionError()
+        if not (arc.destination(a, pc, off) == seen[FREE[1]]):
+            raise AssertionError()
+        if not (arc.destination(b, va, off) == FREE[1]):
+            raise AssertionError()
         print("control", hex(va), hex(pc), len(b), "equal outside", off, "free via", hex(FREE[1]))
     jump = seen[WRITER[1]]
     j = src.body(jump)
-    assert len(j) == 5 and j[0] == 0xe9
+    if not (len(j) == 5 and j[0] == 0xe9):
+        raise AssertionError()
     writer = arc.destination(j, jump, 1)
-    assert "DailyLiner" in src.functions[writer][0]
+    if not ("DailyLiner" in src.functions[writer][0]):
+        raise AssertionError()
     print("writer wrapper", j.hex(), "to", hex(writer), "source/target",
           len(src.body(writer)), len(target.body(WRITER[1])))
 
@@ -47,22 +56,26 @@ def main():
     if not __debug__ or sys.argv[1:] not in ([], ["--register"]):
         raise SystemExit("Use check.py [--register] with assertions enabled")
     target = arc.Image(arc.prior.target_data())
-    assert arc.digest(target.data) == arc.SHA
+    if not (arc.digest(target.data) == arc.SHA):
+        raise AssertionError()
     print("RE-001 #3906 node #115", arc.SHA, "pyelftools", arc.elftools.__version__,
           "capstone", arc.capstone.__version__)
     print(subprocess.check_output(["rustc", "+1.95.0", "-V"], text=True).strip())
     callback = target.body(VA)[0xc2:0xd0]
-    assert callback.hex() == "488b7b784885ff7405488b07ff10"
+    if not (callback.hex() == "488b7b784885ff7405488b07ff10"):
+        raise AssertionError()
     print("callback", hex(VA+0xc2), callback.hex())
     arc.OUT = Path("work/re001-notify-owner")
     subprocess.run(["bash", str(HERE / "build.sh")], check=True)
     src, repeat, control = map(arc.Build, ("first", "repeat", "control"))
     size = len(control.body(control.locate("main..Root")))
     print("plain optional DailyLiner", size)
-    assert size == 475
+    if not (size == 475):
+        raise AssertionError()
     seen = {}
     a, rec = arc.compare(src, repeat, target, VA, seen)
-    assert len(rec["callers"]) == 4 and len(set(seen.values())) == len(seen)
+    if not (len(rec["callers"]) == 4 and len(set(seen.values())) == len(seen)):
+        raise AssertionError()
     controls(src, repeat, target, seen)
     binary, ev = HERE / "body.bin", HERE / "windows.json"
     result = dict(target_sha256=arc.SHA, windows=[rec])
@@ -80,13 +93,16 @@ def main():
                 and w["start"] < row["end"] and w["end"] > VA]
     pins = {str(k): arc.digest(v) for k, v in files.items()}
     if "--register" in sys.argv:
-        assert overlaps in ([], [row]), [w["id"] for w in overlaps]
+        if not (overlaps in ([], [row])):
+            raise AssertionError([w["id"] for w in overlaps])
         for path, data in files.items():
             path.write_bytes(data)
         arc.upsert_windows([row], shard=arc.SHARD, evidence=pins)
     else:
-        assert overlaps == [row] and all(path.read_bytes() == data for path, data in files.items())
-        assert all(registry["evidence_sha256"][k] == v for k, v in pins.items())
+        if not (overlaps == [row] and all(path.read_bytes() == data for path, data in files.items())):
+            raise AssertionError()
+        if not (all(registry["evidence_sha256"][k] == v for k, v in pins.items())):
+            raise AssertionError()
     print("one rust-alloc FDE", len(a), "raw", rec["raw_equal_bytes"], "outside", rec["unmasked_equal_bytes"])
 
 
