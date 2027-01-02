@@ -13,7 +13,7 @@ spec.loader.exec_module(audit)
 class Layout(unittest.TestCase):
     def test_static_replay(self):
         record, targets = audit.census()
-        self.assertEqual(record, json.loads((PACKET / 'records.json').read_text()))
+        self.assertEqual(record, json.loads((PACKET / 'records.json').read_text(encoding='utf-8')))
         self.assertEqual(sum(record['slot_roles'].values()), 28236)
         self.assertEqual(len(targets), 13973)
         classes = record['classes']
