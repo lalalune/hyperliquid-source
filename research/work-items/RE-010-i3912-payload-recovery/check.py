@@ -281,7 +281,7 @@ def build(source):
     args = ["--target", TARGET, "-L", "dependency="+str(deps),
             "-L", "dependency="+str(DEPS/"release/deps")]
     for name in ("ethers_core", "tikv_jemallocator", "anyhow", "hex", "serde_json"):
-        lib, = deps.glob(f"lib{name}-*.rlib")
+        lib, = sorted(deps.glob(f"lib{name}-*.rlib"))
         args += ["--extern", f"{name}={lib}"]
     with tempfile.TemporaryDirectory(dir=ROOT/"work") as tmp:
         path = Path(tmp)
@@ -289,7 +289,7 @@ def build(source):
         (path/"curve.rs").write_bytes((HERE/"curve.rs").read_bytes())
         subprocess.run(RUST+args+CURVE+["curve.rs"], cwd=path, check=True)
         subprocess.run(RUST+args+FLAGS+["wallet.rs"], cwd=path, check=True)
-        obj, = [data for file in path.glob("wallet.wallet.*.rcgu.o")
+        obj, = [data for file in sorted(path.glob("wallet.wallet.*.rcgu.o"))
                 if b".text._ZN6wallet5typed7recover17h" in (data := file.read_bytes())]
         return obj, (path/"wallet").read_bytes(), subprocess.check_output(["./wallet"], cwd=path)
 
