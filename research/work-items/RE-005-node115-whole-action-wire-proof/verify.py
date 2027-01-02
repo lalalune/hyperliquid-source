@@ -48,7 +48,14 @@ print("mapped extent join", sorted(Counter(
 print("outside inventory action-wire starts", sum(
     w["component"] == "action-wire" and a not in inventory for a, w in windows.items()))
 def relative_slots(raw):
-    return {slot: dest for slot, kind, dest in struct.iter_unpack("<QQq", raw) if kind == 8}
+    out = {}
+    for slot, kind, dest in struct.iter_unpack("<QQq", raw):
+        if kind != 8:
+            continue
+        if slot in out:
+            raise ValueError(f"duplicate relative slot {slot:#x}")
+        out[slot] = dest
+    return out
 
 
 rela = elf.get_section_by_name(".rela.dyn").data()
