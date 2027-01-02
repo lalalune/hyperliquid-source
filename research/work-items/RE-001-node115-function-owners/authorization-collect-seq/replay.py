@@ -16,31 +16,39 @@ slots = {0x64df480:0x6355830,0x64df4a0:0x635de30,0x64df498:0x141e264,
 entries = [(r['r_offset'],r['r_info_type'],r['r_addend'])
            for r in a.elf.get_section_by_name('.rela.dyn').iter_relocations()
            if r['r_offset'] in slots]
-assert sorted(entries)==sorted((p,8,v) for p,v in slots.items())
+if not (sorted(entries)==sorted((p,8,v) for p,v in slots.items())):
+    raise AssertionError()
 for p,v in slots.items():
     print('RELATIVE',hex(p),hex(v))
     if p!=0x642c1e0:
-        assert v in a.frames
+        if not (v in a.frames):
+            raise AssertionError()
 loc = a.elf.get_section_by_name('.data.rel.ro')
 k = 0x642c1e0-loc['sh_addr']
 rawloc = loc.data()[k:k+24]
-assert rawloc==struct.pack('<QQII',0,61,525,17)
+if not (rawloc==struct.pack('<QQII',0,61,525,17)):
+    raise AssertionError()
 path = a.image[0x43ec7e:0x43ec7e+61]
-assert path.endswith(b'z_vendor/rmp-serde/src/encode.rs')
+if not (path.endswith(b'z_vendor/rmp-serde/src/encode.rs')):
+    raise AssertionError()
 print('encode.rs',a.sha(path),rawloc.hex())
 plt = a.image[0x63efa50:0x63efa56]
-assert plt==b'\xff\x25'+struct.pack('<i',0x64ee178-0x63f0a56)
+if not (plt==b'\xff\x25'+struct.pack('<i',0x64ee178-0x63f0a56)):
+    raise AssertionError()
 rel = a.elf.get_section_by_name('.rela.plt')
 jump, = [r for r in rel.iter_relocations() if r['r_offset']==0x64ee178]
-assert jump['r_info_type']==7
-assert a.elf.get_section(rel['sh_link']).get_symbol(jump['r_info_sym']).name=='_Unwind_Resume'
+if not (jump['r_info_type']==7):
+    raise AssertionError()
+if not (a.elf.get_section(rel['sh_link']).get_symbol(jump['r_info_sym']).name=='_Unwind_Resume'):
+    raise AssertionError()
 print('PLT',plt.hex(),'_Unwind_Resume')
 write, vec = 0x2337060, 0x23372c0
 for element in (write,vec):
     code = a.body(element)
     keys = [(a.ref(i),a.image[a.ref(i):a.ref(i)+7]) for i in code
             if i.mnemonic=='lea' and 'rip' in i.op_str and a.ref(i)==0x5ea958]
-    assert keys==[(0x5ea958,b'yParity')]
+    if not (keys==[(0x5ea958,b'yParity')]):
+        raise AssertionError()
     a.trace(i for i in code if '0x7c]' in i.op_str or 'rip' in i.op_str)
 
 for index,v,adapter,array,element,end in [
@@ -48,17 +56,21 @@ for index,v,adapter,array,element,end in [
         (56,0x2262880,0x2339e80,0x25e7c10,vec,0x227e1b0)]:
     caller = a.body(adapter)
     a.trace(caller)
-    assert [i.mnemonic for i in caller if i.op_str==hex(v)]==(
-        ['je','je'] if element==write else ['jne','jmp'])
+    if not ([i.mnemonic for i in caller if i.op_str==hex(v)]==(
+        ['je','je'] if element==write else ['jne','jmp'])):
+        raise AssertionError()
     key, = [i for i in caller if 'rip' in i.op_str]
-    assert key.address+key.size+key.disp==0x5eab95
-    assert a.image[0x5eab95:0x5eaba6]==b'authorizationList'
+    if not (key.address+key.size+key.disp==0x5eab95):
+        raise AssertionError()
+    if not (a.image[0x5eab95:0x5eaba6]==b'authorizationList'):
+        raise AssertionError()
     a.body(array)
     a.body(end)
     r = records[index]
     k = r['source_offset']
     raw = blob[k:k+844]
-    assert r['bytes']==844 and a.sha(raw)==r['source_body_sha256']
+    if not (r['bytes']==844 and a.sha(raw)==r['source_body_sha256']):
+        raise AssertionError()
     print('extract',index,k,r['source_symbol'],a.sha(raw),raw.hex())
     ins = a.body(v,844)
     a.trace(ins)
@@ -72,16 +84,22 @@ for index,v,adapter,array,element,end in [
         pc = v+j+4
         i, = [i for i in ins if i.address+i.size==pc]
         kind = 2 if dest==0x642c1e0 else 9 if dest in slots else 4
-        assert i.mnemonic==('lea' if kind==2 else 'call')
+        if not (i.mnemonic==('lea' if kind==2 else 'call')):
+            raise AssertionError()
         if kind==4:
-            assert i.address+i.imm_offset==v+j and i.op_str==hex(dest)
+            if not (i.address+i.imm_offset==v+j and i.op_str==hex(dest)):
+                raise AssertionError()
         else:
-            assert 'rip' in i.op_str and i.address+i.disp_offset==v+j and pc+i.disp==dest
-        assert (f['type'],f['width'],f['addend'])==(kind,4,-4)
-        assert raw[j:j+4]==bytes(4)
+            if not ('rip' in i.op_str and i.address+i.disp_offset==v+j and pc+i.disp==dest):
+                raise AssertionError()
+        if not ((f['type'],f['width'],f['addend'])==(kind,4,-4)):
+            raise AssertionError()
+        if not (raw[j:j+4]==bytes(4)):
+            raise AssertionError()
         struct.pack_into('<i',out,j,dest-pc)
         print('binding',hex(i.address),kind,hex(dest))
-    assert out==target
+    if not (out==target):
+        raise AssertionError()
     check(ix,v+0x24,'shl','rbp, 7')
     check(ix,v+0x2b,'shr','rax, 0x20')
     check(ix,v+0x67,'jne',hex(v+0x16a))
@@ -92,12 +110,14 @@ for index,v,adapter,array,element,end in [
     for j in range(len(out)):
         bad = out.copy()
         bad[j] ^= 1
-        assert bad!=target
+        if not (bad!=target):
+            raise AssertionError()
     for f,dest in zip(r['relocations'],plan,strict=True):
         j = f['offset']
         wrong = write if dest==vec else vec if dest==write else dest+1
         bad = out.copy()
         struct.pack_into('<i',bad,j,wrong-v-j-4)
-        assert bad!=target
+        if not (bad!=target):
+            raise AssertionError()
     print('raw',sum(x==y for x,y in zip(raw,target)),'placed',len(out),
           'rejected 844 bit changes and 13 wrong bindings')
