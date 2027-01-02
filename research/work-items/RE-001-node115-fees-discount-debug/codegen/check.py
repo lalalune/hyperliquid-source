@@ -60,49 +60,62 @@ def check_data(folder, outer, inner):
             section = row[-3]
             header, = (line.split() for line in sections if line.split()[1:2] == [section])
             offset = int(row[0], 16)
-            assert offset + length <= int(header[2], 16)
+            if not (offset + length <= int(header[2], 16)):
+                raise AssertionError()
             start = int(header[5], 16) + offset
             pos = va - (8192 if va == 0x64078f8 else 0)
-            assert data[start:start+length] == elf[pos:pos+length]
+            if not (data[start:start+length] == elf[pos:pos+length]):
+                raise AssertionError()
             print(unit, hex(va), data[start:start+length].hex())
             if va == 0x64078f8:
                 block = output("objdump", "-r", obj).split(f"RELOCATION RECORDS FOR [{section}]:\n")[1]
                 methods = block.split("\n\n")[0].splitlines()[1:]
-                assert len(methods) == 3
+                if not (len(methods) == 3):
+                    raise AssertionError()
                 for i, line in enumerate(methods):
                     off, kind, name = line.split()
-                    assert int(off, 16) == 24 + 8*i and kind == "R_X86_64_64"
-                    assert "PadAdapter" in name
+                    if not (int(off, 16) == 24 + 8*i and kind == "R_X86_64_64"):
+                        raise AssertionError()
+                    if not ("PadAdapter" in name):
+                        raise AssertionError()
                     print(line)
 
 
 def place(body, va, rels, destinations):
     result = bytearray(body)
     for (off, _, _, add), dest in zip(rels, destinations, strict=True):
-        assert body[off:off+4] == bytes(4)
+        if not (body[off:off+4] == bytes(4)):
+            raise AssertionError()
         struct.pack_into("<i", result, off, dest + add - (va + off))
     return result
 
 
 def compare(section, va, size, offsets, calls, destinations):
     name, body, rels = section
-    assert len(body) == size and (va, size) in fdes
-    assert [r[0] for r in rels] == offsets
+    if not (len(body) == size and (va, size) in fdes):
+        raise AssertionError()
+    if not ([r[0] for r in rels] == offsets):
+        raise AssertionError()
     for off, kind, sym, add in rels:
-        assert kind == ("R_X86_64_PLT32" if off in calls else "R_X86_64_PC32")
-        assert add == (-5 if off == 0x33 else -4)
+        if not (kind == ("R_X86_64_PLT32" if off in calls else "R_X86_64_PC32")):
+            raise AssertionError()
+        if not (add == (-5 if off == 0x33 else -4)):
+            raise AssertionError()
         print(hex(off), kind, sym, add)
     target = elf[va-4096:va-4096+size]
     placed = place(body, va, rels, destinations)
     print(name, hex(va), size, "raw", digest(body), "target", digest(target))
     print("equal bytes raw", sum(a == b for a, b in zip(body, target, strict=True)),
           "placed", sum(a == b for a, b in zip(placed, target, strict=True)))
-    assert placed == target
+    if not (placed == target):
+        raise AssertionError()
     for i in range(len(rels)):
         shifted = destinations.copy()
         shifted[i] += 8
-        assert place(body, va, rels, shifted) != target
-    assert place(bytes([body[0] ^ 1]) + body[1:], va, rels, destinations) != target
+        if not (place(body, va, rels, shifted) != target):
+            raise AssertionError()
+    if not (place(bytes([body[0] ^ 1]) + body[1:], va, rels, destinations) != target):
+        raise AssertionError()
     print("rejected", len(rels), "destination shifts and opcode flip")
 
 
@@ -113,21 +126,27 @@ print(platform.system(), platform.machine(), platform.python_version())
 print(output("rustc", "+1.95.0", "-V").strip(), output("objdump", "--version").splitlines()[0])
 print(FLAGS)
 elf = Path("artifacts/node/115/hl-node").read_bytes()
-assert digest(elf) == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+if not (digest(elf) == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"):
+    raise AssertionError()
 print("node115", digest(elf))
 index = Path("work/index/node-115-fde.tsv").read_bytes()
-assert digest(index) == "bb2dc2ed0f9871d854460d4ea04b8b9c8a7512b91e5b5dd5ee319f20ef566447"
+if not (digest(index) == "bb2dc2ed0f9871d854460d4ea04b8b9c8a7512b91e5b5dd5ee319f20ef566447"):
+    raise AssertionError()
 fdes = {(int(r[0], 16), int(r[2])) for r in map(bytes.split, index.splitlines()[1:])}
 # Field-name and vtable RIP operands in ValidateCrossSupportAddArgs::fmt.
 for operand, dest in [(0x36ccdbe, 0x79dc9e), (0x36cccbd, 0x646a1e0)]:
-    assert operand + 4 + struct.unpack_from("<i", elf, operand - 4096)[0] == dest
-assert elf[0x79dc9e:0x79dc9e+18] == b"max_stake_discount"
-assert (0x646a1e0 + 24, 8, 0x3713980) in struct.iter_unpack("<QQq", elf[0x6be8:0x6be8+0x163cc8])
+    if not (operand + 4 + struct.unpack_from("<i", elf, operand - 4096)[0] == dest):
+        raise AssertionError()
+if not (elf[0x79dc9e:0x79dc9e+18] == b"max_stake_discount"):
+    raise AssertionError()
+if not ((0x646a1e0 + 24, 8, 0x3713980) in struct.iter_unpack("<QQq", elf[0x6be8:0x6be8+0x163cc8])):
+    raise AssertionError()
 print("max_stake_discount 0x79dc9e vtable 0x646a1e0 RELATIVE +24 -> 0x3713980")
 src = (HERE / "discount.rs").read_text()
 baseline = src[src.index("#[derive"):].replace("Discount(Rate)", "Discount(f64)").replace(
     "Discount(Rate(value))", "Discount(value)")
-assert digest(baseline.encode()) == "2626c5c9415d85469d9789d34fcd57a7c6d86c9438a6f9089cdab9269ef97892"
+if not (digest(baseline.encode()) == "2626c5c9415d85469d9789d34fcd57a7c6d86c9438a6f9089cdab9269ef97892"):
+    raise AssertionError()
 with tempfile.TemporaryDirectory(dir="work") as tmp:
     for label, source, size in [("baseline", baseline, 573),
                                 ("owned", src.replace("for &Rate", "for Rate"), 295),
@@ -135,12 +154,15 @@ with tempfile.TemporaryDirectory(dir="work") as tmp:
         read = build(source, Path(tmp) / label)
         outer = read("probe..Discount")
         print(label, len(outer[1]), digest(outer[1]), "relocations", [hex(r[0]) for r in outer[2]])
-        assert len(outer[1]) == size
+        if not (len(outer[1]) == size):
+            raise AssertionError()
     inner = read("probe..Rate")
     check_data(Path(tmp) / "borrowed", outer, inner)
     native = read("$RF$T$u20$as$u20$core..fmt..Debug")
-    assert inner[1] == native[1]
-    assert [r[2] for r in outer[2] if r[1] == "R_X86_64_PLT32"] == [inner[0]] * 2
+    if not (inner[1] == native[1]):
+        raise AssertionError()
+    if not ([r[2] for r in outer[2] if r[1] == "R_X86_64_PLT32"] == [inner[0]] * 2):
+        raise AssertionError()
     print("borrowed helper identical to &f64 object code")
     compare(outer, 0x3713980, 293, [35, 82, 110, 137, 203, 223, 248, 271], {110, 223},
             [0x459050, 0x46e7c4, 0x46dc810, 0x46e7c5, 0x64078f8, 0x46dc810, 0x46e7c2, 0x46e84d])
