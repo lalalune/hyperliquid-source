@@ -40,7 +40,7 @@ NUMBER_FIELDS = [
 
 def number(directory):
     found = []
-    for path in (directory / "json").glob("rate.rate.*.o"):
+    for path in sorted((directory / "json").glob("rate.rate.*.o")):
         with path.open("rb") as stream:
             e = ELFFile(stream)
             for s in e.iter_sections():
@@ -132,7 +132,7 @@ def fee_path(read, fdes, rela):
 
 def load(directory):
     found, constants = {}, {}
-    for path in directory.glob("*.o"):
+    for path in sorted(directory.glob("*.o")):
         with path.open("rb") as stream:
             elf = ELFFile(stream)
             for section in elf.iter_sections():
