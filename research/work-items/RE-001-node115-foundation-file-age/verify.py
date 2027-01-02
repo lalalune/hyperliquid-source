@@ -61,6 +61,7 @@ def check_body(image, obj, name, start):
     target = read_at(image, start, end-start)
     metrics = compare(source, target, masks)
     require(metrics["relocation_qualified"], f"body {start:#x}")
+    require(bool(target), "empty body")
     require(not compare(source, bytes([target[0]^1])+target[1:], masks)["relocation_qualified"], "opcode")
     return source, target, masks, metrics
 
