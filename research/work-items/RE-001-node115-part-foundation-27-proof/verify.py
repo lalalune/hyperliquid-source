@@ -83,6 +83,7 @@ dump(fold.values())
 
 
 def decode(base, raw):
+    assert len(raw) == 16, 'jump table size'
     return tuple(base + d for d in struct.unpack("<4i", raw))
 
 
