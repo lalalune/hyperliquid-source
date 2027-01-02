@@ -69,29 +69,38 @@ def bindings(data):
     for r in V['fde_extents'](data)[1]:
         a = r['start']
         if a in sizes:
-            assert r['section'] == '.text' and r['end'] == a + sizes.pop(a)
-    assert not sizes
+            if not (r['section'] == '.text' and r['end'] == a + sizes.pop(a)):
+                raise AssertionError()
+    if not (not sizes):
+        raise AssertionError()
     cs = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
     for a, (size, pc, dest) in CALLERS.items():
         ins = list(cs.disasm_lite(read(data, a, size), a))
-        assert ins[-1][0] + ins[-1][1] == a + size
-        assert (pc, 5, 'call', hex(dest)) in ins
+        if not (ins[-1][0] + ins[-1][1] == a + size):
+            raise AssertionError()
+        if not ((pc, 5, 'call', hex(dest)) in ins):
+            raise AssertionError()
         print(hex(a), hex(pc), read(data, pc, 5).hex(), '->', hex(dest))
     elf = ELFFile(io.BytesIO(data))
     got = elf.get_section_by_name('.got')
     for slot in GOT:
-        assert slot % 8 == 0 and got['sh_addr'] <= slot <= got['sh_addr'] + got['sh_size'] - 8
+        if not (slot % 8 == 0 and got['sh_addr'] <= slot <= got['sh_addr'] + got['sh_size'] - 8):
+            raise AssertionError()
     dyn = elf.get_section_by_name('.rela.dyn').data()
-    assert sorted((a, k, v) for a, k, v in struct.iter_unpack('<QQq', dyn) if a in GOT) == sorted(
-        (a, 8, v) for a, v in GOT.items())
+    if not (sorted((a, k, v) for a, k, v in struct.iter_unpack('<QQq', dyn) if a in GOT) == sorted(
+        (a, 8, v) for a, v in GOT.items())):
+        raise AssertionError()
     print('GOT RELATIVE', {hex(a): hex(v) for a, v in GOT.items()})
     branch = read(data, RESUME, 6)
-    assert branch[:2] == b'\xff\x25'
+    if not (branch[:2] == b'\xff\x25'):
+        raise AssertionError()
     slot = RESUME + 6 + struct.unpack_from('<i', branch, 2)[0]
     plt = elf.get_section_by_name('.rela.plt')
     jump, = [r for r in plt.iter_relocations() if r['r_offset'] == slot]
-    assert slot == 0x64ee178 and jump['r_info_type'] == 7
-    assert elf.get_section(plt['sh_link']).get_symbol(jump['r_info_sym']).name == '_Unwind_Resume'
+    if not (slot == 0x64ee178 and jump['r_info_type'] == 7):
+        raise AssertionError()
+    if not (elf.get_section(plt['sh_link']).get_symbol(jump['r_info_sym']).name == '_Unwind_Resume'):
+        raise AssertionError()
 
 
 def destinations(target):
@@ -102,24 +111,32 @@ def report(data, compiled):
     bindings(data)
     (symbol, body, rels), (bad_symbol, plain, _) = compiled
     print('nonzero and plain sizes', len(body), len(plain))
-    assert len(body) == SIZE and len(plain) != SIZE
-    assert [r['offset'] for r in rels] == list(PLAN)
+    if not (len(body) == SIZE and len(plain) != SIZE):
+        raise AssertionError()
+    if not ([r['offset'] for r in rels] == list(PLAN)):
+        raise AssertionError()
     names = {}
     for r, dest in zip(rels, PLAN.values()):
         p, name = r['offset'], r['symbol']
-        assert r['kind'] == (9 if dest in GOT else 4) and r['addend'] == -4
-        assert r['width'] == 4 and body[p:p+4] == bytes(4)
-        assert SYMBOLS[dest] in name and names.setdefault(dest, name) == name
-        assert body[p-2:p] == b'\xff\x15' if dest in GOT else body[p-1] == 0xe8
+        if not (r['kind'] == (9 if dest in GOT else 4) and r['addend'] == -4):
+            raise AssertionError()
+        if not (r['width'] == 4 and body[p:p+4] == bytes(4)):
+            raise AssertionError()
+        if not (SYMBOLS[dest] in name and names.setdefault(dest, name) == name):
+            raise AssertionError()
+        if not (body[p-2:p] == b'\xff\x15' if dest in GOT else body[p-1] == 0xe8):
+            raise AssertionError()
     target = read(data, START, SIZE)
     comparison = compare(body, target, rels)
     print('raw equal', comparison['raw_equal_bytes'], 'unmasked differences',
           comparison['non_relocation_difference_offsets'])
-    assert comparison['relocation_qualified'] and destinations(target) == list(PLAN.values())
+    if not (comparison['relocation_qualified'] and destinations(target) == list(PLAN.values())):
+        raise AssertionError()
     for i in range(SIZE):
         corrupt = bytearray(target)
         corrupt[i] ^= 1
-        assert not compare(body, corrupt, rels)['relocation_qualified'] or destinations(corrupt) != list(PLAN.values())
+        if not (not compare(body, corrupt, rels)['relocation_qualified'] or destinations(corrupt) != list(PLAN.values())):
+            raise AssertionError()
     hits = V['masked_hits'](data, body, rels)
     print('rejected', SIZE, 'mutations, masked .text occurrences', list(map(hex, hits)))
     print('destinations', list(map(hex, destinations(target))))
@@ -142,15 +159,19 @@ if __name__ == '__main__':
     data = V['load_target']()
     print(HERE.name, sha(data), 'capstone', capstone.__version__)
     built = build()
-    assert built == build(), 'clean builds differ'
+    if not (built == build()):
+        raise AssertionError('clean builds differ')
     blob, record = report(data, built)
     for name, payload in [('bodies.bin', blob), ('records.json', (json.dumps(record, indent=2)+'\n').encode())]:
         if write:
             (HERE / name).write_bytes(payload)
-        assert unhashed((HERE / name).read_bytes()) == unhashed(payload)
+        if not (unhashed((HERE / name).read_bytes()) == unhashed(payload)):
+            raise AssertionError()
     if not write:
         w, = [w for w in registry.load()['windows'] if w['target'] == 'node115'
               and w['start'] < START + SIZE and START < w['end']]
-        assert (w['start'], w['end'], w.get('dependency')) == (START, START + SIZE, 'rust-alloc')
-        assert w['source']['body_sha256'] == sha(blob)
+        if not ((w['start'], w['end'], w.get('dependency')) == (START, START + SIZE, 'rust-alloc')):
+            raise AssertionError()
+        if not (w['source']['body_sha256'] == sha(blob)):
+            raise AssertionError()
     print('two clean builds and plain controls agree')
