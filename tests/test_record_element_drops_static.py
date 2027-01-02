@@ -153,7 +153,7 @@ class _B(bytes):
 def _load_slot_call():
     # Extract require/_slot_call by AST: importing the verifier may
     # run it against the materialised hl-node artifact.
-    src = (_Path(__file__).resolve().parents[1] / "tools" / "record_element_drops_static.py").read_text()
+    src = (_Path(__file__).resolve().parents[1] / "tools" / "record_element_drops_static.py").read_text(encoding='utf-8')
     tree = _ast.parse(src)
     nodes = [n for n in tree.body
              if isinstance(n, _ast.FunctionDef) and n.name == "_slot_call"]
@@ -174,7 +174,7 @@ class _S(str):
 def _load_pin():
     # Extract _pin() by AST: importing the verifier may run it
     # against the materialised hl-node artifact.
-    src = (_Path(__file__).resolve().parents[1] / "tools" / "record_element_drops_static.py").read_text()
+    src = (_Path(__file__).resolve().parents[1] / "tools" / "record_element_drops_static.py").read_text(encoding='utf-8')
     tree = _ast.parse(src)
     nodes = [n for n in tree.body
              if isinstance(n, _ast.FunctionDef) and n.name == "_pin"]
