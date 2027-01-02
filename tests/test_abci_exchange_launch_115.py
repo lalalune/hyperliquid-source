@@ -22,7 +22,7 @@ LINKS = {LOW: [(4, 0x5bbd780), (9, 0x64e4e70), (4, 0x29f9300)], HIGH: [(4, 0x57c
 class ExchangeLauncher(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        doc = json.loads((PACKET / "records.json").read_text())
+        doc = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))
         cls.records = doc["records"]
         cls.raw = (PACKET / "bodies.bin").read_bytes()
         node = (ROOT / "artifacts/node/115/hl-node").read_bytes()
@@ -39,7 +39,7 @@ class ExchangeLauncher(unittest.TestCase):
                               0x644b2d0 <= va < 0x644b9d8 or va == 0x64e4e70)}
 
     def test_whole_fdes(self):
-        windows = json.loads(SHARD.read_text())["windows"]
+        windows = json.loads(SHARD.read_text(encoding='utf-8'))["windows"]
         self.assertEqual([r["start"] for r in self.records], [LOW, HIGH])
         self.assertEqual(len(self.raw), 9280)
         cursor = 0
