@@ -50,7 +50,7 @@ def same_body(t, fn, start):
         return False
     masked = {o + i for o, *_ in fn[2] for i in range(4)}
     b = t.read(start, len(fn[1]))
-    return all(x == y or i in masked for i, (x, y) in enumerate(zip(fn[1], b)))
+    return len(b) == len(fn[1]) and all(x == y or i in masked for i, (x, y) in enumerate(zip(fn[1], b)))
 
 
 def write(objdir):
