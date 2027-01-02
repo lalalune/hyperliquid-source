@@ -34,7 +34,7 @@ ROWS = {
 def files(root):
     d = root/'release/deps'
     e = d.parent/'order_writers_bin'
-    linked, = [f for f in d.glob('order_writers_bin-*') if f.samefile(e)]
+    linked, = [f for f in sorted(d.glob('order_writers_bin-*')) if f.samefile(e)]
     result = sorted(d.glob(linked.name+'.order_writers-*.rcgu.o.rcgu.o'))
     equal(len(result), 16)
     return result
