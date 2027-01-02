@@ -120,6 +120,8 @@ def stack(insns, rows, stops):
 
 
 def read(image, va, size):
+    if isinstance(size, bool) or size < 0:
+        raise ValueError("read size must be non-negative")
     pos = image.offset(va)
     return image.blob[pos:pos+size]
 
