@@ -29,6 +29,7 @@ def require(test, message):
 
 def record(block, start):
     size, = struct.unpack_from("<I", block, start)
+    require(0 <= start and start + 4 + size <= len(block), 'truncated record')
     return block[start:start + 4 + size]
 
 
