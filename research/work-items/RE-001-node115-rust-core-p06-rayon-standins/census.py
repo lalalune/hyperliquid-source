@@ -58,7 +58,7 @@ base.occupied = occupied
 def objects(objdir, crate):
     """The bin crate keeps its own post-ThinLTO units as rj-<hash>.<unit>.rcgu.o (no second .rcgu.o suffix)."""
     out = []
-    for d in str(objdir).split(","):
+    for d in [x for x in str(objdir).split(",") if x]:
         out.extend(sorted(base.glob.glob(f"{d}/{crate}-*.rcgu.o")))
     return [Path(p) for p in out]
 
