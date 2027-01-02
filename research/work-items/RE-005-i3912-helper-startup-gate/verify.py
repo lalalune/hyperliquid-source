@@ -45,6 +45,7 @@ def pinned():
 def ownership(path, identities):
     doc = json.loads(path.read_bytes())
     need(doc["commit"] == PIN and doc["chain_ext"] == sha(SOURCE.read_bytes()), "source identity")
+    need(len(doc["sources"]) == 7, "ownership sources count")
     mapped, actions, owned, shared, runtime, residual, earlier = (f["lines"] for f in doc["sources"])
     need(len(mapped) == 2 and not actions and not owned and not shared, "citation-only inventory")
     need(len(runtime) == 6 and len(residual) == 1 and len(earlier) == 2, "ownership records")
