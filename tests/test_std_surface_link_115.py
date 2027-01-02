@@ -21,7 +21,7 @@ class StdSurfaceLink115(unittest.TestCase):
         self.assertIn("CHECKED 16", self.run_script("labels.py", "--check"))
 
     def test_no_contradicted_reference_is_registered(self):
-        doc = json.loads((PKT / "census.json").read_text())
+        doc = json.loads((PKT / "census.json").read_text(encoding='utf-8'))
         for record in doc["records"]:
             for row in record["resolution"]:
                 self.assertTrue(row["outcome"] == "equal" or row["detail"].startswith(("thread-local", "zero-fill")), record["id"])
