@@ -47,6 +47,8 @@ def load_json(path: Path):
 
 def map_source_path_to_component(p: str):
     """Total deterministic mapping of all 180 first-party .rs files + bincode/evm z_forks to the 23 components."""
+    if ".." in p.split("/"):
+        raise ValueError("parent traversal in source path")
     if p.startswith("base/"):
         return "foundation"
     if p.startswith("z_forks/bincode-fork/"):
