@@ -51,7 +51,7 @@ def packet_copy(root, packet_rel, verifier_rel, tag):
         shutil.copytree(packet, base / packet_rel)
         # Keep every local overlay seen by prior_corpus.paths, including
         # unregistered records. Only the packet under test is mutated.
-        for record in packet.parent.glob("*/records.json"):
+        for record in sorted(packet.parent.glob("*/records.json")):
             if record.parent != packet:
                 # The overlay symlink lives inside the isolated
                 # base, so a relative root spelling would make
