@@ -6,6 +6,13 @@ from pathlib import Path
 import subprocess
 import sys
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent
 ITEMS = Path('research/work-items')
 PAIR = ITEMS / 'RE-001-node115-deployer-pair'
@@ -68,7 +75,7 @@ def main():
         prefix=json.loads((packet/'plan.json').read_text())['prefix']
         for w in base.verify()['windows']:
             apply(dict(w,id=prefix+format(w['start'],'x')),'reloc')
-    assert all(a in seen or s=='open' for a,(c,s) in old.items())
+    assert _strict_all(a in seen or s=='open' for a,(c,s) in old.items())
     assert len(now)==3564 and now[0x4a92560]==('l1-shared','open')
     assert now[0x315a860]==now[0x2f94e10]==('l1-shared','reloc')
     assert 0x2b6c660 not in now
