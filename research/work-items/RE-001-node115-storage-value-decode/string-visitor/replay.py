@@ -143,7 +143,7 @@ def expected(data):
         a,b,_ = literals[0x5c3ed83].split(b"\xc0")
         return prefix+a[1:].decode()+str(e.end-e.start)+b[1:].decode()+str(e.start)
     a,b,_ = literals[0x431ef4d].split(b"\xc0")
-    return (a[1:]+literals[0x5c4f5b6][1:-2]).decode()+json.dumps(text,ensure_ascii=False)+b[1:].decode()+"256 bits of binary data in big endian order"
+    return (a[1:]+literals[0x5c4f5b6][1:-2]).decode()+json.dumps(text,ensure_ascii=False, sort_keys=True)+b[1:].decode()+"256 bits of binary data in big endian order"
 
 cases = [b'',b'quote"\\\n\t\r', "€😀".encode()]
 for n in (0,1,30,31,32,255,256):
