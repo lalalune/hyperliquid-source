@@ -7,6 +7,13 @@ import json
 from pathlib import Path
 import sys
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 P = Path(__file__).resolve().parent
 HB = Path('research/work-items/RE-001-node115-heartbeat-config')
 sys.path.insert(0, str(HB))
@@ -239,7 +246,7 @@ def async_stages(root,img,ends,registry):
             return (fixed(body)==fixed(s.data()) and
                     [dest(body,a,o) for o in (92,112,157,165)]==[SLOT,future,SLOT,RESUME])
         assert accepts(raw) and not accepts(raw[:-1]) and not accepts(raw+b'\0')
-        assert all(not accepts(raw[:i]+bytes([x^1])+raw[i+1:]) for i,x in enumerate(raw))
+        assert _strict_all(not accepts(raw[:i]+bytes([x^1])+raw[i+1:]) for i,x in enumerate(raw))
         for other in targets-{a}:
             field = (stage[other][1]-a-116).to_bytes(4,'little',signed=True)
             assert not accepts(raw[:112]+field+raw[116:])
@@ -249,7 +256,7 @@ def async_stages(root,img,ends,registry):
                          unwind=unwind(img,e,s,frames[a]),setter=setter,call=call.hex(),
                          future=[future,ends[future],child.get('id'),inv.status(child)],
                          companion=[q for q,ds in core.items() if ds[0]==future]))
-    assert all(r['unwind']['same_fixed'] for r in rows)
+    assert _strict_all(r['unwind']['same_fixed'] for r in rows)
     assert sum(r['raw'] for r in rows)==2317 and sum(len(r['companion']) for r in rows)==4
     print('async stages',len(rows),'incoming',sum(map(len,calls.values())),
           'raw',sum(r['raw'] for r in rows),'fixed',153*len(rows),'companions',sum(len(r['companion']) for r in rows))
@@ -283,7 +290,7 @@ def inventory(img,ends,registry,workers):
     summary = {}
     for c in inv.LANE:
         group = [a for a,r in members.items() if r['component']==c]
-        assert all(int(members[a]['end'],16)==ends[a] for a in group)
+        assert _strict_all(int(members[a]['end'],16)==ends[a] for a in group)
         states = Counter(members[a]['comparison'] for a in group)
         summary[c] = dict(intervals=len(group),bytes=sum(ends[a]-a for a in group),comparisons=states)
         print(c,len(group),sorted(states.items()))
@@ -325,8 +332,8 @@ def trace(img,ends,reg):
                 edges.append([a,end,pc,k,b.hex(),d,ends.get(d)])
     assert sum(r[5] in CALLERS for r in edges)==15
     assert not anchors and incoming==CALLERS and extra <= {(r[0],r[5]) for r in edges}
-    assert all(reg[a].get('dependency')=='vendored-crates' for a in incoming[FS]|incoming[DS])
-    assert all(reg[a].get('dependency')=='rust-core' for a in incoming[FC]|incoming[DC])
+    assert _strict_all(reg[a].get('dependency')=='vendored-crates' for a in incoming[FS]|incoming[DS])
+    assert _strict_all(reg[a].get('dependency')=='rust-core' for a in incoming[FC]|incoming[DC])
     history = {}
     for a in sorted(set(LAYOUT)|{r[0] for r in edges}|{FREE}):
         w = reg.get(a,{})
@@ -349,7 +356,7 @@ def run(root):
     result = dict(workers=workers,target=SHA,snapshot=BASE,values=list(selected.values()),controls=controls,
                   siblings=siblings(img,ends,selected),graph=trace(img,ends,registry),
                   inventory=inventory(img,ends,registry,workers))
-    assert all(r['unwind']['same_fixed'] for r in selected.values())
+    assert _strict_all(r['unwind']['same_fixed'] for r in selected.values())
     print('file and DNS intervals',len(selected),'bytes',sum(r['end']-r['start'] for r in selected.values()),
           'raw',sum(r['raw'] for r in selected.values()),'fixed',sum(r['fixed'] for r in selected.values()))
     return json.dumps(result,indent=2,sort_keys=True)+'\n'
