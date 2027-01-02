@@ -34,7 +34,7 @@ class RocksdbCrateCensus115Tests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.mod = load_census()
-        cls.doc = json.loads((PACKET / "census.json").read_text())
+        cls.doc = json.loads((PACKET / "census.json").read_text(encoding='utf-8'))
         cls.bodies = (PACKET / "bodies.bin").read_bytes()
         cls.target = (ROOT / "artifacts/node/115/hl-node").read_bytes()
         cls.text, cls.loc_by_va, _, cls.fde_by_start = cls.mod.load_node115_elf(cls.target)
@@ -65,8 +65,8 @@ class RocksdbCrateCensus115Tests(unittest.TestCase):
                 (root / rel).write_bytes((ROOT / rel).read_bytes())
 
             def occupied(*candidates):
-                (root / "research/byte-windows.json").write_text(json.dumps(registry))
-                (root / inputs).write_text(json.dumps(candidates))
+                (root / "research/byte-windows.json").write_text(json.dumps(registry), encoding='utf-8')
+                (root / inputs).write_text(json.dumps(candidates), encoding='utf-8')
                 return self.mod.overlaps_any(self.mod.load_occupied_intervals(), owner["start"], owner["end"])
 
             self.assertFalse(occupied(row))
@@ -85,7 +85,7 @@ class RocksdbCrateCensus115Tests(unittest.TestCase):
             self.assertTrue(occupied(bad))
             # A second owner even in a shard must turn the input into a conflict.
             shard = "research/other.json"
-            (root / shard).write_text(json.dumps({"schema_version": 1, "windows": [dict(owner, id="other")]}))
+            (root / shard).write_text(json.dumps({"schema_version": 1, "windows": [dict(owner, id="other")]}), encoding='utf-8')
             registry["shards"] = [shard]
             self.assertTrue(occupied(row))
             del registry["shards"]
@@ -105,14 +105,14 @@ class RocksdbCrateCensus115Tests(unittest.TestCase):
                 self.assertFalse(occupied(row), report)
 
     def test_harness_licenses_and_attribution(self):
-        src = (PACKET / "harness/src/main.rs").read_text()
+        src = (PACKET / "harness/src/main.rs").read_text(encoding='utf-8')
         self.assertIn("#![forbid(unsafe_code)]", src)
         self.assertNotIn("unsafe ", src)
         self.assertIn("#[global_allocator]", src)
-        toml = (PACKET / "harness/Cargo.toml").read_text()
+        toml = (PACKET / "harness/Cargo.toml").read_text(encoding='utf-8')
         self.assertIn('rocksdb = "=0.21.0"', toml)
         self.assertIn('tikv-jemallocator = "=0.6.0"', toml)
-        licenses = json.loads((PACKET / "licenses.json").read_text())
+        licenses = json.loads((PACKET / "licenses.json").read_text(encoding='utf-8'))
         self.assertEqual(licenses["rocksdb 0.21.0"], "Apache-2.0")
         self.assertIn("librocksdb-sys 0.11.0+8.1.1", licenses)
         self.assertNotIn("UNKNOWN", licenses.values())
@@ -177,7 +177,7 @@ class RocksdbCrateCensus115Tests(unittest.TestCase):
 
     def test_deps_wave_placement_excluded(self):
         self.assertNotIn(0x5A51180, [r["start"] for r in self.doc["records"]])
-        dw = json.loads((ROOT / "research/work-items/RE-002-node115-deps-wave-copies/comparison.json").read_text())
+        dw = json.loads((ROOT / "research/work-items/RE-002-node115-deps-wave-copies/comparison.json").read_text(encoding='utf-8'))
         self.assertEqual((dw["records"][1173]["start"], dw["records"][1173]["end"]), (0x5A51180, 0x5A51221))
 
     def test_binding_gate(self):
