@@ -50,8 +50,10 @@ def fetch(elf, a, n):
 
 def plt(elf, addr, names):
     call = fetch(elf, addr, 6)
-    assert call[:2] == b"\xff\x25"
-    assert names[c.dest(call, addr, 2)] == (7, "_Unwind_Resume")
+    if not (call[:2] == b"\xff\x25"):
+        raise AssertionError()
+    if not (names[c.dest(call, addr, 2)] == (7, "_Unwind_Resume")):
+        raise AssertionError()
 
 
 def select(root):
@@ -66,26 +68,33 @@ def select(root):
                              (WRITER, "drop_in_place$LT$node115_base..daily_liner..DailyLiner")]:
                 if (sym.name == tag if key == CTOR else tag in sym.name):
                     sec = obj.get_section(sym["st_shndx"])
-                    assert key not in picked and sec.name == ".text." + sym.name
-                    assert sym["st_value"] == 0 and sym["st_size"] == sec.data_size
+                    if not (key not in picked and sec.name == ".text." + sym.name):
+                        raise AssertionError()
+                    if not (sym["st_value"] == 0 and sym["st_size"] == sec.data_size):
+                        raise AssertionError()
                     picked[key] = obj, sec
     return picked
 
 
 def run(root):
-    assert __debug__
+    if not (__debug__):
+        raise AssertionError()
     img = c.Image(c.TARGET.read_bytes())
-    assert c.sha(img.data) == c.SHA
+    if not (c.sha(img.data) == c.SHA):
+        raise AssertionError()
     print("node 115", c.SHA)
     ends = dict(c.load_fdes(img.data))
     frames = {r["start"]: r for r in c.eh_frame_records(img.data)[1] if r["start"] in LINKS}
-    assert all(img.relative[p] == a and a in ends for p, a in SLOTS.items())
+    if not (all(img.relative[p] == a and a in ends for p, a in SLOTS.items())):
+        raise AssertionError()
     node = c.load(c.TARGET)
     symbols = imports(node)
-    assert symbols[COPY] == (6, "memcpy")
+    if not (symbols[COPY] == (6, "memcpy")):
+        raise AssertionError()
     plt(node, RESUME, symbols)
     negative = select(root/"1")[CTOR][1].data()
-    assert len(negative) == 807
+    if not (len(negative) == 807):
+        raise AssertionError()
     parts = select(root/"2")
     linked = c.load(root/"2/libtiming.so")
     funcs = {s.name: (s["st_value"], s["st_size"]) for s in linked.get_section_by_name(".symtab").iter_symbols()
@@ -101,34 +110,47 @@ def run(root):
         obj, sec = parts[a]
         b = sec.data()
         pc = placed[a]
-        assert funcs[sec.name[6:]] == (pc, len(b)) and ends[a] == a + len(b)
+        if not (funcs[sec.name[6:]] == (pc, len(b)) and ends[a] == a + len(b)):
+            raise AssertionError()
         t = c.read(img, a, len(b))
         y = fetch(linked, pc, len(b))
         fields = []
         for (o, k, add, name), d in zip(c.raw(obj, sec)["fields"], refs, strict=True):
-            assert add == -4 and b[o:o+4] == bytes(4) and c.dest(t, a, o) == d
+            if not (add == -4 and b[o:o+4] == bytes(4) and c.dest(t, a, o) == d):
+                raise AssertionError()
             x = c.dest(y, pc, o)
             if d in DATA:
-                assert k == 2 and (name.startswith(".Lanon") or name.startswith(".LCPI"))
+                if not (k == 2 and (name.startswith(".Lanon") or name.startswith(".LCPI"))):
+                    raise AssertionError()
                 n = len(DATA[d])
-                assert c.read(img, d, n) == DATA[d] == fetch(linked, x, n)
+                if not (c.read(img, d, n) == DATA[d] == fetch(linked, x, n)):
+                    raise AssertionError()
             elif d in parts:
-                assert k == (2 if d == DISPLAY else 4)
-                assert name.removeprefix(".text.") == parts[d][1].name[6:] and x == placed[d]
+                if not (k == (2 if d == DISPLAY else 4)):
+                    raise AssertionError()
+                if not (name.removeprefix(".text.") == parts[d][1].name[6:] and x == placed[d]):
+                    raise AssertionError()
             elif d == RESUME:
-                assert k == 4 and name == "_Unwind_Resume"
+                if not (k == 4 and name == "_Unwind_Resume"):
+                    raise AssertionError()
                 plt(linked, x, dynamic)
             elif d in (OBSERVE, DAILY, COPY):
-                assert k == 9 and name == {OBSERVE:"observe", DAILY:"daily", COPY:"memcpy"}[d]
-                assert dynamic[x] == (6, name)
+                if not (k == 9 and name == {OBSERVE:"observe", DAILY:"daily", COPY:"memcpy"}[d]):
+                    raise AssertionError()
+                if not (dynamic[x] == (6, name)):
+                    raise AssertionError()
             else:
-                assert k == 9 and {PAD:"Formatter3pad", CLEAN:"panic_in_cleanup",
-                                   FREE:"_rjem_sdallocx", FORMAT:"format_inner"}[d] in name
-                assert local[x] == funcs[name][0]
+                if not (k == 9 and {PAD:"Formatter3pad", CLEAN:"panic_in_cleanup",
+                                   FREE:"_rjem_sdallocx", FORMAT:"format_inner"}[d] in name):
+                    raise AssertionError()
+                if not (local[x] == funcs[name][0]):
+                    raise AssertionError()
             fields.append(dict(offset=o, kind=k, addend=add, symbol=name, node=d, linked=x))
         metrics = compare(b, t, fields)
-        assert metrics["relocation_qualified"] and compare(y, t, fields)["relocation_qualified"]
-        assert all(not compare(b, t, fields[:i]+fields[i+1:])["relocation_qualified"] for i in range(len(fields)))
+        if not (metrics["relocation_qualified"] and compare(y, t, fields)["relocation_qualified"]):
+            raise AssertionError()
+        if not (all(not compare(b, t, fields[:i]+fields[i+1:])["relocation_qualified"] for i in range(len(fields)))):
+            raise AssertionError()
         mask = {f["offset"]+i for f in fields for i in range(4)}
 
         def vector(z, start):
@@ -140,14 +162,18 @@ def run(root):
         def valid(z):
             return fixed(z) and vector(z,a) == refs
 
-        assert valid(t) and not valid(t[:-1]) and not valid(t+b"\0")
+        if not (valid(t) and not valid(t[:-1]) and not valid(t+b"\0")):
+            raise AssertionError()
         for i,x in enumerate(t):
-            assert not valid(t[:i]+bytes([x^1])+t[i+1:])
+            if not (not valid(t[:i]+bytes([x^1])+t[i+1:])):
+                raise AssertionError()
         hits = [[p, *vector(z,p)] for p,e in ends.items() if e-p == len(t) and fixed(z:=c.read(img,p,len(t)))]
         bound = [p for p,*dest in hits if dest == refs]
-        assert a in bound
+        if not (a in bound):
+            raise AssertionError()
         if a == CTOR:
-            assert bound == [CTOR] and not valid(negative)
+            if not (bound == [CTOR] and not valid(negative)):
+                raise AssertionError()
         unwind = c.unwind(img, obj, sec, frames[a])
         raw = sum(i==j for i,j in zip(y,t))
         print(hex(a), len(t), metrics["raw_equal_bytes"], raw, metrics["non_relocation_bytes"],
@@ -163,8 +189,10 @@ def run(root):
 
 def build_delta(records, bodies_sha, census_sha):
     r = records[0]
-    assert r["start"] == CTOR and r["end"] == 0x51c9fc5 and r["bound"] == [CTOR]
-    assert r["comparison"]["relocation_qualified"] and c.sha(bytes.fromhex(r["source"])) == bodies_sha
+    if not (r["start"] == CTOR and r["end"] == 0x51c9fc5 and r["bound"] == [CTOR]):
+        raise AssertionError()
+    if not (r["comparison"]["relocation_qualified"] and c.sha(bytes.fromhex(r["source"])) == bodies_sha):
+        raise AssertionError()
     path = str(HERE.relative_to(ROOT))
     binary, doc = path+"/bodies.bin", path+"/census.json"
     row = dict(id=WINDOW_PREFIX+"51c9cb0", target="node115", component="node-runtime",
@@ -183,12 +211,15 @@ def register_shard():
     from register_census_delta import register
     index = ROOT/"research/byte-windows.json"
     old = json.loads(index.read_text())
-    assert SHARD in old["shards"]
-    assert not any(r["id"].startswith(WINDOW_PREFIX) for r in old["windows"])
+    if not (SHARD in old["shards"]):
+        raise AssertionError()
+    if not (not any(r["id"].startswith(WINDOW_PREFIX) for r in old["windows"])):
+        raise AssertionError()
     register(HERE)
     registry = json.loads(index.read_text())
     row = registry["windows"].pop()
-    assert row["start"] == CTOR and registry["windows"] == old["windows"]
+    if not (row["start"] == CTOR and registry["windows"] == old["windows"]):
+        raise AssertionError()
     shard = ROOT/SHARD
     doc = json.loads(shard.read_text())
     doc["windows"].append(row)
@@ -203,6 +234,7 @@ if __name__ == "__main__":
     for name, data in files.items():
         if "--write" in sys.argv:
             (HERE/name).write_bytes(data)
-        assert (HERE/name).read_bytes() == data
+        if not ((HERE/name).read_bytes() == data):
+            raise AssertionError()
     if "--register" in sys.argv:
         register_shard()
