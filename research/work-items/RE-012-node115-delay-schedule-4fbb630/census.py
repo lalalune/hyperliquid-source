@@ -52,8 +52,8 @@ def record(data, offset):
 
 def extract(out, reload):
     result = {}
-    paths = list((out / 'target/release/deps').glob('hl-*.hl.*.rcgu.o'))
-    paths.extend((reload / 'target/release/deps').glob('same-*.same.*.rcgu.o'))
+    paths = list(sorted((out / 'target/release/deps').glob('hl-*.hl.*.rcgu.o')))
+    paths.extend(sorted((reload / 'target/release/deps').glob('same-*.same.*.rcgu.o')))
     for path in paths:
         with path.open('rb') as stream:
             obj = ELFFile(stream)
