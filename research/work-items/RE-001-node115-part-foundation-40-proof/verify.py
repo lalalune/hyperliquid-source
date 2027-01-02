@@ -60,6 +60,7 @@ def body(fde, start, length, count, digest):
 
 
 def rip(i):
+    assert i.operands[1].mem.base == cs.x86.X86_REG_RIP, 'RIP operand'
     return i.address + i.size + i.operands[1].mem.disp
 
 
