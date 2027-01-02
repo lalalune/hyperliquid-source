@@ -37,12 +37,15 @@ with tempfile.TemporaryDirectory(prefix="hl115-fod-age-") as temporary:
     mtime(root, 7_000_000_000)
     # Refer to the actual timestamp: filesystem timestamp granularity may differ.
     expected = ((NOW - file.stat().st_mtime_ns) // 1000) / 1e6
-    assert youngest(root) == expected
+    if not (youngest(root) == expected):
+        raise AssertionError()
     print("Tree uses newest successful recursive timestamp:", expected)
     mtime(root, 1_000_000_000)
-    assert youngest(root) == 1
+    if not (youngest(root) == 1):
+        raise AssertionError()
     print("Younger root retained:", youngest(root))
     for path in (file, sub, root):
         mtime(path, -1_000_000_000)
-    assert youngest(root) is None
+    if not (youngest(root) is None):
+        raise AssertionError()
     print("All future timestamps rejected, including root fallback")
