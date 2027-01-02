@@ -21,6 +21,16 @@ from pathlib import Path
 from elftools.elf.elffile import ELFFile
 from elftools.elf.relocation import RelocationSection
 
+def _strict_object_pairs_267_0104(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
+
 ROOT = Path(__file__).resolve().parents[3]
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -260,10 +270,10 @@ def anchor_checks(obj: Obj, node: Node, reg: dict) -> dict:
 
 
 def registry_index() -> dict:
-    idx = json.loads((ROOT / 'research/byte-windows.json').read_text())
+    idx = json.loads((ROOT / 'research/byte-windows.json').read_text(), object_pairs_hook=_strict_object_pairs_267_0104)
     ws = list(idx.get('windows', []))
     for s in idx.get('shards', []):
-        ws += json.loads((ROOT / s).read_text())['windows']
+        ws += json.loads((ROOT / s).read_text(), object_pairs_hook=_strict_object_pairs_267_0104)['windows']
     iv = lambda x: int(x, 16) if isinstance(x, str) else x
     return {iv(w['start']): w for w in ws if w.get('target') == 'node115'}
 
