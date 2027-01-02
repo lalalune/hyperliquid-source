@@ -76,7 +76,8 @@ def path_records(data):
 def consequence(o,route,initial_count):
     # Abstract boundary relation, not a run of native instructions. The path
     # certificate supplies the no-restoration premise after the observed store.
-    assert initial_count>0
+    if not (initial_count>0):
+        raise AssertionError()
     count_offset=o[route+'_count_offset'];after={24:initial_count}
     after[count_offset]=initial_count-1
     empty=o[route+'_initial_vector']==[0,8,0]
