@@ -37,7 +37,7 @@ class ShellCaptureTest(unittest.TestCase):
             dump = root / "dump"; dump.mkdir()
             mod.ROOT = root
             mod.run_shell(script, dump)
-            got = sorted(p.read_bytes() for p in dump.glob("*.o"))
+            got = sorted(p.read_bytes() for p in sorted(dump.glob("*.o")))
             self.assertEqual(got, [b"object-a", b"object-b"])
 
 
