@@ -395,7 +395,7 @@ def build_packet(repo_root: Path, packet_dir: Path) -> tuple[bytes, dict]:
 def write_manifest(packet_dir: Path) -> None:
     files = sorted(
         p.name
-        for p in packet_dir.iterdir()
+        for p in sorted(packet_dir.iterdir())
         if p.is_file() and p.name != "MANIFEST.sha256" and not p.name.startswith(".")
     )
     lines = [f"{hashlib.sha256((packet_dir / name).read_bytes()).hexdigest()}  {name}\n" for name in files]
