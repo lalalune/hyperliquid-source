@@ -23,7 +23,8 @@ LENGTHS = {"Cancel": 565}
 
 
 def layout(name):
-    assert name == "Cancel"
+    if not (name == "Cancel"):
+        raise AssertionError()
     words = {34: "CancelAction", 186: "cancels", 290: "f"}
     calls = {49: ("serialize_struct", 0x26101a0), 199: ("format_escaped_str_contents", 0x25bf330),
              269: ("7records", 0x2525200), 306: ("5entry", 0x259ef80),
@@ -38,15 +39,20 @@ def compiled_caller(im, va):
             if "4arms5write17h" in s.name and s["st_size"]]
     base = sym["st_value"]
     body = im.body(base)
-    assert len(body) == 105 and body[95] == 0xe8 and pc(body, base, 96) == va
-    assert body[87:95].hex() == "48897424404889e6"
+    if not (len(body) == 105 and body[95] == 0xe8 and pc(body, base, 96) == va):
+        raise AssertionError()
+    if not (body[87:95].hex() == "48897424404889e6"):
+        raise AssertionError()
     refs = {}
     for k, word in zip((7, 27, 48, 69), ("Action", "Cancel", "type", "cancel")):
-        assert body[k-3:k] == bytes.fromhex("488d05")
+        if not (body[k-3:k] == bytes.fromhex("488d05")):
+            raise AssertionError()
         dst = pc(body, base, k)
-        assert im.read(dst, len(word)) == word.encode()
+        if not (im.read(dst, len(word)) == word.encode()):
+            raise AssertionError()
         end = k + (17 if k == 7 else 18)
-        assert int.from_bytes(body[end-4:end], "little") == len(word)
+        if not (int.from_bytes(body[end-4:end], "little") == len(word)):
+            raise AssertionError()
         refs[word] = hex(dst)
     return dict(site=hex(base+95), literals=refs, block_hex=body.hex())
 
@@ -54,16 +60,21 @@ def compiled_caller(im, va):
 def caller(node, va):
     name, site = TARGETS[va]
     start = site - 95
-    assert 0x2bd0ef0 <= start < site + 5 <= node.frames[0x2bd0ef0]["end"]
+    if not (0x2bd0ef0 <= start < site + 5 <= node.frames[0x2bd0ef0]["end"]):
+        raise AssertionError()
     block = node.read(start, 100)
-    assert block[:4] == bytes.fromhex("4883c708") and block[95] == 0xe8 and pc(block, start, 96) == va
+    if not (block[:4] == bytes.fromhex("4883c708") and block[95] == 0xe8 and pc(block, start, 96) == va):
+        raise AssertionError()
     refs = {}
     for k, word in zip((7, 27, 48, 69), ("Action", name, "type", "cancel")):
-        assert block[k-3:k] == bytes.fromhex("488d05")
+        if not (block[k-3:k] == bytes.fromhex("488d05")):
+            raise AssertionError()
         dst = pc(block, start, k)
-        assert node.read(dst, len(word)) == word.encode()
+        if not (node.read(dst, len(word)) == word.encode()):
+            raise AssertionError()
         end = k + (17 if k == 7 else 18)
-        assert int.from_bytes(block[end-4:end], "little") == len(word)
+        if not (int.from_bytes(block[end-4:end], "little") == len(word)):
+            raise AssertionError()
         refs[word] = hex(dst)
     return dict(site=hex(site), literals=refs, block_hex=block.hex())
 
@@ -71,27 +82,34 @@ def caller(node, va):
 def bindings(image, start, rows, name, target):
     body = image.body(start)
     words, calls, slots = layout(name)
-    assert [r["offset"] for r in rows] == sorted([*words, *calls])
+    if not ([r["offset"] for r in rows] == sorted([*words, *calls])):
+        raise AssertionError()
     refs = []
     for r in rows:
         k = r["offset"]
-        assert r["width"] == 4 and r["addend"] == -4
+        if not (r["width"] == 4 and r["addend"] == -4):
+            raise AssertionError()
         dst = pc(body, start, k)
         ref = dict(offset=k, target=hex(dst))
         if k in words:
             word = words[k]
-            assert r["kind"] == 2 and image.read(dst, len(word)) == word.encode()
+            if not (r["kind"] == 2 and image.read(dst, len(word)) == word.encode()):
+                raise AssertionError()
             ref.update(literal=word)
         else:
             helper, expected = calls[k]
             if k in slots:
-                assert r["kind"] == 9 and body[k-2:k] == bytes.fromhex("ff15")
-                assert not target or dst == slots[k]
+                if not (r["kind"] == 9 and body[k-2:k] == bytes.fromhex("ff15")):
+                    raise AssertionError()
+                if not (not target or dst == slots[k]):
+                    raise AssertionError()
                 dst = image.relative[dst]
                 ref.update(got_target=hex(dst))
             else:
-                assert r["kind"] == 4 and body[k-1] == 0xe8
-            assert helper in r["symbol"] and (not target or dst == expected)
+                if not (r["kind"] == 4 and body[k-1] == 0xe8):
+                    raise AssertionError()
+            if not (helper in r["symbol"] and (not target or dst == expected)):
+                raise AssertionError()
             ref.update(helper=helper, length=len(image.body(dst)), sha256=digest(image.body(dst)),
                        fde=hex(image.frames[dst]["fde"]), lsda=image.frames[dst]["lsda"])
         refs.append(ref)
@@ -100,9 +118,12 @@ def bindings(image, start, rows, name, target):
 
 def controls(node, folder):
     im, va, _, raw, rows = candidate(folder / "direct", "CancelAction")
-    assert len(raw) == 866 and raw[267:275].hex() == "4c8b63084c8b6b10"
-    assert raw[295:299].hex() == "c604305b"
-    assert all("7records" not in r["symbol"] for r in rows)
+    if not (len(raw) == 866 and raw[267:275].hex() == "4c8b63084c8b6b10"):
+        raise AssertionError()
+    if not (raw[295:299].hex() == "c604305b"):
+        raise AssertionError()
+    if not (all("7records" not in r["symbol"] for r in rows)):
+        raise AssertionError()
     return dict(length=len(raw), sha256=digest(raw), vector_loads=raw[267:275].hex(),
                 linked_sha256=digest(im.body(va)), open_array=raw[295:299].hex())
 
@@ -112,10 +133,13 @@ def rebuild(node, folder):
     for va, (name, _) in TARGETS.items():
         im, start, symbol, raw, rows = candidate(folder / "ordinary", layout(name)[0][34])
         target = node.body(va)
-        assert len(raw) == len(target) == LENGTHS[name]
+        if not (len(raw) == len(target) == LENGTHS[name]):
+            raise AssertionError()
         metrics = compare(raw, target, rows)
-        assert metrics["relocation_qualified"] and compare(im.body(start), target, rows)["relocation_qualified"]
-        assert im.unwind(start) == node.unwind(va)
+        if not (metrics["relocation_qualified"] and compare(im.body(start), target, rows)["relocation_qualified"]):
+            raise AssertionError()
+        if not (im.unwind(start) == node.unwind(va)):
+            raise AssertionError()
         refs = bindings(node, va, rows, name, True)
         linked = bindings(im, start, rows, name, False)
         # Compare GOT destinations as functions, keeping slot VAs in the bindings.
@@ -126,7 +150,8 @@ def rebuild(node, folder):
             dst = int(ref.get("got_target", ref["target"]), 16)
             addr = int(src.get("got_target", src["target"]), 16)
             if hex(dst) in helpers:
-                assert helpers[hex(dst)]["linked_start"] == hex(addr)
+                if not (helpers[hex(dst)]["linked_start"] == hex(addr)):
+                    raise AssertionError()
                 continue
             info = dict(ref, target=hex(dst), compiled_length=src["length"])
             if row["symbol"].startswith(".text.unlikely."):
@@ -140,7 +165,8 @@ def rebuild(node, folder):
                 h["unwind"] = node.unwind(dst)
                 h["compiled_unwind"] = im.unwind(addr)
         child = im.body(pc(im.body(start), start, 269))
-        assert child[14:22].hex() == "4c8b6e084c8b7610"
+        if not (child[14:22].hex() == "4c8b6e084c8b7610"):
+            raise AssertionError()
         helpers["0x2525200"]["vector_loads"] = child[14:22].hex()
         records.append(dict(start=va, end=va+len(raw), name=name, symbol=symbol, source_offset=len(blob),
                             target_body_sha256=digest(target), source_body_sha256=digest(raw),
@@ -153,46 +179,63 @@ def rebuild(node, folder):
 
 
 def verify(node, blob, doc):
-    assert doc["target_sha256"] == SHA and len(blob) == sum(LENGTHS.values())
-    assert [r["start"] for r in doc["records"]] == list(TARGETS)
+    if not (doc["target_sha256"] == SHA and len(blob) == sum(LENGTHS.values())):
+        raise AssertionError()
+    if not ([r["start"] for r in doc["records"]] == list(TARGETS)):
+        raise AssertionError()
     offset = 0
     for r in doc["records"]:
         va = r["start"]
         target, rows = node.body(va), r["relocations"]
-        assert r["end"] == va + len(target) == va + LENGTHS[r["name"]] and r["source_offset"] == offset
+        if not (r["end"] == va + len(target) == va + LENGTHS[r["name"]] and r["source_offset"] == offset):
+            raise AssertionError()
         raw = blob[offset:offset+len(target)]
         offset += len(target)
-        assert digest(raw) == r["source_body_sha256"] and digest(target) == r["target_body_sha256"]
-        assert node.unwind(va) == r["unwind"] and r["target_fde"] == hex(node.frames[va]["fde"])
-        assert set(r["compiled_caller"]["literals"]) == set(r["caller"]["literals"])
-        assert caller(node, va) == r["caller"] and r["name"] == TARGETS[va][0]
-        assert bindings(node, va, rows, r["name"], True) == r["bindings"]
-        assert {int(h["target"], 16) for h in r["helpers"].values()} == {dst for _, dst in layout(r["name"])[1].values()}
+        if not (digest(raw) == r["source_body_sha256"] and digest(target) == r["target_body_sha256"]):
+            raise AssertionError()
+        if not (node.unwind(va) == r["unwind"] and r["target_fde"] == hex(node.frames[va]["fde"])):
+            raise AssertionError()
+        if not (set(r["compiled_caller"]["literals"]) == set(r["caller"]["literals"])):
+            raise AssertionError()
+        if not (caller(node, va) == r["caller"] and r["name"] == TARGETS[va][0]):
+            raise AssertionError()
+        if not (bindings(node, va, rows, r["name"], True) == r["bindings"]):
+            raise AssertionError()
+        if not ({int(h["target"], 16) for h in r["helpers"].values()} == {dst for _, dst in layout(r["name"])[1].values()}):
+            raise AssertionError()
         for h in r["helpers"].values():
             dst = int(h["target"], 16)
-            assert h["target_sha256"] == digest(node.body(dst))
-            assert h["target_length"] == len(node.body(dst))
+            if not (h["target_sha256"] == digest(node.body(dst))):
+                raise AssertionError()
+            if not (h["target_length"] == len(node.body(dst))):
+                raise AssertionError()
             if "relocations" in h:
                 expected = []
-                assert h["non_reloc_diffs"] == h["linked_diffs"] == expected
+                if not (h["non_reloc_diffs"] == h["linked_diffs"] == expected):
+                    raise AssertionError()
             else:
-                assert h["compiled_length"] != h["target_length"]
+                if not (h["compiled_length"] != h["target_length"]):
+                    raise AssertionError()
             if "unwind" in h:
-                assert node.unwind(dst) == h["unwind"]
+                if not (node.unwind(dst) == h["unwind"]):
+                    raise AssertionError()
             print(hex(dst), "build and node sizes", h["compiled_length"], h["target_length"],
                   "unmasked differences", h.get("non_reloc_diffs", "unequal lengths"),
                   "CFI", "open" if "unwind" not in h else
                   ("equal" if h["unwind"] == h["compiled_unwind"] else "different"))
         m = compare(raw, target, rows)
-        assert m == r["comparison"] and m["relocation_qualified"]
+        if not (m == r["comparison"] and m["relocation_qualified"]):
+            raise AssertionError()
         mask = {x["offset"] + j for x in rows for j in range(4)}
         for j in range(len(raw)):
             damaged = bytearray(target)
             damaged[j] ^= 1
-            assert compare(raw, damaged, rows)["relocation_qualified"] == (j in mask)
+            if not (compare(raw, damaged, rows)["relocation_qualified"] == (j in mask)):
+                raise AssertionError()
             if j in mask:
                 k, = [x["offset"] for x in rows if x["offset"] <= j < x["offset"] + 4]
-                assert pc(damaged, va, k) != pc(target, va, k)
+                if not (pc(damaged, va, k) != pc(target, va, k)):
+                    raise AssertionError()
         try:
             compare(raw[:-1], target, rows)
         except ValueError:
@@ -202,13 +245,20 @@ def verify(node, blob, doc):
         print(hex(va), r["name"], m["raw_equal_bytes"], "/", len(raw), "raw,",
               m["equal_non_relocation_bytes"], "/", len(raw)-len(mask),
               "outside relocations, CFI equal. One bit flipped per byte. Truncation rejected.")
-        assert target[13:31].hex() == "0fb66f184080fd0141b8020000004983d800"
-        assert target[101:104].hex() == "a8010f"
-        assert target[262:268].hex() == "4c89f74889de"
-        assert target[273:283].hex() == "4885c075554084ed742f"
-        assert target[283:287].hex() == "4883c318"
-        assert node.body(0x2525200)[17:25].hex() == "4c8b76084c8b6610"
-        assert r["control"]["length"] == 866
+        if not (target[13:31].hex() == "0fb66f184080fd0141b8020000004983d800"):
+            raise AssertionError()
+        if not (target[101:104].hex() == "a8010f"):
+            raise AssertionError()
+        if not (target[262:268].hex() == "4c89f74889de"):
+            raise AssertionError()
+        if not (target[273:283].hex() == "4885c075554084ed742f"):
+            raise AssertionError()
+        if not (target[283:287].hex() == "4883c318"):
+            raise AssertionError()
+        if not (node.body(0x2525200)[17:25].hex() == "4c8b76084c8b6610"):
+            raise AssertionError()
+        if not (r["control"]["length"] == 866):
+            raise AssertionError()
         print("Direct vector control", r["control"])
 
 
@@ -253,15 +303,18 @@ if __name__ == "__main__":
     bodies, census = HERE / "bodies.bin", HERE / "census.json"
     if args.builds:
         a, b = args.builds
-        assert a.resolve() != b.resolve()
+        if not (a.resolve() != b.resolve()):
+            raise AssertionError()
         blob, doc = rebuild(node, a)
-        assert (blob, doc) == rebuild(node, b)
+        if not ((blob, doc) == rebuild(node, b)):
+            raise AssertionError()
         print("Two builds identical", len(blob), digest(blob))
         if args.write:
             bodies.write_bytes(blob)
             census.write_text(json.dumps(doc, indent=1) + "\n")
         saved = json.loads(census.read_text())
-        assert blob == bodies.read_bytes() and replay_key(doc) == replay_key(saved)
+        if not (blob == bodies.read_bytes() and replay_key(doc) == replay_key(saved)):
+            raise AssertionError()
         if doc != saved:
             print("Rust symbol hash suffixes differ from saved run")
 
