@@ -143,7 +143,10 @@ def role(symbol):
         return 'sub_overflow'
     if symbol.startswith('.data.rel.ro.'):
         return 'location'
-    return {'_rjem_malloc': 'malloc', '_rjem_sdallocx': 'sdallocx', '_Unwind_Resume': 'unwind_resume'}[symbol]
+    _roles = {'_rjem_malloc': 'malloc', '_rjem_sdallocx': 'sdallocx', '_Unwind_Resume': 'unwind_resume'}
+    if symbol not in _roles:
+        raise ValueError('unknown symbol role: %r' % (symbol,))
+    return _roles[symbol]
 
 
 def link(image, start, target, relocations):
