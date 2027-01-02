@@ -44,16 +44,22 @@ def run(t, frames):
 
     result = {}
     for label, va, caller, site, tree, table, partitions in ROWS:
-        assert site+5 <= frames[caller]['end']
+        if not (site+5 <= frames[caller]['end']):
+            raise AssertionError()
         ops = list(cs.disasm(t.read(caller, site+5-caller), caller))
-        assert ops[-1].address == site and ops[-1].bytes == b'\xe8'+struct.pack('<i', va-site-5)
+        if not (ops[-1].address == site and ops[-1].bytes == b'\xe8'+struct.pack('<i', va-site-5)):
+            raise AssertionError()
         [(wrapper, export)] = [(o, f) for o in objects for f in o.funcs if f[0] == label]
-        assert export[1] == b'\xe9'+bytes(4)
+        if not (export[1] == b'\xe9'+bytes(4)):
+            raise AssertionError()
         obj, fn = child(wrapper, export[2][0][2])
-        assert '5range17' in fn[0] and 'L1Map' in fn[0]
+        if not ('5range17' in fn[0] and 'L1Map' in fn[0]):
+            raise AssertionError()
         fields = fn[2]
-        assert [k for _, k, _, _ in fields] == [4]*(1+len(partitions)) + [2, 9]
-        assert all(y == -4 for _, _, _, y in fields)
+        if not ([k for _, k, _, _ in fields] == [4]*(1+len(partitions)) + [2, 9]):
+            raise AssertionError()
+        if not (all(y == -4 for _, _, _, y in fields)):
+            raise AssertionError()
         info = compare(t, frames, obj, fn, va, [tree, *partitions, 0x64bb250, 0x64df570])
         info.update(symbol='L1Map u64 range for '+label, dependency=None, caller=hex(caller),
                     call_site=hex(site), caller_bytes=t.read(site-15, 20).hex(), controls=[],
@@ -61,40 +67,53 @@ def run(t, frames):
         result[va] = (info, fn[1])
         for dest, (_, _, sym, _) in zip(partitions, fields[1:-2], strict=True):
             unit, part = child(obj, sym)
-            assert 'partition_point' in part[0] and not part[2]
-            assert t.fde[dest] == frames[dest]['end'] == dest+len(part[1])
-            assert part[1] == t.read(dest, len(part[1]))
+            if not ('partition_point' in part[0] and not part[2]):
+                raise AssertionError()
+            if not (t.fde[dest] == frames[dest]['end'] == dest+len(part[1])):
+                raise AssertionError()
+            if not (part[1] == t.read(dest, len(part[1]))):
+                raise AssertionError()
             eh = frames_equal(t, frames[dest], unit, part)
             info['controls'].append(dict(start=dest, length=len(part[1]), symbol=part[0],
                                          hash=sha(part[1]), unwind=eh))
         unit, search = child(obj, fields[0][2])
-        assert 'find_leaf_edges_spanning_range' in search[0]
+        if not ('find_leaf_edges_spanning_range' in search[0]):
+            raise AssertionError()
         if table is None:
             code = t.read(tree, t.fde[tree]-tree)
-            assert len(search[1]) == len(code) == 1356
+            if not (len(search[1]) == len(code) == 1356):
+                raise AssertionError()
             diff = c.byte_progress.compare(search[1], code, c.rows_for(search))
             miss = diff['non_relocation_difference_offsets']
-            assert miss and miss[0] == 11
+            if not (miss and miss[0] == 11):
+                raise AssertionError()
             info['tree_miss'] = dict(start=tree, source=sha(search[1]), target=sha(code),
                                      raw=diff['raw_equal_bytes'], count=len(miss), first=miss[:16])
             continue
         tr = compare(t, frames, unit, search, tree, [table])
         [(off, k, sym, add)] = search[2]
-        assert (off, k, add) == (157, 2, -4)
+        if not ((off, k, add) == (157, 2, -4)):
+            raise AssertionError()
         owner, tab, base = resolve(objects, unit, sym)
-        assert owner == unit and base == 0 and owner.bytes(tab) == bytes(16)
+        if not (owner == unit and base == 0 and owner.bytes(tab) == bytes(16)):
+            raise AssertionError()
         slots = owner.relocs[tab]
-        assert sorted(slots) == [0,4,8,12]
+        if not (sorted(slots) == [0,4,8,12]):
+            raise AssertionError()
         data = bytearray(16)
         landings = []
         instructions = {i.address for i in cs.disasm(search[1], tree)}
         for x, (kind, ref, y) in sorted(slots.items()):
-            assert kind == 2 and ref['st_shndx'] == search[3] and ref['st_value'] == 0
-            assert tree+y-x in instructions
+            if not (kind == 2 and ref['st_shndx'] == search[3] and ref['st_value'] == 0):
+                raise AssertionError()
+            if not (tree+y-x in instructions):
+                raise AssertionError()
             landings.append(y-x)
             struct.pack_into('<i', data, x, tree+y-table-x)
-        assert data == t.read(table, 16)
-        assert data != t.read(0x912fd4 if table == 0x912fe4 else 0x912fe4, 16)
+        if not (data == t.read(table, 16)):
+            raise AssertionError()
+        if not (data != t.read(0x912fd4 if table == 0x912fe4 else 0x912fe4, 16)):
+            raise AssertionError()
         tr.update(symbol='BTreeMap find_leaf_edges_spanning_range for '+label, dependency='rust-alloc',
                   caller=hex(va), call_site=hex(va+fields[0][0]-1), table=data.hex(), landings=landings)
         result[tree] = (tr, search[1])
@@ -110,9 +129,11 @@ def main():
     for p in [BASE/'mymap.rs', BASE/'check.py', HERE/'probe.rs']:
         print(p.relative_to(Path.cwd()), sha(p.read_bytes()))
     frames = {r['start']: r for r in fde_extents.eh_frame_records(t.raw)[1]}
-    assert t.rel[0x64df570] == 0x16817e0 and 0x16817e0 in frames
+    if not (t.rel[0x64df570] == 0x16817e0 and 0x16817e0 in frames):
+        raise AssertionError()
     entries = run(t, frames)
-    assert entries == run(t, frames)
+    if not (entries == run(t, frames)):
+        raise AssertionError()
     print('Two clean builds agree.')
     rows, pool = [], bytearray()
     for a, (r, raw) in sorted(entries.items()):
@@ -127,14 +148,16 @@ def main():
             print('tree miss', r['tree_miss'])
         if 'table' in r:
             print('table', r['table'], r['landings'])
-    assert len({r['body_sha256'] for r in rows}) == len(rows) == 5
+    if not (len({r['body_sha256'] for r in rows}) == len(rows) == 5):
+        raise AssertionError()
     doc = dict(target_sha256=c.SHA, crate='probe', windows_total=len(rows), unique_bodies=len(rows),
                bytes_total=len(pool), raw_equal_bytes=sum(r['raw_equal_bytes'] for r in rows), windows=rows)
     for name, data in [('census.json', (json.dumps(doc, indent=2)+'\n').encode()), ('bodies.bin', pool)]:
         p = HERE/name
         if '--write' in sys.argv:
             p.write_bytes(data)
-        assert p.read_bytes() == data
+        if not (p.read_bytes() == data):
+            raise AssertionError()
         print(name, sha(data))
 
 
