@@ -9,6 +9,13 @@ import runpy
 import struct
 import sys
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -147,7 +154,7 @@ def inputs(build, original, groups):
             key = role(kind, name, obj, section, val)
             fields.append(dict(offset=off, kind=kind, role=key))
         assert [dict(offset=f["offset"], kind=f["kind"], addend=-4) for f in fields] == r["relocations"]
-        assert all(sum(f["role"] == k for f in fields) == 1 for k in LOCAL)
+        assert _strict_all(sum(f["role"] == k for f in fields) == 1 for k in LOCAL)
         closest = nearest(a, [g["shim"] for g in groups])
         region, = (i for i, g in enumerate(groups) if g["shim"] == closest)
         result[a] = (region, code, fields)
