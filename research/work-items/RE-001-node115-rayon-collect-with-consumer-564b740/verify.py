@@ -140,6 +140,7 @@ def find_rela_dyn_map(data: bytes, secs: dict) -> dict:
     for o in range(rela["offset"], rela["offset"] + rela["size"], 24):
         r_offset, r_info, r_addend = struct.unpack_from("<QQq", data, o)
         if (r_info & 0xFFFFFFFF) == 8:
+            assert r_offset not in rel_map, "duplicate RELATIVE slot"
             rel_map[r_offset] = r_addend
     return rel_map
 
