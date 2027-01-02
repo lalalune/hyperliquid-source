@@ -268,13 +268,13 @@ def build_reconciliation(repo_root: Path) -> dict:
         evs = set(prow.get("evidence", []))
         inv_dirs = sorted(
             p.name
-            for p in wi_root.iterdir()
+            for p in sorted(wi_root.iterdir())
             if p.is_dir()
             and re.search(rf"-{re.escape(cid)}-(?:mapped|owned|function|ownership)-inventory$", p.name)
         )
         denom_dirs = sorted(
             p.name
-            for p in wi_root.iterdir()
+            for p in sorted(wi_root.iterdir())
             if p.is_dir() and re.search(rf"-{re.escape(cid)}-denominator$", p.name)
         )
         all_inv = sorted(set(inv_dirs) | set(denom_dirs))
