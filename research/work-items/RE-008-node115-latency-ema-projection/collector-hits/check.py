@@ -40,7 +40,7 @@ def build(directory, out):
     cmd = ['rustc', '--edition=2021', '-Clto=thin', '-Csave-temps', '-Copt-level=3',
            '-Coverflow-checks=yes', '-Ccodegen-units=16', '-Cllvm-args=-inline-threshold=100']
     for name in ['node115_latency_ema_projection', 'tikv_jemallocator']:
-        lib, = deps.glob(f'lib{name}-*.rlib')
+        lib, = sorted(deps.glob(f'lib{name}-*.rlib'))
         cmd.extend(['--extern', f'{name}={lib}'])
     cmd.extend(['-L', f'dependency={deps}', src])
     print(*cmd, '-o TMP/hits')
