@@ -52,13 +52,13 @@ def sha(b):
 
 
 def build(deps, flags):
-    lib, = deps.glob("libtikv_jemallocator-*.rlib")
+    lib, = sorted(deps.glob("libtikv_jemallocator-*.rlib"))
     with tempfile.TemporaryDirectory(dir=ROOT / "work") as tmp:
         subprocess.run(["rustc", "+1.95.0", *FLAGS, *flags, "-Ldependency=" + str(deps),
                         "--extern", "tikv_jemallocator=" + str(lib), str(HERE / "convert.rs")],
                        cwd=tmp, check=True)
         functions = {}
-        for path in Path(tmp).glob("*.rcgu.o"):
+        for path in sorted(Path(tmp).glob("*.rcgu.o")):
             data = path.read_bytes()
             obj = unwind.Object(data)
             elf = ELFFile(io.BytesIO(data))
