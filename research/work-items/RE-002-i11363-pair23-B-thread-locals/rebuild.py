@@ -59,14 +59,14 @@ def main():
                     "-Coverflow-checks=on", "-Crelocation-model=pie", "-Ccodegen-units=1",
                     "--emit=obj", BASE, "-o", out/"held.o"], check=True)
     lib = Path(subprocess.check_output([*RUST, "--print", "target-libdir"], text=True).strip())
-    std, = lib.glob("libstd-*.rlib")
+    std, = sorted(lib.glob("libstd-*.rlib"))
     inputs = {"held": out/"held.o", "std": std, "rocksdb": out/"perf.o", "jemalloc": TS}
     for package, d in PACKAGES.items():
         subprocess.run(["cargo", "+1.95.0", "build", "--manifest-path", d/"Cargo.toml", "--offline",
                         "--locked", "--release", "--target", ARCH, "--config", "profile.release.lto=false",
                         "-p", package], check=True,
                        env=dict(os.environ, CARGO_TARGET_DIR=str(out/"build"), CARGO_BUILD_JOBS="1"))
-        obj, = (out/"build"/ARCH/"release/deps").glob("lib" + package.replace("-", "_") + "-*.rlib")
+        obj, = sorted((out/"build"/ARCH/"release/deps").glob("lib" + package.replace("-", "_") + "-*.rlib"))
         inputs[package.split("-")[0]] = obj
     for name, path in inputs.items():
         obj, = [o for o in load([path]) if any(s[0].startswith(".tdata.") for s in o.secs)]
