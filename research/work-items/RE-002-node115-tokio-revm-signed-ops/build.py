@@ -71,12 +71,12 @@ def main():
         subprocess.run(["cargo", "+1.95.0", "build", "--release", "--locked", "--offline",
                         "--lib", "-j2"], cwd=root, env=env, check=True)
         deps = root/"target/release/deps"
-        primary, = deps.glob("librevm_interpreter-*.rlib")
+        primary, = sorted(deps.glob("librevm_interpreter-*.rlib"))
         libs = {}
         for ver, lib in [("1.18.0", args.early.resolve()), ("1.20.0", primary), ("1.21.1", args.late.resolve())]:
             assert b"revm-interpreter-41.0.0/" in lib.with_name(lib.name[3:-5]+".d").read_bytes()
             if ver != "1.20.0":
-                hints = list(lib.parent.glob("ruint-*.d"))
+                hints = list(sorted(lib.parent.glob("ruint-*.d")))
                 assert hints and all(f"ruint-{ver}/".encode() in path.read_bytes() for path in hints)
             libs[ver] = dict(rlib=lib.name, sha256=sha256(lib.read_bytes()).hexdigest())
             if ver == "1.20.0":
