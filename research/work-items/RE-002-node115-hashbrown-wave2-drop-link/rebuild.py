@@ -31,7 +31,7 @@ def prepare(p, args, keep, extra=()):
     p.rows, p.got_options, compiled, previous = {}, {}, {}, []
     p.md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
     prefixes = ("thinlto_sv1", "log4rs-", "sysinfo-", "core-", "alloc-") + extra
-    paths = sorted(f for f in args.deps.glob("thinlto_sv1-*.rcgu.o") if f.name.split(".")[1].startswith(prefixes))
+    paths = sorted(f for f in sorted(args.deps.glob("thinlto_sv1-*.rcgu.o")) if f.name.split(".")[1].startswith(prefixes))
     p.symbols, _ = T["objects"](paths)
     for w in json.loads(data)["records"]:
         if w["bin_name"] != "thinlto_sv1" or w["crate"] != "hashbrown" or not keep(w):
