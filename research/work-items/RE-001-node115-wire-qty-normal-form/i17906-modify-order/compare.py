@@ -20,7 +20,8 @@ records = {r['start']: r for r in json.loads(meta)['records']}
 def body(va):
     f = im.index[va]
     delta, n = unpack_from('<iI', im.get('.eh_frame', f+8, 8))
-    assert f+8+delta == va
+    if not (f+8+delta == va):
+        raise AssertionError()
     b = im.get('.text', va, n)
     print('fde', hex(va), hex(f), n, sha256(b).hexdigest())
     return b
@@ -29,19 +30,24 @@ def body(va):
 def rust(va, b):
     r = records[va]
     p = r['source_offset']
-    assert r['end'] == va+len(b)
+    if not (r['end'] == va+len(b)):
+        raise AssertionError()
     obj = blob[p:p+len(b)]
-    assert sha256(obj).hexdigest() == r['source_body_sha256']
+    if not (sha256(obj).hexdigest() == r['source_body_sha256']):
+        raise AssertionError()
     fields = {}
     mask = set()
     for x, ref in zip(r['relocations'], r['refers'], strict=True):
         off = x['offset']
-        assert x['width'] == 4 and x['addend'] == -4 and 0 <= off <= len(b)-4
+        if not (x['width'] == 4 and x['addend'] == -4 and 0 <= off <= len(b)-4):
+            raise AssertionError()
         fields[off] = x['kind'], ref
         mask.update(range(off, off+4))
-    assert len(mask) == len(r['refers'])*4
+    if not (len(mask) == len(r['refers'])*4):
+        raise AssertionError()
     diff = {i for i, v in enumerate(obj) if v != b[i]}
-    assert diff <= mask
+    if not (diff <= mask):
+        raise AssertionError()
     print('rust', r['symbol'], p, r['source_body_sha256'], 'raw', len(b)-len(diff),
           'fixed', len(b)-len(mask), 'fields', *fields)
     return fields
@@ -49,68 +55,85 @@ def rust(va, b):
 
 def decode(b, va):
     code = list(cs.disasm(b, va))
-    assert sum(i.size for i in code) == len(b)
+    if not (sum(i.size for i in code) == len(b)):
+        raise AssertionError()
     return code
 
 
 def direct(i):
-    assert i.bytes[0] == 0xe8
+    if not (i.bytes[0] == 0xe8):
+        raise AssertionError()
     return i.operands[0].imm
 
 
 def rip(i):
-    assert 'rip' in i.op_str
+    if not ('rip' in i.op_str):
+        raise AssertionError()
     return i.address + i.size + i.disp
 
 
 def compare(a, b, left, right, fields):
     x, y = decode(left, a), decode(right, b)
-    assert len(x) == 171 and len(y) == 173
+    if not (len(x) == 171 and len(y) == 173):
+        raise AssertionError()
     print('target', right.hex())
     # The end call consumes a separate copy of the 16-byte Compound.
-    assert [i.mnemonic+' '+i.op_str for i in y[143:146]] == [
+    if not ([i.mnemonic+' '+i.op_str for i in y[143:146]] == [
         'movups xmm0, xmmword ptr [rsp + 8]', 'movaps xmmword ptr [rsp + 0x20], xmm0',
-        'lea rdi, [rsp + 0x20]']
+        'lea rdi, [rsp + 0x20]']):
+        raise AssertionError()
     yi = y[:143]+y[145:]
     branches = 0
     seen = []
     for k, (s, t) in enumerate(zip(x, yi, strict=True)):
         prefix = (k, hex(s.address), hex(t.address), s.bytes.hex(), t.bytes.hex())
         if s.mnemonic.startswith('j'):
-            assert s.mnemonic == t.mnemonic
+            if not (s.mnemonic == t.mnemonic):
+                raise AssertionError()
             idx = [z.address for z in x].index(s.operands[0].imm)
-            assert t.operands[0].imm == y[idx+(2 if idx > 143 else 0)].address
+            if not (t.operands[0].imm == y[idx+(2 if idx > 143 else 0)].address):
+                raise AssertionError()
             print(*prefix, 'branch', s.mnemonic, idx)
             branches += 1
         elif s.mnemonic == 'call' or 'rip' in s.op_str:
             indirect = 'rip' in s.op_str
             offset = s.address-a+s.size-4
             kind, ref = fields[offset]
-            assert kind == (2 if s.mnemonic == 'lea' else 9 if indirect else 4)
-            assert s.bytes[:-4] == t.bytes[:-4]
+            if not (kind == (2 if s.mnemonic == 'lea' else 9 if indirect else 4)):
+                raise AssertionError()
+            if not (s.bytes[:-4] == t.bytes[:-4]):
+                raise AssertionError()
             resolve = rip if indirect else direct
             u, v = resolve(s), resolve(t)
             if ref[0] == 'bytes':
-                assert im.get('.rodata', u, 1) == im.get('.rodata', v, 1) == bytes.fromhex(ref[1])
+                if not (im.get('.rodata', u, 1) == im.get('.rodata', v, 1) == bytes.fromhex(ref[1])):
+                    raise AssertionError()
             elif kind == 9 or ref[1] == '_Unwind_Resume' or (ref[1] or '').endswith('decimal'):
-                assert u == v
+                if not (u == v):
+                    raise AssertionError()
             seen.append(offset)
             print(*prefix, 'reference', hex(u), hex(v), ref)
         elif s.op_str == 'rdi, rsp':
-            assert s.mnemonic == 'mov' and t.mnemonic == 'lea'
-            assert t.op_str == ('rdi, [rsp + 0x20]' if k == 143 else 'rdi, [rsp + 8]')
+            if not (s.mnemonic == 'mov' and t.mnemonic == 'lea'):
+                raise AssertionError()
+            if not (t.op_str == ('rdi, [rsp + 0x20]' if k == 143 else 'rdi, [rsp + 8]')):
+                raise AssertionError()
             print(*prefix, 'compound', t.op_str)
         elif '[rsp' in s.op_str:
             old = s.disp
             new = old+8 if old < 16 else old+48 if old < 104 else old-96
             def slot(d):
                 return '[rsp]' if d == 0 else '[rsp + '+(str(d) if d < 10 else hex(d))+']'
-            assert s.mnemonic == t.mnemonic and slot(old) in s.op_str
-            assert s.op_str.replace(slot(old), slot(new)) == t.op_str
+            if not (s.mnemonic == t.mnemonic and slot(old) in s.op_str):
+                raise AssertionError()
+            if not (s.op_str.replace(slot(old), slot(new)) == t.op_str):
+                raise AssertionError()
             print(*prefix, 'stack', s.op_str, t.op_str)
         else:
-            assert s.bytes == t.bytes, prefix
-    assert seen == list(fields)
+            if not (s.bytes == t.bytes):
+                raise AssertionError(prefix)
+    if not (seen == list(fields)):
+        raise AssertionError()
     print('branches', branches, 'references', len(seen))
 
 
@@ -119,18 +142,24 @@ if __name__ == '__main__':
     parent = 0x291df40
     original = body(parent)
     refs = rust(parent, original)
-    assert 'ModifyAction$GT$9serialize' in records[parent]['symbol']
-    assert refs[239] == (4, ['symbol', records[a]['symbol']])
+    if not ('ModifyAction$GT$9serialize' in records[parent]['symbol']):
+        raise AssertionError()
+    if not (refs[239] == (4, ['symbol', records[a]['symbol']])):
+        raise AssertionError()
     for va, dest in [(parent, b), (0x3c26000, a)]:
         raw = original if va == parent else body(va)
-        assert len(raw) == 660
+        if not (len(raw) == 660):
+            raise AssertionError()
         code = {i.address-va: i for i in decode(raw, va)}
-        assert direct(code[238]) == dest
+        if not (direct(code[238]) == dest):
+            raise AssertionError()
         name = rip(code[155])
-        assert im.get('.rodata', name, 5) == b'order'
+        if not (im.get('.rodata', name, 5) == b'order'):
+            raise AssertionError()
         print('order', hex(name), hex(va+238), code[238].bytes.hex(), hex(dest))
     left, right = body(a), body(b)
-    assert (len(left), len(right)) == (715, 761)
+    if not ((len(left), len(right)) == (715, 761)):
+        raise AssertionError()
     fields = rust(a, left)
     compare(a, b, left, right, fields)
     from contextlib import redirect_stdout
