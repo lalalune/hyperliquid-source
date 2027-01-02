@@ -18,7 +18,7 @@ def run(cmd, directory):
 
 
 def one(libdir, name):
-    lib, = libdir.glob(f"lib{name}-*.rlib")
+    lib, = sorted(libdir.glob(f"lib{name}-*.rlib"))
     return lib
 
 
