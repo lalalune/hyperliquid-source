@@ -7,6 +7,13 @@ import sys
 
 from drops import BLOCKS, HERE, PATH, MSG, PLT, SLOTS, c, compare, timer
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 # Discriminant dispatch, panic bytes, panic Location and specialized children.
 FAMILIES = {
     0x29ed650: (0x5e9d4c, 0x5eb26c, 0x642de88, 0x230fe00, 0x230fec0),
@@ -123,7 +130,7 @@ def check(root, image, frames, previous, block, joined=False):
                 c.dest(z,a,m["offset"]) == m["node"] for m in masks)
 
         assert valid(t) and not valid(t[:-1]) and not valid(t+b'\0')
-        assert all(not valid(t[:i]+bytes([q^1])+t[i+1:]) for i,q in enumerate(t))
+        assert _strict_all(not valid(t[:i]+bytes([q^1])+t[i+1:]) for i,q in enumerate(t))
         for o, dest in local.items():
             for wrong in (0x23001a0,0x3d85960,0x5b11010,0x22fb2f0,0x22fb3f0,0x452f820,0x562b310,0x4536010,0x563fcd0,
                           0x3d93690,0x3d93750,0x5b23ca0,0x5b23d60):
@@ -163,7 +170,7 @@ def check(root, image, frames, previous, block, joined=False):
         header = struct.pack("<QQQ", 0, 888, 8)
         assert table_sec.data() == read(table_pc, 24) == get(descriptor, 24) == header
         assert [image.relative[descriptor+i] for i in (24, 32)] == [0x4305850, 0x4305840]
-        assert all(image.relative[descriptor] != other for other in BLOCKS if other != block)
+        assert _strict_all(image.relative[descriptor] != other for other in BLOCKS if other != block)
         result["descriptor"] = dict(native=descriptor, table=table_pc, drop=pc,
                                     entry=entry, linked=code.hex(), source=root_sec.data().hex(),
                                     header=header.hex(), coercion=c.raw(obj, root_sec)["fields"],
