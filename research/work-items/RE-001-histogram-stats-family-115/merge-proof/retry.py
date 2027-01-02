@@ -43,15 +43,22 @@ for side, length in [('name', 109), ('name', 5), ('src', 5), ('src', 108), ('src
     print(side, length, outcome, 'unchanged', state(dst) == before,
           'fields', state(dst)[:5], 'len', len(dst.buckets), 'bins', sparse(dst))
     if side == 'name' or sys.argv[2] == 'review':
-        assert outcome == ('False' if side == 'name' else 'ValueError')
-        assert state(dst) == before
+        if not (outcome == ('False' if side == 'name' else 'ValueError')):
+            raise AssertionError()
+        if not (state(dst) == before):
+            raise AssertionError()
     else:
-        assert outcome == ('IndexError' if length < 109 else 'True')
-        assert state(dst)[:5] == (10, 20, 2, 30, 500)
+        if not (outcome == ('IndexError' if length < 109 else 'True')):
+            raise AssertionError()
+        if not (state(dst)[:5] == (10, 20, 2, 30, 500)):
+            raise AssertionError()
     # Restore only the injected tail before retrying. Never reset scalars.
     if side == 'dst':
         dst.buckets[108:] = original[108:]
-    assert dst.merge(sample(1, top)) is True
-    assert dst.buckets is alias
+    if not (dst.merge(sample(1, top)) is True):
+        raise AssertionError()
+    if not (dst.buckets is alias):
+        raise AssertionError()
     print('retry', state(dst)[:5], sparse(dst), 'clean', state(dst) == clean)
-    assert (state(dst) == clean) == (side == 'name' or sys.argv[2] == 'review')
+    if not ((state(dst) == clean) == (side == 'name' or sys.argv[2] == 'review')):
+        raise AssertionError()
