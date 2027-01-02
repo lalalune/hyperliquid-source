@@ -23,4 +23,4 @@ for p in sorted((V/'caps').glob('*.json.gz')):
     c.drain(); shift=[x+n for x in range(len(c.fns))]
     for i,f in enumerate(d['fns']): f.append(m[i] if m[i]!=i else None)
     d['fns']+=[[f[0],f[1],f[2],f[3] and [[o,kk,remap(x,shift)] for o,kk,x in f[3]],f[4],None] for f in c.fns]
-    q.write_bytes(gzip.compress(json.dumps(d).encode(),6)); print(d['tag'],k,len(c.fns),flush=True)
+    q.write_bytes(gzip.compress(json.dumps(d, sort_keys=True).encode(),6)); print(d['tag'],k,len(c.fns),flush=True)
