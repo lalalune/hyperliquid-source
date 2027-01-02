@@ -21,7 +21,15 @@ sys.path.insert(0, str(ROOT / 'tools'))
 import byte_progress  # noqa: E402
 import fde_extents  # noqa: E402
 
-SPEC = json.loads((HERE / 'functions.json').read_text())
+def _strict_object_pairs_268_0134(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+SPEC = json.loads((HERE / 'functions.json').read_text(), object_pairs_hook=_strict_object_pairs_268_0134)
 NODE = 'artifacts/node/115/hl-node'
 NODE_SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 MD = Cs(CS_ARCH_X86, CS_MODE_64)
@@ -149,7 +157,7 @@ def analyze():
     node, blob, rows, by_size = Elf(data), (HERE / 'ours.bin').read_bytes(), [], dict()
     for a, b in node.ends.items():
         by_size.setdefault(b - a, []).append(a)
-    for f, d in zip(SPEC['functions'], json.loads((HERE / 'ours.json').read_text())):
+    for f, d in zip(SPEC['functions'], json.loads((HERE / 'ours.json').read_text(), object_pairs_hook=_strict_object_pairs_268_0134)):
         a, b = int(f['start'], 16), int(f['end'], 16)
         ours, code, ops = blob[d['offset']:d['offset'] + d['size']], node.read(a, b - a), []
         require(node.ends.get(a) == b, 'not one complete FDE: ' + f['start'])
