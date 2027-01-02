@@ -121,7 +121,7 @@ def binding(im, obj, dest, field, addend):
 
 
 def symbol(folder):
-    objs = [ELFFile(io.BytesIO(p.read_bytes())) for p in folder.glob("probe.probe*.rcgu.o")]
+    objs = [ELFFile(io.BytesIO(p.read_bytes())) for p in sorted(folder.glob("probe.probe*.rcgu.o"))]
     obj, = [o for o in objs if o.get_section_by_name(".text.check")]
     sym, = obj.get_section_by_name(".symtab").get_symbol_by_name("check")
     sec = obj.get_section(sym["st_shndx"])
@@ -215,7 +215,7 @@ def linked_helpers(im, folder):
           "Once diagnostic")
     path, line, col = im.location(0x6493b30, im.relative())
     check(path.endswith("indexmap/src/map.rs") and (line, col) == (762, 26), "index diagnostic")
-    objs = [ELFFile(io.BytesIO(p.read_bytes())) for p in folder.glob("probe.probe*.rcgu.o")]
+    objs = [ELFFile(io.BytesIO(p.read_bytes())) for p in sorted(folder.glob("probe.probe*.rcgu.o"))]
     rows = []
     for va, (addr, role, dests) in helper.items():
         name = syms[addr].name
