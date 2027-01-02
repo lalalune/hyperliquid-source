@@ -462,7 +462,8 @@ def emit(data, text, loc_by_va, templates, rows, versions, reasons, reason_bytes
         dep, crate, vers = classify(sym, versions[h])
         tgt = tslice(data, text, s, e - s)
         res = compare(body, tgt, t['rels'])
-        assert res['relocation_qualified']
+        if not (res['relocation_qualified']):
+            raise AssertionError()
         if dep == 'vendored-crates':
             for v in vers:
                 lic_needed[f'{crate} {v}'] = None
