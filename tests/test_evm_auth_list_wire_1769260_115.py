@@ -22,7 +22,7 @@ class EvmAuthListWire1769260Test(unittest.TestCase):
         cls.image = packet.Image(packet.TARGET.read_bytes())
         cls.bodies = packet.committed()
         cls.facts = packet.facts(cls.image, cls.bodies)
-        cls.obj = json.loads((PACKET / "object.json").read_text())["object"]["authwire"]
+        cls.obj = json.loads((PACKET / "object.json").read_text(encoding='utf-8'))["object"]["authwire"]
 
     def test_linked_shape_equal(self):
         f = self.facts["authwire"]
