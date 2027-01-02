@@ -67,7 +67,9 @@ def table(b):
 
 def landing(rows, offset):
     hits = [(pad, action) for lo, n, pad, action in rows if lo <= offset < lo+n]
-    return hits[0] if len(hits) == 1 else None
+    if len(hits) > 1:
+        raise ValueError("landing offset is ambiguous")
+    return hits[0] if hits else None
 
 
 def decode(a, n, roots, stops=()):
