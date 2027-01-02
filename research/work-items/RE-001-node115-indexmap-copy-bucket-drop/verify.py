@@ -87,6 +87,7 @@ def operands(t, spec, rels):
     body = t.read(spec['start'], spec['end'])
     out = []
     for r in rels:
+        assert 0 <= r['offset'] and r['offset'] + 4 <= len(body)
         disp = struct.unpack_from('<i', body, r['offset'])[0]
         dest = spec['start'] + r['offset'] - r['addend'] + disp
         row = {'offset': r['offset'], 'probe_symbol': r['symbol'], 'target': hex(dest)}
