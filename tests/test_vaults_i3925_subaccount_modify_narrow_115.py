@@ -12,20 +12,20 @@ NODE = ROOT / "artifacts/node/115/hl-node"
 
 class VaultsSubAccountModifyNarrowTests(unittest.TestCase):
     def test_manifest(self):
-        entries = [l.split(None, 1) for l in (PACKET / "MANIFEST.sha256").read_text().splitlines() if l.strip()]
+        entries = [l.split(None, 1) for l in (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines() if l.strip()]
         self.assertEqual(len(entries), 18)
         for digest, rel in entries:
             self.assertEqual(hashlib.sha256((PACKET / rel.strip()).read_bytes()).hexdigest(), digest, rel)
 
     def test_log(self):
-        log = (PACKET / "offline.log").read_text()
+        log = (PACKET / "offline.log").read_text(encoding='utf-8')
         self.assertIn("rebuilt insns 139, target insns 157", log)
         self.assertIn("rebuilt 0x158 sites payload offsets: [['0x18', '0x8'], ['0x8']]", log)
         self.assertIn("rebuilt 0x158 sites payload offsets: [[], ['0x8']]", log)
         self.assertIn("(control: check_len takes err by value)", log)
         self.assertIn("registry windows overlapping 0x366b0d0..0x366b350: []", log)
         self.assertNotIn("/home/", log)
-        readme = (PACKET / "README.md").read_text()
+        readme = (PACKET / "README.md").read_text(encoding='utf-8')
         self.assertIn("partial, narrows", readme)
         self.assertNotIn("matches", readme.lower().replace("not matched", ""))
 
@@ -36,7 +36,7 @@ class VaultsSubAccountModifyNarrowTests(unittest.TestCase):
         self.assertIn("target 0x158 sites payload offsets: [['0x18', '0x8'], ['0x8']]", out)
         self.assertIn("target distinct landing pads: 2 ['0x366b324', '0x366b329']", out)
         self.assertIn("'mov[r14],0x158', 'mov[r14+0x8],r13'", out)
-        log = (PACKET / "offline.log").read_text()
+        log = (PACKET / "offline.log").read_text(encoding='utf-8')
         for line in out.splitlines():
             self.assertIn(line, log)
 
