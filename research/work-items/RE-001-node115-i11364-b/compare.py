@@ -6,6 +6,13 @@ from pathlib import Path
 import struct
 import sys
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 sys.path.insert(0, 'tools')
 import unwind_compare_115 as u
 
@@ -43,7 +50,7 @@ def compare(unit, tag, size, restricted=None):
     assert start == 0
     body, fields = obj.body(i, start, n)
     rel = obj.relocations(i)
-    assert all(kind in (4, 9) and add == -4 for kind, _, add in rel.values())
+    assert _strict_all(kind in (4, 9) and add == -4 for kind, _, add in rel.values())
     assert fields == tuple((at,4) for at in sorted(rel))
     frame = obj.frame(i, start)
     eh, pos, end, _, _ = obj._sites[i,start]
@@ -80,7 +87,7 @@ def compare(unit, tag, size, restricted=None):
         span = target.data[t:t+len(table)]
         assert span == table
         refs = tuple(a+p+4+struct.unpack_from('<i',code,p)[0] for p,w in fields)
-        assert all(dest in target.fdes or dest == 0x63f0a50 for (p,w),dest in zip(fields,refs) if rel[p][0]==4)
+        assert _strict_all(dest in target.fdes or dest == 0x63f0a50 for (p,w),dest in zip(fields,refs) if rel[p][0]==4)
         rows.append(f'{a:x}\t{w["id"]}\tequal\t{unit}\t{n}\t{n-4*len(fields)}\t{f["fde"]:x}\t{end-pos}\t{v:x}\t{len(frame["lsda"])}\t{len(span)}\t{len(frame["sites"])}')
         hits[a] = refs
         print(f'{a:x} {f["fde"]:x} {v:x} {index}', sum(x!=y for x,y in zip(code,body)),
