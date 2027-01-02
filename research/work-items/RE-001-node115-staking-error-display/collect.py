@@ -71,6 +71,7 @@ def read_va(data, secs, address, size):
 
 
 def decode_template(raw):
+    require(isinstance(raw,(bytes,bytearray,memoryview)),'template is not bytes')
     parts = []
     index = 0
     while index < len(raw):
