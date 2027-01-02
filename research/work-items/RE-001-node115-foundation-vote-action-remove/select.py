@@ -9,6 +9,15 @@ Shared checks come from RE-008-alt-state-decoders/census.py. Nothing built here 
 import hashlib, importlib.util, json, os, shutil, subprocess, sys
 from pathlib import Path
 
+
+def _rmtree_strict(path):
+    """rmtree that tolerates a missing path but surfaces real deletion errors."""
+    try:
+        shutil.rmtree(path)
+    except FileNotFoundError:
+        pass
+
+
 HERE = Path(__file__).resolve().parent.relative_to(Path.cwd())
 spec = importlib.util.spec_from_file_location('census', 'research/work-items/RE-008-alt-state-decoders/census.py')
 census = importlib.util.module_from_spec(spec)
@@ -19,7 +28,7 @@ SYMBOL = 'L1MapNtNtB6_6action21ValidatorL1VoteActionNtB6_4VoteE6removeB6_'
 
 
 def build(manifest, out):
-    shutil.rmtree(out, ignore_errors=True)
+    _rmtree_strict(out)
     env = dict(os.environ, CARGO_TARGET_DIR=str(out.resolve()), CARGO_INCREMENTAL='0',
                RUSTFLAGS='-Csave-temps -Csymbol-mangling-version=v0')
     cmd = ['cargo', '+1.95.0', 'build', '-q', '--release', '--locked', '--offline', '--manifest-path', str(manifest),
