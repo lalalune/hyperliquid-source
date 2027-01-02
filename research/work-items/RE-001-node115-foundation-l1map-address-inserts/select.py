@@ -40,7 +40,8 @@ def build(out, cfg):
     for path in sorted(out.glob('driver.rows.*.rcgu.o')):
         obj = census.Obj(path)
         found += [(obj, fn) for fn in obj.funcs if '5L1Map' in fn[0] and '6insert' in fn[0]]
-    assert len(found) == 1, [f[1][0] for f in found]
+    if not (len(found) == 1):
+        raise AssertionError([f[1][0] for f in found])
     return found[0]
 
 
@@ -54,20 +55,25 @@ def main():
     pool, windows = bytearray(), []
     for cfg, (start, layout) in sorted(TARGETS.items(), key=lambda kv: kv[1][0]):
         (obj, fn), (obj2, fn2) = build(out / cfg / 'first', cfg), build(out / cfg / 'second', cfg)
-        assert fn[1] == fn2[1], 'two builds differ'
+        if not (fn[1] == fn2[1]):
+            raise AssertionError('two builds differ')
         body, end = fn[1], t.fde[start]
         target = t.read(start, end - start)
-        assert len(body) == end - start, (cfg, len(body), end - start)
+        if not (len(body) == end - start):
+            raise AssertionError((cfg, len(body), end - start))
         counts, bad, _ = census.operand_check(t, obj, fn, start)
-        assert not bad, bad
+        if not (not bad):
+            raise AssertionError(bad)
         rows = census.rows_for(fn)
         result = census.byte_progress.compare(body, target, rows)
-        assert result['relocation_qualified'], cfg
+        if not (result['relocation_qualified']):
+            raise AssertionError(cfg)
         masked = {r['offset'] + i for r in rows for i in range(4)}
         for i in range(len(body)):
             if i not in masked:
                 flipped = body[:i] + bytes([body[i] ^ 1]) + body[i + 1:]
-                assert not census.byte_progress.compare(flipped, target, rows)['relocation_qualified']
+                if not (not census.byte_progress.compare(flipped, target, rows)['relocation_qualified']):
+                    raise AssertionError()
         try:
             census.byte_progress.compare(body[:-1], target, rows)
             raise AssertionError('a shortened body was accepted')
@@ -87,7 +93,8 @@ def main():
         pool += body
     obj, fn = build(out / 's36' / 'control', 's36')
     print('control s36 0x4dd8960: rows.rs with the 36-byte witness gives', len(fn[1]), 'bytes against', t.fde[0x4dd8960] - 0x4dd8960)
-    assert len(fn[1]) == 1347 != t.fde[0x4dd8960] - 0x4dd8960
+    if not (len(fn[1]) == 1347 != t.fde[0x4dd8960] - 0x4dd8960):
+        raise AssertionError()
     doc = {'target_sha256': census.SHA, 'crate': 'rows', 'windows_total': len(windows),
            'bytes_total': sum(w['end'] - w['start'] for w in windows),
            'raw_equal_bytes': sum(w['raw_equal_bytes'] for w in windows), 'unique_bodies': len(windows),
@@ -96,7 +103,8 @@ def main():
     for name, data in (('census.json', text.encode()), ('bodies.bin', bytes(pool))):
         if write:
             (HERE / name).write_bytes(data)
-        assert (HERE / name).read_bytes() == data, name + ' differs from the committed file'
+        if not ((HERE / name).read_bytes() == data):
+            raise AssertionError(name + ' differs from the committed file')
         print(name, hashlib.sha256(data).hexdigest())
     print('windows', len(windows), 'bytes', doc['bytes_total'], 'raw equal', doc['raw_equal_bytes'])
 
