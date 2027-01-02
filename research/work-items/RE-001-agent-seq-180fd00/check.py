@@ -58,104 +58,137 @@ def data(t, a, obj, f, dest):
         [(sym, add)] = [(s, d) for off, k, s, d in f[2] if off == x and k == 2]
         i, off, _ = obj.referent(sym, add + 4)
         b = obj.bytes(i)[off:off+size]
-        assert b == t.read(dest[x], size)
+        if not (b == t.read(dest[x], size)):
+            raise AssertionError()
         k, s, d = obj.relocs[i][off+slot]
-        assert k == 1
+        if not (k == 1):
+            raise AssertionError()
         dst = t.rel[dest[x]+slot]
         if x in (54, 527):
             content = b'struct AgentTracker with 5 elements' if x == 54 else b'\xff'*16
-            assert t.read(dst, len(content)) == content == obj.bytes(s['st_shndx'])[d:d+len(content)]
+            if not (t.read(dst, len(content)) == content == obj.bytes(s['st_shndx'])[d:d+len(content)]):
+                raise AssertionError()
         elif x == 61:
-            assert 'Expected>::fmt' in c.demangle([s.name])[0] and dst == 0x5c4f180
+            if not ('Expected>::fmt' in c.demangle([s.name])[0] and dst == 0x5c4f180):
+                raise AssertionError()
         else:
-            assert dst == (0x1879450 if a == V else 0x484e0a0)
-        assert dest[553] == dest[527] + 16
+            if not (dst == (0x1879450 if a == V else 0x484e0a0)):
+                raise AssertionError()
+        if not (dest[553] == dest[527] + 16):
+            raise AssertionError()
     for x, file, line, col in [(2663, b'serde_core/src/de/value.rs', 1096, 17),
                                (2694, b'hashbrown-0.15.2/src/raw/mod.rs', 2489, 9),
                                (2703, b'hashbrown-0.15.2/src/raw/mod.rs', 169, 43)]:
         n, l, k = struct.unpack('<QII', t.read(dest[x]+8, 16))
-        assert (l, k) == (line, col) and t.read(t.rel[dest[x]], n).endswith(file)
+        if not ((l, k) == (line, col) and t.read(t.rel[dest[x]], n).endswith(file)):
+            raise AssertionError()
 
 
 def compare(t, frames, objs, a, pair):
     obj, f = pair
     b = f[1]
     n = len(b)
-    assert frames[a]['end'] == t.fde[a] == a+n
+    if not (frames[a]['end'] == t.fde[a] == a+n):
+        raise AssertionError()
     body = t.read(a, n)
     rows = relocs(f)
     result = c.byte_progress.compare(b, body, rows)
-    assert result['relocation_qualified']
+    if not (result['relocation_qualified']):
+        raise AssertionError()
     counts, bad, text = c.operand_check(t, obj, f, a)
-    assert not bad
+    if not (not bad):
+        raise AssertionError()
     if a == P:
-        assert counts['jump-table'] == 5 and all(x.encode() in text for x in FIELDS)
+        if not (counts['jump-table'] == 5 and all(x.encode() in text for x in FIELDS)):
+            raise AssertionError()
     dest, helpers, got = {}, {}, {}
     for x, k, s, d in f[2]:
         disp = struct.unpack_from('<i', body, x)[0]
         if k == 22:
-            assert a != P and x in (480, 1167) and disp == -1104 and d == -4
-            assert 'RandomState>::new::KEYS' in c.demangle([s.name])[0]
+            if not (a != P and x in (480, 1167) and disp == -1104 and d == -4):
+                raise AssertionError()
+            if not ('RandomState>::new::KEYS' in c.demangle([s.name])[0]):
+                raise AssertionError()
             damaged = bytearray(body)
             damaged[x-1] ^= 1
             try:
                 c.byte_progress.compare(b, damaged, rows)
             except ValueError as exc:
-                assert 'Relaxation bytes' in str(exc)
+                if not ('Relaxation bytes' in str(exc)):
+                    raise AssertionError()
             else:
                 raise AssertionError('TLS register corruption accepted')
             dest[x] = disp
             continue
         addr = dest[x] = a+x+4+disp
-        assert k in (2, 4, 9)
+        if not (k in (2, 4, 9)):
+            raise AssertionError()
         if k == 4:
-            assert d == -4
+            if not (d == -4):
+                raise AssertionError()
             if addr == 0x63f0a50:
-                assert s.name == '_Unwind_Resume'
+                if not (s.name == '_Unwind_Resume'):
+                    raise AssertionError()
             else:
                 g = resolve(objs, obj, s)
                 if addr == V:
-                    assert g == select(objs, 'visit_seq')[1] and x == 0x1a5a22d - P
+                    if not (g == select(objs, 'visit_seq')[1] and x == 0x1a5a22d - P):
+                        raise AssertionError()
                 rec = helper(t, addr, g)
-                assert helpers.setdefault(hex(addr), rec) == rec
+                if not (helpers.setdefault(hex(addr), rec) == rec):
+                    raise AssertionError()
         if k == 9:
-            assert d == -4
+            if not (d == -4):
+                raise AssertionError()
             if addr == 0x64df508:
-                assert s.name == 'memcpy'
+                if not (s.name == 'memcpy'):
+                    raise AssertionError()
             else:
-                assert t.rel[addr] in t.fde
+                if not (t.rel[addr] in t.fde):
+                    raise AssertionError()
                 got[hex(addr)] = hex(t.rel[addr])
     if a != P:
         data(t, a, obj, f, dest)
-        assert len(helpers) == 14 and all(h.get('relocation_qualified') for h in helpers.values())
+        if not (len(helpers) == 14 and all(h.get('relocation_qualified') for h in helpers.values())):
+            raise AssertionError()
     for i in (0, 4, n-5):
         damaged = bytearray(b)
         damaged[i] ^= 1
-        assert not c.byte_progress.compare(damaged, body, rows)['relocation_qualified']
-    assert a+1 not in t.fde
+        if not (not c.byte_progress.compare(damaged, body, rows)['relocation_qualified']):
+            raise AssertionError()
+    if not (a+1 not in t.fde):
+        raise AssertionError()
     for invalid in (b[:-1], b+b'\0'):
         try:
             c.byte_progress.compare(invalid, body, rows)
         except ValueError as exc:
-            assert 'extent' in str(exc)
+            if not ('extent' in str(exc)):
+                raise AssertionError()
         else:
             raise AssertionError('unequal lengths accepted')
     # Delete an actual call relocation and independently corrupt the target edge.
     call = next(r for r in rows if r['type'] == 4)
-    assert not c.byte_progress.compare(b, body, [r for r in rows if r != call])['relocation_qualified']
+    if not (not c.byte_progress.compare(b, body, [r for r in rows if r != call])['relocation_qualified']):
+        raise AssertionError()
     at = call['offset']
     damaged = bytearray(body)
     damaged[at] ^= 1
-    assert c.byte_progress.compare(b, damaged, rows)['relocation_qualified']
-    assert a+at+4+struct.unpack_from('<i', damaged, at)[0] != dest[at]
+    if not (c.byte_progress.compare(b, damaged, rows)['relocation_qualified']):
+        raise AssertionError()
+    if not (a+at+4+struct.unpack_from('<i', damaged, at)[0] != dest[at]):
+        raise AssertionError()
     if a == P:
-        assert len(helpers) == 33
-        assert {v for v, h in helpers.items() if not h.get('relocation_qualified')} == {
-            '0x1891110', '0x18a1ab0', '0x188bfc0'}
-        assert t.read(0x1a5972b, 5) == bytes.fromhex('ba01000000')
+        if not (len(helpers) == 33):
+            raise AssertionError()
+        if not ({v for v, h in helpers.items() if not h.get('relocation_qualified')} == {
+            '0x1891110', '0x18a1ab0', '0x188bfc0'}):
+            raise AssertionError()
+        if not (t.read(0x1a5972b, 5) == bytes.fromhex('ba01000000')):
+            raise AssertionError()
         edge(t, P, 0x1a59730, 0x19ccaf0)
     else:
-        assert {r['offset'] for r in rows if r['type'] == 22} == {480, 1167}
+        if not ({r['offset'] for r in rows if r['type'] == 22} == {480, 1167}):
+            raise AssertionError()
     eh = unwind(t, obj, f, frames[a])
     result.update(frame=eh, source_sha256=sha(b), target_sha256=sha(body), helpers=helpers,
                   got=got, destinations={str(x):hex(v) for x,v in dest.items()},
@@ -180,26 +213,31 @@ def build(t, frames, root):
     control = {}
     for variant, word, n in [('direct', 'visit_seq', 3055), ('wrap', 'any_inner', 14100)]:
         _, f = select(objects(root/variant), word)
-        assert len(f[1]) == n
+        if not (len(f[1]) == n):
+            raise AssertionError()
         control[variant] = dict(bytes=n, sha256=sha(f[1]))
         if variant == 'direct':
-            assert c.byte_progress.compare(f[1], t.read(0x2f94e10, n), relocs(f))['relocation_qualified']
+            if not (c.byte_progress.compare(f[1], t.read(0x2f94e10, n), relocs(f))['relocation_qualified']):
+                raise AssertionError()
     return dict(target_sha256=c.SHA, windows=windows, windows_total=2, bytes_total=len(pool),
                 raw_equal_bytes=sum(w["raw_equal_bytes"] for w in windows),
                 comparisons=records, controls=control), bytes(pool)
 
 
 def main():
-    assert Path(sys.argv[1]).resolve() != Path(sys.argv[2]).resolve()
+    if not (Path(sys.argv[1]).resolve() != Path(sys.argv[2]).resolve()):
+        raise AssertionError()
     t = c.Target()
     imports(t)
     frames = {f['start']:f for f in fde_extents.eh_frame_records(t.raw)[1]}
     for caller, site, dst in [(0x1850600, 0x1851b1a, P), (0x199ce60, 0x199d4b6, P),
                               (P, 0x1a5a22c, V), (0x4a92560, 0x4a9374b, T)]:
         edge(t, caller, site, dst)
-        assert site+1+5+int.from_bytes(t.read(site+2, 4),'little',signed=True) != dst
+        if not (site+1+5+int.from_bytes(t.read(site+2, 4),'little',signed=True) != dst):
+            raise AssertionError()
     doc, pool = build(t, frames, Path(sys.argv[1]))
-    assert (doc, pool) == build(t, frames, Path(sys.argv[2]))
+    if not ((doc, pool) == build(t, frames, Path(sys.argv[2]))):
+        raise AssertionError()
     print('node115', c.SHA)
     for a, r in doc['comparisons'].items():
         print(a, r['bytes'], 'raw', r['raw_equal_bytes'], 'outside fields', r['non_relocation_bytes'],
@@ -211,7 +249,8 @@ def main():
         path = HERE/name
         if '--write' in sys.argv:
             path.write_bytes(data_bytes)
-        assert path.read_bytes() == data_bytes
+        if not (path.read_bytes() == data_bytes):
+            raise AssertionError()
     c.HERE = HERE
     c.verify()
 
