@@ -11,6 +11,7 @@ def read(va,n):
 actual=hashlib.sha256(TARGET.read_bytes()).hexdigest()
 assert actual==SHA
 assert DATA["sha256"]==SHA and len(DATA["families"])==4
+assert len({f["id"] for f in DATA["families"]})==4, "duplicate family id"
 for f in DATA["families"]:
     assert int(f["start"],16)<int(f["end"],16)
     for k in ("call","terminal","ret"):
