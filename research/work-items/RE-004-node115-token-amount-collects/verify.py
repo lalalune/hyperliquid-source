@@ -102,6 +102,8 @@ def data_check(obj, node, dest, entry, addend, width):
             return 'data operand of another crate, not compared'
     sec = e.get_section(y['st_shndx'])
     at = y['st_value'] + addend + 4
+    if at < 0:
+        raise ValueError('negative constant offset')
     if e.get_section_by_name('.rela' + sec.name):
         return 'panic location, not compared'
     ours = sec.data()[at:at + (y['st_size'] or width)]
