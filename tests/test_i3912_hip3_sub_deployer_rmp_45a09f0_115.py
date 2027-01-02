@@ -35,7 +35,7 @@ class Hip3SubDeployerRmp45a09f0(unittest.TestCase):
         for line in manifest.read_text().splitlines():
             digest_hex, rel = line.split('  ', 1)
             entries[rel] = digest_hex
-        committed = sorted(p.name for p in PACKET.iterdir() if p.is_file() and p.name != 'MANIFEST.sha256')
+        committed = sorted(p.name for p in sorted(PACKET.iterdir()) if p.is_file() and p.name != 'MANIFEST.sha256')
         self.assertEqual(sorted(entries), committed)
         for rel, expected in entries.items():
             actual = sha256((PACKET / rel).read_bytes()).hexdigest()
