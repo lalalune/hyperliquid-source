@@ -17,13 +17,15 @@ raw = io.TextIOWrapper(io.BytesIO())
 checks = io.StringIO()
 with contextlib.redirect_stdout(raw), contextlib.redirect_stderr(checks):
     earlier = runpy.run_path(str(previous / "verify.py"))
-assert checks.getvalue() == (previous / "trace.txt").read_text()
+if not (checks.getvalue() == (previous / "trace.txt").read_text()):
+    raise AssertionError()
 q = earlier["q"]
 log(checks.getvalue().splitlines()[0])
 log("approved-builders trace", q["sha"](checks.getvalue().encode()))
 route, = [r for r in q["rows"] if r[1] == "maxBuilderFee"]
-assert [int(route[0]), route[2], route[21], int(route[24]), route[28]] == [
-    28, 0x2976863, 0x2a43d70, 31, 0x2f00030]
+if not ([int(route[0]), route[2], route[21], int(route[24]), route[28]] == [
+    28, 0x2976863, 0x2a43d70, 31, 0x2f00030]):
+    raise AssertionError()
 log(next(s for s in earlier["routes"].getvalue().splitlines() if "\tmaxBuilderFee\t" in s))
 
 sites = """273bf30 273e298 273e2a7 273e2bb 273e2bf 273e2c9 273e2dc 273e2e0 273e2ea
@@ -51,13 +53,15 @@ for line in sites.splitlines():
 
 def imm(pc):
     arg = ins[pc].operands[-1]
-    assert arg.type == q["X86_OP_IMM"]
+    if not (arg.type == q["X86_OP_IMM"]):
+        raise AssertionError()
     return arg.imm
 
 
 def disp(pc):
     arg = ins[pc].operands[-1]
-    assert arg.type == q["X86_OP_MEM"]
+    if not (arg.type == q["X86_OP_MEM"]):
+        raise AssertionError()
     return arg.mem.disp
 
 
@@ -65,38 +69,63 @@ def literal(pc, n):
     return q["read"](".rodata", q["rip"](ins[pc]), n)
 
 
-assert literal(0x273e298, imm(0x273e2a7)) == b"maxBuilderFee"
-assert literal(0x273e2bf, imm(0x273e2c9)) == b"user"
-assert literal(0x273e2e0, imm(0x273e2ea)) == b"builder"
-assert imm(0x273e2dc) == disp(0x2976879) == disp(0x273e2bb)+20
+if not (literal(0x273e298, imm(0x273e2a7)) == b"maxBuilderFee"):
+    raise AssertionError()
+if not (literal(0x273e2bf, imm(0x273e2c9)) == b"user"):
+    raise AssertionError()
+if not (literal(0x273e2e0, imm(0x273e2ea)) == b"builder"):
+    raise AssertionError()
+if not (imm(0x273e2dc) == disp(0x2976879) == disp(0x273e2bb)+20):
+    raise AssertionError()
 for pc, dest in ((0x2a43f0a, 0x2b6e2b0), (0x2a440c8, 0x2b6e2b0),
                  (0x2b6e322, 0x2b6e540), (0x2b6e346, 0x26fe590), (0x2b6e5b4, 0x2b41610),
                  (0x2a44201, 0x24c65e0), (0x2a44264, 0x24c65e0), (0x2f00077, 0x2ee1ee0)):
-    assert q["direct"](ins[pc]) == dest
+    if not (q["direct"](ins[pc]) == dest):
+        raise AssertionError()
 state_at, table_at = disp(0x2a43f00), imm(0x2a43efb)
-assert state_at == disp(0x2a440be) == 0xb00
-assert table_at == imm(0x2a440b9) == earlier["imm"](0x2a4e4c4)+earlier["disp"](0x2ef4058) == 0x13f8
-assert disp(0x2b6e2bb) == disp(0x2eeae17) == 16
-assert disp(0x2eeaffb) == imm(0x2b6e339) == 24
-assert imm(0x2b6e5ac) == imm(0x2a43f89) == 20
+if not (state_at == disp(0x2a440be) == 0xb00):
+    raise AssertionError()
+if not (table_at == imm(0x2a440b9) == earlier["imm"](0x2a4e4c4)+earlier["disp"](0x2ef4058) == 0x13f8):
+    raise AssertionError()
+if not (disp(0x2b6e2bb) == disp(0x2eeae17) == 16):
+    raise AssertionError()
+if not (disp(0x2eeaffb) == imm(0x2b6e339) == 24):
+    raise AssertionError()
+if not (imm(0x2b6e5ac) == imm(0x2a43f89) == 20):
+    raise AssertionError()
 stride = 1 << imm(0x2eeb074)
 key_at = disp(0x2eeb07c)
-assert stride == 1 << imm(0x26fe61b) == 1 << imm(0x2b6e359) == 256
-assert key_at == disp(0x26fe624) == disp(0x2b6e2d6) == 232
-assert key_at+16 == disp(0x26fe637) == disp(0x2eeb08e) == disp(0x2b6e2e9)
-assert imm(0x26fe597) == imm(0x2eeb002) == 57
-assert imm(0x26fe672) == imm(0x2eeb0d6) == 16
-assert imm(0x2a44232) == imm(0x2a44295) == 5
-assert imm(0x2a4423a) == imm(0x2a4429d) == 24
-assert disp(0x2f07d1d) == imm(0x2a43fb0) == 8
-assert disp(0x2a43f4c) == imm(0x2f07d19) == 96
-assert disp(0x2a43ff5) == disp(0x2f07bc0) == 320
-assert imm(0x29748f8) == 31 and disp(0x2f01481) == 8
-assert q["direct"](ins[0x2f01488]) == 0x2f00030
-assert imm(0x2f002e3) == 200 and imm(0x2ee1eee) == 20
+if not (stride == 1 << imm(0x26fe61b) == 1 << imm(0x2b6e359) == 256):
+    raise AssertionError()
+if not (key_at == disp(0x26fe624) == disp(0x2b6e2d6) == 232):
+    raise AssertionError()
+if not (key_at+16 == disp(0x26fe637) == disp(0x2eeb08e) == disp(0x2b6e2e9)):
+    raise AssertionError()
+if not (imm(0x26fe597) == imm(0x2eeb002) == 57):
+    raise AssertionError()
+if not (imm(0x26fe672) == imm(0x2eeb0d6) == 16):
+    raise AssertionError()
+if not (imm(0x2a44232) == imm(0x2a44295) == 5):
+    raise AssertionError()
+if not (imm(0x2a4423a) == imm(0x2a4429d) == 24):
+    raise AssertionError()
+if not (disp(0x2f07d1d) == imm(0x2a43fb0) == 8):
+    raise AssertionError()
+if not (disp(0x2a43f4c) == imm(0x2f07d19) == 96):
+    raise AssertionError()
+if not (disp(0x2a43ff5) == disp(0x2f07bc0) == 320):
+    raise AssertionError()
+if not (imm(0x29748f8) == 31 and disp(0x2f01481) == 8):
+    raise AssertionError()
+if not (q["direct"](ins[0x2f01488]) == 0x2f00030):
+    raise AssertionError()
+if not (imm(0x2f002e3) == 200 and imm(0x2ee1eee) == 20):
+    raise AssertionError()
 pairs = literal(0x2ee1f10, 200)
-assert pairs == literal(0x2ee1fdf, 200) == literal(0x2ee1ffe, 200)
-assert pairs == b"".join(b"%02d" % n for n in range(100))
+if not (pairs == literal(0x2ee1fdf, 200) == literal(0x2ee1ffe, 200)):
+    raise AssertionError()
+if not (pairs == b"".join(b"%02d" % n for n in range(100))):
+    raise AssertionError()
 
 
 def unsigned(n):
@@ -111,25 +140,29 @@ def unsigned(n):
 
 def placement(ops, key):
     """Evaluate the unbranched owner bucket arithmetic on a synthetic 20-byte address."""
-    assert len(key) == 20
+    if not (len(key) == 20):
+        raise AssertionError()
     table = bytes(56) + bytes(range(16))
     regs = {}
     mask = (1 << 64)-1
     for i in ops:
         dst, src = i.operands
         name = i.reg_name(dst.reg)
-        assert dst.size == 8 or name == 'ebx'
+        if not (dst.size == 8 or name == 'ebx'):
+            raise AssertionError()
         if name == 'ebx':
             name = 'rbx'
         if src.type == 3:
             buf = {"rdi": table, "rcx": key}[i.reg_name(src.mem.base)]
-            assert not src.mem.index
+            if not (not src.mem.index):
+                raise AssertionError()
             off = src.mem.disp
             arg = int.from_bytes(buf[off:off+src.size], "little")
         elif src.type == 2:
             arg = src.imm
         else:
-            assert src.type == 1
+            if not (src.type == 1):
+                raise AssertionError()
             arg = regs[i.reg_name(src.reg)]
         if i.mnemonic in ("mov", "movabs"):
             result = arg
@@ -151,7 +184,8 @@ ops = [i for i in q["code"](0x2eeae10) if 0x2eeae6d <= i.address <= 0x2eeaff4]
 log("straight-line index operations", len(ops))
 for value, expected in ((0x11, (94, 15)), (0x22, (3, 14)), (0x33, (90, 15))):
     h = placement(ops, bytes([value])*20)
-    assert (h >> 57, h & 15) == expected
+    if not ((h >> 57, h & 15) == expected):
+        raise AssertionError()
     log(f"owner={value:02x}*20 hash={h:#018x} tag={h>>57} start16={h&15}")
 
 # Build physical row images independently of the Rust reader. Emit a compact
