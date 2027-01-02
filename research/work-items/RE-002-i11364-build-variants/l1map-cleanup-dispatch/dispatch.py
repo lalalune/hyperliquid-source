@@ -98,7 +98,7 @@ def main():
         raise RuntimeError('enable assertions')
     t = u.load_target()
     print(u.SHA256, cs.__version__)
-    path, = OUT.glob('*.core-*.rcgu.o.rcgu.o')
+    path, = sorted(OUT.glob('*.core-*.rcgu.o.rcgu.o'))
     obj = u.Object(path.read_bytes())
     print(path.name, digest(path.read_bytes()))
     assert t.slots[0x64df4c0] == '0x1680cab'
