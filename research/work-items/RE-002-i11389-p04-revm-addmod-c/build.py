@@ -47,7 +47,7 @@ def main(out):
     env = dict(os.environ, CARGO_TARGET_DIR=str(root / "target"), RUSTFLAGS="--remap-path-prefix=%s=build" % root)
     subprocess.run(["cargo", "+1.95.0", "build", "--release", "--locked", "--offline", "--lib"], cwd=root, env=env, check=True)
     deps = root / "target/release/deps"
-    rlib, = deps.glob("librevm_interpreter-*.rlib")
+    rlib, = sorted(deps.glob("librevm_interpreter-*.rlib"))
     pinned(TABLE)
     dest = out / HOST
     dest.mkdir()
