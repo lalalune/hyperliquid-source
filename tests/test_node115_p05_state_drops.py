@@ -19,7 +19,7 @@ class P05StateDrops(unittest.TestCase):
         census = json.loads((PACKET / "census.json").read_text())
         wins = {(w["start"], w["end"]) for w in census["windows"]}
         mine = set()
-        for f in (ROOT / "research/byte-windows").glob("*.json"):
+        for f in sorted((ROOT / "research/byte-windows").glob("*.json")):
             for w in json.loads(f.read_text()).get("windows", []):
                 if w["id"].startswith("node115-p05-state-drops-"):
                     mine.add((w["start"], w["end"]))
