@@ -265,7 +265,7 @@ class RingRangesTests(unittest.TestCase):
     def test_verifier_rejects_artifact_drift_and_unlisted_file(self):
         with tempfile.TemporaryDirectory() as temp:
             packet = Path(temp)
-            for path in b.PACKET.iterdir():
+            for path in sorted(b.PACKET.iterdir()):
                 (packet / path.name).write_bytes(path.read_bytes())
             (packet / 'records.json').write_text('{}\n')
             with self.assertRaisesRegex(ValueError, 'hash mismatch'):
