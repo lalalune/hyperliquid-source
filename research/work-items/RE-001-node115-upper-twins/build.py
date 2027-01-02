@@ -20,7 +20,8 @@ from capstone import Cs, CS_ARCH_X86, CS_MODE_64  # noqa: E402
 TEXT_DELTA = 0x1000            # .text VA 0x1419300 at file offset 0x1418300
 DATA_DELTA = 0x63f2ba0 - 0x63f0ba0
 BIN = (ROOT / "artifacts/node/115/hl-node").read_bytes()
-assert hashlib.sha256(BIN).hexdigest() == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+if not (hashlib.sha256(BIN).hexdigest() == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"):
+    raise AssertionError()
 md = Cs(CS_ARCH_X86, CS_MODE_64)
 STATS = ("bytes", "raw_equal_bytes", "relocation_bytes", "non_relocation_bytes",
          "equal_non_relocation_bytes", "raw_equal", "relocation_qualified")
@@ -40,7 +41,8 @@ def sib_source(src, length):
         b = bytes.fromhex(b.decode())
     o = src.get("offset", 0)
     b = b[o:o + src.get("length", length)]
-    assert sha(b) == src["body_sha256"], src
+    if not (sha(b) == src["body_sha256"]):
+        raise AssertionError(src)
     return b
 
 
@@ -78,15 +80,19 @@ def main():
             at[sid] = len(blob); blob += S
         T = text(start, start + length)
         c = compare(S, T, R)
-        assert c["relocation_qualified"], hex(start)
+        if not (c["relocation_qualified"]):
+            raise AssertionError(hex(start))
         sv = site_values(sstart, text(sstart, sstart + length), R)
         tv = site_values(start, T, R)
         e = edges[str(start)]
-        assert e["code"] or e["data"], hex(start)
+        if not (e["code"] or e["data"]):
+            raise AssertionError(hex(start))
         for site, fde, kind in e["code"]:
-            assert edge_ok(site, kind, start), (hex(site), hex(start))
+            if not (edge_ok(site, kind, start)):
+                raise AssertionError((hex(site), hex(start)))
         for slot in e["data"]:
-            assert struct.unpack_from("<Q", BIN, slot - DATA_DELTA)[0] in (0, start)
+            if not (struct.unpack_from("<Q", BIN, slot - DATA_DELTA)[0] in (0, start)):
+                raise AssertionError()
         rec = dict(start=start, end=start + length, sibling=sid, sibling_start=sstart,
                    sibling_source=row["sibling_source"], sibling_relocations=row["sibling_relocations"],
                    component=comp, dependency=row["dependency"], attribution_basis=basis,
