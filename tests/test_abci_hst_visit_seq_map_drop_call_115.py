@@ -35,9 +35,9 @@ class AbciHstVisitSeqMapDropCallTests(unittest.TestCase):
         self.assertEqual((PACKET / "bodies.bin").read_bytes(), replay.base.image_of(self.proof["models"]))
 
     def test_registry(self):
-        owners = json.loads((PACKET / "owners.json").read_text())
+        owners = json.loads((PACKET / "owners.json").read_text(encoding='utf-8'))
         rel = PACKET.relative_to(ROOT).as_posix()
-        live_ws = json.loads((ROOT / register.SHARD).read_text())["windows"]
+        live_ws = json.loads((ROOT / register.SHARD).read_text(encoding='utf-8'))["windows"]
         want_ws = list(register.rows(self.proof, owners, rel))
         self.assertEqual(len(live_ws), len(want_ws))
         for live_w, want_w in zip(live_ws, want_ws):
