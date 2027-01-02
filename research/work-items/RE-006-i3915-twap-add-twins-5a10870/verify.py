@@ -412,7 +412,7 @@ def run_source_negative_control(target_map: dict[str, bytes], seed_target_dir: P
 
         mut_target = tmp / "target"
         shutil.copytree(seed_target_dir, mut_target)
-        for old_o in (mut_target / "release" / "deps").glob("twap_add_twins-*.rcgu.o"):
+        for old_o in sorted((mut_target / "release" / "deps").glob("twap_add_twins-*.rcgu.o")):
             old_o.unlink()
 
         found = compile_twins(harness_copy / "Cargo.toml", mut_target, tmp / "cargo-home")
