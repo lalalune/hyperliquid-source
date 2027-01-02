@@ -25,9 +25,9 @@ class Record20EqualityTests(unittest.TestCase):
         cls.stream.close()
 
     def test_retained_records_and_readme_counts(self):
-        retained = json.loads((PACKET / 'records.json').read_text())
+        retained = json.loads((PACKET / 'records.json').read_text(encoding='utf-8'))
         self.assertEqual(retained, self.record)
-        readme = (PACKET / 'README.md').read_text()
+        readme = (PACKET / 'README.md').read_text(encoding='utf-8')
         self.assertEqual(readme, subject.readme(retained))
         self.assertIn(f"{len(retained['instructions'])}-instruction", readme)
         self.assertIn(f"{len(retained['callees'])} callees", readme)
@@ -149,7 +149,7 @@ import unittest as _ut
 def _load_demand():
     # Extract demand() by AST: importing the verifier may run it
     # against the materialised hl-node artifact.
-    src = (_Path(__file__).resolve().parents[1] / "tools" / "node115_record20_equality.py").read_text()
+    src = (_Path(__file__).resolve().parents[1] / "tools" / "node115_record20_equality.py").read_text(encoding='utf-8')
     tree = _ast.parse(src)
     nodes = [n for n in tree.body
              if isinstance(n, _ast.FunctionDef) and n.name in ['demand']]
