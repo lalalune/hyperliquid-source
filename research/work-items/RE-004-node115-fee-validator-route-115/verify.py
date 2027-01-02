@@ -75,6 +75,8 @@ def relative_relocations(data: bytes) -> dict[int, int]:
         for offset in range(section["offset"], section["offset"] + section["size"], 24):
             where, info, addend = struct.unpack_from("<QQq", data, offset)
             if info & 0xFFFFFFFF == 8:
+                if where in result:
+                    raise Reject(f"duplicate relative relocation slot {where:#x}")
                 result[where] = addend
     return result
 
