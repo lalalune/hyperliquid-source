@@ -235,7 +235,7 @@ class Packet(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / 'o'
             self.assertEqual(w.main(['--out', str(out)]), 0)
-            names = sorted(p.name for p in out.iterdir())
+            names = sorted(p.name for p in sorted(out.iterdir()))
             self.assertEqual(names, sorted(self.files))
             for name, text in self.files.items():
                 self.assertEqual((out / name).read_text(), text)
