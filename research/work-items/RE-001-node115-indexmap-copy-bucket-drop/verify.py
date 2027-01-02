@@ -61,7 +61,8 @@ def functions(b):
 class Target:
     def __init__(self):
         self.b = (ROOT / 'artifacts/node/115/hl-node').read_bytes()
-        assert sha(self.b) == SHA, 'target digest'
+        if not (sha(self.b) == SHA):
+            raise AssertionError('target digest')
         self.secs = sections(self.b)
         secs, rows = ei.unwind_index(self.b)
         eh = next(s for s in secs if s['name'] == '.eh_frame')
@@ -92,7 +93,8 @@ def operands(t, spec, rels):
         row = {'offset': r['offset'], 'probe_symbol': r['symbol'], 'target': hex(dest)}
         if r.get('literal'):
             lit = bytes.fromhex(r['literal'])
-            assert t.read(dest, dest + len(lit)) == lit, (spec['id'], r['offset'], lit)
+            if not (t.read(dest, dest + len(lit)) == lit):
+                raise AssertionError((spec['id'], r['offset'], lit))
             row['literal_bytes'] = len(lit)
             row['literal_sha256'] = sha(lit)
         if dest in t.rel:
@@ -119,7 +121,8 @@ def stage(probe, td, patches, controls):
     for file, anchor, insert in base['edits']:
         path = dest / file
         body = path.read_text()
-        assert body.count(anchor) == 1, (file, anchor)
+        if not (body.count(anchor) == 1):
+            raise AssertionError((file, anchor))
         path.write_text(body.replace(anchor, insert + anchor))
     return dest
 
@@ -197,7 +200,8 @@ def main():
         else:
             old = json.loads((HERE / 'records.json').read_text())['records']
             strip = lambda rs: [{k: v for k, v in r.items() if k not in ('symbol', 'operands')} for r in rs]
-            assert blob == (HERE / 'bodies.bin').read_bytes() and strip(old) == strip(rows), 'rebuild differs'
+            if not (blob == (HERE / 'bodies.bin').read_bytes() and strip(old) == strip(rows)):
+                raise AssertionError('rebuild differs')
             print('rebuild reproduces bodies.bin and the relocation lists')
         for neg in specs.get('negatives', []):
             probe, flags = neg[0], neg[1]
@@ -211,36 +215,45 @@ def main():
                 same = [(len(b), bp.compare(b, target, r)['relocation_qualified'] if len(b) == len(target) else False)
                         for n, b, r in found if s['symbol'] in n]
                 if expect is not None and s['id'] not in expect:
-                    assert same, f'{flags}: no body for {s["id"]}'
+                    if not (same):
+                        raise AssertionError(f'{flags}: no body for {s["id"]}')
                     print(f'control {flags}: {s["start"]:#x} does not depend on this control (qualified: {any(q for _l, q in same)})')
                     continue
-                assert same and not any(q for _l, q in same), f'{flags} still qualifies'
+                if not (same and not any(q for _l, q in same)):
+                    raise AssertionError(f'{flags} still qualifies')
                 print(f'control {flags}: {s["start"]:#x} lengths {sorted({l for l, _q in same})}'
                       f' against {len(target)}, not qualified')
     doc = json.loads((HERE / 'records.json').read_text())
     blob = (HERE / 'bodies.bin').read_bytes()
     total = raw = fields = 0
-    assert [r['id'] for r in doc['records']] == [s['id'] for s in specs['windows']]
+    if not ([r['id'] for r in doc['records']] == [s['id'] for s in specs['windows']]):
+        raise AssertionError()
     for r, s in zip(doc['records'], specs['windows']):
         n = r['end'] - r['start']
-        assert (r['start'], r['end']) == (s['start'], s['end']) and t.fde[r['start']] == r['end'], 'FDE extent'
+        if not ((r['start'], r['end']) == (s['start'], s['end']) and t.fde[r['start']] == r['end']):
+            raise AssertionError('FDE extent')
         target = t.read(r['start'], r['end'])
         body = blob[r['source_offset']:r['source_offset'] + n]
-        assert sha(body) == r['source_body_sha256'] and sha(target) == r['target_body_sha256']
+        if not (sha(body) == r['source_body_sha256'] and sha(target) == r['target_body_sha256']):
+            raise AssertionError()
         c = bp.compare(body, target, r['relocations'])
-        assert c['relocation_qualified'], r['id']
+        if not (c['relocation_qualified']):
+            raise AssertionError(r['id'])
         again = [{k: v for k, v in o.items() if k not in ('probe_symbol', 'literal_bytes', 'literal_sha256')} for o in r['operands']]
         for o in r['operands']:
             if 'literal_bytes' in o:
                 d = int(o['target'], 16)
-                assert sha(t.read(d, d + o['literal_bytes'])) == o['literal_sha256'], 'literal'
+                if not (sha(t.read(d, d + o['literal_bytes'])) == o['literal_sha256']):
+                    raise AssertionError('literal')
         fresh = operands(t, s, [dict(x, symbol='') for x in r['relocations']])
-        assert again == [{k: v for k, v in o.items() if k not in ('probe_symbol', 'literal_bytes', 'literal_sha256')} for o in fresh]
+        if not (again == [{k: v for k, v in o.items() if k not in ('probe_symbol', 'literal_bytes', 'literal_sha256')} for o in fresh]):
+            raise AssertionError()
         masked = {i for x in r['relocations'] for i in range(x['offset'], x['offset'] + x['width'])}
         for i in set(range(n)) - masked:
             bad = bytearray(body)
             bad[i] ^= 1
-            assert not bp.compare(bytes(bad), target, r['relocations'])['relocation_qualified']
+            if not (not bp.compare(bytes(bad), target, r['relocations'])['relocation_qualified']):
+                raise AssertionError()
         print(f'{r["start"]:#x}..{r["end"]:#x} {n} B: {c["raw_equal_bytes"]} raw equal,'
               f' {c["relocation_bytes"]} relocation, {n - len(masked)} single-byte changes rejected')
         total += n
