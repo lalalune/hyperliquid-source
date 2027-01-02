@@ -65,7 +65,7 @@ def evidence(t):
 def read_object(directory, entry):
     prefix, needle, expected = SITES[entry]
     found, twin, join = [], [], []
-    for p in directory.glob(prefix+"*.rcgu.o"):
+    for p in sorted(directory.glob(prefix+"*.rcgu.o")):
         obj = Object(p.read_bytes())
         for name, code, rel in obj.functions():
             if entry == ROUTE:
