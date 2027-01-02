@@ -45,7 +45,7 @@ class DeficitConsume115Test(unittest.TestCase):
         self.assertIn(EXPECTED + ", rebuild identical", proc.stdout)
 
     def test_records_bind_target_and_window(self):
-        doc = json.loads((PACKET / "records.json").read_text())
+        doc = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))
         self.assertEqual(doc["target"]["sha256"],
                          "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301")
         self.assertEqual([(r["start"], r["end"], r["status"]) for r in doc["records"]],
@@ -65,7 +65,7 @@ class DeficitConsume115Test(unittest.TestCase):
             bodies.write_bytes(original)
 
     def test_manifest_matches_files(self):
-        rows = [line.split("  ", 1) for line in (PACKET / "MANIFEST.sha256").read_text().splitlines() if line]
+        rows = [line.split("  ", 1) for line in (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines() if line]
         self.assertGreaterEqual(len(rows), 12)
         for digest, name in rows:
             self.assertEqual(hashlib.sha256((ROOT / name).read_bytes()).hexdigest(), digest, name)
