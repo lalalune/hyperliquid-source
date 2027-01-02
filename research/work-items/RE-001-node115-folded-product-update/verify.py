@@ -14,7 +14,7 @@ WHITELIST = ('README.md', 'records.json', 'verify.py')
 
 
 def verify():
-    if {p.name for p in PACKET.iterdir()} != set(WHITELIST) | {'MANIFEST.sha256'}:
+    if {p.name for p in sorted(PACKET.iterdir())} != set(WHITELIST) | {'MANIFEST.sha256'}:
         raise ValueError('unexpected packet file')
     lines = (PACKET / 'MANIFEST.sha256').read_text(encoding='utf-8').splitlines()
     if len(lines) != len(WHITELIST):
