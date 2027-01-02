@@ -6,7 +6,7 @@ T=Path(os.environ.get('NODE115_ELF','artifacts/node/115/hl-node')).resolve()
 for suffix in ['isolated-a','different/depth/isolated-b']:
  root=P/'.scratch'/suffix
  packet=root/'packet';packet.mkdir(parents=True,exist_ok=True)
- for f in P.iterdir():
+ for f in sorted(P.iterdir()):
   if f.is_file():shutil.copyfile(f,packet/f.name)
  target=root/'artifacts/node/115/hl-node';target.parent.mkdir(parents=True,exist_ok=True)
  shutil.copyfile(T,target)
