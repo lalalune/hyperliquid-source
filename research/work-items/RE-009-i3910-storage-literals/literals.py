@@ -193,7 +193,7 @@ def verify():
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(description=__doc__)
+    ap = argparse.ArgumentParser(allow_abbrev=False, description=__doc__)
     ap.add_argument("out", type=Path, nargs="?")
     ap.add_argument("--build-dbcgu", type=Path)
     ap.add_argument("--register", action="store_true")
