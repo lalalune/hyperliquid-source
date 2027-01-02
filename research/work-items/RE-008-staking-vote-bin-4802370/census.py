@@ -66,7 +66,7 @@ def place(raw, fields, sites):
 
 
 def data_links(folder, symbol, read, dyn, frames):
-    objects = [ELFFile(io.BytesIO(p.read_bytes())) for p in folder.glob("lib.probe.*rcgu.o")]
+    objects = [ELFFile(io.BytesIO(p.read_bytes())) for p in sorted(folder.glob("lib.probe.*rcgu.o"))]
     obj, = [o for o in objects if o.get_section_by_name(".text."+symbol)]
     syms = obj.get_section_by_name(".symtab")
     refs = {r["r_offset"]: syms.get_symbol(r["r_info_sym"])
@@ -164,7 +164,7 @@ def main():
                         "--manifest-path", edges.MANIFEST, "--target-dir", root/"deps",
                         "-p", "serde", "-p", "rmp-serde", "-p", "tikv-jemallocator"], check=True)
         deps = root/"deps/release/deps"
-        jem, = deps.glob("libtikv_jemallocator-*.rlib")
+        jem, = sorted(deps.glob("libtikv_jemallocator-*.rlib"))
         extra = ["--extern", "tikv_jemallocator="+str(jem)]
         primary = old.build(root/"a", deps, src, True, failure, extra)
         check(primary == old.build(root/"b", deps, src, False, failure, extra), "repeat")
