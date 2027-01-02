@@ -114,10 +114,10 @@ class Obj:
 
     def ref(self, sec, at):
         """(section, offset) a relocated 8-byte slot of a data section points to, or None."""
-        for o, k, add, sy in self.rel.get(sec, []):
-            if o == at and k == 1 and 0 < sy[2] < len(self.sh):
-                return sy[2], sy[3] + add
-        return None
+        hits = [(sy[2], sy[3] + add) for o, k, add, sy in self.rel.get(sec, [])
+                if o == at and k == 1 and 0 < sy[2] < len(self.sh)]
+        need(len(hits) <= 1, 'duplicate relocation slot', sec, at)
+        return hits[0] if hits else None
 
     def text(self, sec, at, n):
         b = self.data(sec)[at:at + n]
