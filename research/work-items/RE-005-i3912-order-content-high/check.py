@@ -33,7 +33,7 @@ def build(root, im, node):
         if r['kind']=='location':
             r['raw'] = '00'*16 + r['raw'][32:]
     require(json.loads(encode(pc)) == ref['pc32'][str(R)], 'PC32')
-    objects.extend(uw.Object(p.read_bytes()) for p in (root/"t"/rust.TRIPLE/"release/deps").glob("deps_content_bin-*.rcgu.o.rcgu.o") if not p.match(PATTERN))
+    objects.extend(uw.Object(p.read_bytes()) for p in sorted((root/"t"/rust.TRIPLE/"release/deps").glob("deps_content_bin-*.rcgu.o.rcgu.o")) if not p.match(PATTERN))
     index = exports(objects)
     helpers = {}
     symbols = {}
