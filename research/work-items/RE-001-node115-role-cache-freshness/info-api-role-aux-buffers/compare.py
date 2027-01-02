@@ -69,7 +69,7 @@ def compare(src, base, end, expected, mutation):
     results = []
     for root in map(Path, sys.argv[1:]):
         deps = root/"target/x86_64-unknown-linux-gnu/release/deps"
-        lib, = deps.glob("libtikv_jemallocator-*.rlib")
+        lib, = sorted(deps.glob("libtikv_jemallocator-*.rlib"))
         print("lock", sha((root/"h/Cargo.lock").read_bytes()), lib.name)
         out = root/src.stem
         out.mkdir(exist_ok=True)
