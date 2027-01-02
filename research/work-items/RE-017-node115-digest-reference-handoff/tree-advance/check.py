@@ -21,7 +21,7 @@ def build(root):
            '-Coverflow-checks=yes','-Csave-temps','-Copt-level=3',
            '-Cllvm-args=-dse-memoryssa-walklimit=1','layout.rs']
     subprocess.run(cmd, cwd=root, check=True)
-    obj, = root.glob('*layout*-cgu.*.rcgu.o')
+    obj, = sorted(root.glob('*layout*-cgu.*.rcgu.o'))
     rel = run('readelf','-Wr',obj)
     def rows(name):
         block = rel.split("Relocation section '.rela"+name+"'")[1].split('\n\n')[0]
