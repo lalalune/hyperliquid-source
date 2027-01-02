@@ -156,7 +156,7 @@ def replay():
                    cfa_hex=frame["cfa"].hex(), lsda_hex=frame["lsda"].hex(), sites=frame["sites"],
                    linked=compare(linked, observed, []))
     return {"compiler.bin": raw, "placed.bin": linked,
-            "records.json": (json.dumps(records, indent=2) + "\n").encode()}
+            "records.json": (json.dumps(records, indent=2, sort_keys=True) + "\n").encode()}
 
 
 if __name__ == "__main__":
