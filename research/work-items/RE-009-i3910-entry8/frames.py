@@ -44,7 +44,7 @@ def predict(compiler, code, read, peers, slot):
 
 
 def main():
-    cli = argparse.ArgumentParser(description=__doc__)
+    cli = argparse.ArgumentParser(allow_abbrev=False, description=__doc__)
     cli.add_argument('--write', action='store_true')
     cli.add_argument('--sidecar', type=Path)
     args = cli.parse_args()
