@@ -20,7 +20,7 @@ class InventoryTables(unittest.TestCase):
     def setUpClass(cls):
         cls.rows = build.read_tsv(PACKET / "inventory.tsv")
         cls.dropped = build.read_tsv(PACKET / "dropped.tsv")
-        cls.summary = json.loads((PACKET / "summary.json").read_text())
+        cls.summary = json.loads((PACKET / "summary.json").read_text(encoding='utf-8'))
 
     def test_summary_matches_tables(self):
         self.assertEqual(build.summary(self.rows, self.dropped), self.summary)
