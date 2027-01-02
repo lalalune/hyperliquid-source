@@ -64,7 +64,10 @@ def word(buf, offset):
 
 
 def record(buf, offset):
-    return buf[offset:offset + word(buf, offset) + 4]
+    size = word(buf, offset)
+    if offset + 4 + size > len(buf):
+        raise ValueError('truncated record')
+    return buf[offset:offset + size + 4]
 
 
 def frame(va, cie, fde):
