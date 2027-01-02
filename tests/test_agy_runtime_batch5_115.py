@@ -19,13 +19,13 @@ def load_module(name, path):
 
 class TestAgyRuntimeBatch5Node115(unittest.TestCase):
     def test_manifest_and_offline_lockfile(self):
-        manifest = (ITEM / "MANIFEST.sha256").read_text().splitlines()
+        manifest = (ITEM / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines()
         self.assertGreaterEqual(len(manifest), 10)
         for line in manifest:
             digest, rel = line.split("  ", 1)
             actual = hashlib.sha256((ITEM / rel).read_bytes()).hexdigest()
             self.assertEqual(actual, digest, rel)
-        lock = (ITEM / "harness/deps/Cargo.lock").read_text()
+        lock = (ITEM / "harness/deps/Cargo.lock").read_text(encoding='utf-8')
         self.assertNotIn("registry+", lock)
 
     def test_replay_and_controls_pure_stdlib(self):
@@ -54,7 +54,7 @@ class TestAgyRuntimeBatch5Node115(unittest.TestCase):
         sys.path.insert(0, str(ROOT / "tools"))
         import byte_progress
 
-        bw_text = (ROOT / "research/byte-windows.json").read_text()
+        bw_text = (ROOT / "research/byte-windows.json").read_text(encoding='utf-8')
         self.assertEqual(len(bw_text.splitlines()), 1)
         bw = json.loads(bw_text)
         shard_rel = "research/byte-windows/agy-runtime-batch5.json"
@@ -69,7 +69,7 @@ class TestAgyRuntimeBatch5Node115(unittest.TestCase):
                 hashlib.sha256((ROOT / rel).read_bytes()).hexdigest(),
             )
 
-        shard = json.loads(SHARD.read_text())
+        shard = json.loads(SHARD.read_text(encoding='utf-8'))
         expected_ids = [
             "node115-agy-runtime-batch5-2a50930",
             "node115-agy-runtime-batch5-4d56a00",
@@ -92,7 +92,7 @@ class TestAgyRuntimeBatch5Node115(unittest.TestCase):
         v = load_module("agy_runtime_batch5_verify_cmp", ITEM / "verify.py")
         node = v.Node()
         bodies = (ITEM / "bodies.bin").read_bytes()
-        rec = json.loads((ITEM / "records.json").read_text())
+        rec = json.loads((ITEM / "records.json").read_text(encoding='utf-8'))
         expected_stats = [
             ("node115-agy-runtime-batch5-2a50930", 2855, 55 * 4),
             ("node115-agy-runtime-batch5-4d56a00", 781, 11 * 4),
