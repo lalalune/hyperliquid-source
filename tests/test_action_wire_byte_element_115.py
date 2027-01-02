@@ -22,11 +22,11 @@ class ByteElement(unittest.TestCase):
     def setUpClass(cls):
         cls.m = module("compare")
         cls.node = cls.m.Node()
-        cls.record, = json.loads((P / "records.json").read_text())["records"]
+        cls.record, = json.loads((P / "records.json").read_text(encoding='utf-8'))["records"]
         cls.body = (P / "body.bin").read_bytes()
 
     def test_manifest(self):
-        lines = [line.split("  ", 1) for line in (P / "MANIFEST.sha256").read_text().splitlines()]
+        lines = [line.split("  ", 1) for line in (P / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines()]
         self.assertEqual({name for _, name in lines}, {p.name for p in P.iterdir() if p.is_file() and p.name != "MANIFEST.sha256"})
         for digest, name in lines:
             self.assertEqual(sha256((P / name).read_bytes()).hexdigest(), digest, name)
