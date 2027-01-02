@@ -71,7 +71,7 @@ def place(t, name, start, build=None):
           len(raw) == t.fde_extent(start), "source")
     if build:
         funcs = {}
-        for obj in (build/"release/deps").glob("recon-*.recon.*-cgu.*.rcgu.o"):
+        for obj in sorted((build/"release/deps").glob("recon-*.recon.*-cgu.*.rcgu.o")):
             funcs.update(v.functions(obj.read_bytes()))
         item, = json.loads((packet/"packet.json").read_text())["windows"]
         body, fresh = v.pick(funcs, item)
