@@ -20,11 +20,11 @@ class LocalHip3Clone(unittest.TestCase):
     def setUpClass(cls):
         cls.check = runpy.run_path(str(PACKET / "check.py"))
         cls.target = cls.check["peer"].target()
-        cls.evidence = json.loads((PACKET / "records.json").read_text())
+        cls.evidence = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))
         cls.blob = (PACKET / "bodies.bin").read_bytes()
 
     def test_manifest(self):
-        for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
+        for line in (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines():
             digest, name = line.split("  ", 1)
             self.assertEqual(sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
 
