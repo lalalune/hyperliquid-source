@@ -15,15 +15,21 @@ def elf_text_bytes(data, va, size):
 
 def main():
     data = TARGET.read_bytes()
-    assert hashlib.sha256(data).hexdigest() == SHA == DATA["sha256"]
-    assert DATA["fde"] == {"start": "0x15d6fd0", "end": "0x15d8447"}
-    assert len(DATA["windows"]) == 4
+    if not (hashlib.sha256(data).hexdigest() == SHA == DATA["sha256"]):
+        raise AssertionError()
+    if not (DATA["fde"] == {"start": "0x15d6fd0", "end": "0x15d8447"}):
+        raise AssertionError()
+    if not (len(DATA["windows"]) == 4):
+        raise AssertionError()
     for row in DATA["windows"]:
         raw = bytes.fromhex(row["bytes"])
-        assert elf_text_bytes(data, row["va"], len(raw)) == raw
+        if not (elf_text_bytes(data, row["va"], len(raw)) == raw):
+            raise AssertionError()
     excerpt = (Path(__file__).parent / "excerpts.objdump.txt").read_text()
-    assert "15d7047" in excerpt and "15d70d6" in excerpt
-    assert "15d729f" in excerpt and "15d72b9" in excerpt
+    if not ("15d7047" in excerpt and "15d70d6" in excerpt):
+        raise AssertionError()
+    if not ("15d729f" in excerpt and "15d72b9" in excerpt):
+        raise AssertionError()
     print(json.dumps({"target_sha256": SHA, "windows_verified": 4,
                       "captured_code_executed_or_emulated": False}, sort_keys=True))
 
