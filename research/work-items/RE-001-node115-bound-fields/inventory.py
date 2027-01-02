@@ -17,22 +17,26 @@ out.mkdir(exist_ok=True, parents=True)
 # Preserve all earlier non-registry holds and the packed-time comparison.
 sys.argv = [str(LEAF / "review.py"), str(old), str(out / "prior")]
 ctx = runpy.run_path(sys.argv[0])
-assert (out / "prior/members.tsv").read_bytes() == (LEAF / "members.tsv").read_bytes()
+if not ((out / "prior/members.tsv").read_bytes() == (LEAF / "members.tsv").read_bytes()):
+    raise AssertionError()
 check = ctx["check"]
 c = ctx["c"]
 reg = ctx["load_registry"](index)
-assert c.sha(json.dumps(reg, sort_keys=True, separators=(",", ":")).encode()) == HASH
+if not (c.sha(json.dumps(reg, sort_keys=True, separators=(",", ":")).encode()) == HASH):
+    raise AssertionError()
 prior = ctx["members"]
 ends = ctx["ends"]
 windows = {r["start"]: r for r in reg["windows"] if r["target"] == "node115"}
 pins = reg["evidence_sha256"].copy()
 data = (HERE / "census.json").read_bytes()
 doc = json.loads(data)
-assert doc["target_sha256"] == c.SHA
+if not (doc["target_sha256"] == c.SHA):
+    raise AssertionError()
 delta = census.historical_delta(doc["records"], c.sha((HERE / "bodies.bin").read_bytes()), c.sha(data))
 for add in (ctx["delta"], delta):
     for r in add["windows"]:
-        assert r["start"] not in windows
+        if not (r["start"] not in windows):
+            raise AssertionError()
         windows[r["start"]] = r
     pins.update(add["evidence_sha256"])
 check.__globals__.update(BASE=BASE, pins=pins)
@@ -49,7 +53,8 @@ for root, rec in json.loads((HERE / "layout.json").read_text()).items():
             fn = int(addr, 16)
             if not fn:
                 continue
-            assert ends[fn] > fn
+            if not (ends[fn] > fn):
+                raise AssertionError()
             roles[fn].add(role)
             routes.append((root, i, offset, desc, role, addr, hex(ends[fn])))
 for r in doc["constructors"]:
@@ -60,7 +65,8 @@ print("bound fields", BASE, c.SHA)
 members = {}
 for va, oldrow in prior.items():
     if va not in windows:
-        assert oldrow[2] not in ("raw", "raw-flagged", "reloc") or va == 0x141b1e0
+        if not (oldrow[2] not in ("raw", "raw-flagged", "reloc") or va == 0x141b1e0):
+            raise AssertionError()
         members[va] = oldrow
 for va, r in windows.items():
     if r.get("dependency") or r["component"] not in ctx["components"]:
@@ -68,7 +74,8 @@ for va, r in windows.items():
     status, size, raw, fixed = check(r)
     if va == 0x141b1ff or va in ctx["held"]:
         continue
-    assert ends[va] == r["end"]
+    if not (ends[va] == r["end"]):
+        raise AssertionError()
     if status == "raw" and ("prior_candidate" in r or "placed" in r["source"]["path"]):
         status = "raw-flagged"
     owner = r["component"]
@@ -77,14 +84,17 @@ for va, r in windows.items():
         owner = prior[va][0]
     if "loop" in roles.get(va, ()):
         basis = "singleton-loop"
-        assert owner == "abci" and status == "reloc"
+        if not (owner == "abci" and status == "reloc"):
+            raise AssertionError()
     members[va] = owner, basis, status, size, raw, fixed, r["id"]
 # The two state-hash roots and the shared capture visitor are themselves
 # ABCI receivers. Do not give their unbuilt parallel work paths byte credit.
 for va in (0x2b7f5b0, 0x54423c0, 0x3d2a000):
-    assert va not in windows and va in roles and "caller" in roles[va]
+    if not (va not in windows and va in roles and "caller" in roles[va]):
+        raise AssertionError()
     members[va] = "abci", "root-caller", "open", "-", "-", "-", "parents+census"
-assert all(r["start"] in members for r in delta["windows"])
+if not (all(r["start"] in members for r in delta["windows"])):
+    raise AssertionError()
 print("added", len(members.keys()-prior.keys()), "removed", len(prior.keys()-members.keys()))
 owners = {}
 for va in roles:
@@ -109,7 +119,8 @@ with (out / "members.tsv").open("w") as file, (out / "edges.jsonl").open("w") as
     writer.writerow("start end component basis status source_size raw fixed evidence family same_references roles".split())
     last = 0
     for va in sorted(members):
-        assert last <= va < ends[va] and (inc[va] or rel[va] or ctx["entries"][va])
+        if not (last <= va < ends[va] and (inc[va] or rel[va] or ctx["entries"][va])):
+            raise AssertionError()
         last = ends[va]
         writer.writerow([hex(va), hex(last), *members[va], hex(ctx["family"][va]), hex(ctx["strict"][va]),
                          ",".join(sorted(roles.get(va, ()))) or "-"])
