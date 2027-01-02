@@ -9,6 +9,13 @@ import capstone as cs
 import elftools
 from elftools.elf.elffile import ELFFile
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 if not __debug__:
     raise RuntimeError("verification requires assertions")
 
@@ -64,7 +71,7 @@ assert table == 0x486238
 
 def dispatch(raw):
     destinations = [table + d for d in struct.unpack("<6i", raw)]
-    assert all(x in caller for x in destinations)
+    assert _strict_all(x in caller for x in destinations)
     if destinations[7 - 5] != base + 0x87CC:
         raise ValueError("length seven routed away from name checks")
     return destinations
