@@ -9,6 +9,16 @@ from pathlib import Path
 import capstone as cs
 from elftools.elf.elffile import ELFFile
 
+def _strict_object_pairs_264_2334(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
+
 if not __debug__:
     raise SystemExit("enable assertions")
 
@@ -27,7 +37,7 @@ def digest(data):
 
 
 def read(path):
-    return json.loads(path.read_bytes())
+    return json.loads(path.read_bytes(), object_pairs_hook=_strict_object_pairs_264_2334)
 
 
 def sources(obj):
@@ -40,7 +50,7 @@ def sources(obj):
         with tarfile.open(archive) as tar:
             prefix = "alloy-eip7702-" + version + "/"
             src = tar.extractfile(prefix + "src/auth_list.rs").read()
-            vcs = json.load(tar.extractfile(prefix + ".cargo_vcs_info.json"))
+            vcs = json.load(tar.extractfile(prefix + ".cargo_vcs_info.json"), object_pairs_hook=_strict_object_pairs_264_2334)
         lines = src.splitlines()
         for token, line in zip((b"self.y_parity.to()", b"let consumed = started_len - buf.len();"), expected):
             assert [i for i, s in enumerate(lines, 1) if token in s] == [line]
