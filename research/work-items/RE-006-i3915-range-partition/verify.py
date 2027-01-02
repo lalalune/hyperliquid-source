@@ -48,7 +48,7 @@ def build():
                         "--lib", "--target-dir", tmp, "--", "-Csave-temps", "-Crelocation-model=pie"],
                        cwd=HERE, check=True)
         objects = [ELFFile(io.BytesIO(f.read_bytes())) for f in
-                   Path(tmp).glob("release/deps/partition-*.partition*.rcgu.o")]
+                   sorted(Path(tmp).glob("release/deps/partition-*.partition*.rcgu.o"))]
         result = {}
         for op in ("lower", "upper"):
             caller, = (o for o in objects if o.get_section_by_name(".text." + op))
