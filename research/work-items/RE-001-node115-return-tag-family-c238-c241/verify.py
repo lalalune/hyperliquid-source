@@ -9,6 +9,7 @@ SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 
 def die(msg): raise SystemExit(msg)
 def read(va, n):
+    if n <= 0: die("non-positive ELF read")
     # Node #115's executable .text mapping is VA 0x1000 above file offsets.
     b = TARGET.read_bytes()[va - 0x1000:va - 0x1000 + n]
     if len(b) != n: die("short ELF read")
