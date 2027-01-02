@@ -23,7 +23,7 @@ class TestAgyInfoApiBatch3Node115(unittest.TestCase):
     def test_manifest_and_pins(self):
         manifest = PACKET / "MANIFEST.sha256"
         listed = set()
-        for line in manifest.read_text().splitlines():
+        for line in manifest.read_text(encoding='utf-8').splitlines():
             digest, rel = line.split("  ", 1)
             listed.add(rel)
             self.assertEqual(hashlib.sha256((PACKET / rel).read_bytes()).hexdigest(), digest, rel)
@@ -34,7 +34,7 @@ class TestAgyInfoApiBatch3Node115(unittest.TestCase):
         }
         self.assertEqual(listed, expected)
 
-        reg = json.loads((ROOT / "research/byte-windows.json").read_text())
+        reg = json.loads((ROOT / "research/byte-windows.json").read_text(encoding='utf-8'))
         self.assertIn(SHARD, reg["shards"])
         for rel in (
             SHARD,
@@ -47,7 +47,7 @@ class TestAgyInfoApiBatch3Node115(unittest.TestCase):
                 rel,
             )
 
-        shard_doc = json.loads((ROOT / SHARD).read_text())
+        shard_doc = json.loads((ROOT / SHARD).read_text(encoding='utf-8'))
         self.assertEqual(len(shard_doc["windows"]), 2)
         for w in shard_doc["windows"]:
             self.assertNotIn("dependency", w)
@@ -68,8 +68,8 @@ class TestAgyInfoApiBatch3Node115(unittest.TestCase):
         sys.path.insert(0, str(ROOT / "tools"))
         import byte_progress
 
-        reg = json.loads((ROOT / "research/byte-windows.json").read_text())
-        shard_doc = json.loads((ROOT / SHARD).read_text())
+        reg = json.loads((ROOT / "research/byte-windows.json").read_text(encoding='utf-8'))
+        shard_doc = json.loads((ROOT / SHARD).read_text(encoding='utf-8'))
         needed = {
             SHARD,
             "research/work-items/RE-012-node115-agy-infoapi-batch3/bodies.bin",
@@ -90,8 +90,8 @@ class TestAgyInfoApiBatch3Node115(unittest.TestCase):
         tmp_path = ROOT / tmp_rel
         tmp_path.parent.mkdir(parents=True, exist_ok=True)
         try:
-            tmp_path.write_text(json.dumps(mini))
-            comps = json.loads((ROOT / "research/components.json").read_text())["components"]
+            tmp_path.write_text(json.dumps(mini), encoding='utf-8')
+            comps = json.loads((ROOT / "research/components.json").read_text(encoding='utf-8'))["components"]
             cov = byte_progress.load_coverage(ROOT, tmp_rel, comps)
             self.assertEqual(len(cov["windows"]), 2)
             for w in cov["windows"]:
