@@ -58,7 +58,7 @@ def objects(copy, tools):
     assert (base/'harness/src/main.rs').read_bytes() == (PACKETS/'RE-004-fees-rate-array-rmp/rates.rs').read_bytes()
     d = base/'out/release/deps'
     binary = d.parent/'reserve_accumulator_rmp'
-    exe, = [p for p in d.glob(binary.name+'-*') if '.' not in p.name and p.samefile(binary)]
+    exe, = [p for p in sorted(d.glob(binary.name+'-*')) if '.' not in p.name and p.samefile(binary)]
     functions = {}
     for path in sorted(d.glob(exe.name+'.reserve_accumulator_rmp.*.rcgu.o')):
         elf = tools['ELFFile'](path.open('rb'))
