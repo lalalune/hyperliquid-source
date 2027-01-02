@@ -64,6 +64,8 @@ def check_manifest():
     for line in open(manifest):
         want, name = line.split(None, 1)
         name = name.strip()
+        if os.path.isabs(name) or '..' in name.split('/'):
+            fail('manifest name escapes packet: ' + name)
         path = os.path.join(HERE, name)
         got = hashlib.sha256(open(path, "rb").read()).hexdigest()
         if got != want:
