@@ -56,17 +56,20 @@ class Image:
         kind, addend, name = self.rel[slot]
         if kind == 6:
             return kind, name
-        assert kind == 8
+        if not (kind == 8):
+            raise AssertionError()
         if self.names:
             return kind, self.names[addend]
         w = [v for v in reg["windows"] if v["target"] == "node115" and v["start"] == addend]
-        assert addend in CALLEES and len(w) == 1 and LABELS.get(addend, CALLEES[addend]) in w[0]["label"], hex(addend)
+        if not (addend in CALLEES and len(w) == 1 and LABELS.get(addend, CALLEES[addend]) in w[0]["label"]):
+            raise AssertionError(hex(addend))
         return kind, CALLEES[addend]
 
     def location(self, a):
         raw = self.read(a, 24)
         kind, addend, _ = self.rel[a]
-        assert kind == 8
+        if not (kind == 8):
+            raise AssertionError()
         n, line, col = struct.unpack_from("<QII", raw, 8)
         return self.read(addend, n), line, col
 
@@ -82,42 +85,52 @@ def build(out):
 
 def run(out):
     node = Image(prior.NODE.read_bytes())
-    assert sha(node.data) == prior.SHA == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+    if not (sha(node.data) == prior.SHA == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"):
+        raise AssertionError()
     print("Linux AMD64 node #115", prior.SHA)
     fdes = {f["start"]: f for f in fde_extents(node.data)[1]}
     fde = fdes[TARGET]
-    assert fde["end"] == TARGET+SIZE and fde["section"] == ".text" and not fde["lsda"]
+    if not (fde["end"] == TARGET+SIZE and fde["section"] == ".text" and not fde["lsda"]):
+        raise AssertionError()
     for site in SITES:
         insn = node.read(site, 5)
-        assert insn[0] == 0xe8 and site + 5 + struct.unpack_from("<i", insn, 1)[0] == TARGET
+        if not (insn[0] == 0xe8 and site + 5 + struct.unpack_from("<i", insn, 1)[0] == TARGET):
+            raise AssertionError()
     print("direct call sites", " ".join(hex(s) for s in SITES))
     reg = load()
     exe = build(out)
     mine = Image(exe.read_bytes())
     sym, = [s for s in mine.elf.get_section_by_name(".symtab").iter_symbols() if "clone_record" in s.name]
     a = sym["st_value"]
-    assert sym["st_size"] == SIZE
+    if not (sym["st_size"] == SIZE):
+        raise AssertionError()
     raw = mine.read(a, SIZE)
     tf, mf = node.fields(TARGET, SIZE), mine.fields(a, SIZE)
-    assert [f[0] for f in tf] == [f[0] for f in mf]
+    if not ([f[0] for f in tf] == [f[0] for f in mf]):
+        raise AssertionError()
     fields = []
     for (off, field, mn, ops), (_, mfield, mmn, mops) in zip(tf, mf):
-        assert mn == mmn
+        if not (mn == mmn):
+            raise AssertionError()
         if mn == "lea" and ops.startswith("rdi"):
             what = node.read(field, 28)
-            assert what == mine.read(mfield, 28) == b"Hash table capacity overflow"
+            if not (what == mine.read(mfield, 28) == b"Hash table capacity overflow"):
+                raise AssertionError()
             kind, desc = 2, "string " + what.decode()
         elif mn == "lea" and ops.startswith("rdx"):
             loc = node.location(field)
-            assert loc == mine.location(mfield)
+            if not (loc == mine.location(mfield)):
+                raise AssertionError()
             kind, desc = 2, "Location %s:%d:%d" % (loc[0].decode(), loc[1], loc[2])
         elif mn == "lea":
-            assert node.read(field, 16) == mine.read(mfield, 16) == b"\xff" * 16
+            if not (node.read(field, 16) == mine.read(mfield, 16) == b"\xff" * 16):
+                raise AssertionError()
             kind, desc = 2, "16-byte EMPTY control group"
         else:
             nk, name = node.slot_name(field, reg)
             mk, mname = mine.slot_name(mfield, reg)
-            assert (nk, name) == (mk, mname), (hex(off), name, mname)
+            if not ((nk, name) == (mk, mname)):
+                raise AssertionError((hex(off), name, mname))
             kind, desc = 9, name
         fields.append(dict(offset=off, width=4, kind=kind, addend=-4, symbol=desc, destination=field))
         raw = raw[:off] + bytes(4) + raw[off+4:]
@@ -135,7 +148,8 @@ def run(out):
         try:
             check(TARGET, raw, fields, b"", bad, b"")
         except AssertionError as e:
-            assert str(e) in ("extent", "instruction", "destination")
+            if not (str(e) in ("extent", "instruction", "destination")):
+                raise AssertionError()
         else:
             raise AssertionError("accepted mutation")
     print(hex(TARGET), hex(TARGET+SIZE), sha(raw), metrics, "rejected", SIZE+1)
@@ -149,14 +163,16 @@ def run(out):
 
 def main():
     mode, out = sys.argv[1:]
-    assert mode in ("--record", "--register", "--check")
+    if not (mode in ("--record", "--register", "--check")):
+        raise AssertionError()
     raw, doc = run(Path(out))
     record = (json.dumps(doc, indent=2)+"\n").encode()
     if mode == "--record":
         BIN.write_bytes(raw)
         DOC.write_bytes(record)
         return
-    assert BIN.read_bytes() == raw and DOC.read_bytes() == record
+    if not (BIN.read_bytes() == raw and DOC.read_bytes() == record):
+        raise AssertionError()
     pins = {str(DOC): sha(record), str(BIN): sha(raw)}
     reg = load()
     row = doc["records"][0]
@@ -170,11 +186,13 @@ def main():
              boundary_basis="Complete node 115 FDE, three direct calls from evm functions, equal-size linked probe symbol",
              relocations=dict(path=str(DOC), pointer=["records", 0, "relocations"]))
     hits = [v for v in reg["windows"] if v["target"] == "node115" and v["start"] < end and a < v["end"]]
-    assert hits == [w] or (mode == "--register" and not hits)
+    if not (hits == [w] or (mode == "--register" and not hits)):
+        raise AssertionError()
     if mode == "--register":
         upsert_windows([w], shard="research/byte-windows/fp-evm.json", evidence=pins)
     else:
-        assert pins.items() <= reg["evidence_sha256"].items()
+        if not (pins.items() <= reg["evidence_sha256"].items()):
+            raise AssertionError()
 
 
 if __name__ == "__main__":
