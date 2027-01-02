@@ -162,7 +162,7 @@ for s, key, model, literal, entry, first, second, outer, calls, scale in cases:
                         "--offline", "--locked", "--quiet", "--target", triple, "--manifest-path",
                         str(p / "Cargo.toml"), "--", "-Clinker=true"], check=True,
                        env=dict(os.environ, RUSTFLAGS=flags, CARGO_INCREMENTAL="0", CARGO_TARGET_DIR=str((p/"target").resolve())))
-        objects = list((p/"target"/triple/"release/deps").glob("app-*.sig-*.*.rcgu.o"))
+        objects = list(sorted((p/"target"/triple/"release/deps").glob("app-*.sig-*.*.rcgu.o")))
         pool = dict(item for obj in objects for item in literals(obj))
         (name, (body, fields)), = [(k, v) for obj in objects for k, v in extract(obj, "GossipPriority").items()]
         check(pool[fields[0]["symbol"]] == key.encode() == elf[ro+literal:ro+literal+len(key)], key)
