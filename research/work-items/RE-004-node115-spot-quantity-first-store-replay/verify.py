@@ -223,6 +223,7 @@ def bounds(height):
 
 
 def root_heights(n):
+    require(n >= 0, "entry count")
     options = [0] if n <= B_MAX else []
     height = 1
     while True:
