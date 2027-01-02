@@ -41,7 +41,7 @@ def build():
     with tempfile.TemporaryDirectory(dir='work') as folder:
         subprocess.run([*cmd,'--out-dir',folder,str(here/'map.rs')],check=True)
         root = Path(folder)
-        defs = [(o,l.split()[-1]) for o in root.glob('*.o') for l in lines('nm','-S',o) if ' T ' in l]
+        defs = [(o,l.split()[-1]) for o in sorted(root.glob('*.o')) for l in lines('nm','-S',o) if ' T ' in l]
         (obj,name), = [(o,s) for o,s in defs if 'BTreeMap' in s and '9from_iter17' in s]
         assert sum(s==name for _,s in defs)==1
         (sort_obj,sym), = [(o,s) for o,s in defs if 'driftsort_main17' in s]
