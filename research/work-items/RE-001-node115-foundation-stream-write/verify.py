@@ -53,6 +53,7 @@ def boundaries(im):
               0x1533d81:('cmp','rdx, rcx'),0x1533d84:('jbe','0x1533d9a'),
               0x1533d9a:('cmp','r14, rax'),0x1533d9d:('jae','0x1533dc4'),
               0x14c388b:('je','0x14c3838'),0x14c3899:('jmp','0x14c3838')}
+    require(set(checks) <= set(insns),'boundary insns')
     require(all(insns[pc]==v for pc,v in checks.items()),'capacity and error branches')
     return {hex(pc):v for pc,v in checks.items()}
 
