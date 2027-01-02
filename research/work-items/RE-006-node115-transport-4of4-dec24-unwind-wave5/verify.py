@@ -54,7 +54,7 @@ def gossip(out, env):
     module = load('RE-005-node115-transport-runtime-logic-byte-matches', 'verify')
     for name, text in (('bincode_fork', module.BINCODE_FORK_LIB_RS), ('dep_types', module.DEP_TYPES_RS),
                        ('main', module.NODE_RUNTIME_MAIN_RS)):
-        (out / f'{name}.rs').write_text(text)
+        (out / f'{name}.rs').write_text(text, encoding="utf-8")
     common = ['rustc', '+1.95.0', '--edition=2021', '-Copt-level=3', '-Coverflow-checks=true']
     env = dict(env, RUST_MIN_STACK='16777216')
     for name in ('bincode_fork', 'dep_types'):
@@ -86,11 +86,11 @@ def alert_save(out, env):
                  '--manifest-path', base / 'Cargo.toml', '--target-dir', out / 'locked'],
                 dict(env, RUSTFLAGS='-Csave-temps'))
     module = load('RE-012-i3911-alert-save', 'build')
-    text = module.SRC.read_text()
+    text = module.SRC.read_text(encoding="utf-8")
     added = text.index('/// Persist an alert-config threshold')
     pinned = out / 'file.rs'
-    pinned.write_text(text[:added] + text[text.index('#[inline(never)]', added):])
-    code = (WI / 'RE-012-i3911-alert-save/build.py').read_text()
+    pinned.write_text(text[:added] + text[text.index('#[inline(never)]', added):], encoding="utf-8")
+    code = (WI / 'RE-012-i3911-alert-save/build.py').read_text(encoding="utf-8")
     # The same script, reading the shortened copy.
     program = (f"import sys\nsys.path.insert(0, {str(base)!r})\nimport rebuild\nfrom pathlib import Path\n"
                f"rebuild.SRC = Path({str(pinned)!r})\n__file__ = {str(WI / 'RE-012-i3911-alert-save/build.py')!r}\n"
@@ -112,7 +112,7 @@ def root(name, out):
     probe = out / 'probe'
     shutil.copytree(HERE / 'harness' / name, probe)
     manifest = probe / 'Cargo.toml'
-    manifest.write_text(manifest.read_text().replace('@ROOT@', str(ROOT)))
+    manifest.write_text(manifest.read_text(encoding="utf-8").replace('@ROOT@', str(ROOT)), encoding="utf-8")
     return probe
 
 
@@ -120,7 +120,7 @@ def site_entry(out, env):
     """LLVM pads the last FDE of an object to eight bytes. Ours was padded and #115's is not. TAIL is one more function in
     the same codegen unit, which changes the total size of the other records. The sampler and two-pass do the same."""
     probe = root('site-entry', out)
-    (probe / 'lib.rs').write_text((WI / 'RE-012-i3911-rwlock-delay-entry/src/lib.rs').read_text() + TAIL)
+    (probe / 'lib.rs').write_text((WI / 'RE-012-i3911-rwlock-delay-entry/src/lib.rs').read_text(encoding="utf-8") + TAIL, encoding="utf-8")
     return [closure.cargo(probe, out / 'target', dict(env, RUSTFLAGS='-Csave-temps'))]
 
 
@@ -128,7 +128,7 @@ def sampler(out, env):
     """sampler-placement/replay.py of RE-012-node115-lz4-timing."""
     deps = closure.cargo(root('sampler', out), out / 'target', env)
     source = WI / 'RE-012-node115-lz4-timing/sampler-placement/sample.rs'
-    (out / 'sample.rs').write_text(source.read_text() + TAIL)
+    (out / 'sample.rs').write_text(source.read_text(encoding="utf-8") + TAIL, encoding="utf-8")
     externs = [f'--extern={n}={next(deps.glob(f"lib{n}-*.rlib"))}' for n in ('parking_lot', 'tikv_jemallocator')]
     closure.run(['rustc', '+1.95.0', '--edition=2024', '-O', '--crate-type=lib', '--emit=obj',
                  '-Cllvm-args=-disable-nounwind-inference', f'-Ldependency={deps}', *externs, 'sample.rs',
@@ -144,7 +144,7 @@ def getters(out, env):
     probe = root('getters', out)
     shutil.copytree(ROOT / 'src/net-utils/src', probe / 'net-utils')
     for path in sorted((probe / 'net-utils/tcp').rglob('*.rs')):
-        path.write_text(re.sub(r'\bCompression\b', 'CodecUse', path.read_text()))
+        path.write_text(re.sub(r'\bCompression\b', 'CodecUse', path.read_text(encoding="utf-8")), encoding="utf-8")
     flags = '-Csave-temps -Cllvm-args=-inline-threshold=205 -Cllvm-args=-inlinehint-threshold=205'
     env = dict(env, CARGO_TARGET_DIR=str(out / 'target'))
     closure.run(['cargo', '+1.95.0', 'rustc', f'-j{closure.JOBS}', '--offline', '--locked', '--release', '--target',
