@@ -9,6 +9,13 @@ import capstone
 import verify
 
 
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
+
 def contract(data):
     im = verify.Image(data)
     cs = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
@@ -35,7 +42,7 @@ def contract(data):
         0x542c2aa: 0x5821250, 0x4e04ea7: 0x5821430,
         0x4e04ef4: 0x5824b60, 0x5824b79: 0x5821250,
     }
-    verify.require(all(imm(a) == b for a, b in bindings.items()), 'nested decoder call bindings')
+    verify.require(_strict_all(imm(a) == b for a, b in bindings.items()), 'nested decoder call bindings')
     return {'address_bytes': ins(0x581ff04).operands[-1].mem.disp,
             'hash_bytes': ins(0x582147f).operands[-1].mem.disp,
             'qc_scalar_fields': len(qc_calls)-1, 'signature_limbs': 2*len(limbs),
