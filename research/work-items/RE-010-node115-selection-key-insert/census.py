@@ -49,7 +49,7 @@ def fields(elf, sc):
 
 
 def build(deps, control=False):
-    lib, = deps.glob("libtikv_jemallocator-*.rlib")
+    lib, = sorted(deps.glob("libtikv_jemallocator-*.rlib"))
     source = SOURCE.read_text()
     first = source.index("#[derive")
     last = source.index("/// Stand-in", first)
