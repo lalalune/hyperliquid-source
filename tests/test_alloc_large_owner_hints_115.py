@@ -20,7 +20,7 @@ def rows():
 class AllocLargeOwnerHints(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.summary = json.loads((PACKET / "summary.json").read_text())
+        cls.summary = json.loads((PACKET / "summary.json").read_text(encoding='utf-8'))
 
     def test_rows_are_distinct_unwind_ranges_over_the_threshold(self):
         data = (ROOT / "artifacts/node/115/hl-node").read_bytes()
@@ -56,7 +56,7 @@ class AllocLargeOwnerHints(unittest.TestCase):
         self.assertEqual(sum(self.summary["open_hints"].values()), self.summary["open"]["calls-non-library"]["functions"])
 
     def test_log_holds_the_summary(self):
-        log = (PACKET / "offline.log").read_text()
+        log = (PACKET / "offline.log").read_text(encoding='utf-8')
         start = log.index("{")
         end = log.index("\n}\n", start) + 2
         self.assertEqual(json.loads(log[start:end]), self.summary)
