@@ -19,6 +19,16 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..")
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 from elf_index import sections  # noqa: E402
 
+def _strict_object_pairs_265_0004(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 TARGET = os.path.join(ROOT, "artifacts/node/115/hl-node")
 BIN, OUT = os.path.join(HERE, "rebuilt.bin"), os.path.join(HERE, "comparison.json")
@@ -118,8 +128,8 @@ def vread(data, secs, addr, n):
 def window_starts():
     """Starts of the EXPECT windows, read straight from the shard files."""
     want, out = {i for ids in EXPECT.values() for i in ids}, {}
-    reg = json.load(open(os.path.join(ROOT, "research/byte-windows.json")))
-    for doc in [reg] + [json.load(open(os.path.join(ROOT, p))) for p in reg["shards"]]:
+    reg = json.load(open(os.path.join(ROOT, "research/byte-windows.json")), object_pairs_hook=_strict_object_pairs_265_0004)
+    for doc in [reg] + [json.load(open(os.path.join(ROOT, p)), object_pairs_hook=_strict_object_pairs_265_0004) for p in reg["shards"]]:
         for w in doc["windows"]:
             if w["id"] in want and w.get("target") == "node115":
                 out[w["id"]] = w["start"]
@@ -203,7 +213,7 @@ def main():
     data = open(TARGET, "rb").read()
     if a.corrupt:
         text = next(s for s in sections(data) if s["name"] == ".text")
-        doc, blob, n = json.load(open(OUT)), open(BIN, "rb").read(), 0
+        doc, blob, n = json.load(open(OUT), object_pairs_hook=_strict_object_pairs_265_0004), open(BIN, "rb").read(), 0
         for r in doc["records"]:
             tgt = data[text["offset"] + r["start"] - text["address"]:][:r["bytes"]]
             body = blob[r["source_offset"]:][:r["bytes"]]
@@ -231,7 +241,7 @@ def main():
         with open(OUT, "w") as f:
             json.dump({"target_sha256": sha(data), "records": build_records(found, data)}, f, indent=1)
             f.write("\n")
-    doc, blob = json.load(open(OUT)), open(BIN, "rb").read()
+    doc, blob = json.load(open(OUT), object_pairs_hook=_strict_object_pairs_265_0004), open(BIN, "rb").read()
     if a.object:
         def key(rels):
             return [(r["offset"], r["type"], r["addend"], stable(r["symbol"])) for r in rels
