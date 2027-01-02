@@ -25,6 +25,7 @@ def main():
         for key in ("call_bytes", "terminal_bytes", "ret_bytes"):
             va = int(f["call" if key == "call_bytes" else "terminal" if key == "terminal_bytes" else "ret"],16)
             if read(va, len(bytes.fromhex(f[key]))).hex() != f[key]: die(f["id"]+" "+key+" mismatch")
+        if ("constant_load" in f) != ("constant_load_bytes" in f): die(f["id"]+" constant_load pairing mismatch")
         if "constant_load" in f and read(int(f["constant_load"],16), len(bytes.fromhex(f["constant_load_bytes"]))).hex() != f["constant_load_bytes"]: die(f["id"]+" constant mismatch")
     print(json.dumps({"target_sha256":SHA,"families_verified":4,"captured_code_executed_or_emulated":False}, indent=2))
 if __name__ == "__main__": main()
