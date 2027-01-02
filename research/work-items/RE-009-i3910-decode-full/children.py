@@ -100,7 +100,7 @@ def capture(built, rows, meta):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(allow_abbrev=False, description=__doc__)
     parser.add_argument("--built", type=Path)
     parser.add_argument("--write", action="store_true")
     args = parser.parse_args()
