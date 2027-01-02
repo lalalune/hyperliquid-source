@@ -33,12 +33,12 @@ class LimitHandlers(unittest.TestCase):
         verify.main([])
 
     def test_unplaced_bodies_differ_only_in_declared_fields(self):
-        record = json.loads((HERE / "records.json").read_text())
+        record = json.loads((HERE / "records.json").read_text(encoding='utf-8'))
         self.assertEqual(sorted(record["groups"]), ["token_delegate", "vault_distribute"])
         self.assertEqual(record["main_rs_sha256"], verify.d.digest((HERE / "main.rs").read_bytes()))
         image = verify.d.read_target(verify.d.NODE.read_bytes())
         for fn, g in verify.GROUPS.items():
-            body = bytes.fromhex((HERE / ("rebuilt-%s.hex" % fn)).read_text())
+            body = bytes.fromhex((HERE / ("rebuilt-%s.hex" % fn)).read_text(encoding='utf-8'))
             self.assertEqual(verify.d.digest(body), record["groups"][fn]["rebuilt"]["sha256"])
             for c, row in zip(g["copies"], record["groups"][fn]["copies"]):
                 native = verify.target(c["start"], g["size"], image)
@@ -52,11 +52,11 @@ class LimitHandlers(unittest.TestCase):
                 self.assertEqual(g["size"] - len(diff), row["raw_equal_unplaced"])
 
     def test_wrong_callee_fails(self):
-        record = json.loads((HERE / "records.json").read_text())
+        record = json.loads((HERE / "records.json").read_text(encoding='utf-8'))
         g = verify.GROUPS["vault_distribute"]
         rel = record["groups"]["vault_distribute"]["rebuilt"]["relocations"]
         first, second = g["copies"][0], g["copies"][1]
-        body = bytes.fromhex((HERE / "rebuilt-vault_distribute.hex").read_text())
+        body = bytes.fromhex((HERE / "rebuilt-vault_distribute.hex").read_text(encoding='utf-8'))
         native = verify.target(first["start"], g["size"])
         self.assertEqual(verify.place(body, rel, first["start"], first["callee"], g["callee_fn"]), native)
         self.assertNotEqual(verify.place(body, rel, first["start"], second["callee"], g["callee_fn"]), native)
