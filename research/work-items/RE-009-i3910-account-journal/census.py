@@ -40,7 +40,7 @@ def literal(folder, name, symbol, dest):
     # within the defining object. Field names are one-byte sections.
     expected = LITERALS[dest]
     payloads = []
-    for path in folder.glob('*.rcgu.o'):
+    for path in sorted(folder.glob('*.rcgu.o')):
         with path.open('rb') as stream:
             elf = ELFFile(stream)
             if not elf.get_section_by_name('.text.'+name):
