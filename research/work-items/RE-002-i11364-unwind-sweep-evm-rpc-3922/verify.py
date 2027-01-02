@@ -81,6 +81,7 @@ def dec(rec):
     out = {}
     for f in unwind.FIELDS:
         v = rec[f]
+        assert f != 'types' or v is None or isinstance(v, (list, tuple)), 'types must be a list'
         out[f] = bytes.fromhex(v) if f in BYTES and v is not None else tuple(v) if f == 'types' and v is not None else v
     return out
 
