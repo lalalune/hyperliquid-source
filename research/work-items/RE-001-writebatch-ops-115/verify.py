@@ -327,10 +327,13 @@ def check_census():
         if not match:
             continue
         target = int(match.group(1), 16)
-        calls = match.group(3).split() if int(match.group(2)) else []
-        jumps = match.group(5).split() if int(match.group(4)) else []
-        qwords = match.group(7).split() if int(match.group(6)) else []
-        rels = match.group(9).split() if int(match.group(8)) else []
+        calls = match.group(3).split()
+        jumps = match.group(5).split()
+        qwords = match.group(7).split()
+        rels = match.group(9).split()
+        for declared, listed in ((2, calls), (4, jumps), (6, qwords), (8, rels)):
+            if int(match.group(declared)) != len(listed):
+                fail("census count mismatch for %#x" % target)
         census[target] = (calls, jumps, qwords, rels)
     if set(census) != set(EXPECTED_CENSUS):
         fail("census target set mismatch: %s"
