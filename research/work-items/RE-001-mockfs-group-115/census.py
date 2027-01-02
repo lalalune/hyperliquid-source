@@ -127,7 +127,8 @@ def main() -> None:
 
     data = BIN.read_bytes()
     sites = scan_callers(data, TARGET)
-    assert len(sites) == 37, f"expected 37 RegisterOptions sites, got {len(sites)}"
+    if not (len(sites) == 37):
+        raise AssertionError(f"expected 37 RegisterOptions sites, got {len(sites)}")
 
     _, frames = eh_frame_records(data)
     fdes = sorted((f["start"], f["end"]) for f in frames)
@@ -136,7 +137,8 @@ def main() -> None:
     def enclosing(addr: int) -> tuple[int, int]:
         i = bisect.bisect_right(starts, addr) - 1
         s, e = fdes[i]
-        assert s <= addr < e, f"no FDE encloses {addr:#x}"
+        if not (s <= addr < e):
+            raise AssertionError(f"no FDE encloses {addr:#x}")
         return s, e
 
     rows = ["site\ttarget\tenclosing_fde\tnote"]
@@ -147,21 +149,21 @@ def main() -> None:
     (HERE / "callers.tsv").write_text("\n".join(rows) + "\n")
 
     lea = {t: scan_lea(data, t) for t in LEA_TARGETS}
-    assert lea[0x65058E0] == [0x6028B16, 0x602A17B], \
-        f"map 0x65058e0 lea sites: {lea[0x65058E0]}"
-    assert lea[0x64D19F8] == [0x6028A8F, 0x6028BB4], \
-        f"vtable-base lea sites: {lea[0x64D19F8]}"
-    assert lea[0x44657E] == [0x602A093], \
-        f"key literal lea sites: {lea[0x44657E]}"
-    assert lea[0x6505960] == [0x602942B, 0x6029E50], \
-        f"time_elapse map lea sites: {lea[0x6505960]}"
-    assert lea[0x6505920] == [0x6029471, 0x6029FE0], \
-        f"mock_sleep map lea sites: {lea[0x6505920]}"
+    if not (lea[0x65058E0] == [0x6028B16, 0x602A17B]):
+        raise AssertionError(f"map 0x65058e0 lea sites: {lea[0x65058E0]}")
+    if not (lea[0x64D19F8] == [0x6028A8F, 0x6028BB4]):
+        raise AssertionError(f"vtable-base lea sites: {lea[0x64D19F8]}")
+    if not (lea[0x44657E] == [0x602A093]):
+        raise AssertionError(f"key literal lea sites: {lea[0x44657E]}")
+    if not (lea[0x6505960] == [0x602942B, 0x6029E50]):
+        raise AssertionError(f"time_elapse map lea sites: {lea[0x6505960]}")
+    if not (lea[0x6505920] == [0x6029471, 0x6029FE0]):
+        raise AssertionError(f"mock_sleep map lea sites: {lea[0x6505920]}")
 
     callers = {t: scan_callers(data, t) for t in CALLERS}
     for target, want in CALLERS.items():
-        assert callers[target] == want, \
-            f"callers of {target:#x}: {[hex(s) for s in callers[target]]}"
+        if not (callers[target] == want):
+            raise AssertionError(f"callers of {target:#x}: {[hex(s) for s in callers[target]]}")
 
     literals = [
         "address\tbytes\tmeaning",
@@ -177,11 +179,13 @@ def main() -> None:
     # MockFileSystem vtable slots from .rela.dyn RELATIVE relocations.
     relocs = load_relocs(data)
     tip = relocs.get(0x64D1A00, (None, None))[1]
-    assert tip == 0x64D1210, f"typeinfo object: {tip:#x}"
+    if not (tip == 0x64D1210):
+        raise AssertionError(f"typeinfo object: {tip:#x}")
     name_addr = relocs.get(tip + 8, (None, None))[1]
-    assert data[name_addr:name_addr + 26] == b"N7rocksdb14MockFileSystemE", \
-        "typeinfo name mismatch"
-    assert relocs.get(0x64D19F8) is None, "offset-to-top must have no reloc"
+    if not (data[name_addr:name_addr + 26] == b"N7rocksdb14MockFileSystemE"):
+        raise AssertionError("typeinfo name mismatch")
+    if not (relocs.get(0x64D19F8) is None):
+        raise AssertionError("offset-to-top must have no reloc")
     slots = []
     addr = 0x64D1A08
     while True:
@@ -190,11 +194,13 @@ def main() -> None:
             break
         slots.append((addr, r[1]))
         addr += 8
-    assert len(slots) == 61, f"expected 61 vtable slots, got {len(slots)}"
+    if not (len(slots) == 61):
+        raise AssertionError(f"expected 61 vtable slots, got {len(slots)}")
     fde_starts = {s for s, _ in fdes}
     vrows = ["slot\taddress\ttarget\tfde_start"]
     for i, (addr, target) in enumerate(slots):
-        assert target in fde_starts, f"slot {i} target {target:#x} is no FDE start"
+        if not (target in fde_starts):
+            raise AssertionError(f"slot {i} target {target:#x} is no FDE start")
         vrows.append(f"{i}\t{addr:#x}\t{target:#x}\t{target in fde_starts}")
     (HERE / "vtables.tsv").write_text("\n".join(vrows) + "\n")
 
@@ -228,7 +234,8 @@ def main() -> None:
     ]
     for row in frames_out[1:]:
         _, s, e = row.split("\t")
-        assert (int(s, 16), int(e, 16)) in fdes, f"FDE mismatch: {row}"
+        if not ((int(s, 16), int(e, 16)) in fdes):
+            raise AssertionError(f"FDE mismatch: {row}")
     (HERE / "frames.txt").write_text("\n".join(frames_out) + "\n")
     print(f"wrote callers.tsv ({len(sites)} sites), literals.tsv, "
           f"vtables.tsv ({len(slots)} slots), frames.txt")
