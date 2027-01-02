@@ -52,6 +52,7 @@ def cleanup(table, call, pad):
         return struct_parse(ULEB128("value"), stream)
     size = number()
     end = stream.tell() + size
+    assert end <= len(table) - 3, 'truncated LSDA'
     hits = []
     while stream.tell() < end:
         start, length, landing, action = [number() for _ in range(4)]
