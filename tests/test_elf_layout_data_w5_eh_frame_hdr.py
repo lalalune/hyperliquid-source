@@ -14,7 +14,7 @@ NODE = ROOT / "artifacts/node/115/hl-node"
 
 class TestElfLayoutDataW5EhFrameHdr(unittest.TestCase):
     def test_manifest_sha256(self):
-        lines = [l.strip() for l in (PACKET / "MANIFEST.sha256").read_text().splitlines() if l.strip()]
+        lines = [l.strip() for l in (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines() if l.strip()]
         self.assertGreaterEqual(len(lines), 6)
         for line in lines:
             want, rel = line.split(None, 1)
@@ -22,11 +22,11 @@ class TestElfLayoutDataW5EhFrameHdr(unittest.TestCase):
             self.assertEqual(got, want, rel)
 
     def test_shard_and_pins(self):
-        doc = json.loads(SHARD.read_text())
+        doc = json.loads(SHARD.read_text(encoding='utf-8'))
         ws = doc["data_windows"]
         self.assertEqual(len(ws), 1314)
         self.assertEqual(sum(w["size"] for w in ws), 14104)
-        reg = json.loads((ROOT / "research/data-windows.json").read_text())
+        reg = json.loads((ROOT / "research/data-windows.json").read_text(encoding='utf-8'))
         self.assertIn("research/data-windows/elf-layout-data-w5-eh-frame-hdr.json", reg["shards"])
         for rel in (
             "research/work-items/RE-002-i11364-elf-layout-data-w5-eh-frame-hdr-catchup/entries.tsv",
