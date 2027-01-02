@@ -103,6 +103,8 @@ def data_check(obj, node, dest, entry, addend, width):
     if e.get_section_by_name('.rela' + sec.name):
         return 'record with pointers, not compared'
     ours = sec.data()[at:at + (y['st_size'] or width)]
+    if len(ours) < (y['st_size'] or width):
+        raise ValueError('truncated constant')
     need(ours and ours == node.read(dest, len(ours)), f'constant at {dest:#x}')
     return f'constant, {len(ours)} bytes equal'
 
