@@ -20,6 +20,14 @@ import sys
 import tempfile
 from pathlib import Path
 
+def _strict_object_pairs_269_0204(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 _SPEC = importlib.util.spec_from_file_location("re015_pfm_verify", ROOT / "research/work-items/RE-015-node115-par-filter-map-warning/verify.py")
@@ -101,11 +109,11 @@ def analyze() -> dict:
     data = (ROOT / TARGET_REL).read_bytes()
     pfm.require(sha(data) == TARGET_SHA256, "target sha256 mismatch")
     node = pfm.Elf(data)
-    meta = json.loads((HERE / "ours.json").read_text())
+    meta = json.loads((HERE / "ours.json").read_text(), object_pairs_hook=_strict_object_pairs_269_0204)
     blob = (HERE / "ours.bin").read_bytes()
     reg = [w for w in byte_progress.load_registry(ROOT)["windows"] if w.get("target") == "node115"]
     canon_ops = dict((o["field"], o["target"]) for o in pfm.operands(node.read(CANONICAL, SIZE), CANONICAL))
-    canon_rec = json.loads((ROOT / "research/work-items/RE-015-node115-par-filter-map-warning/records.json").read_text())["formatter"]
+    canon_rec = json.loads((ROOT / "research/work-items/RE-015-node115-par-filter-map-warning/records.json").read_text(), object_pairs_hook=_strict_object_pairs_269_0204)["formatter"]
     rows = []
     for ty, _code, va in FUNCS:
         m = meta[ty]
