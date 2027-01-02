@@ -24,7 +24,8 @@ def paths(t):
     ]:
         edge(t, parent, site, dispatch)
         label = b'spot_to_rangeensure_order_bucket_guardstruct Hyperliquidity with 2 elements'
-        assert parent < field < t.fde[parent] and t.read(lea(t, field), len(label)) == label
+        if not (parent < field < t.fde[parent] and t.read(lea(t, field), len(label)) == label):
+            raise AssertionError()
         print(hex(parent), hex(field), hex(lea(t, field)), label, hex(site), hex(dispatch))
     for dispatch, site, reader, item, elem, build in [
         (0x1923450, 0x1923585, 0x27b7180, 0x27b7322, 0x1bba6d0, 0x27b73d0),
@@ -39,24 +40,31 @@ def paths(t):
         print('dispatch and two calls', *map(hex, (dispatch, site, reader, item, elem, build, A)))
     for load, label in [(0x27b7257, b'Spot'), (0x22a849a, b'Range'), (0x1bbb25b, b'order_sz'),
                         (0x1bbb51e, b'points'), (0x1f88e7e, b'order_sz'), (0x1f8933b, b'points')]:
-        assert t.read(lea(t, load), len(label)) == label
+        if not (t.read(lea(t, load), len(label)) == label):
+            raise AssertionError()
         print(hex(load), hex(lea(t, load)), label)
-    assert t.read(A+0x4c, 4) == bytes.fromhex('483b5128')
-    assert t.read(A+0x90, 2) == bytes.fromhex('7eee')
-    assert t.read(A+0xa7, 4) == bytes.fromhex('4983fc40')
-    assert t.rel[SLOT] == SORT
+    if not (t.read(A+0x4c, 4) == bytes.fromhex('483b5128')):
+        raise AssertionError()
+    if not (t.read(A+0x90, 2) == bytes.fromhex('7eee')):
+        raise AssertionError()
+    if not (t.read(A+0xa7, 4) == bytes.fromhex('4983fc40')):
+        raise AssertionError()
+    if not (t.rel[SLOT] == SORT):
+        raise AssertionError()
 
 
 def load(root, count):
     files = sorted(root.glob('map_rows_bin.map_rows.*.rcgu.o'))
-    assert len(files) == count
+    if not (len(files) == count):
+        raise AssertionError()
     public, named = {}, {}
     for path in files:
         o = c.Obj(path)
         exports = {s.name for s in o.st.iter_symbols() if s['st_info']['bind'] != 'STB_LOCAL'}
         for fn in o.funcs:
             if fn[0] in exports:
-                assert fn[0] not in public
+                if not (fn[0] not in public):
+                    raise AssertionError()
                 public[fn[0]] = o, fn
             if 'Range' in fn[0]:
                 named.setdefault(c.demangle([fn[0]])[0], []).append((o, fn))
@@ -71,10 +79,12 @@ def children(t, frames, owner, fn, public, d, alternate, control_names=None):
         DEQUE: [0x24fe430, FREE, FREE, RESUME],
         VECTOR: [FREE, FREE],
     }[d]
-    assert linked(d, t.read(d, len(fn[1])), c.rows_for(fn)) == expected
+    if not (linked(d, t.read(d, len(fn[1])), c.rows_for(fn)) == expected):
+        raise AssertionError()
     print('child destinations', hex(d), *map(hex, expected))
     for (off, k, sym, add), dst in zip(fn[2], expected, strict=True):
-        assert add == -4 and k in (4, 9)
+        if not (add == -4 and k in (4, 9)):
+            raise AssertionError()
         if dst in FIXED or dst in (0x64df480, 0x64df490, 0x64df498):
             continue
         u, g = resolve(owner, sym, public)
@@ -82,21 +92,27 @@ def children(t, frames, owner, fn, public, d, alternate, control_names=None):
         h = helper(t, u, g, a)
         print('resolved', hex(d), off, hex(a), h)
         if a in (0x36ed410, 0x36d06a0, 0x242b9e0):
-            assert h['status'] == 'length'
+            if not (h['status'] == 'length'):
+                raise AssertionError()
             name = c.demangle([g[0]])[0]
             pool, symbols = alternate
             options = [(v, f) for v, f in symbols[name] if len(f[1]) == t.fde[a]-a]
-            assert options and len({f[1] for v, f in options}) == 1
+            if not (options and len({f[1] for v, f in options}) == 1):
+                raise AssertionError()
             for v, f in options:
                 aux = helper(t, v, f, a)
-                assert aux['status'] == 'qualified'
+                if not (aux['status'] == 'qualified'):
+                    raise AssertionError()
             print('alternate', hex(a), len(options), aux)
             if a == 0x36ed410:
-                assert 'FromIterator' in name and dst == 0x64e5150
-                assert helper(t, v, f, SORT)['status'] == 'qualified'
+                if not ('FromIterator' in name and dst == 0x64e5150):
+                    raise AssertionError()
+                if not (helper(t, v, f, SORT)['status'] == 'qualified'):
+                    raise AssertionError()
                 children(t, frames, v, f, pool, a, (public, control_names))
         else:
-            assert h['status'] == 'qualified'
+            if not (h['status'] == 'qualified'):
+                raise AssertionError()
             if frames[a]['lsda'] is not None:
                 unwind(t, u, g, frames[a])
                 check_cie(t, u, g, frames[a])
@@ -112,12 +128,15 @@ def run(root):
     other, control = load(Path(str(root)+'10'), 10)
     selected = main[NAME]
     [(obj, f)] = selected
-    assert frames[A]['end'] == t.fde[A] == A+len(f[1]) == A+462
+    if not (frames[A]['end'] == t.fde[A] == A+len(f[1]) == A+462):
+        raise AssertionError()
     code, rel = t.read(A, len(f[1])), c.rows_for(f)
     result = c.byte_progress.compare(f[1], code, rel)
-    assert result['relocation_qualified'] and result['equal_non_relocation_bytes'] == 418
+    if not (result['relocation_qualified'] and result['equal_non_relocation_bytes'] == 418):
+        raise AssertionError()
     counts, bad, _ = c.operand_check(t, obj, f, A)
-    assert not bad and linked(A, code, rel) == EXPECTED
+    if not (not bad and linked(A, code, rel) == EXPECTED):
+        raise AssertionError()
     print(hex(A), hex(t.fde[A]), NAME)
     print(sha(f[1]), sha(code), 'raw', result['raw_equal_bytes'], 'outside 418')
     eh = unwind(t, obj, f, frames[A])
@@ -125,49 +144,60 @@ def run(root):
     print('FDE', hex(eh['fde']), 'CFI', eh['cfi_hex'], 'LSDA', eh['lsda_hex'])
     helpers = {}
     for r, dst, (_, k, sym, add) in zip(rel, EXPECTED, f[2], strict=True):
-        assert k == (9 if dst in (FREE, SLOT, PANIC) else 4) and add == -4
+        if not (k == (9 if dst in (FREE, SLOT, PANIC) else 4) and add == -4):
+            raise AssertionError()
         r['destination'] = hex(dst)
         if k == 9:
             r['pointee'] = hex(t.rel[dst])
         print(r['offset'], k, add, dst-A-r['offset']-4, hex(dst))
         if dst in FIXED:
-            assert sym.name.endswith(FIXED[dst])
+            if not (sym.name.endswith(FIXED[dst])):
+                raise AssertionError()
             continue
         owner, child = resolve(obj, sym, public)
         name = c.demangle([child[0]])[0]
-        assert 'Range' in name
+        if not ('Range' in name):
+            raise AssertionError()
         r['symbol'] = name
         d = SORT if dst == SLOT else dst
         h = helper(t, owner, child, d)
         print('main', hex(d), h)
         if d == TREE:
-            assert h['status'] == 'length' and h['compiled'] == 2822
+            if not (h['status'] == 'length' and h['compiled'] == 2822):
+                raise AssertionError()
             [(owner, child)] = control[name]
             h['control'] = helper(t, owner, child, TREE)
-            assert h['control']['status'] == 'qualified'
+            if not (h['control']['status'] == 'qualified'):
+                raise AssertionError()
             print('collector', hex(d), h['control'])
             children(t, frames, owner, child, other, TREE, (public, main), control)
         else:
-            assert h['status'] == 'qualified'
+            if not (h['status'] == 'qualified'):
+                raise AssertionError()
             if d in (SORT, DEQUE, VECTOR):
                 children(t, frames, owner, child, public, d, (other, control))
         if frames[d]['lsda'] is not None:
             h['matched_unwind'] = unwind(t, owner, child, frames[d])
             check_cie(t, owner, child, frames[d])
         helpers[hex(d)] = h
-    assert len(helpers) == 6
+    if not (len(helpers) == 6):
+        raise AssertionError()
     for delta in (-1, 1):
-        assert not c.byte_progress.compare(f[1], t.read(A+delta, len(code)), rel)['relocation_qualified']
+        if not (not c.byte_progress.compare(f[1], t.read(A+delta, len(code)), rel)['relocation_qualified']):
+            raise AssertionError()
     masked = {r['offset']+j for r in rel for j in range(4)}
     for i in range(len(code)):
         flip = bytearray(code)
         flip[i] ^= 1
-        assert c.byte_progress.compare(f[1], flip, rel)['relocation_qualified'] == (i in masked)
+        if not (c.byte_progress.compare(f[1], flip, rel)['relocation_qualified'] == (i in masked)):
+            raise AssertionError()
         if i in masked:
-            assert linked(A, flip, rel) != EXPECTED
+            if not (linked(A, flip, rel) != EXPECTED):
+                raise AssertionError()
     same = [a for a in t.bylen[len(code)] if 0x2d90000 <= a < 0x2dc0000]
-    assert [a for a in same if c.byte_progress.compare(
-        f[1], t.read(a, len(code)), rel)['relocation_qualified']] == [A]
+    if not ([a for a in same if c.byte_progress.compare(
+        f[1], t.read(a, len(code)), rel)['relocation_qualified']] == [A]):
+        raise AssertionError()
     print('qualified only at', hex(A), 'among', len(same), '462-byte FDEs in [0x2d90000,0x2dc0000)')
     print('rejected two shifts and 462 flips with destination checks')
     row = dict(start=A, end=t.fde[A], component='foundation', dependency=None, caller=hex(0x27f36d0),
@@ -185,10 +215,12 @@ if __name__ == '__main__':
     parser.add_argument('root', type=Path)
     parser.add_argument('--write', action='store_true')
     args = parser.parse_args()
-    assert __debug__
+    if not (__debug__):
+        raise AssertionError()
     for file, data in run(args.root).items():
         print(file, sha(data))
         if args.write:
             (HERE / file).write_bytes(data)
         else:
-            assert (HERE / file).read_bytes() == data
+            if not ((HERE / file).read_bytes() == data):
+                raise AssertionError()
