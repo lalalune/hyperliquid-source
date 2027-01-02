@@ -162,7 +162,7 @@ def compare(t, folder, a, offset):
     wrong[0] ^= 1
     assert not key.visitors.matches(b, wrong, fields)
     print(hex(a), key.sha(b), stats["raw_equal_bytes"], stats["equal_non_relocation_bytes"])
-    donor, = folder.glob("probe.alt_state_decode-*.00.rcgu.o.rcgu.o")
+    donor, = sorted(folder.glob("probe.alt_state_decode-*.00.rcgu.o.rcgu.o"))
     lib = key.state.Obj(donor)
     functions.extend((lib, f) for f in lib.funcs)
     children = helpers(t, functions, o, fn, destinations)
