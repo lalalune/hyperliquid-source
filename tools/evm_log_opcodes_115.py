@@ -488,6 +488,8 @@ class Machine:
             return self.cf
         if code == 3:
             return not self.cf
+        if code in (4, 5, 6, 7) and getattr(self, "zf", None) is None:
+            fail(f"zero flag read without a defining instruction at {va:#x}")
         if code == 4:
             return self.zf
         if code == 5:
@@ -496,6 +498,8 @@ class Machine:
             return self.cf or self.zf
         if code == 7:
             return not (self.cf or self.zf)
+        if code in (8, 9) and getattr(self, "sf", None) is None:
+            fail(f"sign flag read without a defining instruction at {va:#x}")
         if code == 8:
             return self.sf
         if code == 9:
@@ -710,6 +714,7 @@ class Machine:
                 self.regs[0], self.regs[2] = prod & M64, prod >> 64
                 self.cf = self.regs[2] != 0
                 self.of = self.cf  # unsigned mul: OF == CF; mul defines OF as CF
+                self.sf = self.zf = self.pf = None  # SF/ZF/PF undefined after mul
             elif kind == 6:  # unsigned divide of rdx:rax (or edx:eax) by the operand
                 if size not in (32, 64):
                     fail("unsupported div width")
@@ -807,6 +812,7 @@ class Machine:
             # CF/OF are set when the product does not fit the truncated
             # sign-extended result (SF/ZF/PF are undefined for imul).
             self.cf = self.of = prod != (res - (1 << size) if res >> (size - 1) else res)
+            self.sf = self.zf = self.pf = None  # SF/ZF/PF undefined after imul
         elif op in (0x0f6f, 0x0f74, 0x0fdb):
             rm = f["rm"]
             if rm[0] == "r":
