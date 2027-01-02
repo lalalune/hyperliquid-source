@@ -15,10 +15,10 @@ ENTRY = re.compile(r'([0-9a-f]{64})  (\S+)')
 
 def check_manifest(packet=PACKET, root=ROOT):
     packet, root = Path(packet), Path(root)
-    actual = {p.name for p in packet.iterdir()}
+    actual = {p.name for p in sorted(packet.iterdir())}
     if actual != LOCAL_FILES | {'MANIFEST.sha256'}:
         raise ValueError('packet file whitelist mismatch')
-    if any(p.is_symlink() or not p.is_file() for p in packet.iterdir()):
+    if any(p.is_symlink() or not p.is_file() for p in sorted(packet.iterdir())):
         raise ValueError('packet must contain only regular files')
     entries = {}
     for line in (packet / 'MANIFEST.sha256').read_text(encoding='utf-8').splitlines():
