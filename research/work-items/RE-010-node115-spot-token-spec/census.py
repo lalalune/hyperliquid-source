@@ -34,7 +34,7 @@ CALLERS = {0x25d5bb0: [(0x2948700, 2759, 0x2948828)],
 
 
 def build(deps, control=False):
-    lib, = deps.glob("libtikv_jemallocator-*.rlib")
+    lib, = sorted(deps.glob("libtikv_jemallocator-*.rlib"))
     with tempfile.TemporaryDirectory(dir=ROOT / "work") as tmp:
         folder = Path(tmp)
         (folder / "spec.rs").write_bytes((HERE / "spec.rs").read_bytes())
