@@ -42,7 +42,7 @@ def compiler(build, selection):
     members = selection["members"]
     chosen = selection["candidates"]
     for i, name in enumerate(members):
-        path, = build.glob("**/deps/"+name)
+        path, = sorted(build.glob("**/deps/"+name))
         obj = ELFFile(BytesIO(path.read_bytes()))
         require(obj["e_machine"] == "EM_X86_64" and obj["e_type"] == "ET_REL", "release object")
         relocated = {s["sh_info"] for s in obj.iter_sections() if s["sh_type"] in ("SHT_RELA", "SHT_REL")}
