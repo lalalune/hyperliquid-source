@@ -19,11 +19,15 @@ def compare(root):
     t = c.Target()
     print('node115', c.SHA)
     imports(t)
-    assert t.rel[TARGETS[-1]] == 0x1680cab
-    assert callers(t, {START})[START] == [['0x2922b10', '0x2922ce0']]
-    assert t.read(0x2922ce5, 11).hex() == '837c2408020f8430ffffff'
+    if not (t.rel[TARGETS[-1]] == 0x1680cab):
+        raise AssertionError()
+    if not (callers(t, {START})[START] == [['0x2922b10', '0x2922ce0']]):
+        raise AssertionError()
+    if not (t.read(0x2922ce5, 11).hex() == '837c2408020f8430ffffff'):
+        raise AssertionError()
     print('caller 0x2922ccb', t.read(0x2922ccb, 37).hex())
-    assert t.read(0x2dc9d3d, 7).hex() == '4883f8200f92c2'
+    if not (t.read(0x2dc9d3d, 7).hex() == '4883f8200f92c2'):
+        raise AssertionError()
     frames = {r['start']: r for r in fde_extents.eh_frame_records(t.raw)[1]}
     models = []
     for path in sorted(root.glob('eth*.o')):
@@ -33,13 +37,16 @@ def compare(root):
                    and f[0].startswith('_RNvM')]
     source = fn[1]
     end = frames[START]['end']
-    assert end == t.fde[START] == START+len(source) == 0x2dc9fe8
+    if not (end == t.fde[START] == START+len(source) == 0x2dc9fe8):
+        raise AssertionError()
     fields = c.rows_for(fn)
     body = t.read(START, len(source))
     diff = c.byte_progress.compare(source, body, fields)
-    assert diff['relocation_qualified'] and linked(START, body, fields) == TARGETS
+    if not (diff['relocation_qualified'] and linked(START, body, fields) == TARGETS):
+        raise AssertionError()
     counts, errors, _ = c.operand_check(t, obj, fn, START)
-    assert not errors
+    if not (not errors):
+        raise AssertionError()
     name = c.demangle([fn[0]])[0]
     print(name, sha(source), sha(body), diff)
     print(hex(START), body.hex())
@@ -49,24 +56,30 @@ def compare(root):
     helpers = {}
     placed = bytearray(source)
     for dest, field, (x, kind, sym, add) in zip(TARGETS, fields, fn[2], strict=True):
-        assert add == -4 and kind == (9 if dest == 0x64df4c0 else 4)
+        if not (add == -4 and kind == (9 if dest == 0x64df4c0 else 4)):
+            raise AssertionError()
         symbol = sym.name or obj.sections[sym['st_shndx']].name.removeprefix('.text.')
         label = c.demangle([symbol])[0]
         print(x, kind, add, label, hex(dest))
         field.update(destination=hex(dest), symbol=label)
-        assert source[x:x+4] == bytes(4)
+        if not (source[x:x+4] == bytes(4)):
+            raise AssertionError()
         struct.pack_into('<i', placed, x, dest+add-(START+x))
         if dest == 0x64df4c0:
-            assert 'panic_in_cleanup' in label
+            if not ('panic_in_cleanup' in label):
+                raise AssertionError()
         elif dest == 0x63f0a50:
-            assert label == '_Unwind_Resume'
+            if not (label == '_Unwind_Resume'):
+                raise AssertionError()
         else:
             [(unit, f)] = [(o, f) for o, f in models if f[0] == symbol]
             result = helper(t, unit, f, dest)
             if dest in (0x237ddd0, 0x24751d0):
-                assert result['status'] == 'length'
+                if not (result['status'] == 'length'):
+                    raise AssertionError()
             else:
-                assert result['status'] == 'qualified'
+                if not (result['status'] == 'qualified'):
+                    raise AssertionError()
                 refs = linked(dest, t.read(dest, len(f[1])), c.rows_for(f))
                 result['references'] = [hex(x) for x in refs]
             profiles = {0x24751d0: 4}
@@ -80,7 +93,8 @@ def compare(root):
                             trial = helper(t, other, g, dest)
                             if trial['status'] == 'qualified':
                                 candidates.append((other, g, trial))
-                assert candidates
+                if not (candidates):
+                    raise AssertionError()
                 other, g, trial = candidates[0]
                 trial['units'] = units
                 trial['references'] = [hex(a) for a in linked(
@@ -88,23 +102,27 @@ def compare(root):
                 result['separate_build'] = trial
             helpers[hex(dest)] = result
             print(result)
-    assert placed == body and len(helpers) == 7
+    if not (placed == body and len(helpers) == 7):
+        raise AssertionError()
 
     def accept(a, code):
         return (c.byte_progress.compare(source, code, fields)['relocation_qualified']
                 and linked(a, code, fields) == TARGETS)
 
     for delta in (-1, 1):
-        assert not accept(START+delta, t.read(START+delta, len(body)))
+        if not (not accept(START+delta, t.read(START+delta, len(body)))):
+            raise AssertionError()
     for i in range(len(body)):
         changed = bytearray(body)
         changed[i] ^= 1
-        assert not accept(START, changed)
+        if not (not accept(START, changed)):
+            raise AssertionError()
     same = t.bylen[len(source)]
     hits = [a for a in same if c.byte_progress.compare(
         source, t.read(a, len(source)), fields)['relocation_qualified']]
     print('equal lengths', len(same), 'qualified', list(map(hex, hits)))
-    assert [a for a in hits if accept(a, t.read(a, len(source)))] == [START]
+    if not ([a for a in hits if accept(a, t.read(a, len(source)))] == [START]):
+        raise AssertionError()
     print('rejected shifts and flips', len(body))
     row = dict(start=START, end=end, rust_symbol=name, comparison=diff,
                component='foundation', dependency=None, offset=0, helpers=helpers,
@@ -123,10 +141,12 @@ if __name__ == '__main__':
     parser.add_argument('root', type=Path)
     parser.add_argument('--write', action='store_true')
     args = parser.parse_args()
-    assert __debug__
+    if not (__debug__):
+        raise AssertionError()
     for file, data in compare(args.root).items():
         print(file, sha(data))
         if args.write:
             (HERE/file).write_bytes(data)
         else:
-            assert (HERE/file).read_bytes() == data
+            if not ((HERE/file).read_bytes() == data):
+                raise AssertionError()
