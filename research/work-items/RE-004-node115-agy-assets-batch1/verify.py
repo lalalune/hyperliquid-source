@@ -87,6 +87,8 @@ def parse_elf64_sections(data: bytes):
 
 
 def read_target_body(elf_bytes: bytes, secs, start: int, end: int) -> bytes:
+    if end < start:
+        raise ValueError('reversed target range')
     n = end - start
     for s in secs:
         if s["type"] == 1 and (s["flags"] & 4) and s["addr"] <= start and end <= s["addr"] + s["size"]:
