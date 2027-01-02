@@ -38,15 +38,18 @@ BUFFER = TAIL + ['do_reserve_and_handle'] * 13
 
 def check(root):
     data = Path('artifacts/node/115/hl-node').read_bytes()
-    assert digest(data) == SHA
+    if not (digest(data) == SHA):
+        raise AssertionError()
     elf = ELFFile(io.BytesIO(data))
     text = elf.get_section_by_name('.text')
-    assert text['sh_addr']-text['sh_offset'] == 4096
+    if not (text['sh_addr']-text['sh_offset'] == 4096):
+        raise AssertionError()
     frames = {r['start']: r for r in lib['eh_frame_records'](data)[1]}
     ledger = BASE/'RE-001-node115-fde-residual-ledger-s3/residual.tsv'
     source = list(functions(root/'stock'))
     lengths = sorted(s['st_size'] for _, s in source if 'opt..EmaTracker' in s.name)
-    assert lengths == [3, 547, 1208]
+    if not (lengths == [3, 547, 1208]):
+        raise AssertionError()
     md = Cs(CS_ARCH_X86, CS_MODE_64)
     md.detail = True
 
@@ -55,12 +58,14 @@ def check(root):
 
     def decode(a):
         ops = list(md.disasm(code(a), a))
-        assert sum(i.size for i in ops) == len(code(a))
+        if not (sum(i.size for i in ops) == len(code(a))):
+            raise AssertionError()
         return {i.address: i for i in ops}
 
     def call(ops, addr, dest):
         i = ops[addr]
-        assert i.mnemonic == 'call' and i.size == 5 and i.op_str == hex(dest)
+        if not (i.mnemonic == 'call' and i.size == 5 and i.op_str == hex(dest)):
+            raise AssertionError()
         return dict(site=addr, destination=dest, raw=i.bytes.hex())
 
     records = []
@@ -72,7 +77,8 @@ def check(root):
         names = DIRECT if direct else BUFFER
         dests = dict(zip(dict.fromkeys(names), edges, strict=True))
         row, = [line.split('\t') for line in ledger.read_text().splitlines() if line.startswith(hex(va)+'\t')]
-        assert not row[-1] and int(row[1], 16) == frames[va]['end'] == va+n
+        if not (not row[-1] and int(row[1], 16) == frames[va]['end'] == va+n):
+            raise AssertionError()
         pair, = [x for x in source if 'opt..EmaTracker' in x[1].name and x[1]['st_size'] == n]
         body, refs = shared['extract'](*pair)
         if body not in blob:
@@ -80,9 +86,12 @@ def check(root):
         target = code(va)
         outer = decode(caller)
         load = outer[key_site]
-        assert load.mnemonic == 'lea' and load.address+load.size+load.disp == key
-        assert outer[key_site+7].op_str == 'edx, 3'
-        assert list(elf.address_offsets(key, 3)) == [key] and data[key:key+3] == b'ema'
+        if not (load.mnemonic == 'lea' and load.address+load.size+load.disp == key):
+            raise AssertionError()
+        if not (outer[key_site+7].op_str == 'edx, 3'):
+            raise AssertionError()
+        if not (list(elf.address_offsets(key, 3)) == [key] and data[key:key+3] == b'ema'):
+            raise AssertionError()
         chain = [call(outer, key_site+15, dests['write_str']), call(outer, site, va)]
         secondary = [call(decode(start), addr, va) for start, addr in others]
         ops = decode(va)
@@ -90,17 +99,23 @@ def check(root):
         for ref, name in zip(refs, names, strict=True):
             dest = dests[name]
             symbol = ref['symbol']
-            assert ref['addend'] == -4
+            if not (ref['addend'] == -4):
+                raise AssertionError()
             rows.append(dict(ref, expected=dest))
             pos = va+ref['offset']
             if name in ('num', 'denom', 'decay_duration', 'last_sample_time', 'n_samples', 'Time'):
-                assert ref['type'] == 2
+                if not (ref['type'] == 2):
+                    raise AssertionError()
                 op = ops[pos-3]
-                assert op.mnemonic == 'lea' and op.address+op.size+op.disp == dest
-                assert list(elf.address_offsets(dest, len(name))) == [dest]
-                assert literal(pair[0], symbol) == data[dest:dest+len(name)] == name.encode()
+                if not (op.mnemonic == 'lea' and op.address+op.size+op.disp == dest):
+                    raise AssertionError()
+                if not (list(elf.address_offsets(dest, len(name))) == [dest]):
+                    raise AssertionError()
+                if not (literal(pair[0], symbol) == data[dest:dest+len(name)] == name.encode()):
+                    raise AssertionError()
                 continue
-            assert ref['type'] == 4 and name in symbol
+            if not (ref['type'] == 4 and name in symbol):
+                raise AssertionError()
             call(ops, pos-1, dest)
             helper, = [x for x in source if x[1].name == symbol.removeprefix('.text.')]
             src = helper[0].get_section(helper[1]['st_shndx']).data()
@@ -111,31 +126,41 @@ def check(root):
                 _, rels = shared['extract'](*helper)
                 ctrl.update(relocations=rels, comparison=bp.compare(src, dst, rels))
             if name == 'send_time':
-                assert len(dst) == 172
+                if not (len(dst) == 172):
+                    raise AssertionError()
                 time = decode(dest)
                 ctrl['time_calls'] = [int(time[dest+k].op_str, 16) for k in (65, 113)]
-                assert all(time[dest+k].mnemonic == 'call' for k in (65, 113))
-                assert ctrl['time_calls'][0] == {
+                if not (all(time[dest+k].mnemonic == 'call' for k in (65, 113))):
+                    raise AssertionError()
+                if not (ctrl['time_calls'][0] == {
                     0x226f130: 0x227e960, 0x41a0380: 0x41b0a80,
-                    0x226cf70: 0x227e5c0, 0x419a5c0: 0x41b0e20}[dest]
-            assert helpers.setdefault(name, ctrl) == ctrl
-        assert good(va, body, target, rows)
-        assert not good(va+1, body, target, rows)
-        assert not good(va, body, target[:-1], rows)
+                    0x226cf70: 0x227e5c0, 0x419a5c0: 0x41b0e20}[dest]):
+                    raise AssertionError()
+            if not (helpers.setdefault(name, ctrl) == ctrl):
+                raise AssertionError()
+        if not (good(va, body, target, rows)):
+            raise AssertionError()
+        if not (not good(va+1, body, target, rows)):
+            raise AssertionError()
+        if not (not good(va, body, target[:-1], rows)):
+            raise AssertionError()
         for k in range(n):
             corrupt = bytearray(target)
             corrupt[k] ^= 1
-            assert not good(va, body, corrupt, rows)
+            if not (not good(va, body, corrupt, rows)):
+                raise AssertionError()
         records.append(dict(start=va, end=va+n, key=key, key_site=key_site, key_load=load.bytes.hex(),
                             caller=caller, caller_chain=chain, secondary_calls=secondary,
                             helpers=helpers, symbol=pair[1].name, fde=frames[va],
                             unwind=cfi(pair, data, frames[va]), source_offset=blob.index(body),
                             source_body_sha256=digest(body), target_body_sha256=digest(target),
                             relocations=rows, comparison=bp.compare(body, target, rows)))
-    assert len(blob) == 1755
+    if not (len(blob) == 1755):
+        raise AssertionError()
     for r, other in ((records[1], records[2]), (records[2], records[1])):
         a = r['start']
-        assert not good(a, blob[r['source_offset']:], code(a), other['relocations'])
+        if not (not good(a, blob[r['source_offset']:], code(a), other['relocations'])):
+            raise AssertionError()
     h = BASE/'RE-006-node115-orderbook-twap-writers/harness'
     files = [P/'build.sh', P/'ema.rs', ROWS, common['JSON'], common['STAR'],
              BASE/'RE-001-node115-residual-collection-drops/check.py',
@@ -153,7 +178,8 @@ def register(doc, files):
         key = f'node115-residual-ema-tracker-{a:x}'
         for w in existing:
             if w['target'] == 'node115' and a < w['end'] and r['end'] > w['start']:
-                assert w['id'] == key
+                if not (w['id'] == key):
+                    raise AssertionError()
         windows.append(dict(
             id=key, component='exchange', target='node115', start=a, end=r['end'],
             label=f'ReserveAccumulator ema field EmaTracker MessagePack writer ({a:#x})',
@@ -172,7 +198,8 @@ def register(doc, files):
 
 
 if __name__ == '__main__':
-    assert __debug__
+    if not (__debug__):
+        raise AssertionError()
     ap = argparse.ArgumentParser()
     ap.add_argument('root', type=Path)
     ap.add_argument('--register', action='store_true')
@@ -182,6 +209,8 @@ if __name__ == '__main__':
     if args.register:
         register(doc, files)
     else:
-        assert (P/'bodies.bin').read_bytes() == blob
-        assert stable(json.loads((P/'comparison.json').read_bytes())) == stable(doc)
+        if not ((P/'bodies.bin').read_bytes() == blob):
+            raise AssertionError()
+        if not (stable(json.loads((P/'comparison.json').read_bytes())) == stable(doc)):
+            raise AssertionError()
     print(bp.summarize([r['comparison'] for r in doc['records']]))
