@@ -12,7 +12,7 @@ FILES = {'README.md', 'records.json', 'verify.py', 'MANIFEST.sha256'}
 
 
 def main():
-    if {p.name for p in HERE.iterdir()} != FILES:
+    if {p.name for p in sorted(HERE.iterdir())} != FILES:
         raise ValueError('packet whitelist mismatch')
     lines = (HERE / 'MANIFEST.sha256').read_text(encoding='utf-8').splitlines()
     entries = {}
