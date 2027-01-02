@@ -33,7 +33,7 @@ def place(body, rows, start):
 
 class TestBridgeI3917RequestDispatcher115(unittest.TestCase):
     def setUp(self):
-        self.records = json.loads((PACKET / "records.json").read_text())
+        self.records = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))
 
     def test_manifest_sha256(self):
         rows = parse_manifest(PACKET / "MANIFEST.sha256")
