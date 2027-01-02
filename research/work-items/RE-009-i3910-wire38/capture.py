@@ -82,7 +82,7 @@ def project(base):
               6: {71: "initialize", 62: "shim", 65: "closure"}}
     model = {"ommers": library()}
     for k, sizes in wanted.items():
-        obj, = base.glob(f"evm_block_node_176cc20-*.hlevm-*-cgu.{k}.rcgu.o.rcgu.o")
+        obj, = sorted(base.glob(f"evm_block_node_176cc20-*.hlevm-*-cgu.{k}.rcgu.o.rcgu.o"))
         x = u.Object(obj.read_bytes())
         for i, (_, typ, idx, start, n) in enumerate(x.syms):
             if typ != 2 or n not in sizes:
