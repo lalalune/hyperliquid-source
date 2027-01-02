@@ -108,7 +108,7 @@ def main():
   for n in range(2):
    env={**os.environ,'CARGO_BUILD_JOBS':'2','CARGO_TARGET_DIR':str(td/f'build{n}')}
    run(['cargo','+1.95.0','rustc','--manifest-path',str(P/'harness/Cargo.toml'),'--release','--offline','--locked','-p','fees_credit','--','--emit=obj','-C','relocation-model=pie'],env=env)
-   obj=next((td/f'build{n}/release/deps').glob('fees_credit-*.o')).read_bytes()
+   obj=next(sorted((td/f'build{n}/release/deps').glob('fees_credit-*.o'))).read_bytes()
    oe,rel,sy,sec,fn,rr,recs=extract(obj)
    linked,got,recs=link(obj,td/f'linked{n}.elf')
    builds.append((sec.data(),linked,got,recs))
