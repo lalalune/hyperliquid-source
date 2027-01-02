@@ -97,6 +97,7 @@ def double(raw):
 
 def expected(row, refs):
     a, n, b, m = row
+    need(0 <= n < 10**9 and 0 <= m < 10**9, "nanosecond field range")
     delta = (a - b) * 10**9 + n - m
     seconds, ns = divmod(max(0, delta), 10**9)
     # UNPCKLPS interleaves low/high u32 halves with two exponent dwords.
