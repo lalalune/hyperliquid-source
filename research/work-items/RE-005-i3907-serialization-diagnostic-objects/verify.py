@@ -153,7 +153,12 @@ def recover(image, compiler, facts, references):
 def dynamic(image):
     section = image.secs[".rela.dyn"]
     raw = image.data[section["offset"]:section["offset"] + section["size"]]
-    return {va: (info & 0xffffffff, add) for va, info, add in struct.iter_unpack("<QQq", raw)}
+    out = {}
+    for va, info, add in struct.iter_unpack("<QQq", raw):
+        if va in out:
+            raise ValueError('duplicate dynamic relocation VA: %#x' % va)
+        out[va] = (info & 0xffffffff, add)
+    return out
 
 
 def compare_data(image, relocations, va, raw, slots):
