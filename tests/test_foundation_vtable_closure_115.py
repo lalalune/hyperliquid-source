@@ -13,10 +13,10 @@ PACKET = ROOT / "research/work-items/RE-001-node115-foundation-vtable-closure"
 
 
 def registry():
-    reg = json.loads((ROOT / "research/byte-windows.json").read_text())
+    reg = json.loads((ROOT / "research/byte-windows.json").read_text(encoding='utf-8'))
     out = {}
     for p in ["research/byte-windows.json"] + reg.get("shards", []):
-        for w in json.loads((ROOT / p).read_text()).get("windows", []):
+        for w in json.loads((ROOT / p).read_text(encoding='utf-8')).get("windows", []):
             if w.get("target") == "node115":
                 out[w["start"]] = w
     return out
@@ -29,7 +29,7 @@ class FoundationVtableClosureTests(unittest.TestCase):
         subprocess.run([sys.executable, str(PACKET / "verify.py"), "--out", cls.tmp.name], check=True, cwd=ROOT,
                        capture_output=True)
         cls.out = Path(cls.tmp.name)
-        cls.summary = json.loads((cls.out / "summary.json").read_text())
+        cls.summary = json.loads((cls.out / "summary.json").read_text(encoding='utf-8'))
         cls.slots = list(csv.DictReader((cls.out / "slots.tsv").open(), delimiter="\t"))
 
     @classmethod
