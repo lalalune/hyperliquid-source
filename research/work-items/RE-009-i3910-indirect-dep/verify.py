@@ -883,7 +883,7 @@ def controls(img, flows, expected):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(allow_abbrev=False, description=__doc__)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--write", action="store_true", help="regenerate the pinned records from the registry")
     mode.add_argument("--snapshot", action="store_true", help="use pinned cohort rows instead of loading registries")
