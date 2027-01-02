@@ -54,7 +54,7 @@ def main() -> int:
             continue
         digest, name = line.split(None, 1)
         manifest[name.strip()] = digest
-    files = sorted(p.name for p in HERE.iterdir() if p.is_file())
+    files = sorted(p.name for p in sorted(HERE.iterdir()) if p.is_file())
     check("manifest lists every packet file",
           set(manifest) == set(files) - {"MANIFEST.sha256"} or
           set(manifest) == set(files),
