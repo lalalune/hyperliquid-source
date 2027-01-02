@@ -9,6 +9,16 @@ import unittest
 
 from rewrite import COMPACT_SIZE, U64_MAX, rewrite_local
 
+def _strict_object_pairs_267_0104(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
+
 HEIGHT = 41
 
 
@@ -73,7 +83,7 @@ class LocalStartupRewriteTests(unittest.TestCase):
             result = subprocess.run(args + ["--image"], check=True, capture_output=True)
             report = subprocess.run(args, check=True, capture_output=True)
             self.assertEqual(result.stdout, rewrite_local(image, digest(image), HEIGHT).image)
-            self.assertEqual(json.loads(report.stdout), {
+            self.assertEqual(json.loads(report.stdout, object_pairs_hook=_strict_object_pairs_267_0104), {
                 "original_pair": [7, 99], "replay_pair": [8, 105], "rewritten": True,
                 "output_sha256": digest(result.stdout),
             })
