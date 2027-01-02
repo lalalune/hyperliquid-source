@@ -373,7 +373,7 @@ def rebuild(out):
         if run.returncode:
             sys.exit(run.stderr[-3000:])
         (out / name).mkdir()
-        for obj in target.glob(f"x86_64-unknown-linux-gnu/release/deps/{CASES['builds'][name]}*.objs/*.o"):
+        for obj in sorted(target.glob(f"x86_64-unknown-linux-gnu/release/deps/{CASES['builds'][name]}*.objs/*.o")):
             if kept.search(obj.name):
                 shutil.copy(obj, out / name / obj.name)
         print(f"{name}: compiled, {len(list((out / name).glob('*.o')))} objects read")
