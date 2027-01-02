@@ -24,7 +24,8 @@ class Trace(n.Machine):
     def bounds(self, a, size):
         super().bounds(a, size)
         if self.record and a in self.live:
-            assert size == 8
+            if not (size == 8):
+                raise AssertionError()
             self.offsets.append(a - n.DATA)
 
 
@@ -46,8 +47,10 @@ def reference(image, start, end, stride, cap, head, keys, query):
     try:
         m.run(start)
     except cpu.Done:
-        assert start < m.pc <= end and image.fetch(m.pc-1).key == 0xc3
-        assert m.get(cpu.RSP, 64) == n.SP+8
+        if not (start < m.pc <= end and image.fetch(m.pc-1).key == 0xc3):
+            raise AssertionError()
+        if not (m.get(cpu.RSP, 64) == n.SP+8):
+            raise AssertionError()
     else:
         raise AssertionError("missing RET")
     return f"{m.get(cpu.RAX,64)} {m.get(cpu.RDX,64)} {m.offsets}", m.seen
@@ -55,22 +58,27 @@ def reference(image, start, end, stride, cap, head, keys, query):
 
 def inspect(image, lo, hi, site):
     v = image.view
-    assert v.fde(lo) == (lo, hi)
+    if not (v.fde(lo) == (lo, hi)):
+        raise AssertionError()
     dis = cs.Cs(cs.CS_ARCH_X86, cs.CS_MODE_64)
     dis.detail = True
     a, b = v.fde(site)
     call = next(i for i in dis.disasm(v.read(a, b-a), a) if i.address == site)
-    assert call.mnemonic == "call" and call.bytes[0] == 0xe8 and call.operands[0].imm == lo
+    if not (call.mnemonic == "call" and call.bytes[0] == 0xe8 and call.operands[0].imm == lo):
+        raise AssertionError()
     print(f"caller {a:#x}..{b:#x} {site:#x} {call.bytes.hex()} call {lo:#x}")
     body = v.read(lo, hi-lo)
     ins = list(dis.disasm(body, lo))
     starts = {i.address for i in ins}
-    assert sum(i.size for i in ins) == len(body)
+    if not (sum(i.size for i in ins) == len(body)):
+        raise AssertionError()
     print(f"FDE {lo:#x}..{hi:#x}", len(body), len(ins), hashlib.sha256(body).hexdigest())
     for i in ins:
-        assert not i.group(cs.CS_GRP_CALL)
+        if not (not i.group(cs.CS_GRP_CALL)):
+            raise AssertionError()
         if i.group(cs.CS_GRP_JUMP):
-            assert i.operands[0].type == cs.CS_OP_IMM and i.operands[0].imm in starts
+            if not (i.operands[0].type == cs.CS_OP_IMM and i.operands[0].imm in starts):
+                raise AssertionError()
         if i.mnemonic in ("cmp", "mov") and "ptr [" in i.op_str or i.mnemonic in ("cmova", "je"):
             print(hex(i.address), i.bytes.hex(), i.mnemonic, i.op_str)
     return starts
@@ -108,10 +116,12 @@ def check(image, tmp):
             if (cap, head, len(keys), q) in [(33, 65, 2, n.MASK), (5, 0, 5, 0),
                                             (65, 32, 65, n.MASK)]:
                 print("cap head len query =>", cap, head, len(keys), q, "=>", row)
-        assert seen == starts, (starts-seen, seen-starts)
+        if not (seen == starts):
+            raise AssertionError((starts-seen, seen-starts))
         output = subprocess.check_output([exe], input="\n".join(inputs)+"\n", text=True)
         for k, (actual, want) in enumerate(zip(output.splitlines(), expected, strict=True)):
-            assert actual == want, (inputs[k], actual, want)
+            if not (actual == want):
+                raise AssertionError((inputs[k], actual, want))
         print("matched", len(inputs), "visited", len(seen), "output sha256",
               hashlib.sha256(output.encode()).hexdigest())
         # Change only the actual shift/scale in the contiguous span loop.
@@ -120,7 +130,8 @@ def check(image, tmp):
         try:
             addr, old, new = ((0x2ee0722, 5, 6) if stride == 32 else (0x45518ef, 56, 112))
             pos = image.view.offset(addr)
-            assert image.data[pos] == old
+            if not (image.data[pos] == old):
+                raise AssertionError()
             image.data[pos] = new
             image.cache.clear()
             args = (lo, hi, stride, 5, 0, [4]*5, 0)
@@ -130,15 +141,18 @@ def check(image, tmp):
             image.data = original
             image.cache.clear()
         clean, _ = reference(image, *args)
-        assert clean == output.splitlines()[0]
-        assert clean.split()[:2] == changed.split()[:2] and clean != changed
+        if not (clean == output.splitlines()[0]):
+            raise AssertionError()
+        if not (clean.split()[:2] == changed.split()[:2] and clean != changed):
+            raise AssertionError()
         print("COW", hex(addr), old, "->", new, "trace mismatch", clean, "vs", changed)
 
 
 if __name__ == "__main__":
     im = n.Image()
     try:
-        assert hashlib.sha256(im.data).hexdigest() == SHA
+        if not (hashlib.sha256(im.data).hexdigest() == SHA):
+            raise AssertionError()
         print("RE-001 #115", SHA, "Capstone", cs.__version__, sys.version.split()[0])
         print(subprocess.check_output(["rustc", "+1.95.0", "-V"], text=True).strip())
         with tempfile.TemporaryDirectory(dir=ROOT/"work") as folder:
