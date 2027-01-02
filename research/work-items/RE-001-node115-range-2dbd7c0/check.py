@@ -56,7 +56,7 @@ def frames_equal(t, frame, obj, fn):
 
 def build(n):
     with tempfile.TemporaryDirectory(dir='work') as tmp:
-        for p in HERE.glob('*.rs'):
+        for p in sorted(HERE.glob('*.rs')):
             shutil.copyfile(p, Path(tmp)/p.name)
         subprocess.run(FLAGS + [f'-Ccodegen-units={n}'], check=True, cwd=tmp)
         return [c.Obj(p) for p in sorted(Path(tmp).glob('down.down.*.o'))]
