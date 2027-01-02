@@ -328,7 +328,7 @@ def main():
     records = build()
     out = os.path.join(HERE, "records.json")
     with open(out, "w") as f:
-        json.dump(records, f, indent=1)
+        json.dump(records, f, indent=1, sort_keys=True)
         f.write("\n")
     print("wrote %s (%d excerpts, %d entries)" % (out, len(records["excerpts"]), len(records["entries"])))
 
