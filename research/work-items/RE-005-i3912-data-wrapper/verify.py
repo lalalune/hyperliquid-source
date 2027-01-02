@@ -66,6 +66,13 @@ def data(s):
 
 
 def branches(body):
+    rows = []
+    for i in decoder.disasm(body, 0):
+        if i.mnemonic.startswith("j") and i.mnemonic != "jmp":
+            if not i.operands:
+                raise ValueError("conditional jump without operand at %#x" % i.address)
+            rows.append((i.address, i.mnemonic, i.operands[0].imm))
+    return rows
     return [(i.address, i.mnemonic, i.operands[0].imm) for i in decoder.disasm(body, 0)
             if i.mnemonic.startswith("j") and i.mnemonic != "jmp"]
 
