@@ -140,7 +140,11 @@ class Obj:
 
     def table(self, sec, at, end, fn, val):
         """Block offsets of a jump table of 32-bit entries, or None."""
-        r = {o: (add, sy) for o, k, add, sy in self.rel.get(sec, []) if at <= o < end and k == 2}
+        r = {}
+        for o, k, add, sy in self.rel.get(sec, []):
+            if at <= o < end and k == 2:
+                need(o not in r, "duplicate table relocation")
+                r[o] = (add, sy)
         out = []
         for o in range(at, end, 4):
             if o not in r or r[o][1][2] != fn:
