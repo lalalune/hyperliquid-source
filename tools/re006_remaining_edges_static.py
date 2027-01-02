@@ -904,8 +904,8 @@ def _verify():
         generate((ROOT / 'artifacts/node/115/hl-node').read_bytes(),
                  tmp)
         generated = {p.name: p.read_bytes()
-                     for p in Path(tmp).iterdir()}
-    committed = {p.name: p.read_bytes() for p in PACKET_DIR.iterdir()
+                     for p in sorted(Path(tmp).iterdir())}
+    committed = {p.name: p.read_bytes() for p in sorted(PACKET_DIR.iterdir())
                  if p.name != 'README.md'
                  and p.name != 'MANIFEST.sha256'}
     ok = generated == committed
