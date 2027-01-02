@@ -39,6 +39,7 @@ class Image:
         require(len(names) == len(set(names)), 'duplicate section names')
 
     def off(self, va, size=1):
+        require(size >= 0, 'negative VA size')
         matches = [s for s in self.sections if s['type'] != 8 and
                    s['address'] <= va and va + size <= s['address'] + s['size']]
         require(len(matches) == 1, 'ambiguous or unbacked VA')
