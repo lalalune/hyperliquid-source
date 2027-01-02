@@ -260,6 +260,7 @@ def rip(image,pc,size,displacement):
     return pc+size+struct.unpack('<i',image.read(pc+displacement,4))[0]
 
 def uleb(data,pos,end):
+    if pos<0 or end<pos or end>len(data): raise ValueError('ULEB bounds')
     value=shift=0
     while pos<end and shift<=63:
         byte=data[pos];pos+=1;value|=(byte&127)<<shift
