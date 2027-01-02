@@ -41,7 +41,7 @@ class AbciObjectPackets115(unittest.TestCase):
 
     def check(self, name, count, size):
         packet = ITEMS / name
-        doc = json.loads((packet / "records.json").read_text())
+        doc = json.loads((packet / "records.json").read_text(encoding='utf-8'))
         blob = (packet / "bodies.bin").read_bytes()
         self.assertEqual(doc["target_sha256"], harness.SHA256)
         self.assertEqual(len(doc["records"]), count)
