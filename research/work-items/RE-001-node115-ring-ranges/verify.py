@@ -33,7 +33,7 @@ def manifest_entries(text):
 
 
 def verify(packet=PACKET, root=ROOT):
-    actual = {p.name for p in packet.iterdir()}
+    actual = {p.name for p in sorted(packet.iterdir())}
     if actual != PACKET_FILES:
         raise ValueError('Packet file whitelist differs')
     entries = manifest_entries((packet / 'MANIFEST.sha256').read_text(encoding='utf-8'))
