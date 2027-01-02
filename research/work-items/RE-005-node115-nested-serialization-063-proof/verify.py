@@ -81,6 +81,8 @@ def decode(a, data):
 
 
 def reference(i):
+    if i.mnemonic == 'call' and not i.operands:
+        raise ValueError('call without operands')
     if i.mnemonic == 'call' and i.operands[0].type == X86_OP_IMM:
         return i.operands[0].imm
     check(i.disp_size == 4 and any(o.type == cs.CS_OP_MEM and o.mem.base == X86_REG_RIP
