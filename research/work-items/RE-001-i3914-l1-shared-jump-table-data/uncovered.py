@@ -12,11 +12,11 @@ def rd(va,n):
         if v<=va<v+z: return data[o+va-v:o+va-v+n]
 ro=elf.get_section_by_name('.rodata'); ra,rb=ro['sh_addr'],ro['sh_addr']+ro['sh_size']
 wins=[]
-for f in glob.glob('research/byte-windows/*.json'):
+for f in sorted(glob.glob('research/byte-windows/*.json')):
     for w in json.load(open(f)).get('windows',[]):
         if w.get('target')=='node115': wins.append((w['start'],w['end'],w.get('component'),w['id']))
 dw=[]
-for f in glob.glob('research/data-windows/*.json'):
+for f in sorted(glob.glob('research/data-windows/*.json')):
     for w in json.load(open(f)).get('data_windows',[]):
         if w.get('target','node115')=='node115' and 'address' in w: dw.append((w['address'],w['address']+w['size'],w['id']))
 def covered(a):
