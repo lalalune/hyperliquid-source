@@ -14,8 +14,8 @@ class AlloySolTailWordsTests(unittest.TestCase):
     def setUpClass(cls):
         cls.m = runpy.run_path(str(PACKET / "check.py"))
         cls.image = cls.m["Image"]()
-        cls.doc = json.loads((PACKET / "records.json").read_text())
-        cls.body = bytes.fromhex((ROOT / cls.m["PROOF"]).read_text().strip())
+        cls.doc = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))
+        cls.body = bytes.fromhex((ROOT / cls.m["PROOF"]).read_text(encoding='utf-8').strip())
 
     def rejects(self, doc=None, body=None):
         with self.assertRaises(ValueError):
@@ -50,7 +50,7 @@ class AlloySolTailWordsTests(unittest.TestCase):
             self.rejects(self.edited(lambda r: r["relocations"][0]["location"].__setitem__(part, value)))
 
     def test_registered_as_dependency(self):
-        shard = json.loads((ROOT / "research/byte-windows/abci-p02-alloy-sol.json").read_text())
+        shard = json.loads((ROOT / "research/byte-windows/abci-p02-alloy-sol.json").read_text(encoding='utf-8'))
         (w,) = shard["windows"]
         self.assertEqual((w["start"], w["end"], w["component"], w["dependency"]),
                          (0x37be710, 0x37be78e, "foundation", "vendored-crates"))
