@@ -71,8 +71,8 @@ def extract(directory):
 def report(directory):
     im = load_image()
     rows = {}
-    for variant in sorted(p for p in directory.iterdir() if p.is_dir()):
-        if not list(variant.glob('rmprobe.rmprobe.*rcgu.o')): continue
+    for variant in sorted(p for p in sorted(directory.iterdir()) if p.is_dir()):
+        if not list(sorted(variant.glob('rmprobe.rmprobe.*rcgu.o'))): continue
         source = extract(variant)
         row = {}
         for role, addr in [('parent',0x4ddd300),('iterator',0x51db960),('tree',0x51d6730),('search',0x57f47c0),('collect',0x5b86cf0),('wrap',0x580cf10)]:
