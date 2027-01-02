@@ -12,6 +12,13 @@ from tempfile import TemporaryDirectory
 import capstone
 from elftools.elf.elffile import ELFFile
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "tools"))
 import byte_progress
@@ -145,7 +152,7 @@ def measure():
             assert site + ins.size + struct.unpack("<i", ins.bytes[-4:])[0] == a
             xref = ins.mnemonic + " " + ins.op_str
         assert [q[1] for q in fields] == [2, 2, 2, 9, 4, 2, 2, 2, 9]
-        assert all(q[2] == -4 for q in fields)
+        assert _strict_all(q[2] == -4 for q in fields)
         rels = [dict(offset=p, kind=kind, width=4, addend=d) for p, kind, d, _ in fields]
         cmp = byte_progress.compare(obj, target, rels)
         assert cmp["relocation_qualified"]
