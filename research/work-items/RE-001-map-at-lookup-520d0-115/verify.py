@@ -182,13 +182,17 @@ def main():
         0, 0, head,
         lambda tag, field: model.Temp(0, 0x11111111, 0x2222, 0x33333333),
         never_assign, never_delete)
-    assert (out.dword, out.word, out.qword) == (0x11111111, 0x2222, 0x33333333)
-    assert out.gap is None
-    assert events == [("build", 2, 0x55)], events
+    if not ((out.dword, out.word, out.qword) == (0x11111111, 0x2222, 0x33333333)):
+        raise AssertionError()
+    if not (out.gap is None):
+        raise AssertionError()
+    if not (events == [("build", 2, 0x55)]):
+        raise AssertionError(events)
     try:
         model.map_at_lookup(0, 0, None, never, never_assign, never_delete)
     except model.OutOfRangeError as exc:
-        assert str(exc) == "map::at"
+        if not (str(exc) == "map::at"):
+            raise AssertionError()
     else:
         fail("null head must throw")
     spec = importlib.util.spec_from_file_location(
