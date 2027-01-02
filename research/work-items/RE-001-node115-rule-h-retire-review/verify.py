@@ -63,7 +63,8 @@ def main():
         a, ae = ext[p['id']]
         b, be = ext[p['reference']]
         ra, rb = im.refs(a), im.refs(b)
-        assert ae - a == be - b == len(ra[0]) == len(rb[0]), p['id']
+        if not (ae - a == be - b == len(ra[0]) == len(rb[0])):
+            raise AssertionError(p['id'])
         layout = ra[0] == rb[0] and [r[:2] for r in ra[1]] == [r[:2] for r in rb[1]] and ra[2] and rb[2]
         fields = []
         if layout:
