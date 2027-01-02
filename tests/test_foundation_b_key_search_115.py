@@ -16,8 +16,8 @@ class KeySearch(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.image = proof.ring.TARGET.read_bytes()
-        cls.compiled = bytes.fromhex((PACKET / "rebuilt.hex").read_text())
-        cls.records = json.loads((PACKET / "records.json").read_text())
+        cls.compiled = bytes.fromhex((PACKET / "rebuilt.hex").read_text(encoding='utf-8'))
+        cls.records = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))
         pcs = {int(row["start"], 16) for row in cls.records["records"]}
         pcs.update(caller for caller, _, _ in proof.CALLERS)
         cls.fdes = {f["start"]: f for f in proof.ring.eh_frame_records(cls.image)[1]
@@ -31,9 +31,9 @@ class KeySearch(unittest.TestCase):
         self.assertEqual(sum(r["size"] for r in result["records"]), 1869)
         self.assertEqual(len(result["incoming_calls"]), 4)
         shard = "research/byte-windows/foundation-b-key-search.json"
-        registry = json.loads((ROOT / "research/byte-windows.json").read_text())
+        registry = json.loads((ROOT / "research/byte-windows.json").read_text(encoding='utf-8'))
         self.assertIn(shard, registry["shards"])
-        windows = json.loads((ROOT / shard).read_text())["windows"]
+        windows = json.loads((ROOT / shard).read_text(encoding='utf-8'))["windows"]
         self.assertEqual(len(windows), 3)
         rows = [r for r in result["records"] if r["start"] != "0x57fa110"]
         for w, row in zip(windows, rows, strict=True):
