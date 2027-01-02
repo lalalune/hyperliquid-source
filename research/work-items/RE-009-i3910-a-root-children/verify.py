@@ -69,7 +69,7 @@ def extract(target, binary):
 
 
 def main():
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(allow_abbrev=False)
     ap.add_argument('--generate', action='store_true')
     ap.add_argument('--build', action='store_true')
     args = ap.parse_args()
