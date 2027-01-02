@@ -238,7 +238,7 @@ def metrics(e, args):
     lock = "2d3a82b0408e64d4c10e5c1cbac9ac8254478b5c26f5b9c0b99344a982abc97d"
     db.checked(HERE/"metrics/Cargo.lock", lock)
     deps = args.target_dir/"x86_64-unknown-linux-gnu/release/deps"
-    path, = deps.glob("metricprobe-*.tokio_metrics-*.rcgu.o.rcgu.o")
+    path, = sorted(deps.glob("metricprobe-*.tokio_metrics-*.rcgu.o.rcgu.o"))
     u = "metrics"
     o = e.objects[u] = db.Object(path.read_bytes())
     i, = [j for j, sym in enumerate(o.names) if sym.startswith(".text.") and "RawMetrics7metrics" in sym]
