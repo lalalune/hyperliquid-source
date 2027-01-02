@@ -31,7 +31,7 @@ def compile_debug(out):
                     "--manifest-path", HERE / "Cargo.toml", "--target-dir", out, "--", "-Csave-temps"],
                    check=True)
     objects = [ELFFile(io.BytesIO(path.read_bytes())) for path in
-               (Path(out) / "release/deps").glob("nybbles_debug-*.nybbles_debug.*.rcgu.o")]
+               sorted((Path(out) / "release/deps").glob("nybbles_debug-*.nybbles_debug.*.rcgu.o"))]
     funcs = [(o, s) for o in objects for s in o.get_section_by_name(".symtab").iter_symbols()
              if s["st_size"] and s["st_info"]["type"] == "STT_FUNC"]
     (obj, sym), = [(o, s) for o, s in funcs if "Nibbles" in s.name and "Debug" in s.name]
