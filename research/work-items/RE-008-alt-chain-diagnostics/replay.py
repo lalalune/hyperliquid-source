@@ -71,7 +71,7 @@ def compile_methods():
                         "--manifest-path", CRATE / "Cargo.toml", "--target-dir", build,
                         *([] if NATIVE else ["--target", TRIPLE]), "--", "-Csave-temps",
                         *([] if NATIVE else ["-Clinker=true"])], check=True, cwd=ROOT)
-        path, = (Path(build) / ("." if NATIVE else TRIPLE) / "release/deps").glob("node115_alt_chain_visitors-*.node115_alt_chain_visitors.*.rcgu.o")
+        path, = sorted((Path(build) / ("." if NATIVE else TRIPLE) / "release/deps").glob("node115_alt_chain_visitors-*.node115_alt_chain_visitors.*.rcgu.o"))
         obj = ELF["Object"](path.read_bytes())
     tables = {}
     for i, sec in enumerate(obj.sections):
