@@ -12,7 +12,8 @@ prev = root.parent / "driver-pair-5cf8640"
 log = io.StringIO()
 with contextlib.redirect_stdout(log):
     pool = runpy.run_path(str(prev / "replay.py"))
-assert log.getvalue() == (prev / "offline.txt").read_text()
+if not (log.getvalue() == (prev / "offline.txt").read_text()):
+    raise AssertionError()
 h, ctx = pool["h"], pool["ctx"]
 s = h["spawn"]
 print(ctx["digest"], "pool replay", hashlib.sha256(log.getvalue().encode()).hexdigest())
@@ -48,7 +49,8 @@ with tempfile.TemporaryDirectory() as tmp:
     exe = Path(tmp)/"test"
     subprocess.run(["rustc", "--edition=2021", "--test", "detach.rs", "-o", exe],
                    cwd=root, check=True)
-    assert "2 passed; 0 failed" in subprocess.check_output([exe, "--test-threads=1"], text=True)
+    if not ("2 passed; 0 failed" in subprocess.check_output([exe, "--test-threads=1"], text=True)):
+        raise AssertionError()
 print("18 moved cases plus 7 optional cases passed")
 base = 0x5cf3570
 body = h["record"](base, 0x5cf35e1, "rsc")
@@ -60,9 +62,11 @@ specs = [(13, 9, "pthread_detach", 0x64dfe50), (31, 9, "first", 0x64dfe58),
 h["compare"](elf, ".text.detach", base, body, specs)
 raw = elf.get_section_by_name(".gcc_except_table.detach").data()
 print("object LSDA", raw.hex())
-assert raw == ctx["lsda"](base)[0]
+if not (raw == ctx["lsda"](base)[0]):
+    raise AssertionError()
 for i in range(len(raw)):
     bad = bytearray(raw)
     bad[i] ^= 1
-    assert bad != raw
+    if not (bad != raw):
+        raise AssertionError()
 print(len(raw), "LSDA controls")
