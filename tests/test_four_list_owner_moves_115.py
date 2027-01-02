@@ -31,7 +31,7 @@ class FourListOwnerMoves(unittest.TestCase):
 
     def test_manifest(self):
         lines = (PACKET / 'MANIFEST.sha256').read_text().splitlines()
-        self.assertEqual(sorted(p.name for p in PACKET.iterdir() if p.is_file()), sorted([x.split(None, 1)[1] for x in lines] + ['MANIFEST.sha256']))
+        self.assertEqual(sorted(p.name for p in sorted(PACKET.iterdir()) if p.is_file()), sorted([x.split(None, 1)[1] for x in lines] + ['MANIFEST.sha256']))
         for line in lines:
             digest, name = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
