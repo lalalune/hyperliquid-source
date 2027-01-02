@@ -116,6 +116,8 @@ def main():
         m = re.match(r"target (0x[0-9a-f]+)", line)
         if m:
             current = m.group(1)
+            if current in blocks:
+                fail('duplicate census block: ' + current)
             blocks[current] = {}
             continue
         m = re.match(r"  direct calls: (.*)", line)
