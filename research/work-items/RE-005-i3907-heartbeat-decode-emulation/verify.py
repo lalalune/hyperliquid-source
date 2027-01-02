@@ -299,6 +299,8 @@ def trim_limits(lines):
         if f[0] != "limit":
             out.append(line)
             continue
+        if len(f) < 5 or not f[2].isdigit():
+            raise ValueError("malformed limit row: %r" % (line,))
         if ok is not None and int(f[2]) > ok + 2:
             continue
         if ok is None and f[4] == "some":
