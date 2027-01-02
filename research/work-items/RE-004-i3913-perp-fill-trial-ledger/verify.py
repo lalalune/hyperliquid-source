@@ -147,6 +147,7 @@ def require(condition, label):
 
 def raw(image, va, count):
     at = image.offset(va)
+    require(0 <= at and 0 <= count and at + count <= len(image.blob), "raw extent")
     return bytes(image.blob[at:at + count])
 
 
