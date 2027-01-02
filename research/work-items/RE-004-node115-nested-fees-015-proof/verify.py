@@ -54,6 +54,7 @@ def route(ins, start, end, preserve=False, exclude=()):
 
 def match(ins, pc, *lines):
     for expected in lines:
+        require(pc in ins, f"{pc:x} not decoded")
         i = ins[pc]
         actual = f"{i.mnemonic} {i.op_str}".strip()
         require(actual == expected, f"{pc:x} got {actual}, expected {expected}")
