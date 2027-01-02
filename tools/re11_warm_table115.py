@@ -476,18 +476,20 @@ class Machine:
             return self.cf
         if code == 3:
             return not self.cf
-        if code == 4:
-            return self.zf
-        if code == 5:
-            return not self.zf
-        if code == 6:
-            return self.cf or self.zf
-        if code == 7:
+        if code in (4, 5, 6, 7):
+            if getattr(self, "zf", None) is None:
+                fail(f"zero flag read without a defining instruction at {va:#x}")
+            if code == 4:
+                return self.zf
+            if code == 5:
+                return not self.zf
+            if code == 6:
+                return self.cf or self.zf
             return not (self.cf or self.zf)
-        if code == 8:
-            return self.sf
-        if code == 9:
-            return not self.sf
+        if code in (8, 9):
+            if getattr(self, "sf", None) is None:
+                fail(f"sign flag read without a defining instruction at {va:#x}")
+            return self.sf if code == 8 else not self.sf
         if code in (10, 11):
             if getattr(self, "pf", None) is None:
                 fail(f"parity flag read without a defining instruction at {va:#x}")
@@ -665,6 +667,7 @@ class Machine:
                 self.regs[0], self.regs[2] = prod & M64, prod >> 64
                 self.cf = self.regs[2] != 0
                 self.of = self.cf  # unsigned mul: OF == CF; only mul defines OF in this evaluator
+                self.sf = self.zf = self.pf = None  # undefined after mul
             else:
                 fail(f"unsupported f7 form at {va:#x}")
         elif op == 0xff:
@@ -739,6 +742,7 @@ class Machine:
             # CF/OF are set when the product does not fit the truncated
             # sign-extended result (SF/ZF/PF are undefined for imul).
             self.cf = self.of = prod != (res - (1 << size) if res >> (size - 1) else res)
+            self.sf = self.zf = self.pf = None  # undefined after imul
         elif op in (0x0f6f, 0x0f74, 0x0fdb):
             rm = f["rm"]
             if rm[0] == "r":
