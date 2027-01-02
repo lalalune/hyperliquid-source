@@ -158,7 +158,8 @@ def sha256_file(path):
 
 def main():
     actual = sha256_file(BIN)
-    assert actual == DIGEST, f"binary digest mismatch: {actual}"
+    if not (actual == DIGEST):
+        raise AssertionError(f"binary digest mismatch: {actual}")
     # vtable census rows from census.py output (tail_table.tsv)
     rows = []
     for line in open(HERE / "tail_table.tsv").read().splitlines()[1:]:
@@ -167,8 +168,10 @@ def main():
                      "address": addr,
                      "name": SLOT_MAP[int(slot)]["name"]})
     classes = sorted({r["class"] for r in rows})
-    assert len(classes) == 21, f"expected 21 vtables, got {len(classes)}"
-    assert len(rows) == 231, f"expected 231 tail rows, got {len(rows)}"
+    if not (len(classes) == 21):
+        raise AssertionError(f"expected 21 vtables, got {len(classes)}")
+    if not (len(rows) == 231):
+        raise AssertionError(f"expected 231 tail rows, got {len(rows)}")
     # dispatch census summary from callers.tsv
     kept = {}
     total = 0
