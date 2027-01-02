@@ -68,6 +68,8 @@ def build(tmp):
 
 
 def compare(code, target, destination):
+    if len(code) != 341 or len(target) != 341:
+        raise ValueError("extent mismatch")
     if code[:71] != target[:71] or code[75:] != target[75:]:
         raise ValueError("non-relocation bytes")
     slot = CALL + 6 + struct.unpack_from("<i", target, 71)[0]
