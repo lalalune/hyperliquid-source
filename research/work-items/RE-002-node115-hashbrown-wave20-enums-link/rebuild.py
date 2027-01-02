@@ -146,7 +146,7 @@ def replay(args, suffix, stamps):
         (root / "build").mkdir()
         selected = deps.parent / "build/tikv-jemalloc-sys-5097cf4b8d5b31e4"
         if not selected.is_dir():
-            selected, = deps.parent.glob("build/tikv-jemalloc-sys-*/out/build")
+            selected, = sorted(deps.parent.glob("build/tikv-jemalloc-sys-*/out/build"))
             selected = selected.parents[1]
         (root / "build" / selected.name).symlink_to(selected.resolve())
         generated = prior["generate"](args.prior.resolve(), root / "deps", "gcc")
