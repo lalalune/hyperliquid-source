@@ -34,14 +34,17 @@ CASES = {
 
 def diagnostics(source, control, target, va, rec):
     _, tag, _, slot, _, fields = CASES[va]
-    assert len(arc.edges(target, 0x5a3be70, slot, va)) == (3 if va == 0x5a8c530 else 5)
+    if not (len(arc.edges(target, 0x5a3be70, slot, va)) == (3 if va == 0x5a8c530 else 5)):
+        raise AssertionError()
     pc = control.locate(tag)
     a, b = control.body(pc), target.body(va)
-    assert {k-pc for k in control.fields if pc <= k < pc+len(a)} == set(fields)
+    if not ({k-pc for k in control.fields if pc <= k < pc+len(a)} == set(fields)):
+        raise AssertionError()
     mask = {i+j for i in fields for j in range(4)}
     diff = [i for i, (x, y) in enumerate(zip(a, b, strict=True)) if i not in mask and x != y]
     print("extra writer word", len(a), "differences outside fields", diff)
-    assert diff and diff[0] == (17 if va == 0x5a8c530 else 15)
+    if not (diff and diff[0] == (17 if va == 0x5a8c530 else 15)):
+        raise AssertionError()
     for row in {r["target_function"]: r for r in rec["bindings"]}.values():
         if row["source_target_lengths"] is None:
             continue
@@ -59,7 +62,8 @@ def main():
     print("RE-001 #3906 node #115", arc.SHA, "capstone", arc.capstone.__version__, "pyelftools", arc.elftools.__version__)
     print(subprocess.check_output(["rustc", "+1.95.0", "-V"], text=True).strip())
     target = arc.Image(arc.prior.target_data())
-    assert arc.digest(target.data) == arc.SHA
+    if not (arc.digest(target.data) == arc.SHA):
+        raise AssertionError()
     subprocess.run(["bash", str(arc.HERE / "build.sh")], check=True)
     src, repeat, control = map(arc.Build, ("first", "repeat", "control"))
     seen, records, rows, bodies = {}, [], [], bytearray()
@@ -67,9 +71,12 @@ def main():
     for va in CASES:
         a, rec = arc.compare(src, repeat, target, va, seen)
         pc = src.locate(CASES[va][1])
-        assert src.functions[pc] == repeat.functions[pc]
-        assert target.frames[va]["end"] == rec["end"]
-        assert {k-pc for k in repeat.fields if pc <= k < pc+len(a)} == set(CASES[va][-1])
+        if not (src.functions[pc] == repeat.functions[pc]):
+            raise AssertionError()
+        if not (target.frames[va]["end"] == rec["end"]):
+            raise AssertionError()
+        if not ({k-pc for k in repeat.fields if pc <= k < pc+len(a)} == set(CASES[va][-1])):
+            raise AssertionError()
         diagnostics(src, control, target, va, rec)
         rows.append(dict(id=f"node115-foundation-dual-observers-{va:x}",
                          label=f"Arc::drop_slow layout witness, {CASES[va][4]}",
@@ -82,8 +89,10 @@ def main():
                          evidence=str(ev), relocations=dict(path=str(ev), pointer=["windows", len(records), "relocations"])))
         records.append(rec)
         bodies.extend(a)
-    assert len(set(seen.values())) == len(seen)
-    assert all(len(w["bindings"]) == len(w["relocations"]) for w in records)
+    if not (len(set(seen.values())) == len(seen)):
+        raise AssertionError()
+    if not (all(len(w["bindings"]) == len(w["relocations"]) for w in records)):
+        raise AssertionError()
     result = dict(target_sha256=arc.SHA, windows=records)
     files = {ev: (json.dumps(result, indent=2)+"\n").encode(), binary: bytes(bodies)}
     pins = {str(path): arc.digest(data) for path, data in files.items()}
@@ -91,16 +100,20 @@ def main():
     overlaps = [w for w in registry["windows"] if w["target"] == "node115"
                 and any(w["start"] < r["end"] and w["end"] > r["start"] for r in rows)]
     if "--register" in sys.argv:
-        assert all(any(all(w[k] == r[k] for k in ("id", "component", "start", "end",
+        if not (all(any(all(w[k] == r[k] for k in ("id", "component", "start", "end",
                                                     "target_body_sha256", "evidence"))
-                       for r in rows) for w in overlaps), [w["id"] for w in overlaps]
+                       for r in rows) for w in overlaps)):
+            raise AssertionError([w["id"] for w in overlaps])
         for path, data in files.items():
             path.write_bytes(data)
         arc.upsert_windows(rows, shard=arc.SHARD, evidence=pins)
     else:
-        assert sorted(overlaps, key=lambda w: w["start"]) == rows
-        assert all(path.read_bytes() == data for path, data in files.items())
-        assert all(registry["evidence_sha256"][key] == val for key, val in pins.items())
+        if not (sorted(overlaps, key=lambda w: w["start"]) == rows):
+            raise AssertionError()
+        if not (all(path.read_bytes() == data for path, data in files.items())):
+            raise AssertionError()
+        if not (all(registry["evidence_sha256"][key] == val for key, val in pins.items())):
+            raise AssertionError()
     print("verified", len(rows), "rust-alloc FDEs", len(bodies), "bytes",
           sum(r["raw_equal_bytes"] for r in records), "raw",
           sum(r["unmasked_equal_bytes"] for r in records), "outside")
