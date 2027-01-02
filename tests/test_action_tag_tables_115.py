@@ -129,7 +129,7 @@ class EvidenceTests(unittest.TestCase):
             t.generate(Path(b) / 'x', cases_per_function=200)
             for p in sorted((Path(a) / 'x').iterdir()):
                 self.assertEqual(p.read_bytes(), (Path(b) / 'x' / p.name).read_bytes())
-            measure = json.loads((Path(a) / 'x' / 'measure.json').read_text())
+            measure = json.loads((Path(a) / 'x' / 'measure.json').read_text(encoding='utf-8'))
             self.assertEqual(measure['mismatches'], 0)
             self.assertEqual(measure['negative_controls'], measure['negative_detected'])
 
