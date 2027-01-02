@@ -16,7 +16,8 @@ PACKET = Path('research/work-items/RE-001-node115-foundation-fde-twins')
 ELF = 'artifacts/node/115/hl-node'
 DEP = '--dependency' in sys.argv  # public-library canonicals owned by other components, lower .text half only
 COMP = '--component' in sys.argv  # first-party canonicals (no dependency tag) of components other than foundation, lower .text half only
-assert not (DEP and COMP)
+if not (not (DEP and COMP)):
+    raise AssertionError()
 PREFIX = 'node115-fde-deptwin-' if DEP else 'node115-fde-comptwin-' if COMP else 'node115-fde-twin-'
 HOLD = PACKET / 'windows-component-promoted-hold.json'  # rule (h) failing twins kept only because another packet promoted them
 RECORDS = PACKET / ('windows-dependency.json' if DEP else 'windows-component.json' if COMP else 'windows.json')
@@ -25,7 +26,8 @@ SHARD = ('research/byte-windows/fde-twins-dependency.json' if DEP else 'research
 UPPER_HALF = 0x3c04e80  # midpoint of .text; FDEs at or above it belong to RE-001-node115-upper-twins
 SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 B = Path(ELF).read_bytes()
-assert hashlib.sha256(B).hexdigest() == SHA
+if not (hashlib.sha256(B).hexdigest() == SHA):
+    raise AssertionError()
 shoff, = struct.unpack_from('<Q', B, 40); shnum, shstr = struct.unpack_from('<HH', B, 60)
 raw = [struct.unpack_from('<IIQQQQIIQQ', B, shoff + 64 * i) for i in range(shnum)]
 names = raw[shstr][4]
