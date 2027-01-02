@@ -146,7 +146,7 @@ def verify(t, unit, plan, bodies):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--export", type=Path, help="directory for independently generated predictions")
     parser.add_argument("--proposals", type=Path, help="optional file with six prior-preserving replacements")
     args = parser.parse_args()
