@@ -12,14 +12,16 @@ with redirect_stdout(io.StringIO()) as output:
     chain = runpy.run_path(str(here.parent/'i3928-profile-output/chain.py'))
 old = (here.parent/'i3928-profile-output/offline.log').read_text()
 lines = output.getvalue().splitlines()
-assert lines[8:] == old.splitlines()[8:]
+if not (lines[8:] == old.splitlines()[8:]):
+    raise AssertionError()
 print(*lines[:8], *lines[-10:], sep='\n')
 image, x, Search, leaf, source = (chain[k] for k in ('image','x','Search','leaf','source'))
 print('release.rs', sha256((source.parent/'profile_build/release.rs').read_bytes()).hexdigest())
 chain['dump'](0x3934540,0x3934891)
 for line in check_output(['readelf','-Wr','artifacts/node/115/hl-node'], text=True).splitlines():
     if line.startswith('00000000064df4a0'):
-        assert line.endswith('635de30')
+        if not (line.endswith('635de30')):
+            raise AssertionError()
         print(line)
 
 
@@ -32,12 +34,15 @@ class Drop(Search):
         for _ in range(50000):
             if pc in (0x393469a,0x3934815,0x393484f):
                 if pc != 0x393484f:
-                    assert self.regs[x.R12] == 0x635de30
-                assert self.regs[x.RDX] == 0
+                    if not (self.regs[x.R12] == 0x635de30):
+                        raise AssertionError()
+                if not (self.regs[x.RDX] == 0):
+                    raise AssertionError()
                 result += f' {self.regs[x.RDI]:x}/{self.regs[x.RSI]}'
                 pc = self.pop() if pc == 0x393484f else pc+3
             elif pc == 0:
-                assert self.regs[x.RSP] == x.STACK_TOP
+                if not (self.regs[x.RSP] == x.STACK_TOP):
+                    raise AssertionError()
                 return result+' ok'
             else:
                 pc = self.advance(pc)
@@ -45,7 +50,8 @@ class Drop(Search):
 
 
 cases = [bytes.fromhex(s[23:]) for s in chain['expected'] if s.startswith('return a201')]
-assert len(cases) == 217 and all(len(c)==12320 for c in cases)
+if not (len(cases) == 217 and all(len(c)==12320 for c in cases)):
+    raise AssertionError()
 cases = [c[:24]+c[32:] for c in cases]
 machine = Drop(image)
 expected = [machine.trace(c) for c in cases]
@@ -57,14 +63,18 @@ for off in (16,root+0x220,24+0x218,24+0x21a):
     buf[off] ^= 128
     bad.append(buf)
 actual = sys.modules['replay'].probe(b''.join(cases+bad),here)
-assert actual[:len(expected)] == expected
-assert len(actual)==len(cases)+len(bad)
+if not (actual[:len(expected)] == expected):
+    raise AssertionError()
+if not (len(actual)==len(cases)+len(bad)):
+    raise AssertionError()
 for i,line in enumerate(actual):
     print(i,line)
 for row in actual[len(cases):]:
-    assert row.endswith(' invalid')
+    if not (row.endswith(' invalid')):
+        raise AssertionError()
 for at in (0x3934838,0x393482d):
     m = Drop(image,{at:0x88})
-    assert any(m.trace(c)!=e for c,e in zip(cases,expected))
+    if not (any(m.trace(c)!=e for c,e in zip(cases,expected))):
+        raise AssertionError()
     print(hex(at),'size mutation detected')
 print('matches',len(expected),'events',sum(s.count('/') for s in expected))
