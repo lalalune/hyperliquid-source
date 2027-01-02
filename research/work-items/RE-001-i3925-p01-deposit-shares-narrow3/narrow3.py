@@ -40,12 +40,14 @@ def build(cgu, hint, flags):
     shutil.copytree(PACKET / 'harness', src)
     toml = src / 'Cargo.toml'
     t = toml.read_text()
-    assert t.count('codegen-units = 3') == 1
+    if not (t.count('codegen-units = 3') == 1):
+        raise AssertionError()
     toml.write_text(t.replace('codegen-units = 3', 'codegen-units = %d' % cgu))
     if hint:
         m = src / L1MAP
         s = m.read_text()
-        assert s.count(HINT_AT) == 1
+        if not (s.count(HINT_AT) == 1):
+            raise AssertionError()
         m.write_text(s.replace(HINT_AT, '    #[inline]' + chr(10) + HINT_AT))
     cmd = ['cargo', '+1.95.0', 'build', '--locked', '--offline', '--release', '--target',
            'x86_64-unknown-linux-gnu', '--manifest-path', str(src / 'Cargo.toml')]
