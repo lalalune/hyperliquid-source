@@ -42,7 +42,7 @@ def build(args):
 def load(p,folder,tag):
     prefix = CASES[tag][0]
     main = prefix.split("-")[0]
-    files = [f for f in folder.glob(prefix+"*rcgu.o") if f.name.split(".")[1].split("-")[0] in
+    files = [f for f in sorted(folder.glob(prefix+"*rcgu.o")) if f.name.split(".")[1].split("-")[0] in
              (main,"ruint","serde_core","serde","serde_json","core","alloc","rmp_serde","rmp","bincode")]
     require(files,"objects for "+tag)
     syms,secs = T["objects"](files)
