@@ -95,6 +95,8 @@ def validate(text_va, text, fdes, starts, site, kind, target):
     if fde is None:
         return None
     start, end = fde
+    if start < text_va or end > text_va + len(text):
+        return None
     off = start - text_va
     md = Cs(CS_ARCH_X86, CS_MODE_64)
     md.detail = False
