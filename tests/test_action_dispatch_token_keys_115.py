@@ -15,8 +15,8 @@ class TokenKeys(unittest.TestCase):
         verify.main([])
 
     def test_committed_values(self):
-        record = json.loads((HERE / "records.json").read_text())
-        placed = bytes.fromhex((HERE / "rebuilt.hex").read_text())
+        record = json.loads((HERE / "records.json").read_text(encoding='utf-8'))
+        placed = bytes.fromhex((HERE / "rebuilt.hex").read_text(encoding='utf-8'))
         self.assertEqual(placed, verify.target())
         self.assertEqual(len(placed), 83)
         self.assertTrue(record["rebuilt"]["placed_equal"])
@@ -24,13 +24,13 @@ class TokenKeys(unittest.TestCase):
         self.assertEqual(record["main_rs_sha256"], verify.d.digest((HERE / "main.rs").read_bytes()))
 
     def test_twin(self):
-        twin = bytes.fromhex((HERE / "rebuilt-283cbf0.hex").read_text())
+        twin = bytes.fromhex((HERE / "rebuilt-283cbf0.hex").read_text(encoding='utf-8'))
         self.assertEqual(twin, verify.target(0x283cbf0))
         self.assertNotEqual(twin, verify.target())
 
     def test_placement_is_checked(self):
-        record = json.loads((HERE / "records.json").read_text())
-        body = bytes.fromhex((HERE / "rebuilt.hex").read_text())
+        record = json.loads((HERE / "records.json").read_text(encoding='utf-8'))
+        body = bytes.fromhex((HERE / "rebuilt.hex").read_text(encoding='utf-8'))
         rel = record["rebuilt"]["relocations"]
         off = rel[0]["offset"]
         blank = body[:off] + bytes(4) + body[off + 4:]
