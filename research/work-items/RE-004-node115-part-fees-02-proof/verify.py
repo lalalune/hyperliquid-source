@@ -104,6 +104,7 @@ def compare(raw, target, predictions):
 
 
 def corrupt(raw, target, predictions, off, name):
+    check(0 <= off < len(target), "corrupt offset out of range")
     bad = bytearray(target)
     bad[off] ^= 1
     try:
