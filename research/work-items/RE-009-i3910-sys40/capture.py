@@ -50,7 +50,7 @@ def extract(directories):
 
 
 def main():
-    p = argparse.ArgumentParser()
+    p = argparse.ArgumentParser(allow_abbrev=False)
     p.add_argument('objects', type=Path, nargs=2, help='mini.sh and layout.sh output, in order')
     p.add_argument('--export', type=Path)
     a = p.parse_args()
