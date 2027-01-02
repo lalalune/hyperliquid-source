@@ -15,6 +15,16 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+def _strict_object_pairs_265_0004(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 OWNERS = ROOT / "research/work-items/RE-001-node115-function-owners/owners.tsv.gz"
@@ -36,7 +46,7 @@ def owners(path=OWNERS):
 def registry(root=ROOT):
     out = {}
     for p in sorted(glob.glob(str(root / "research/byte-windows/*.json"))):
-        d = json.load(open(p))
+        d = json.load(open(p), object_pairs_hook=_strict_object_pairs_265_0004)
         for w in d.get("windows", []) if isinstance(d, dict) else d:
             if w.get("target") == "node115":
                 out.setdefault(w["start"], []).append(w)
