@@ -46,6 +46,8 @@ for a in (0x448971b, 0x44897ee, 0x44897f1, 0x44897f7, 0x4489847, 0x4489862,
 
 
 def guard(data):
+    if len(data) != 0xC72:
+        raise ValueError("truncated body")
     a = 0x4489927
     j = next(md.disasm(data[a - START:], a))
     if j.mnemonic != "ja" or j.operands[0].imm != 0x44899df:
