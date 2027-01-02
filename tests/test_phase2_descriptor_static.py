@@ -160,7 +160,7 @@ class Phase2DescriptorTests(unittest.TestCase):
             for name in ('records.json', 'frames.txt'):
                 self.assertEqual((out / name).read_bytes(),
                                  (packet / name).read_bytes())
-            for path in packet.glob('*_objdump.txt'):
+            for path in sorted(packet.glob('*_objdump.txt')):
                 self.assertEqual((out / path.name).read_bytes(),
                                  path.read_bytes())
         manifest = (packet / 'MANIFEST.sha256').read_text().splitlines()
