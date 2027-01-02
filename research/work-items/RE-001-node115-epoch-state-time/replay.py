@@ -33,7 +33,8 @@ def functions(folder, expected):
                                        'any_inner::<<alt_state_decode::staking::EpochState as ',
                                        '<<alt_state_decode::staking::EpochState as ')):
                 if needle in name and (i!=2 or '::visit_seq::<serde_core::de::value::SeqDeserializer' in name):
-                    assert i not in found and len(f[1])==expected[i]
+                    if not (i not in found and len(f[1])==expected[i]):
+                        raise AssertionError()
                     found[i]=obj,f
                     break
     return [found[i] for i in range(3)]
@@ -43,7 +44,8 @@ def edge(pairs,index,x):
     obj,f=pairs[index]
     other,g=pairs[index+1]
     (sym,)=[s for off,k,s,d in f[2] if off==x and k==4 and d==-4]
-    assert obj is other and (sym['st_shndx'],sym['st_value']) == (g[3],g[4])
+    if not (obj is other and (sym['st_shndx'],sym['st_value']) == (g[3],g[4])):
+        raise AssertionError()
 
 
 def linked(folder,pairs):
@@ -52,7 +54,8 @@ def linked(folder,pairs):
     pcs=[]
     for _,f in pairs:
         (row,)=[line.split() for line in lines if line.endswith(' '+f[0])]
-        assert row[2] in ('t','T') and int(row[1],16)==len(f[1])
+        if not (row[2] in ('t','T') and int(row[1],16)==len(f[1])):
+            raise AssertionError()
         pcs.append(int(row[0],16))
     programs=frames.read(path,dict(zip(pcs,SIZES)))
     return [programs[a] for a in pcs]
@@ -61,43 +64,59 @@ def linked(folder,pairs):
 def check(t,a,pair,index):
     obj,f=pair
     n=SIZES[index]
-    assert a+n==t.fde[a] and a+1 not in t.fde
+    if not (a+n==t.fde[a] and a+1 not in t.fde):
+        raise AssertionError()
     body=t.read(a,n)
     masks=base.rows_for(f)
     r=base.byte_progress.compare(f[1],body,masks)
-    assert r['relocation_qualified'] and not r['raw_equal']
+    if not (r['relocation_qualified'] and not r['raw_equal']):
+        raise AssertionError()
     counts,bad,text=base.operand_check(t,obj,f,a)
-    assert not bad
+    if not (not bad):
+        raise AssertionError()
     if index==1:
-        assert {b'validator_states',b'start_time'} <= set(text) and counts['jump-table']==3
+        if not ({b'validator_states',b'start_time'} <= set(text) and counts['jump-table']==3):
+            raise AssertionError()
     if index==2:
-        assert Counter(k for x,k,s,d in f[2])=={2:4,4:10,9:6}
-        assert body[0x119:0x11e].hex()=='be1a40f600'
+        if not (Counter(k for x,k,s,d in f[2])=={2:4,4:10,9:6}):
+            raise AssertionError()
+        if not (body[0x119:0x11e].hex()=='be1a40f600'):
+            raise AssertionError()
     for x in ((),(0xc8a,0x1001),(0x11a,))[index]:
-        assert struct.unpack_from('<I',body,x)[0]==0xf6401a
+        if not (struct.unpack_from('<I',body,x)[0]==0xf6401a):
+            raise AssertionError()
         damaged=bytearray(body)
         damaged[x]^=1
-        assert not base.byte_progress.compare(f[1],damaged,masks)['relocation_qualified']
+        if not (not base.byte_progress.compare(f[1],damaged,masks)['relocation_qualified']):
+            raise AssertionError()
     refs={}
     for x,k,s,d in f[2]:
         b=resolve(t,a+x)-4-d
         if k==9:
-            assert t.rel[b] in t.fde
+            if not (t.rel[b] in t.fde):
+                raise AssertionError()
             refs[x]=['got',hex(b),hex(t.rel[b])]
         elif k==4:
-            assert b in t.fde or (b==0x63f0a50 and s.name=='_Unwind_Resume')
+            if not (b in t.fde or (b==0x63f0a50 and s.name=='_Unwind_Resume')):
+                raise AssertionError()
             refs[x]=['call',hex(b)]
         else:
-            assert k==2
+            if not (k==2):
+                raise AssertionError()
             refs[x]=['pc32',hex(b)]
     if index==2:
         descriptor,table,loc,again=(int(refs[x][1],16) for x in (0x29,0x30,0x205,0x212))
-        assert t.read(descriptor+8,8)==struct.pack('<Q',33)
-        assert t.read(t.rel[descriptor],33)==b'struct EpochState with 2 elements'
-        assert t.read(table,24)==struct.pack('<QQQ',0,16,8) and t.rel[table+24]==0x5c4f180
-        assert loc==again
+        if not (t.read(descriptor+8,8)==struct.pack('<Q',33)):
+            raise AssertionError()
+        if not (t.read(t.rel[descriptor],33)==b'struct EpochState with 2 elements'):
+            raise AssertionError()
+        if not (t.read(table,24)==struct.pack('<QQQ',0,16,8) and t.rel[table+24]==0x5c4f180):
+            raise AssertionError()
+        if not (loc==again):
+            raise AssertionError()
         length,line,col=struct.unpack('<QII',t.read(loc+8,16))
-        assert (line,col)==(1096,17) and t.read(t.rel[loc],length).endswith(b'serde_core/src/de/value.rs')
+        if not ((line,col)==(1096,17) and t.read(t.rel[loc],length).endswith(b'serde_core/src/de/value.rs')):
+            raise AssertionError()
     print(hex(a),n,r['raw_equal_bytes'],r['non_relocation_bytes'],flush=True)
     return dict(end=hex(t.fde[a]),target_sha256=sha(body),references=refs,counts=dict(counts),**r)
 
@@ -105,17 +124,20 @@ def check(t,a,pair,index):
 def run(t,label,programs):
     folder=Path('work/start4')/label/'target/release'
     pairs=functions(folder,SIZES)
-    assert pairs[0][1][1]==(PREV/'bodies.bin').read_bytes()
+    if not (pairs[0][1][1]==(PREV/'bodies.bin').read_bytes()):
+        raise AssertionError()
     for index,x in [(0,0x481),(0,0x15e4),(1,0xc02)]:
         edge(pairs,index,x)
         for chain in CHAINS:
             a,b=chain[index:index+2]
-            assert t.read(a+x-1,1)==b'\xe8' and resolve(t,a+x)==b and resolve(t,a+x+1)!=b
+            if not (t.read(a+x-1,1)==b'\xe8' and resolve(t,a+x)==b and resolve(t,a+x+1)!=b):
+                raise AssertionError()
     source=linked(folder,pairs)
     rows={}
     for chain in CHAINS:
         for i,a in enumerate(chain):
-            assert source[i]==programs[a]
+            if not (source[i]==programs[a]):
+                raise AssertionError()
             rows[hex(a)]=check(t,a,pairs[i],i)
     sources=[dict(symbol=base.demangle([f[0]])[0],sha256=sha(f[1]),frame=source[i],
                   fields=[[x,k,d] for x,k,s,d in f[2]]) for i,(_,f) in enumerate(pairs)]
@@ -133,12 +155,14 @@ if __name__=='__main__':
     control=functions(Path('work/epoch4/a/target/release'),CONTROL)
     programs=frames.read('artifacts/node/115/hl-node',{a:n for chain in CHAINS for a,n in zip(chain,SIZES)})
     doc,body=run(target,'a',programs)
-    assert (doc,body)==run(target,'b',programs)
+    if not ((doc,body)==run(target,'b',programs)):
+        raise AssertionError()
     doc['control']=[dict(size=len(f[1]),sha256=sha(f[1])) for _,f in control]
     for name,data in [('bodies.bin',body),('census.json',(json.dumps(doc,indent=1,sort_keys=True)+'\n').encode())]:
         path=HERE/name
         if '--write' in sys.argv:
             path.write_bytes(data)
-        assert path.read_bytes()==data
+        if not (path.read_bytes()==data):
+            raise AssertionError()
     base.HERE=HERE
     base.verify()
