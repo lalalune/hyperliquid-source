@@ -16,7 +16,8 @@ def sha(name):
 
 def main():
     records = json.loads((HERE / "records.json").read_text())
-    assert records["function"]["object_comparison"]["relocation_qualified"]
+    if not (records["function"]["object_comparison"]["relocation_qualified"]):
+        raise AssertionError()
     basis = ("Complete #115 .eh_frame FDE 0x3c6f090..0x3c6f16b; one actual ELF PLT32 relocation "
              "to collect_seq; all 215 non-relocation bytes equal; target call destination 0x4193a90. "
              "The compiled L1Map Rows/Either shape establishes the 56-byte-entry container, not key/value semantics")
@@ -32,8 +33,10 @@ def main():
     shard_path = ROOT / "research/byte-windows/exact-copies-differing-callees.json"
     shard = json.loads(shard_path.read_text())
     old = [w for w in shard["windows"] if w["id"] == WID]
-    assert len(old) == 1 and (old[0]["start"], old[0]["end"]) == (START, END)
-    assert old[0]["source"]["body_sha256"] == sha("bodies.bin"), "lineage/body changed"
+    if not (len(old) == 1 and (old[0]["start"], old[0]["end"]) == (START, END)):
+        raise AssertionError()
+    if not (old[0]["source"]["body_sha256"] == sha("bodies.bin")):
+        raise AssertionError("lineage/body changed")
     shard["windows"] = [window if w["id"] == WID else w for w in shard["windows"]]
     shard_path.write_text(json.dumps(shard, separators=(",", ":")) + "\n")
     index_path = ROOT / "research/byte-windows.json"
