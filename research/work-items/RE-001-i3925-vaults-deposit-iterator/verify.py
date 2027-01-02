@@ -47,17 +47,21 @@ def location(obj, name):
     """Follow the object Location.file relocation into the actual source path."""
     elf = ELFFile(io.BytesIO(obj))
     data = elf.get_section_by_name(name).data()
-    assert len(data) == 24 and data[:8] == bytes(8)
+    if not (len(data) == 24 and data[:8] == bytes(8)):
+        raise AssertionError()
     rel = elf.get_section_by_name(".rela" + name)
     r, = rel.iter_relocations()
-    assert r["r_offset"] == 0 and r["r_info_type"] == 1
+    if not (r["r_offset"] == 0 and r["r_info_type"] == 1):
+        raise AssertionError()
     sym = elf.get_section(rel["sh_link"]).get_symbol(r["r_info_sym"])
     strings = elf.get_section(sym["st_shndx"])
-    assert strings.name.startswith(".rodata")
+    if not (strings.name.startswith(".rodata")):
+        raise AssertionError()
     offset = sym["st_value"] + r["r_addend"]
     n, line, column = struct.unpack_from("<QII", data, 8)
     path = strings.data()[offset:offset+n]
-    assert len(path) == n and path.endswith(b"/btree/navigate.rs")
+    if not (len(path) == n and path.endswith(b"/btree/navigate.rs")):
+        raise AssertionError()
     return [path.decode(), line, column]
 
 
@@ -69,24 +73,33 @@ def extract(target):
             for start, (needle, size, bindings) in PLAN.items():
                 if needle not in symbol:
                     continue
-                assert start not in result and len(body) == size and len(rels) == len(bindings)
+                if not (start not in result and len(body) == size and len(rels) == len(bindings)):
+                    raise AssertionError()
                 for r, dest in zip(rels, bindings):
                     off = r["offset"]
-                    assert body[off:off+4] == bytes(4) and r["addend"] == -4
+                    if not (body[off:off+4] == bytes(4) and r["addend"] == -4):
+                        raise AssertionError()
                     if dest in LOC:
-                        assert r["kind"] == 2
+                        if not (r["kind"] == 2):
+                            raise AssertionError()
                         r["location"] = location(obj, r["symbol"])
                     elif dest == NEXT:
-                        assert r["kind"] == 4
+                        if not (r["kind"] == 4):
+                            raise AssertionError()
                     else:
-                        assert r["kind"] == 9
+                        if not (r["kind"] == 9):
+                            raise AssertionError()
                         if dest == SD:
-                            assert r["symbol"] == "_rjem_sdallocx"
+                            if not (r["symbol"] == "_rjem_sdallocx"):
+                                raise AssertionError()
                         else:
-                            assert dest == UNWRAP and r["symbol"].endswith("6option13unwrap_failed")
+                            if not (dest == UNWRAP and r["symbol"].endswith("6option13unwrap_failed")):
+                                raise AssertionError()
                 result[start] = symbol, body, rels
-    assert result.keys() == PLAN.keys()
-    assert result[DROP][2][1]["symbol"] == result[NEXT][0]
+    if not (result.keys() == PLAN.keys()):
+        raise AssertionError()
+    if not (result[DROP][2][1]["symbol"] == result[NEXT][0]):
+        raise AssertionError()
     return result
 
 
@@ -109,36 +122,45 @@ def target_checks(data, built):
     for row in V["fde_extents"](data)[1]:
         a = row["start"]
         if a in PLAN or a in CALLS:
-            assert a not in fdes and row["section"] == ".text"
+            if not (a not in fdes and row["section"] == ".text"):
+                raise AssertionError()
             fdes[a] = row["end"] - a
     for start, (_, size, _) in PLAN.items():
-        assert fdes[start] == size
+        if not (fdes[start] == size):
+            raise AssertionError()
     decoder = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
     for start, (size, calls) in CALLS.items():
-        assert fdes[start] == size
+        if not (fdes[start] == size):
+            raise AssertionError()
         insns = list(decoder.disasm_lite(read(data, start, size), start))
-        assert insns[-1][0] + insns[-1][1] == start + size
+        if not (insns[-1][0] + insns[-1][1] == start + size):
+            raise AssertionError()
         edges = {pc: int(arg, 16) for pc, n, op, arg in insns
                  if op == "call" and n == 5 and int(arg, 16) in PLAN}
-        assert edges == calls
+        if not (edges == calls):
+            raise AssertionError()
         print(hex(start), "pinned calls", [(hex(k), hex(v)) for k, v in edges.items()])
 
     elf = ELFFile(io.BytesIO(data))
     got = elf.get_section_by_name(".got")
     for slot in (SD, UNWRAP):
         off = slot - got["sh_addr"]
-        assert off % 8 == 0 and 0 <= off <= got["sh_size"] - 8
+        if not (off % 8 == 0 and 0 <= off <= got["sh_size"] - 8):
+            raise AssertionError()
     dyn = elf.get_section_by_name(".rela.dyn").data()
     pointers = {}
     for slot, info, addend in struct.iter_unpack("<QQq", dyn):
         if slot in (SD, UNWRAP, *LOC):
-            assert info == 8 and slot not in pointers
+            if not (info == 8 and slot not in pointers):
+                raise AssertionError()
             pointers[slot] = addend
-    assert pointers == {SD: 0x635DE30, UNWRAP: 0x1680C10, LOC[0]: 0x43A956, LOC[1]: 0x43A956}
+    if not (pointers == {SD: 0x635DE30, UNWRAP: 0x1680C10, LOC[0]: 0x43A956, LOC[1]: 0x43A956}):
+        raise AssertionError()
     for r, slot in zip(built[NEXT][2], PLAN[NEXT][2]):
         if slot in LOC:
             n, line, col = struct.unpack("<QII", read(data, slot + 8, 16))
-            assert r["location"] == [read(data, pointers[slot], n).decode(), line, col]
+            if not (r["location"] == [read(data, pointers[slot], n).decode(), line, col]):
+                raise AssertionError()
     print("R_X86_64_RELATIVE", {hex(k): hex(v) for k, v in pointers.items()})
 
 
@@ -154,8 +176,10 @@ def packet(data, built):
         symbol, body, rels = built[start]
         target = read(data, start, size)
         comparison = compare(body, target, rels)
-        assert comparison["relocation_qualified"]
-        assert destinations(start, target, rels) == expected
+        if not (comparison["relocation_qualified"]):
+            raise AssertionError()
+        if not (destinations(start, target, rels) == expected):
+            raise AssertionError()
         # Perturb every byte. Even changes hidden by legitimate RELA masks must fail.
         rejected = 0
         for i in range(size):
@@ -164,7 +188,8 @@ def packet(data, built):
             if (not compare(body, corrupt, rels)["relocation_qualified"]
                     or destinations(start, corrupt, rels) != expected):
                 rejected += 1
-        assert rejected == size
+        if not (rejected == size):
+            raise AssertionError()
         print(hex(start), size, "bytes, raw equal", comparison["raw_equal_bytes"],
               "destinations", list(map(hex, expected)), "mutations rejected", rejected)
         records.append(dict(start=start, end=start+size, symbol=symbol, source_offset=len(blob),
@@ -183,24 +208,30 @@ def main():
     data = V["load_target"]()
     print(REL, sha(data), "capstone", capstone.__version__)
     built = build()
-    assert built == build(), "clean builds differ"
+    if not (built == build()):
+        raise AssertionError("clean builds differ")
     blob, doc = packet(data, built)
     for name, payload in [("records.json", (json.dumps(doc, indent=2)+"\n").encode()),
                           ("bodies.bin", blob)]:
         path = HERE / name
         if args.write:
             path.write_bytes(payload)
-        assert path.read_bytes() == payload, name
+        if not (path.read_bytes() == payload):
+            raise AssertionError(name)
     print("Two clean builds agree with packet")
     if not args.write:
         windows = registry.load()["windows"]
         for rec in doc["records"][:2]:
             w, = [w for w in windows if w["target"] == "node115"
                   and w["start"] < rec["end"] and rec["start"] < w["end"]]
-            assert (w["start"], w["end"]) == (rec["start"], rec["end"])
-            assert w["source"]["body_sha256"] == rec["source_body_sha256"]
-            assert w["component"] == "foundation"
-            assert w.get("dependency") == ("rust-core" if rec["start"] == DROP else None)
+            if not ((w["start"], w["end"]) == (rec["start"], rec["end"])):
+                raise AssertionError()
+            if not (w["source"]["body_sha256"] == rec["source_body_sha256"]):
+                raise AssertionError()
+            if not (w["component"] == "foundation"):
+                raise AssertionError()
+            if not (w.get("dependency") == ("rust-core" if rec["start"] == DROP else None)):
+                raise AssertionError()
         print("Registry has one exact window per new extent")
 
 
