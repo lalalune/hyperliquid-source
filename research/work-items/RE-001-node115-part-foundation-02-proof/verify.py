@@ -40,6 +40,7 @@ def body(fde, start, end):
 
 
 def decode(data, start):
+    assert data, 'empty decode'
     code = {i.address: i for i in md.disasm(data, start)}
     assert sum(i.size for i in code.values()) == len(data)
     return code
