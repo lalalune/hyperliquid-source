@@ -35,6 +35,8 @@ def load_text():
     out = subprocess.check_output(["readelf", "-SW", str(BIN)]).decode()
     m = re.search(r"\.text\s+PROGBITS\s+([0-9a-f]+)\s+([0-9a-f]+)\s+([0-9a-f]+)",
                   out)
+    if m is None:
+        raise RuntimeError("no .text PROGBITS section in readelf output")
     va, off, size = (int(m.group(i), 16) for i in (1, 2, 3))
     data = open(BIN, "rb").read()
     return va, off, data[off:off + size]
