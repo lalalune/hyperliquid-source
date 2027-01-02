@@ -66,6 +66,8 @@ def load_segments(data):
 
 
 def vaddr_to_offset(loads, vaddr, size):
+    if size < 0:
+        return None
     for p_offset, p_vaddr, p_filesz in loads:
         if p_vaddr <= vaddr and vaddr + size <= p_vaddr + p_filesz:
             return p_offset + (vaddr - p_vaddr)
