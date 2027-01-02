@@ -247,6 +247,8 @@ def find_rela_dyn_map(data: bytes, secs: dict) -> dict:
         r_offset, r_info, r_addend = struct.unpack_from("<QQq", data, o)
         rtype = r_info & 0xFFFFFFFF
         rsym = r_info >> 32
+        if rtype in (6, 8) and r_offset in rel_map:
+            raise ValueError('duplicate relocation slot')
         if rtype == 8:  # R_X86_64_RELATIVE
             rel_map[r_offset] = r_addend
         elif rtype == 6 and rsym > 0:  # R_X86_64_GLOB_DAT
