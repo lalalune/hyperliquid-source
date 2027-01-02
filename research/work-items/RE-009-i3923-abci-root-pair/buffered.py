@@ -114,7 +114,7 @@ def inspect(t, node, fn, table):
 
 
 def main():
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument("--register", action="store_true")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
