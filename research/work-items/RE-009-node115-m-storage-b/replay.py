@@ -172,7 +172,7 @@ def compare(t):
                 add(addr,msg,msg.decode())
     assert not objects and len(records)==8 and len(rows)==14
     if '--unregistered' in sys.argv:
-        files = [Path('research/data-windows.json'),*Path('research/data-windows').glob('*.json')]
+        files = [Path('research/data-windows.json'),*sorted(Path('research/data-windows').glob('*.json'))]
         for f in files:
             for w in json.loads(f.read_text()).get('data_windows',[]):
                 for r in rows:
