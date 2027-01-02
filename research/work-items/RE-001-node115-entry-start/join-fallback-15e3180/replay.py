@@ -15,7 +15,8 @@ prev = root.parent / "spawn-release-15e6260"
 log = io.StringIO()
 with contextlib.redirect_stdout(log):
     ctx = runpy.run_path(str(prev/"replay.py"))
-assert log.getvalue() == (prev/"offline.txt").read_text()
+if not (log.getvalue() == (prev/"offline.txt").read_text()):
+    raise AssertionError()
 print(ctx["ctx"]["digest"], "spawn replay", hashlib.sha256(log.getvalue().encode()).hexdigest())
 record, sequence, edge, slot, ins = (ctx[k] for k in ("record","sequence","edge","slot","ins"))
 record(0x15d6ef0,0x15d6fc4,"fp-foundation-scheduled")
@@ -48,7 +49,8 @@ for a,b in [(0x146fa10,0x146dd90),(0x15e4ea0,0x15dc090)]:
         edge(a+off,dest)
 mask = (1<<64)-1
 pending,done = [ins[x].operands[1].imm & mask for x in (0x1478541,0x147855f)]
-assert (pending,done)==(mask-26,mask-8)
+if not ((pending,done)==(mask-26,mask-8)):
+    raise AssertionError()
 print("decoded AND masks",hex(pending),hex(done))
 with tempfile.TemporaryDirectory() as tmp:
     out = Path(tmp)/"join.o"
@@ -56,12 +58,14 @@ with tempfile.TemporaryDirectory() as tmp:
     subprocess.run(cmd,cwd=root,check=True)
     obj = out.read_bytes()
     subprocess.run(cmd,cwd=root,check=True)
-    assert out.read_bytes()==obj
+    if not (out.read_bytes()==obj):
+        raise AssertionError()
     print("two builds",hashlib.sha256(obj).hexdigest())
     test = Path(tmp)/"test"
     subprocess.run(["rustc","--edition=2021","--test","join.rs","-o",test],cwd=root,check=True)
     result = subprocess.check_output([test],text=True)
-    assert "2 passed; 0 failed" in result
+    if not ("2 passed; 0 failed" in result):
+        raise AssertionError()
     print("160 interest states and missing-interest panic passed")
 elf = ELFFile(io.BytesIO(obj))
 raw = elf.get_section_by_name(".text.fallback").data()
@@ -69,20 +73,25 @@ rel = elf.get_section_by_name(".rela.text.fallback")
 r, = rel.iter_relocations()
 sym = elf.get_section(rel["sh_link"]).get_symbol(r["r_info_sym"])
 slow = elf.get_section(sym["st_shndx"])
-assert "4slow" in slow.name and sym["st_value"]==0
-assert (r["r_offset"],r["r_info_type"],r["r_addend"])==(1,4,-4)
+if not ("4slow" in slow.name and sym["st_value"]==0):
+    raise AssertionError()
+if not ((r["r_offset"],r["r_info_type"],r["r_addend"])==(1,4,-4)):
+    raise AssertionError()
 def place(dest):
     return raw[:1]+struct.pack("<i",dest-0x15e3185)
-assert len(raw)==5 and place(0x1478530)==shim and place(0x146fa10)!=shim
+if not (len(raw)==5 and place(0x1478530)==shim and place(0x146fa10)!=shim):
+    raise AssertionError()
 print("PLT32 +1 -4",slow.name,raw.hex(),shim.hex(),"raw",sum(x==y for x,y in zip(raw,shim)),"placed 5/5 masks 0")
 fast = elf.get_section_by_name(".text.detach").data()
 site = ctx["window"](0x15d6f37,15)
-assert fast[:15]==site
+if not (fast[:15]==site):
+    raise AssertionError()
 print("detach",fast.hex(),"CAS prefix",site.hex(),"15/15")
 for pos in [1,6,10,14]:
     bad = bytearray(fast[:15])
     bad[pos] ^= 1
-    assert bad != site
+    if not (bad != site):
+        raise AssertionError()
 print("wrong destination, desired, expected, lock and operand controls rejected")
 
 # Compare decoded control flow and effective destinations, without treating
@@ -91,7 +100,8 @@ left,right = 0x146fa10,0x15e4ea0
 rows = [ctx["landing"](base,fde) for base,fde in [(left,0x1041994),(right,0x105e594)]]
 def relative(base,table):
     return [(a-base,b-base,c-base if c else None,d) for a,b,c,d in table]
-assert relative(left,rows[0])==relative(right,rows[1])
+if not (relative(left,rows[0])==relative(right,rows[1])):
+    raise AssertionError()
 def signature(base):
     out = {}
     for off in range(209):
@@ -108,9 +118,11 @@ def signature(base):
         out[off] = (i.mnemonic,dst)
     return out
 a,b = signature(left),signature(right)
-assert a.keys()==b.keys()
+if not (a.keys()==b.keys()):
+    raise AssertionError()
 diff = [(k,a[k],b[k]) for k in a if a[k]!=b[k]]
-assert [k for k,_,_ in diff]==[31,115,171]
+if not ([k for k,_,_ in diff]==[31,115,171]):
+    raise AssertionError()
 print("paired 209-byte targets",len(a),"instructions each, same relative LSDA rows",len(rows[0]))
 for row in diff:
     print("distinct call",*row)
