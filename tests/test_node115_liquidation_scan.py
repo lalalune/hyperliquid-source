@@ -55,7 +55,7 @@ class LiquidationScan(unittest.TestCase):
             # A copy of the crate beside links to the crates it depends on.
             areas = Path(directory) / "src"
             areas.mkdir()
-            for area in (ROOT / "src").iterdir():
+            for area in sorted((ROOT / "src").iterdir()):
                 if area.name != "exchange":
                     (areas / area.name).symlink_to(area)
             crate, target = areas / "exchange", Path(directory) / "target"
