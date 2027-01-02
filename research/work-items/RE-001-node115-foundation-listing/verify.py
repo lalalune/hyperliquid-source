@@ -57,7 +57,9 @@ def units(directory):
 
 def resolve(defs, name, pos):
     obj, section = defs[name]
-    label, sec, _ = next(ref for off, _, _, ref in obj.operands(section) if off == pos)
+    hits = [ref for off, _, _, ref in obj.operands(section) if off == pos]
+    require(len(hits) == 1, 'expected one operand at offset')
+    label, sec, _ = hits[0]
     return symbol(obj, label, sec)
 
 
