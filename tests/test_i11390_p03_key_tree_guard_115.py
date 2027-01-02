@@ -21,8 +21,8 @@ class KeyTreeGuard(unittest.TestCase):
         self.assertIn("verified 1 windows 1014 bytes 977 raw-equal; 974 one-bit changes rejected", self.run_script(PACKET / "packet.py", "--verify"))
 
     def test_registered_windows_are_the_packet_windows(self):
-        shard = json.loads((ROOT / "research/byte-windows/dep-rust-core-p03.json").read_text())
-        doc = json.loads((PACKET / "census.json").read_text())
+        shard = json.loads((ROOT / "research/byte-windows/dep-rust-core-p03.json").read_text(encoding='utf-8'))
+        doc = json.loads((PACKET / "census.json").read_text(encoding='utf-8'))
         mine = [w for w in as_registered(shard["windows"], PACKET.name) if w["evidence"].startswith(PACKET.relative_to(ROOT).as_posix() + "/")]
         self.assertEqual(sorted((w["start"], w["end"], w["component"]) for w in mine),
                          sorted((w["start"], w["end"], w["component"]) for w in doc["windows"]))
