@@ -168,7 +168,7 @@ class RmpFields(unittest.TestCase):
         self.assertEqual(counts, dict(agree=138, ambiguous=60, missing=15))
 
     def test_whole_dispatchers_without_normalization(self):
-        archive = bytes.fromhex((fields.PREV/'placed.hex').read_text())
+        archive = bytes.fromhex((fields.PREV/'placed.hex').read_text(encoding='utf-8'))
         for r in self.rows:
             offset, size = self.image.offset(r['start']), r['end']-r['start']
             pos = r['source_offset']
