@@ -23,6 +23,8 @@ assert elf["e_machine"] == "EM_X86_64" and elf.little_endian
 
 
 def read(section, va, n):
+    if isinstance(n, bool) or n <= 0:
+        raise ValueError("read length must be positive: %r" % (n,))
     s = elf.get_section_by_name(section)
     off = va - s["sh_addr"]
     assert 0 <= off <= s["sh_size"] - n
