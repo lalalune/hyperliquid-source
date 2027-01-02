@@ -15,7 +15,8 @@ def operands(data):
       'keep_zero_branch':ins(0x3d71475).mnemonic,'equality_failure_branch':ins(0x38ddf74).mnemonic}
 
 def decimal(number,o):
-    assert 0<=number<1<<64
+    if not (0<=number<1<<64):
+        raise AssertionError()
     original=number;parts=[]
     if number>=o['group_gate']:
         while True:
