@@ -40,7 +40,7 @@ def relocations(elf, sec):
 
 def read_object(build):
     objects = []
-    for path in (build / "release/deps").glob("spot_collect-*.spot_collect.*.rcgu.o"):
+    for path in sorted((build / "release/deps").glob("spot_collect-*.spot_collect.*.rcgu.o")):
         elf = ELFFile(io.BytesIO(path.read_bytes()))
         for sym in elf.get_section_by_name(".symtab").iter_symbols():
             if "spec_from_iter" in sym.name and sym["st_size"]:
@@ -122,7 +122,7 @@ BUILDER, TREE, RING = 0x2A918F0, 0x35BD800, 0x455BE80
 def search_bodies(node, build):
     """Check three full helper functions, including the object FDE associations."""
     result = {}
-    for path in (build / "release/deps").glob("spot_collect-*.spot_collect.*.rcgu.o"):
+    for path in sorted((build / "release/deps").glob("spot_collect-*.spot_collect.*.rcgu.o")):
         elf = ELFFile(io.BytesIO(path.read_bytes()))
         for sym in elf.get_section_by_name(".symtab").iter_symbols():
             if sym.name == "UNITS" and sym["st_size"]:
