@@ -209,7 +209,9 @@ def check_frames():
     text = subprocess.run(
         ["readelf", "--debug-dump=frames-interp", str(BINARY)],
         capture_output=True, text=True, check=True).stdout
-    for line in (PACKET / "frames.txt").read_text().splitlines():
+    lines = (PACKET / "frames.txt").read_text().splitlines()
+    assert lines, "frames.txt is empty"
+    for line in lines:
         assert line in text, "FDE line missing from fresh dump: %s" % line
     print("frames OK")
 
