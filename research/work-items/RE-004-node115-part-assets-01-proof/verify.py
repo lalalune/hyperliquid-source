@@ -91,6 +91,9 @@ def trace(machine, case):
 
 
 def interpreter(patches=None):
+    for pc, byte in (patches or {}).items():
+        if not (isinstance(pc, int) and pc >= 0 and isinstance(byte, int) and 0 <= byte <= 255):
+            raise ValueError("invalid patch %r: %r" % (pc, byte))
     m = q.Machine(image, patches)
     m.real = {consumer}
     m.calls[0x44e0810] = lambda _: None
