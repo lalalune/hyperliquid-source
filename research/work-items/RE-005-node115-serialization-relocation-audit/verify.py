@@ -322,6 +322,8 @@ def summarize(windows, results):
 
 
 def fieldof(rows, offset):
+    if isinstance(offset, bool) or offset < 0:
+        raise ValueError("fieldof offset must be non-negative")
     """The row whose four-byte field (or named relaxation prefix) holds offset."""
     for r in rows:
         low = r[0] - (3 if r[1] in (41, 42) else 0)
