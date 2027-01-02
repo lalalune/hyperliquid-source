@@ -7,6 +7,13 @@ import sys
 
 import capstone
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 P = Path(__file__).resolve().parent.relative_to(Path.cwd())
 BASE = Path("research/work-items/RE-001-node115-twap-collector-2dafe60")
 m = runpy.run_path(str(BASE/"check.py"))
@@ -56,7 +63,7 @@ def inspect(directory, image):
             continue
         a = SLOTS.get(dest, dest)
         g, owner = items[name][0]
-        assert all(t.body == g.body for t, _ in items[name])
+        assert _strict_all(t.body == g.body for t, _ in items[name])
         tf = image.frame(a)
         code = image.body(a, tf["range"])
         entry = dict(start=a, target_length=len(code), target_sha256=h.sha(code),
@@ -67,7 +74,7 @@ def inspect(directory, image):
         helpers.append(entry)
 
     assert len(helpers) == 5
-    assert all(row["comparison"]["relocation_qualified"] and row["unwind"] == "equal"
+    assert _strict_all(row["comparison"]["relocation_qualified"] and row["unwind"] == "equal"
                for row in helpers)
 
     def accepts(code):
@@ -112,7 +119,7 @@ if __name__ == "__main__":
     assert __debug__ and sys.argv[3:] in ([], ["--write"], ["--check-prior"])
     assert Path(sys.argv[1]).resolve() != Path(sys.argv[2]).resolve()
     node = h.Node()
-    assert all(node.pointers[k] == v for k, v in SLOTS.items())
+    assert _strict_all(node.pointers[k] == v for k, v in SLOTS.items())
     image = u.Image(node.data, u.TARGET_NAMES)
     body, doc = inspect(Path(sys.argv[1]), image)
     assert (body, doc) == inspect(Path(sys.argv[2]), image)
