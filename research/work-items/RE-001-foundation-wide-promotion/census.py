@@ -5,6 +5,13 @@ import runpy
 import subprocess
 import sys
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 ROOT = Path.cwd()
 PACKET = Path(__file__).resolve().parent.relative_to(ROOT)
 prior = runpy.run_path(str(PACKET.parent / 'RE-001-foundation-map-promotion/census.py'))
@@ -87,7 +94,7 @@ def main(root):
         assert stats['relocation_qualified']
         sites = guard['incoming'](text, base, a, frames)
         assert [(s['caller'], s['site']) for s in sites] == callers
-        assert all(s['opcode'] == 'call' for s in sites)
+        assert _strict_all(s['opcode'] == 'call' for s in sites)
         print(hex(a), size, method, 'raw', stats['raw_equal_bytes'], 'calls', sites)
         tables = unwind(obj, fn, t, frame)
         assert tables['object_lsda'] == tables['target_lsda'] and len(tables['object_lsda']) == 56
