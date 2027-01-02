@@ -62,6 +62,7 @@ class Image:
 
 
 def export_rows(image, name, start, end):
+    require(name and '/' not in name and chr(92) not in name, 'export name')
     """Require byte-complete independent exports with equal instruction starts."""
     providers = []
     for provider in ('gnu', 'llvm'):
