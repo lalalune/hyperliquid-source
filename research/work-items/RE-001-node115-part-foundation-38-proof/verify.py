@@ -79,6 +79,7 @@ for a in (0x5c52055, 0x5c5227b, 0x5c56bbf, 0x5c56dde, 0x5c56e13, 0x5c56f56,
 
 
 def immediate(a):
+    assert ins[a].operands, f'no operands at {a:x}'
     return ins[a].operands[-1].imm
 
 
