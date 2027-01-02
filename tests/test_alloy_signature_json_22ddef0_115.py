@@ -21,7 +21,7 @@ class AlloySignatureJson22ddef0Test(unittest.TestCase):
         cls.image = packet.Image(packet.TARGET.read_bytes())
         cls.bodies = packet.committed()
         cls.facts = packet.facts(cls.image, cls.bodies)
-        cls.obj = json.loads((PACKET / "object.json").read_text())["object"]
+        cls.obj = json.loads((PACKET / "object.json").read_text(encoding='utf-8'))["object"]
 
     def test_linked_shape_equal(self):
         for key, (_, size, _, _) in EXPECT.items():
