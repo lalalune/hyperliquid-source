@@ -38,7 +38,8 @@ def run(label, v15, data):
             vault.write_text(sib.read_text())
         else:
             text = vault.read_text()
-            assert text.count(PACKET_V15) == 1
+            if not (text.count(PACKET_V15) == 1):
+                raise AssertionError()
             vault.write_text(text.replace(PACKET_V15, v15))
         M.HERE = Path(tmp)
         try:
@@ -63,7 +64,8 @@ def run(label, v15, data):
 def main():
     data = V.load_target()
     results = [run(label, v15, data) for label, v15 in VARIANTS]
-    assert results == [True, False, True, False, False, False], results
+    if not (results == [True, False, True, False, False, False]):
+        raise AssertionError(results)
     print("CONTROLS PASS: only a wide-niche 16-byte field beside the two Strings matches (any declaration order)")
 
 
