@@ -22,14 +22,14 @@ def build(out):
     cmd = ["rustc", "+1.95.0", "--edition=2024", "-Copt-level=3", "-Coverflow-checks=yes",
            "-Ccodegen-units=1", "-Clto=off", "-L", f"dependency={deps}"]
     for lib in ("chrono", "anyhow", "tikv_jemallocator", "serde", "serde_json", "rmp_serde"):
-        path, = deps.glob(f"lib{lib}-*.rlib")
+        path, = sorted(deps.glob(f"lib{lib}-*.rlib"))
         cmd.extend(["--extern", f"{lib}={path}"])
     bridge = out / "libencode.rlib"
     subprocess.run([*cmd, "--crate-type=rlib", "--crate-name", "bridge", "-Cembed-bitcode=yes",
                     PROBE / "src/lib.rs", "-o", bridge], cwd=ROOT, check=True)
     dest = out / "serializer"
     dest.mkdir(exist_ok=True)
-    for obj in dest.glob("boundary.boundary.*.rcgu.o"):
+    for obj in sorted(dest.glob("boundary.boundary.*.rcgu.o")):
         obj.unlink()
     subprocess.run([*cmd, "--extern", f"bridge={bridge}", "--crate-name", "boundary",
                     HERE / "serializer.rs", "-Csave-temps", "--out-dir", dest, "-Clto=thin",
@@ -37,7 +37,7 @@ def build(out):
     # Real format control. Change the public API, leaving all other inputs intact.
     alt = out / "compact"
     alt.mkdir(exist_ok=True)
-    for obj in alt.glob("boundary.boundary.*.rcgu.o"):
+    for obj in sorted(alt.glob("boundary.boundary.*.rcgu.o")):
         obj.unlink()
     src = (HERE / "serializer.rs").read_text()
     require(src.count("rmp_serde::to_vec_named(s)") == 1, "named call")
