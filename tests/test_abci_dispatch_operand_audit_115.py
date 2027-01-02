@@ -14,14 +14,14 @@ class AbciDispatchOperandAudit115Test(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls) -> None:
-        cls.counts = json.loads((PKT / "counts.json").read_text())
+        cls.counts = json.loads((PKT / "counts.json").read_text(encoding='utf-8'))
         cls.evidence = json.loads(lzma.decompress((PKT / "evidence.json.xz").read_bytes()))
         text = lzma.decompress((PKT / "findings.tsv.xz").read_bytes()).decode()
         cls.rows = list(csv.DictReader(text.splitlines(), delimiter="\t", quoting=csv.QUOTE_NONE))
 
     def test_manifest(self) -> None:
         listed = set()
-        for line in (PKT / "MANIFEST.sha256").read_text().splitlines():
+        for line in (PKT / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines():
             digest, name = line.split(None, 1)
             listed.add(name)
             self.assertEqual(hashlib.sha256((PKT / name).read_bytes()).hexdigest(), digest, name)
