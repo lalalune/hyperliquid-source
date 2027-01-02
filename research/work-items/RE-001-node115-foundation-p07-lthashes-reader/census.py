@@ -38,7 +38,7 @@ def occupied():
 
 def attribution(symbol, plan, text):
     """The only caller of the LtHashes instance is the EVM state loader 0x38c2690 (l1/src/evm/evm_db.rs, owner evm)."""
-    if symbol.startswith("model::read_from_file::"):
+    if symbol.startswith("model::read_from_file::") and "LtHashes" in symbol:
         return "evm", None
     return None, None
 
