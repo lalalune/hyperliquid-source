@@ -50,7 +50,7 @@ def build(directory):
     run(['rustc','+1.95.0',*FLAGS,'--crate-name=state_record','-Clto=thin','-Ccodegen-units=4',
          '-Csave-temps','--extern','size_model=libsize_model.rlib','-o','probe',HERE/'probe.rs'],directory)
     found=[]
-    for p in directory.glob('*.rcgu.o'):
+    for p in sorted(directory.glob('*.rcgu.o')):
         o=base.Obj(p.read_bytes())
         for name,kind,sec,value,size in o.syms:
             if kind==2 and sec and size and 'StateRecord' in name and 'encode' in name:
