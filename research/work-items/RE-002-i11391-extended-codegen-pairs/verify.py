@@ -39,6 +39,8 @@ REQ = ROOT / "research/work-items/RE-002-node115-deps-wave-requests"
 
 
 def load(name):
+    if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", name):
+        raise ValueError(f"bad module name {name!r}")
     spec = importlib.util.spec_from_file_location(name, HERE / f"{name}.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
