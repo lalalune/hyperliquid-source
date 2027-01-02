@@ -5,6 +5,16 @@ import struct
 
 from witness import HERE, TARGET, require, sha, u
 
+def _strict_object_pairs_265_0004(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
+
 FROZEN = "d051725db0e1be88868e07be99432c99b4464d4fc92d3763755ff308a487d9a2"
 
 
@@ -20,7 +30,7 @@ def read_body(w):
 def fields(w):
     r = w["relocations"]
     with open(r["path"], "rb") as fp:
-        o = json.load(fp)
+        o = json.load(fp, object_pairs_hook=_strict_object_pairs_265_0004)
     for key in r["pointer"]:
         o = o[key]
     return o
@@ -41,10 +51,10 @@ def apply(a, code, proposals):
 def results():
     b = (HERE / "forecast.json").read_bytes()
     require(sha(b) == FROZEN, "forecast pin")
-    rows = json.loads(b)["rows"]
+    rows = json.loads(b, object_pairs_hook=_strict_object_pairs_265_0004)["rows"]
     e = u.load_target()
     require(u.SHA256 == TARGET, "ELF")
-    for w in json.loads((HERE / "previous.json").read_bytes()):
+    for w in json.loads((HERE / "previous.json").read_bytes(), object_pairs_hook=_strict_object_pairs_265_0004):
         a = w["start"]
         group = [r for r in rows if r["root"] == hex(a)]
         fs = fields(w)
