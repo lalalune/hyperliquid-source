@@ -446,6 +446,10 @@ class Machine:
             if getattr(self, "pf", None) is None:
                 fail(f"parity flag read without a defining instruction at {va:#x}")
             return self.pf if code == 10 else not self.pf
+        if code in (4, 5, 6, 7) and getattr(self, "zf", None) is None:
+            fail(f"zero flag read without a defining instruction at {va:#x}")
+        if code in (8, 9) and getattr(self, "sf", None) is None:
+            fail(f"sign flag read without a defining instruction at {va:#x}")
         table = {2: lambda: self.cf, 3: lambda: not self.cf, 4: lambda: self.zf, 5: lambda: not self.zf,
                  6: lambda: self.cf or self.zf, 7: lambda: not (self.cf or self.zf), 8: lambda: self.sf,
                  9: lambda: not self.sf}
@@ -625,6 +629,7 @@ class Machine:
                 self.regs[0], self.regs[2] = prod & M64, prod >> 64
                 self.cf = self.regs[2] != 0
                 self.of = self.cf  # unsigned mul: OF == CF
+                self.sf = self.zf = self.pf = None  # SF/ZF/PF undefined after mul
             elif kind == 6:  # unsigned divide of rdx:rax (or edx:eax) by the operand
                 if size not in (32, 64):
                     fail("unsupported div width")
@@ -739,6 +744,7 @@ class Machine:
             # CF/OF are set when the product does not fit the truncated
             # sign-extended result (SF/ZF/PF are undefined for imul).
             self.cf = self.of = prod != (res - (1 << size) if res >> (size - 1) else res)
+            self.sf = self.zf = self.pf = None  # SF/ZF/PF undefined after imul
         elif op in (0x0f10, 0x0f11) and (f["f2"] or f["rep"]):
             # movsd/movss move 8/4 bytes: a load clears the rest, a register form keeps it
             rm, count = f["rm"], 8 if f["f2"] else 4
