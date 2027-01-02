@@ -149,7 +149,7 @@ def compare(args):
     imports[pad["symbol"]] = slot_for(pad["start"])
     groups = cohorts()
     patterns = (".thinlto_w3_revm41.*rcgu.o",".core-*rcgu.o",".alloy_trie-*rcgu.o")
-    symbols,sections = T["objects"]([p for pat in patterns for p in args.wave3.glob("thinlto_w3_revm41-*"+pat)])
+    symbols,sections = T["objects"]([p for pat in patterns for p in sorted(args.wave3.glob("thinlto_w3_revm41-*"+pat))])
     shared,options,nearby = references(text,ro,base,groups)
     trials = [layout(nearby,options,2**k) for k in range(3,11)]
     results = Counter(tuple(t["assignment"]) for t in trials)
