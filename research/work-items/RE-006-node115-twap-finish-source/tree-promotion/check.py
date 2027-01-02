@@ -41,7 +41,7 @@ def body(base, size):
 
 def extract(build, marker='SpecFromIter'):
     matches = []
-    for obj in build.glob('release/deps/*tree*.rcgu.o.rcgu.o'):
+    for obj in sorted(build.glob('release/deps/*tree*.rcgu.o.rcgu.o')):
         for row in run('objdump', '-h', obj).splitlines():
             if '.text.' in row and marker in row and 'from_iter17' in row:
                 matches.append((obj, row.split()[1]))
