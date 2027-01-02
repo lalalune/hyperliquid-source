@@ -24,7 +24,7 @@ def _sha256_file(path: Path) -> str:
 
 class TestActionDispatchI3924Wave2(unittest.TestCase):
     def test_manifest_and_forbid_unsafe_and_no_home_leaks(self) -> None:
-        manifest = (PACKET / "MANIFEST.sha256").read_text().splitlines()
+        manifest = (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines()
         self.assertEqual(len(manifest), 7)
         for line in manifest:
             digest, rel = line.split("  ", 1)
@@ -32,13 +32,13 @@ class TestActionDispatchI3924Wave2(unittest.TestCase):
             self.assertTrue(p.is_file(), f"missing {rel}")
             self.assertEqual(_sha256_file(p), digest, f"sha256 mismatch on {rel}")
             if rel.endswith((".rs", ".py", ".md", ".json", ".log")):
-                text = p.read_text()
+                text = p.read_text(encoding='utf-8')
                 self.assertNotIn("/home/", text, f"path leak in {rel}")
         for rs in (PACKET / "harness").glob("*.rs"):
-            self.assertIn("#![forbid(unsafe_code)]", rs.read_text())
+            self.assertIn("#![forbid(unsafe_code)]", rs.read_text(encoding='utf-8'))
 
     def test_records_and_bodies_integrity(self) -> None:
-        data = json.loads((PACKET / "records.json").read_text())
+        data = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))
         self.assertEqual(data["target_sha256"], NODE115_SHA256)
         self.assertTrue(data["deterministic_double_build"])
         self.assertEqual(data["total_bytes"], 789)
@@ -63,7 +63,7 @@ class TestActionDispatchI3924Wave2(unittest.TestCase):
             self.assertIsInstance(rel["kind"], int)
 
     def test_single_byte_body_mutation_detected(self) -> None:
-        data = json.loads((PACKET / "records.json").read_text())
+        data = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))
         rec = data["records"][0]
         bodies = bytearray((PACKET / "bodies.bin").read_bytes())
         bodies[0] ^= 0xFF
