@@ -15,7 +15,7 @@ from elf_index import sections  # noqa: E402
 class ActionWireLendErrorDisplay115(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.records = json.loads((PACKET / "records.json").read_text())["records"]
+        cls.records = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))["records"]
         cls.blob = (PACKET / "bodies.bin").read_bytes()
 
     def body(self, r):
@@ -23,7 +23,7 @@ class ActionWireLendErrorDisplay115(unittest.TestCase):
 
     def test_manifest(self):
         listed = set()
-        for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
+        for line in (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines():
             digest, name = line.split(None, 1)
             listed.add(name)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
