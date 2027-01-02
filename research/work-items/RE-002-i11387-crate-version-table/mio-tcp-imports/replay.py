@@ -62,15 +62,15 @@ def build(tmp):
             'src/hl-node/Cargo.toml', '-p', 'mio', '--release', '--lib', '-j2', '--target-dir']
     print(*args, 'TEMP')
     subprocess.run([*args, tmp], check=True)
-    fp, = (tmp/'release/.fingerprint').glob('mio-*/lib-mio.json')
+    fp, = sorted((tmp/'release/.fingerprint').glob('mio-*/lib-mio.json'))
     features = json.loads(json.loads(fp.read_text())['features'])
     assert features == ['net', 'os-ext', 'os-poll']
     print('features', features)
     for name in ('mio-1.2.5', 'libc-0.2.191'):
-        dep, = (tmp/'release/deps').glob(name.split('-')[0]+'-*.d')
+        dep, = sorted((tmp/'release/deps').glob(name.split('-')[0]+'-*.d'))
         assert '/vendor/'+name+'/' in dep.read_text()
         print(name)
-    lib, = (tmp/'release/deps').glob('libmio-*.rlib')
+    lib, = sorted((tmp/'release/deps').glob('libmio-*.rlib'))
     for member in run('ar', 't', lib).splitlines():
         if member.endswith('.o'):
             obj = tmp/member
