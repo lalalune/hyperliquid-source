@@ -45,7 +45,7 @@ class SziPerpDebug(unittest.TestCase):
 
     def test_registered_once_under_assets(self):
         hits = []
-        for f in (ROOT / "research/byte-windows").glob("*.json"):
+        for f in sorted((ROOT / "research/byte-windows").glob("*.json")):
             for w in json.loads(f.read_text())["windows"]:
                 if w.get("target") == "node115" and w["start"] < 0x4216874 and 0x42167b0 < w["end"]:
                     hits.append((f.name, w["id"], w["component"], w["start"], w["end"], w["target_body_sha256"]))
