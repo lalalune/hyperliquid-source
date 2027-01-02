@@ -120,7 +120,7 @@ def build(mode, output):
             "-C", f"force-frame-pointers={mode}",
             "--out-dir", str(output), "probe.rs"]
     subprocess.run(args, cwd=PACKET, check=True, capture_output=True)
-    objects = [path for path in output.iterdir() if OWN_OBJECT.fullmatch(path.name)]
+    objects = [path for path in sorted(output.iterdir()) if OWN_OBJECT.fullmatch(path.name)]
     require(objects, "no standalone codegen objects retained")
     own_causes = [row for path in objects if (row := extract_cause(path)) is not None]
     require(len(own_causes) == 1, "probe cause is not unique across codegen objects")
