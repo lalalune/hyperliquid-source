@@ -8,6 +8,13 @@ from pathlib import Path
 import capstone
 from elftools.elf.elffile import ELFFile
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 if not __debug__:
     raise RuntimeError("assertions required")
 packet = Path(__file__).resolve().parent
@@ -100,7 +107,7 @@ assert set(table) == {simple, unicode_arm, invalid}
 assert table.index(unicode_arm) == 117 and table.count(unicode_arm) == 1
 print("simple", [n for n, arm in enumerate(table) if arm == simple], "unicode", 117)
 digits = [struct.unpack("<256h", read(actual[rip(a)], 512)) for a in (0x5c57219, 0x5c57220)]
-assert all(all(d[c] >= 0 for c in b"0123456789abcdef") for d in digits)
+assert _strict_all(all(d[c] >= 0 for c in b"0123456789abcdef") for d in digits)
 # The probe places four zeroes and a quote after each escape selector.
 expected = [(immediate(invalid), 3) if arm == invalid else (0, 8) for arm in table]
 expected += [(immediate(0x5c57270), 7) if n < 0 else (0, 8)
