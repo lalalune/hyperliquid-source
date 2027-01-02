@@ -10,6 +10,13 @@ from buckets import inv
 from reconcile import sources
 from branches import audit
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 SNAPSHOT = '9f757598e451611aa7126ef988a698cb2985461c'
 DECODERS = {
     0x50dad90: (0x5258670, 0x4788360),
@@ -117,7 +124,7 @@ def run():
         assert order == [j, D, m, C]
         routes.append(dict(reader=hex(a), incoming=incoming, json=outgoing[j], rmp=outgoing[m],
                            errors=[outgoing[d] for d in sorted(adapters)]))
-    assert all(inc[a] == set(DECODERS) for a in adapters)
+    assert _strict_all(inc[a] == set(DECODERS) for a in adapters)
     assert len({d for ds in DECODERS.values() for d in ds}) == 22
     assert sum(len(r['incoming']) for r in routes) == 15
     report['routes'] = routes
@@ -125,7 +132,7 @@ def run():
     assert read(image, image.relative[0x64b8118], 14) == b'base/src/fu.rs'
     assert any(pc == 0x5a96309 and p == 0x64b8118 for pc, p, _ in loc[0x5a96140])
     assert {0x4ec71b0, 0x595aff0} == inc[CACHE] and inc[VECTOR] == {0x5a96140}
-    assert all(ends[a] <= b for a, b in zip(sorted(members), sorted(members)[1:]))
+    assert _strict_all(ends[a] <= b for a, b in zip(sorted(members), sorted(members)[1:]))
     relaxed, report['partitions'], pairs = audit(image, ends, shape, strict, groups, members)
     report['pairs_sha256'] = table('pairs.tsv.gzip', pairs)
     rows = [['start','end','component','basis','comparison','window','shape','with_targets','source_group','group_size',
