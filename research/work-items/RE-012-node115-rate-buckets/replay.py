@@ -81,7 +81,7 @@ def static_evidence(im):
 
 def routes(directory):
     deps = directory / 'release/deps'
-    root, = (f.name for f in deps.glob('rate_buckets-????????????????')
+    root, = (f.name for f in sorted(deps.glob('rate_buckets-????????????????'))
              if f.samefile(deps.parent / 'rate-buckets'))
     functions = {}
     for path in sorted(deps.glob(root + '.rate_buckets.*.o')):
