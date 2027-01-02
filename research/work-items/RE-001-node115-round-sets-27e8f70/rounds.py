@@ -13,8 +13,10 @@ CASES = {0x27e8f70: (774, 0x2d672f0, 0x2d673e1, 0x1ddebf0, JSON, 0x27e90d7, 0x27
 def anchors(t):
     edge(t, 0x1f4a3a0, 0x1f4a654, 0x2d672f0)
     edge(t, 0x1f4a3a0, 0x1f4a8a5, 0x2d672f0)
-    assert t.read(lea(t, 0x1f4a843), 12) == b'round_to_val'
-    assert t.read(lea(t, 0x1f4a902), 13) == b'initial_round'
+    if not (t.read(lea(t, 0x1f4a843), 12) == b'round_to_val'):
+        raise AssertionError()
+    if not (t.read(lea(t, 0x1f4a902), 13) == b'initial_round'):
+        raise AssertionError()
     edge(t, 0x1ddebf0, 0x1ddeda8, 0x1e2bb70)
     edge(t, 0x1e2bb70, 0x1e2bf06, NEXT)
     edge(t, 0x2d672f0, 0x2d67525, 0x27ca2b0)
