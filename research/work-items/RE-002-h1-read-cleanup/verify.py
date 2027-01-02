@@ -52,6 +52,7 @@ def bindings(a, target, rels):
     result = []
     for r in rels:
         i = r['offset']
+        assert 0 <= i <= len(target) - 4, 'relocation offset outside target'
         assert r['kind'] in (2, 4, 9)
         base = a+i+struct.unpack_from('<i', target, i)[0]-r['addend']
         row = dict(r, destination=hex(base))
