@@ -50,7 +50,7 @@ CASES = [
 
 def load(directory):
     deps = directory / "release" / "deps"
-    root, = (p.name for p in deps.glob(CRATE + "-????????????????")
+    root, = (p.name for p in sorted(deps.glob(CRATE + "-????????????????"))
              if p.samefile(deps.parent / BINARY))
     return [Object(p) for p in sorted(deps.glob(root + ".*.o"))]
 
