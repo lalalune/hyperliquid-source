@@ -5,6 +5,13 @@ import json
 import re
 from pathlib import Path
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 # Reuse the ELF readers and compiled wrapper check of the earlier pretty writer.
@@ -102,7 +109,7 @@ def controls(node, folder):
     im, va, _, raw, rows = candidate(folder / "direct", "CancelAction")
     assert len(raw) == 866 and raw[267:275].hex() == "4c8b63084c8b6b10"
     assert raw[295:299].hex() == "c604305b"
-    assert all("7records" not in r["symbol"] for r in rows)
+    assert _strict_all("7records" not in r["symbol"] for r in rows)
     return dict(length=len(raw), sha256=digest(raw), vector_loads=raw[267:275].hex(),
                 linked_sha256=digest(im.body(va)), open_array=raw[295:299].hex())
 
