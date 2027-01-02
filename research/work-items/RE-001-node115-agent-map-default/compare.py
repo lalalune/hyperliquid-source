@@ -43,25 +43,34 @@ def select(label):
                 continue
             if label.endswith('control') and a not in (R,V):
                 continue
-            assert a not in found and len(f[1]) == SIZES[a], (hex(a),name,len(f[1]))
+            if not (a not in found and len(f[1]) == SIZES[a]):
+                raise AssertionError((hex(a),name,len(f[1])))
             found[a] = obj,f
-    assert set(found) == ({R,V} if label.endswith('control') else {R,V,I,CORE})
+    if not (set(found) == ({R,V} if label.endswith('control') else {R,V,I,CORE})):
+        raise AssertionError()
     return found
 
 
 def check_calls(t):
     out = []
     for a,site,b in CALLS:
-        assert a <= site <= t.fde[a]-5 and b in t.fde and b+1 not in t.fde
-        assert t.read(site,1) == b'\xe8' and resolve(t,site+1) == b
-        assert resolve(t,site+2) != b
+        if not (a <= site <= t.fde[a]-5 and b in t.fde and b+1 not in t.fde):
+            raise AssertionError()
+        if not (t.read(site,1) == b'\xe8' and resolve(t,site+1) == b):
+            raise AssertionError()
+        if not (resolve(t,site+2) != b):
+            raise AssertionError()
         out.append([hex(a),hex(t.fde[a]),hex(site),t.read(site,5).hex(),hex(b),hex(t.fde[b])])
     rows = {int(x['start'],16):x for x in csv.DictReader((OLD/'members.tsv').open(),delimiter='\t')}
     for a in (R,T,V,I,0x47e7620):
-        assert rows[a]['comparison']=='open'
-        assert rows[a]['proposed']==('-' if a==I else 'l1-shared')
-        assert int(rows[a]['end'],16)==t.fde[a]
-        assert int(rows[a]['referrers'])==sum(b==a for _,_,b in CALLS)
+        if not (rows[a]['comparison']=='open'):
+            raise AssertionError()
+        if not (rows[a]['proposed']==('-' if a==I else 'l1-shared')):
+            raise AssertionError()
+        if not (int(rows[a]['end'],16)==t.fde[a]):
+            raise AssertionError()
+        if not (int(rows[a]['referrers'])==sum(b==a for _,_,b in CALLS)):
+            raise AssertionError()
     return out
 
 
@@ -77,49 +86,63 @@ def check(t,a,pair):
     obj,f = pair
     src = f[1]
     n = len(src)
-    assert t.fde[a]-a == n == SIZES[a]
+    if not (t.fde[a]-a == n == SIZES[a]):
+        raise AssertionError()
     target = t.read(a,n)
     rows = relocs(f)
     checked = base.byte_progress.compare(src,target,rows)
-    assert checked['relocation_qualified'] and not checked['raw_equal']
+    if not (checked['relocation_qualified'] and not checked['raw_equal']):
+        raise AssertionError()
     counts,bad,text = base.operand_check(t,obj,f,a)
-    assert not bad, bad
+    if not (not bad):
+        raise AssertionError(bad)
     if a in (R,T):
-        assert all(x.encode() in text for x in FIELDS) and counts['jump-table']==5
+        if not (all(x.encode() in text for x in FIELDS) and counts['jump-table']==5):
+            raise AssertionError()
     fields = {}
     for x,k,s,d in f[2]:
-        assert k in (2,4,9,22)
+        if not (k in (2,4,9,22)):
+            raise AssertionError()
         if k==22:
             name = base.demangle([s.name])[0]
-            assert 'RandomState>::new::KEYS' in name
-            assert a==V and x in (482,1181) and d==-4
-            assert struct.unpack('<i',target[x:x+4])[0]==-1104
+            if not ('RandomState>::new::KEYS' in name):
+                raise AssertionError()
+            if not (a==V and x in (482,1181) and d==-4):
+                raise AssertionError()
+            if not (struct.unpack('<i',target[x:x+4])[0]==-1104):
+                raise AssertionError()
             damaged = bytearray(target)
             damaged[x-1] ^= 1
             try:
                 base.byte_progress.compare(src,damaged,rows)
             except ValueError as exc:
-                assert 'Relaxation bytes' in str(exc)
+                if not ('Relaxation bytes' in str(exc)):
+                    raise AssertionError()
             else:
                 raise AssertionError('changed register accepted')
             fields[x]=['tls',src[x-3:x+4].hex(),target[x-3:x+4].hex()]
         else:
             b = resolve(t,a+x)
             if k==9:
-                assert d==-4
+                if not (d==-4):
+                    raise AssertionError()
                 fields[x]=['got',hex(b),hex(t.rel[b]) if b in t.rel else s.name]
             elif k==4:
-                assert d==-4 and (b in t.fde or (b==0x63f0a50 and s.name=='_Unwind_Resume'))
+                if not (d==-4 and (b in t.fde or (b==0x63f0a50 and s.name=='_Unwind_Resume'))):
+                    raise AssertionError()
                 fields[x]=['branch',hex(b)]
             else:
                 fields[x]=['pc32',hex(b)]
-    assert sum(k==22 for _,k,_,_ in f[2])==(2 if a==V else 0)
+    if not (sum(k==22 for _,k,_,_ in f[2])==(2 if a==V else 0)):
+        raise AssertionError()
     masked={x+i for x,k,s,d in f[2] for i in range(4)}
     for off in (0,max(set(range(n))-masked)):
         damaged = bytearray(target)
         damaged[off] ^= 1
-        assert not base.byte_progress.compare(src,damaged,rows)['relocation_qualified']
-    assert src!=t.read(a+1,n)
+        if not (not base.byte_progress.compare(src,damaged,rows)['relocation_qualified']):
+            raise AssertionError()
+    if not (src!=t.read(a+1,n)):
+        raise AssertionError()
     record=dict(start=hex(a),end=hex(t.fde[a]),source_sha256=sha(src),target_sha256=sha(target),
                 symbol=base.demangle([f[0]])[0],fields=fields,counts=dict(counts),**checked)
     print(hex(a),n,checked['raw_equal_bytes'],checked['non_relocation_bytes'],flush=True)
@@ -129,17 +152,23 @@ def check(t,a,pair):
 def build(t,label):
     selected = select(label)
     obj,reader = selected[R]
-    assert selected[V][0] is obj
+    if not (selected[V][0] is obj):
+        raise AssertionError()
     for x,size,dest in [(4588,3055,V),(8693,1194,0x3029af0),(12350,1194,0x3029af0)]:
         (s,)=[s for off,k,s,d in reader[2] if off==x and k==4 and d==-4]
         (g,)=[g for g in obj.funcs if g[3]==s['st_shndx'] and g[4]==s['st_value']]
-        assert len(g[1])==size and resolve(t,R+x)==dest
+        if not (len(g[1])==size and resolve(t,R+x)==dest):
+            raise AssertionError()
         if dest==V:
-            assert g==selected[V][1]
+            if not (g==selected[V][1]):
+                raise AssertionError()
         else:
-            assert 'drop_in_place' in g[0] and 'AgentTracker' in g[0] and t.fde[dest]-dest==1275
-    assert any(x==395 and k==4 and s.name==selected[CORE][1][0] for x,k,s,d in selected[I][1][2])
-    assert t.fde[0x47e7620]-0x47e7620==3026
+            if not ('drop_in_place' in g[0] and 'AgentTracker' in g[0] and t.fde[dest]-dest==1275):
+                raise AssertionError()
+    if not (any(x==395 and k==4 and s.name==selected[CORE][1][0] for x,k,s,d in selected[I][1][2])):
+        raise AssertionError()
+    if not (t.fde[0x47e7620]-0x47e7620==3026):
+        raise AssertionError()
     selected[T]=selected[R]
     results = {hex(a):check(t,a,selected[a]) for a in SIZES}
     windows = []
@@ -165,11 +194,13 @@ def main():
     for a,(_,fn) in select('tracker3-control').items():
         r=base.byte_progress.compare(fn[1],t.read(a,len(fn[1])),relocs(fn))
         diff=r['non_relocation_difference_offsets']
-        assert diff==({R:[8085,8088],V:[1385,1401,1435,1469,2075,2089]}[a]),diff
+        if not (diff==({R:[8085,8088],V:[1385,1401,1435,1469,2075,2089]}[a])):
+            raise AssertionError(diff)
         control[hex(a)]=dict(source_sha256=sha(fn[1]),differences=diff,
             bytes_at_differences=[[fn[1][x],t.read(a+x,1)[0]] for x in diff])
     data=build(t,'tracker3-repeat')
-    assert data==build(t,'tracker3-second')
+    if not (data==build(t,'tracker3-second')):
+        raise AssertionError()
     results,windows,pool=data
     doc=dict(target_sha256=base.SHA,windows=windows,windows_total=len(windows),
         bytes_total=len(pool),raw_equal_bytes=sum(w['raw_equal_bytes'] for w in windows),
@@ -178,7 +209,8 @@ def main():
         path=HERE/name
         if '--write' in sys.argv:
             path.write_bytes(blob)
-        assert path.read_bytes()==blob
+        if not (path.read_bytes()==blob):
+            raise AssertionError()
     base.HERE=HERE
     base.verify()
 
