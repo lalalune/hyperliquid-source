@@ -32,12 +32,12 @@ FREE, PANIC, UNWRAP, RESUME = 0x64df4a0, 0x64df4c0, 0x64df830, 0x63f0a50
 
 def build(tmp, deps):
     out = Path(tmp)
-    jem, = deps.glob("libtikv_jemallocator-*.rlib")
+    jem, = sorted(deps.glob("libtikv_jemallocator-*.rlib"))
     subprocess.run(BUILD.split() + ["-L", f"dependency={deps}", "--extern",
                    f"tikv_jemallocator={jem}", str(HERE.relative_to(ROOT)/"probe.rs"),
                    "--out-dir", tmp], cwd=ROOT, check=True)
     functions = {}
-    for path in out.glob("probe.probe.*.rcgu.o"):
+    for path in sorted(out.glob("probe.probe.*.rcgu.o")):
         obj = path.read_bytes()
         elf = ELFFile(BytesIO(obj))
         for sym in elf.get_section_by_name(".symtab").iter_symbols():
