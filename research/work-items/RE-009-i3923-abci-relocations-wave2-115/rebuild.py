@@ -533,7 +533,7 @@ def verify_all(registry_path: str = "research/byte-windows.json") -> dict:
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(allow_abbrev=False)
     ap.add_argument("--rebuild", action="store_true")
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--registry", default="research/byte-windows.json")
