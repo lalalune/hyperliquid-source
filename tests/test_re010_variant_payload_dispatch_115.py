@@ -114,7 +114,7 @@ class Evidence(unittest.TestCase):
         lines = (FOLDER / 'MANIFEST.sha256').read_text().split('\n')
         rows = [ln.split('  ') for ln in lines if ln]
         self.assertEqual(sorted(r[1] for r in rows),
-                         sorted(p.name for p in FOLDER.iterdir() if p.name != 'MANIFEST.sha256'))
+                         sorted(p.name for p in sorted(FOLDER.iterdir()) if p.name != 'MANIFEST.sha256'))
         for digest, name in rows:
             self.assertEqual(hashlib.sha256((FOLDER / name).read_bytes()).hexdigest(), digest, name)
         s = json.loads((FOLDER / 'summary.json').read_text())
