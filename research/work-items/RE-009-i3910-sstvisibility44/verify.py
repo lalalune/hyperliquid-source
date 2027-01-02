@@ -72,7 +72,7 @@ def logs(native):
 
 
 def main():
-    cli = ArgumentParser(description=__doc__)
+    cli = ArgumentParser(allow_abbrev=False, description=__doc__)
     cli.add_argument("--record",action="store_true",help="write this packet's records.json")
     cli.add_argument("--native",type=Path,help="fresh output directory from rebuild.sh")
     options = cli.parse_args()
