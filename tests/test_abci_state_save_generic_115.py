@@ -210,7 +210,7 @@ class Generation(unittest.TestCase):
             self.assertTrue(sa["save_twins_agree"])
             for name in ("cases.tsv", "mutants.tsv", "calls.tsv", "summary.json", "measure.json"):
                 self.assertEqual((pathlib.Path(a) / name).read_bytes(), (pathlib.Path(b) / name).read_bytes())
-            self.assertEqual(json.loads((pathlib.Path(a) / "measure.json").read_text()), sa["measure"])
+            self.assertEqual(json.loads((pathlib.Path(a) / "measure.json").read_text(encoding='utf-8')), sa["measure"])
 
 
 
