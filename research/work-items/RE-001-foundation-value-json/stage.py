@@ -13,5 +13,6 @@ manifest.write_text(manifest.read_text()
 lib = h / "l/src/lib.rs"
 s = lib.read_text()
 mark = '    use_it::<ValueState<Validator, CValidator, Signature>>(b);'
-assert s.count(mark) == 1
+if not (s.count(mark) == 1):
+    raise AssertionError()
 lib.write_text(s.replace(mark, mark + '\n    use_it::<ValueState<Validator, Address, ()>>(b);'))
