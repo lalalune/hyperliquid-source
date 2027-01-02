@@ -25,7 +25,7 @@ search = callee(witness(0x446b9b7, "call"))
 def read(run):
     base = Path(f"work/i3908/joint/build{run}/x86_64-unknown-linux-gnu/release/deps")
     sections = {}
-    for p in base.glob("hl_i3908_b9_bin-*hl_i3908_b9_l1*.o"):
+    for p in sorted(base.glob("hl_i3908_b9_bin-*hl_i3908_b9_l1*.o")):
         data = p.read_bytes()
         for s in elf.sections(data):
             if s["name"].startswith(".text."):
