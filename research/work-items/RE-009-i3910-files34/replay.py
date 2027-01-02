@@ -155,7 +155,7 @@ def live(reg,package):
 
 
 def main():
-    parser=argparse.ArgumentParser(description=__doc__)
+    parser=argparse.ArgumentParser(allow_abbrev=False, description=__doc__)
     parser.add_argument("--self-test",action="store_true")
     parser.add_argument("--write",action="store_true")
     parser.add_argument("--out",type=Path,help="export both pre-integration proposals to scratch")
