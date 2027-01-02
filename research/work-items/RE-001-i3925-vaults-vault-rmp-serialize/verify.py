@@ -41,7 +41,8 @@ def sha(b):
 
 def load_target():
     data = TARGET.read_bytes()
-    assert sha(data) == TARGET_SHA256, "target SHA-256 mismatch"
+    if not (sha(data) == TARGET_SHA256):
+        raise AssertionError("target SHA-256 mismatch")
     return data
 
 
@@ -136,7 +137,8 @@ def object_relocated_functions(obj):
         body = obj[s[4]:s[4] + s[5]]
         relocs = []
         for off, kind, si, addend in sorted(rela.get(shndx, [])):
-            assert kind in (2, 4, 9, 41, 42), ("unexpected relocation kind", kind)
+            if not (kind in (2, 4, 9, 41, 42)):
+                raise AssertionError(("unexpected relocation kind", kind))
             tname, _, tshndx, tvalue, tsize = syms[si]
             ref = None
             tsec = cstr(shn[4], sh[tshndx][0]) if 0 < tshndx < count else ""
@@ -175,22 +177,26 @@ def rebuild():
 def check(data, start, body, relocs):
     size = len(body)
     fde = [r for r in fde_extents(data)[1] if r["start"] == start]
-    assert len(fde) == 1 and fde[0]["end"] - fde[0]["start"] == size and fde[0]["section"] == ".text", "FDE extent"
+    if not (len(fde) == 1 and fde[0]["end"] - fde[0]["start"] == size and fde[0]["section"] == ".text"):
+        raise AssertionError("FDE extent")
     target = va_bytes(data, start, size)
     plain = [{k: r[k] for k in ("offset", "kind", "width", "addend")} for r in relocs]
     res = bp.compare(body, target, plain)
-    assert res["relocation_qualified"] and not res["non_relocation_difference_offsets"], res
+    if not (res["relocation_qualified"] and not res["non_relocation_difference_offsets"]):
+        raise AssertionError(res)
     dests = [start + r["offset"] + 4 + struct.unpack_from("<i", target, r["offset"])[0] for r in relocs]
     by_symbol = {}
     for r, d in zip(relocs, dests):
         by_symbol.setdefault((r["symbol"], r["addend"]), set()).add(d)
     split = {k: v for k, v in by_symbol.items() if len(v) != 1}
-    assert not split, ("one relocation symbol resolves to several target addresses", split)
+    if not (not split):
+        raise AssertionError(("one relocation symbol resolves to several target addresses", split))
     rodata_equal = 0
     for r, d in zip(relocs, dests):
         if r["rodata_bytes"]:
             want = bytes.fromhex(r["rodata_bytes"])
-            assert va_bytes(data, d, len(want)) == want, ("rodata literal differs", r["symbol"], hex(d))
+            if not (va_bytes(data, d, len(want)) == want):
+                raise AssertionError(("rodata literal differs", r["symbol"], hex(d)))
             rodata_equal += 1
     neg = {"bit_flips_rejected": 0, "bit_flip_sites": 0, "reloc_shifts_rejected": 0, "truncation_rejected": 0}
     mask = mask_of(relocs)
@@ -241,9 +247,11 @@ def main():
             hits = masked_hits(data, body, relocs)
             print(" ", len(body), "B", sym[-24:], "masked occurrences in .text:", [hex(h) for h in hits])
             if hits == EXPECTED[len(body)]:
-                assert len(body) not in bodies, "two rebuilt bodies of one size match"
+                if not (len(body) not in bodies):
+                    raise AssertionError("two rebuilt bodies of one size match")
                 bodies[len(body)] = (sym, body, relocs)
-        assert sorted(bodies) == sorted(EXPECTED), "expected rebuilt bodies missing"
+        if not (sorted(bodies) == sorted(EXPECTED)):
+            raise AssertionError("expected rebuilt bodies missing")
     if args.write:
         blob, recs, off = b"", [], 0
         for size in sorted(EXPECTED):
@@ -268,14 +276,20 @@ def main():
     total = 0
     for rec in doc["records"]:
         body = blob[rec["body_offset"]:rec["body_offset"] + rec["size"]]
-        assert sha(body) == rec["body_sha256"] == rec["source_body_sha256"]
-        assert rec["start"] in EXPECTED[rec["size"]]
+        if not (sha(body) == rec["body_sha256"] == rec["source_body_sha256"]):
+            raise AssertionError()
+        if not (rec["start"] in EXPECTED[rec["size"]]):
+            raise AssertionError()
         if args.rebuild:
-            assert body == bodies[rec["size"]][1] and rec["relocations"] == bodies[rec["size"]][2], "rebuild differs"
-        assert masked_hits(data, body, rec["relocations"]) == EXPECTED[rec["size"]]
+            if not (body == bodies[rec["size"]][1] and rec["relocations"] == bodies[rec["size"]][2]):
+                raise AssertionError("rebuild differs")
+        if not (masked_hits(data, body, rec["relocations"]) == EXPECTED[rec["size"]]):
+            raise AssertionError()
         res, dests, rod, neg = check(data, rec["start"], body, rec["relocations"])
-        assert [hex(d) for d in dests] == rec["target_relocation_destinations"]
-        assert neg == rec["negative_controls"] and rod == rec["rodata_literals_equal"]
+        if not ([hex(d) for d in dests] == rec["target_relocation_destinations"]):
+            raise AssertionError()
+        if not (neg == rec["negative_controls"] and rod == rec["rodata_literals_equal"]):
+            raise AssertionError()
         total += rec["size"]
         print(rec["start_va"], rec["size"], "B", {k: res[k] for k in ("raw_equal_bytes", "relocation_bytes",
               "raw_equal", "relocation_qualified")}, "relocs", len(rec["relocations"]), "rodata literals equal", rod)
