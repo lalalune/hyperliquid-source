@@ -76,6 +76,8 @@ def parse_disassembly(output):
             continue
         raw = bytes.fromhex(''.join(fields[:width]))
         assembly = ' '.join(fields[width:])
+        if any(r['address'] == int(match.group(1), 16) for r in rows):
+            raise AssertionError('duplicate disassembly address')
         rows.append({'address': int(match.group(1), 16), 'bytes': raw,
                      'assembly': assembly, 'instruction': bool(assembly)})
     return rows
