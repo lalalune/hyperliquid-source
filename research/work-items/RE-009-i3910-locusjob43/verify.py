@@ -339,7 +339,7 @@ def propose(prev,out,files):
 
 
 def main():
-    parser=argparse.ArgumentParser(description=__doc__)
+    parser=argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--export",type=Path)
     parser.add_argument("--propose",type=Path)
     parser.add_argument("--history",action="store_true",help="read d4566b0aaf source registries via git show")
