@@ -28,7 +28,7 @@ class SpotBookRefs(unittest.TestCase):
     def setUpClass(cls):
         cls.data = (ROOT / v.TARGET).read_bytes()
         cls.body = (PACKET / 'body.bin').read_bytes()
-        cls.doc = json.loads((PACKET / 'records.json').read_text())
+        cls.doc = json.loads((PACKET / 'records.json').read_text(encoding='utf-8'))
         cls.rels = cls.doc['relocations']
 
     def refused(self, reason, data=None, body=None, rels=None):
@@ -73,7 +73,7 @@ class SpotBookRefs(unittest.TestCase):
                     v.FIELDS[at] = kept
 
     def test_window(self):
-        (row,) = json.loads(SHARD.read_text())['windows']
+        (row,) = json.loads(SHARD.read_text(encoding='utf-8'))['windows']
         self.assertEqual((row['start'], row['end'], row['component']), (v.START, v.END, 'orderbook'))
         want_sha = hashlib.sha256(self.body).hexdigest()
         orig = row
