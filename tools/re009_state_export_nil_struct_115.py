@@ -981,7 +981,7 @@ def generate(out):
         outcome[key] = outcome.get(key, 0) + 1
         if c["k"] % SAMPLE_EVERY == 0:
             lines.append(row)
-    (out / "cases-sample.tsv").write_text("\n".join(lines) + "\n")
+    (out / "cases-sample.tsv").write_text("\n".join(lines) + "\n", encoding='utf-8')
     crow = model_controls(image, cases)
     sites = byte_sites(image, rows) + immediate_sites(image, rows)
     crow += byte_controls(image, cases, sites, seen)
@@ -1010,9 +1010,9 @@ def generate(out):
                "counts": COUNTS, "controls_live": len(live), "controls_detected": detected,
                "controls_unreached": len(crow) - len(live), "equivalent_mutants": len(equiv),
                "coverage": {name: [hit, total] for name, _, total, hit in cov}}
-    (out / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n")
+    (out / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n", encoding='utf-8')
     (out / "measure.json").write_text(json.dumps({"cases": len(cases), "negative_controls": len(live),
-                                                    "negative_detected": detected}, sort_keys=True) + "\n")
+                                                    "negative_detected": detected}, sort_keys=True) + "\n", encoding='utf-8')
     return summary
 
 
