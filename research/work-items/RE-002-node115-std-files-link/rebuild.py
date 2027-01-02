@@ -47,7 +47,7 @@ def load(args):
     e.epoch = json.loads(db.checked(wr.EPOCH/"linked-comparison.json", wr.PROOF))
     d = args.target_dir/"x86_64-unknown-linux-gnu/release/deps"
     for u, pattern in [(F, "filemethods-*.std-*.rcgu.o.rcgu.o"), ("filemethods", "filemethods-*.filemethods.*.rcgu.o")]:
-        file, = d.glob(pattern)
+        file, = sorted(d.glob(pattern))
         e.objects[u] = db.Object(file.read_bytes())
     libdir = Path(subprocess.check_output(["rustc", "+1.95.0", "--print", "target-libdir"], text=True).strip())
     path = libdir/"libstd_detect-e305c7135f50bfab.rlib"
