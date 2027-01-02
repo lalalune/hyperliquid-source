@@ -14,17 +14,17 @@ import byte_progress  # noqa: E402
 
 class AbciExpectedVtables115(unittest.TestCase):
     def test_manifest(self):
-        for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
+        for line in (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines():
             digest, name = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
 
     def test_replay(self):
         done = subprocess.run([sys.executable, str(PACKET / "vtables.py")], cwd=ROOT, capture_output=True, text=True)
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
-        self.assertEqual(done.stdout, (PACKET / "offline.log").read_text().split("\n", 1)[1])
+        self.assertEqual(done.stdout, (PACKET / "offline.log").read_text(encoding='utf-8').split("\n", 1)[1])
 
     def test_controls(self):
-        records = json.loads((PACKET / "records.json").read_text())
+        records = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))
         blob = (PACKET / "vtables.bin").read_bytes()
         row = records["vtables"][0]
         va, relocs = int(row["address"], 16), row["relocations"]
