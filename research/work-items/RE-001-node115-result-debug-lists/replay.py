@@ -54,7 +54,8 @@ def refs(obj, sec):
 
 def run(out):
     image = prior.NODE.read_bytes()
-    assert sha(image) == prior.SHA == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+    if not (sha(image) == prior.SHA == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"):
+        raise AssertionError()
     print("Linux AMD64 node #115", prior.SHA)
     elf = ELFFile(io.BytesIO(image))
     fdes = {f["start"]: f for f in fde_extents(image)[1]}
@@ -70,30 +71,38 @@ def run(out):
                   if not r["same_neighbour_attribution_inference"]}
     parent = 0x5a2e730
     ops = prior.insns(read(parent, fdes[parent]["end"]-parent), parent)
-    assert [i.address for i in ops if i.mnemonic == "call" and i.op_str == hex(BLOCK)] == [0x5a2e825, 0x5a2e95c]
-    assert links[0x64a1908] == NUM and read(0x64a18f0, 24) == struct.pack("<QQQ", 0, 8, 8)
+    if not ([i.address for i in ops if i.mnemonic == "call" and i.op_str == hex(BLOCK)] == [0x5a2e825, 0x5a2e95c]):
+        raise AssertionError()
+    if not (links[0x64a1908] == NUM and read(0x64a18f0, 24) == struct.pack("<QQQ", 0, 8, 8)):
+        raise AssertionError()
     print("block parent", hex(parent), "numeric vtable slot 0x64a1908")
     # Previously compared first-party helpers. Their own unresolved fields stay open.
     for addr, packet, index in [(0x5a2d540, "RE-012-i3911-transport-fp-relocations-wave3", 0),
                                 (0x5b08b00, "RE-001-i3914-l1-shared-relocations", 65)]:
         folder = Path("research/work-items") / packet
         row = json.loads((folder / "comparison.json").read_bytes())["records"][index]
-        assert addr == row["start"] and fdes[addr]["end"] == row["end"]
+        if not (addr == row["start"] and fdes[addr]["end"] == row["end"]):
+            raise AssertionError()
         size = row["end"] - addr
         off = row["source_offset"]
         body = (folder / "placed.bin").read_bytes()[off:off+size]
         target = read(addr, size)
-        assert sha(body) == row["source_body_sha256"] and sha(target) == row["target_body_sha256"]
+        if not (sha(body) == row["source_body_sha256"] and sha(target) == row["target_body_sha256"]):
+            raise AssertionError()
         mask = {i for r in row["relocations"] for i in range(r["offset"], r["offset"]+4)}
-        assert all(i in mask or x == y for i, (x, y) in enumerate(zip(target, body, strict=True)))
+        if not (all(i in mask or x == y for i, (x, y) in enumerate(zip(target, body, strict=True)))):
+            raise AssertionError()
         print("prior child", hex(addr), size, "equal outside", len(mask), "operand bytes")
-    assert read(0x919ae8, 11) == b"ClientBlock" and read(0x919af8, 3) == b"txs"
+    if not (read(0x919ae8, 11) == b"ClientBlock" and read(0x919af8, 3) == b"txs"):
+        raise AssertionError()
     owner = 0x4f0dd90
     ops = prior.insns(read(owner, fdes[owner]["end"]-owner), owner)
     for site, dst in [(0x4f0ddaf, 0x919ae8), (0x4f0ddf4, 0x919af8), (0x4f0ddfb, 0x649fe98)]:
         ins, = [i for i in ops if i.address == site]
-        assert ins.mnemonic == "lea" and prior.target(ins) == dst
-    assert links[0x649feb0] == TXS
+        if not (ins.mnemonic == "lea" and prior.target(ins) == dst):
+            raise AssertionError()
+    if not (links[0x649feb0] == TXS):
+        raise AssertionError()
     print("ClientBlock txs vtable slot 0x649feb0")
     out.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=out) as tmp:
@@ -105,10 +114,12 @@ def run(out):
         if n != 516 or "Debug$GT$3fmt" not in name:
             continue
         err, ok, err2, ok2 = [child for r, child in refs(obj, sec) if r["r_info_type"] == 4]
-        assert err == err2 and ok == ok2
+        if not (err == err2 and ok == ok2):
+            raise AssertionError()
         sizes = defs[err][2], defs[ok][2]
         a = {(596, 182): BLOCK, (12, 421): NUM}[sizes]
-        assert a not in selected
+        if not (a not in selected):
+            raise AssertionError()
         selected[a] = name
         if a == BLOCK:
             selected[LIST] = ok
@@ -118,15 +129,20 @@ def run(out):
             for child, addr in [(err, 0x4e392f0), (ok, 0x5615db0)]:
                 co, cs, size = defs[child]
                 target = read(addr, size)
-                assert addr+size == fdes[addr]["end"]
+                if not (addr+size == fdes[addr]["end"]):
+                    raise AssertionError()
                 mask = {i for r, _ in refs(co, cs) for i in range(r["r_offset"], r["r_offset"]+4)}
-                assert all(i in mask or x == y for i, (x, y) in enumerate(zip(target, cs.data(), strict=True)))
+                if not (all(i in mask or x == y for i, (x, y) in enumerate(zip(target, cs.data(), strict=True)))):
+                    raise AssertionError()
                 print("numeric child", hex(addr), size, "equal outside", len(mask), "operand bytes")
-            assert links[0x64dfc18] == 0x14566a0
-            assert prior.target(prior.insns(read(0x4e392f0, 12), 0x4e392f0)[-1]) == 0x64dfc18
+            if not (links[0x64dfc18] == 0x14566a0):
+                raise AssertionError()
+            if not (prior.target(prior.insns(read(0x4e392f0, 12), 0x4e392f0)[-1]) == 0x64dfc18):
+                raise AssertionError()
     selected[TXS], = [name for name, (_, _, n) in txs.items()
                       if n == 205 and "RF$T" in name and "Debug$GT$3fmt" in name]
-    assert set(selected) == set(LABELS)
+    if not (set(selected) == set(LABELS)):
+        raise AssertionError()
     rows, blob = [], b""
     for a in (BLOCK, NUM, LIST, TXS):
         defs = txs if a == TXS else results
@@ -134,9 +150,12 @@ def run(out):
         obj, sec, n = defs[name]
         raw = sec.data()
         fde = fdes[a]
-        assert fde["section"] == ".text" and not fde["lsda"] and fde["end"] == ledger[a] == a+n
-        assert not obj.get_section_by_name(".gcc_except_table." + name)
-        assert len(raw) == n
+        if not (fde["section"] == ".text" and not fde["lsda"] and fde["end"] == ledger[a] == a+n):
+            raise AssertionError()
+        if not (not obj.get_section_by_name(".gcc_except_table." + name)):
+            raise AssertionError()
+        if not (len(raw) == n):
+            raise AssertionError()
         err, ok = (0x5a2d540, LIST) if a == BLOCK else (0x4e392f0, 0x5615db0)
         dests = ([0x46eadc, TX_ITEM if a == TXS else ITEM, 0x64dfa40, 0x46e84e] if a in (LIST, TXS) else
                  [0x93a179, 0x46e7c4, err, 0x93a177, 0x46e7c4, ok, 0x46e7c5, PAD, err,
@@ -144,27 +163,36 @@ def run(out):
         fields = []
         for (r, sym), dest in zip(refs(obj, sec), dests, strict=True):
             kind = r["r_info_type"]
-            assert r["r_addend"] == -4
+            if not (r["r_addend"] == -4):
+                raise AssertionError()
             field = dict(offset=r["r_offset"], width=4, kind=kind, addend=-4, symbol=sym, destination=dest)
             if dest in LITERALS:
                 data = obj.get_section_by_name(sym).data() if sym.startswith(".rodata") else defs[sym][1].data()
-                assert kind == 2 and data == LITERALS[dest] == read(dest, len(data))
+                if not (kind == 2 and data == LITERALS[dest] == read(dest, len(data))):
+                    raise AssertionError()
             elif dest in TABLES:
                 co, cs, size = defs[sym]
-                assert kind == 2 and cs.data() == read(dest, size)
-                assert size == 24 + len(TABLES[dest])*8
+                if not (kind == 2 and cs.data() == read(dest, size)):
+                    raise AssertionError()
+                if not (size == 24 + len(TABLES[dest])*8):
+                    raise AssertionError()
                 field["methods"] = []
                 for i, ((m, method), (token, va)) in enumerate(zip(refs(co, cs), TABLES[dest], strict=True)):
                     off = 24+8*i
-                    assert m["r_offset"] == off and m["r_info_type"] == 1 and not m["r_addend"]
-                    assert token in method and links[dest+off] == va and va in fdes
+                    if not (m["r_offset"] == off and m["r_info_type"] == 1 and not m["r_addend"]):
+                        raise AssertionError()
+                    if not (token in method and links[dest+off] == va and va in fdes):
+                        raise AssertionError()
                     field["methods"].append([off, method, va])
             elif dest == 0x64dfa40:
-                assert kind == 9 and "DebugList5entry" in sym and links[dest] == 0x167e150
+                if not (kind == 9 and "DebugList5entry" in sym and links[dest] == 0x167e150):
+                    raise AssertionError()
                 field["relative_addend"] = links[dest]
             else:
-                assert kind == 4 and "Debug$GT$3fmt" in sym
-                assert defs[sym][2] == {LIST: 182, 0x5615db0: 421, 0x4e392f0: 12, 0x5a2d540: 596}[dest]
+                if not (kind == 4 and "Debug$GT$3fmt" in sym):
+                    raise AssertionError()
+                if not (defs[sym][2] == {LIST: 182, 0x5615db0: 421, 0x4e392f0: 12, 0x5a2d540: 596}[dest]):
+                    raise AssertionError()
             fields.append(field)
         native = read(a, n)
         metrics = check(a, raw, fields, b"", native, b"")
@@ -177,7 +205,8 @@ def run(out):
             try:
                 check(a, raw, fields, b"", bad, b"")
             except AssertionError as e:
-                assert str(e) in ("extent", "instruction", "destination")
+                if not (str(e) in ("extent", "instruction", "destination")):
+                    raise AssertionError()
             else:
                 raise AssertionError("accepted mutation")
         print(hex(a), hex(a+n), sha(raw), metrics, "rejected", n+1)
@@ -185,13 +214,15 @@ def run(out):
                          target_body_sha256=sha(native), source_body_sha256=sha(raw), comparison=metrics,
                          relocations=fields))
         blob += raw
-    assert blob[:516] == blob[516:1032] and selected[BLOCK] != selected[NUM]
+    if not (blob[:516] == blob[516:1032] and selected[BLOCK] != selected[NUM]):
+        raise AssertionError()
     for row, other in [(rows[0], rows[1]), (rows[1], rows[0])]:
         a = row["start"]
         try:
             check(a, blob[:516], other["relocations"], b"", read(a, 516), b"")
         except AssertionError as e:
-            assert str(e) == "destination"
+            if not (str(e) == "destination"):
+                raise AssertionError()
         else:
             raise AssertionError("accepted swapped result helpers")
     print("both cross-assignments rejected")
@@ -200,14 +231,16 @@ def run(out):
 
 def main():
     mode, out = sys.argv[1:]
-    assert mode in ("--record", "--register", "--check")
+    if not (mode in ("--record", "--register", "--check")):
+        raise AssertionError()
     raw, doc = run(Path(out))
     record = (json.dumps(doc, indent=2)+"\n").encode()
     if mode == "--record":
         BIN.write_bytes(raw)
         DOC.write_bytes(record)
         return
-    assert BIN.read_bytes() == raw and DOC.read_bytes() == record
+    if not (BIN.read_bytes() == raw and DOC.read_bytes() == record):
+        raise AssertionError()
     pins = {str(DOC): sha(record), str(BIN): sha(raw)}
     reg = load()
     windows = []
@@ -222,12 +255,14 @@ def main():
                  boundary_basis="Complete #115 FDE, formatter xrefs, child and vtable edges, equal-size compiler symbol",
                  relocations=dict(path=str(DOC), pointer=["records", i, "relocations"]))
         hits = [v for v in reg["windows"] if v["target"] == "node115" and v["start"] < end and a < v["end"]]
-        assert hits == [w] or (mode == "--register" and not hits)
+        if not (hits == [w] or (mode == "--register" and not hits)):
+            raise AssertionError()
         windows.append(w)
     if mode == "--register":
         upsert_windows(windows, shard="research/byte-windows/dep-rust-core-02.json", evidence=pins)
     else:
-        assert pins.items() <= reg["evidence_sha256"].items()
+        if not (pins.items() <= reg["evidence_sha256"].items()):
+            raise AssertionError()
 
 
 if __name__ == "__main__":
