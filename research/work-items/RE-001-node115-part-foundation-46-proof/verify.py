@@ -19,8 +19,10 @@ src = Path("src/node115-shortstring-intern")
 target = Path("artifacts/node/115/hl-node")
 archive = Path(sys.argv[1])
 digest = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
-assert hashlib.sha256(target.read_bytes()).hexdigest() == digest
-assert hashlib.sha256(archive.read_bytes()).hexdigest() == "3e75f6a532d0fd9f7f13144f392b6ad56a32696bfcd9c78f797f16bbb6f072d6"
+if not (hashlib.sha256(target.read_bytes()).hexdigest() == digest):
+    raise AssertionError()
+if not (hashlib.sha256(archive.read_bytes()).hexdigest() == "3e75f6a532d0fd9f7f13144f392b6ad56a32696bfcd9c78f797f16bbb6f072d6"):
+    raise AssertionError()
 print(packet.name, digest)
 print(platform.system(), platform.machine(), platform.python_version(),
       "capstone", cs.__version__, "pyelftools", elftools.__version__)
@@ -33,7 +35,8 @@ md.detail = True
 def read(va, size):
     f.seek(next(elf.address_offsets(va, size)))
     data = f.read(size)
-    assert len(data) == size
+    if not (len(data) == size):
+        raise AssertionError()
     return data
 
 
@@ -41,9 +44,12 @@ def body(record, start, size):
     # Both CIEs specify DW_EH_PE_pcrel | DW_EH_PE_sdata4.
     cie_delta, delta, length = struct.unpack("<IiI", read(record+4, 12))
     cie = record+4-cie_delta
-    assert cie in (0xca6ed8, 0x103d604)
-    assert read(cie+(16 if cie == 0xca6ed8 else 24), 1) == b"\x1b"
-    assert record+8+delta == start and length == size
+    if not (cie in (0xca6ed8, 0x103d604)):
+        raise AssertionError()
+    if not (read(cie+(16 if cie == 0xca6ed8 else 24), 1) == b"\x1b"):
+        raise AssertionError()
+    if not (record+8+delta == start and length == size):
+        raise AssertionError()
     data = read(start, size)
     print(f"FDE {record:x} [{start:x},{start+size:x})", size, hashlib.sha256(data).hexdigest())
     return data
@@ -51,10 +57,12 @@ def body(record, start, size):
 
 def decode(data, start):
     ins = {i.address: i for i in md.disasm(data, start)}
-    assert sum(i.size for i in ins.values()) == len(data)
+    if not (sum(i.size for i in ins.values()) == len(data)):
+        raise AssertionError()
     for i in ins.values():
         if i.group(cs.CS_GRP_JUMP):
-            assert i.operands[0].type == cs.x86.X86_OP_IMM and i.operands[0].imm in ins
+            if not (i.operands[0].type == cs.x86.X86_OP_IMM and i.operands[0].imm in ins):
+                raise AssertionError()
     return ins
 
 
@@ -66,18 +74,21 @@ parser = body(0xcb1bd0, 0x150d640, 769)
 rows = body(0x1051014, 0x155cd10, 439)
 iterator = body(0xfdee6c, 0x5c4dab0, 953)
 linked = packet.parent / "RE-002-node115-primitive-types-link/linked-code.bin"
-assert iterator == linked.read_bytes()[7267:8220]
+if not (iterator == linked.read_bytes()[7267:8220]):
+    raise AssertionError()
 print("prior linked iterator 953/953 raw")
 ins = decode(parser, 0x150d640)
 it = decode(iterator, 0x5c4dab0)
 row = {i.address: i for i in md.disasm(rows, 0x155cd10)}
 slots = {0x64dff40: 0x1546aa0, 0x64e0b88: 0x150d640, 0x64e0b90: 0x5c4dab0}
 rela = elf.get_section_by_name(".rela.dyn")
-assert {a: v for a, typ, v in struct.iter_unpack("<QQq", rela.data())
-        if a in slots and typ == 8} == slots
+if not ({a: v for a, typ, v in struct.iter_unpack("<QQq", rela.data())
+        if a in slots and typ == 8} == slots):
+    raise AssertionError()
 for i, slot in [(row[0x155cdab], 0x64dff40), (row[0x155cdc2], 0x64e0b88),
                 (ins[0x150d7a2], 0x64e0b90), (ins[0x150d801], 0x64e0b90)]:
-    assert i.address+i.size+i.disp == slot
+    if not (i.address+i.size+i.disp == slot):
+        raise AssertionError()
     show(i)
     print(f"RELATIVE {slot:x} -> {slots[slot]:x}")
 for a in (0x155cdc8, 0x155cdcd):
@@ -113,7 +124,8 @@ for va, data in [(0x150d73c, b"0x"), (0x150d846, b"invalid Address"),
                  (0x150d895, b"leading characters of Address string must be '0'")]:
     i = ins[va]
     addr = va+i.size+i.disp
-    assert read(addr, len(data)) == data
+    if not (read(addr, len(data)) == data):
+        raise AssertionError()
     print(f"{va:x} -> {addr:x}", data)
 f.close()
 
@@ -147,4 +159,5 @@ with tempfile.TemporaryDirectory(dir="work") as tmp:
                              "-o", str(d/"compare")], check=True)
         result = subprocess.run([str(d/"compare")], capture_output=True, text=True)
         print("omit inner strip" if mutant else "actual", result.stdout.strip())
-        assert result.returncode == (2 if mutant else 0), result.stderr
+        if not (result.returncode == (2 if mutant else 0)):
+            raise AssertionError(result.stderr)
