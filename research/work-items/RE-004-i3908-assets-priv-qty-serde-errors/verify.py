@@ -142,10 +142,14 @@ def decode_tpl(raw: bytes, img, va: int, disp_off: int) -> str:
     tgt = va + disp_off + 4 + disp
     b = raw[img.offset(tgt) : img.offset(tgt) + 96]
     l1 = b[0]
+    if len(b) < 3 + l1:
+        raise ValueError('truncated format template')
     p1 = b[1 : 1 + l1].decode("ascii")
     if b[1 + l1] != 0xC0:
         raise ValueError(f"unexpected format template marker at {hex(tgt)}")
     l2 = b[2 + l1]
+    if len(b) < 3 + l1 + l2:
+        raise ValueError('truncated format template')
     p2 = b[3 + l1 : 3 + l1 + l2].decode("ascii")
     return f"{p1}{{}}{p2}"
 
