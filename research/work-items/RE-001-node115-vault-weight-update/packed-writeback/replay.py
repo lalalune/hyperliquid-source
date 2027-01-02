@@ -42,7 +42,8 @@ class Update(shared['Shared']):
             mem.statics[slot]=slot
             m.slots[slot]=hook
         for slot, dest in [(0x64eabf8,0x455e070)]:
-            assert shared["total"]["base"]["rel"][slot][:2]==(8,dest)
+            if not (shared["total"]["base"]["rel"][slot][:2]==(8,dest)):
+                raise AssertionError()
             mem.statics[slot]=dest
             m.real |= {dest}
         self.live = False
@@ -55,24 +56,29 @@ class Update(shared['Shared']):
             if not str(e).startswith('division by zero at'):
                 raise
             end='divide'
-        assert not self.live
+        if not (not self.live):
+            raise AssertionError()
         cap,base,head,n=(mem.read(owner+0x50+i*8,8) for i in range(4))
-        assert cap==4 and base==rows and 1<=n<=2
+        if not (cap==4 and base==rows and 1<=n<=2):
+            raise AssertionError()
         result=[]
         for i in range(n):
             p=base+72*((head+i)%cap)
             k=mem.bytes_at(p,20)
-            assert k==bytes([k[0]])*20
+            if not (k==bytes([k[0]])*20):
+                raise AssertionError()
             result.append(f'{k[0]}='+mem.bytes_at(p+24,48).hex())
         return end+' '+' '.join(sorted(result))
 
     def grow(self,m):
         p=m.regs[v.RDI]
-        assert self.live and m.memory.read(p,8)==1 and m.memory.read(p+8,8)==temp
+        if not (self.live and m.memory.read(p,8)==1 and m.memory.read(p+8,8)==temp):
+            raise AssertionError()
         m.memory.write(p,8,4)
 
     def resize(self,m):
-        assert self.live and m.regs[v.RDI]==temp and m.regs[v.RSI]<=1024
+        if not (self.live and m.regs[v.RDI]==temp and m.regs[v.RSI]<=1024):
+            raise AssertionError()
         m.regs[v.RAX]=temp
 
     def copy(self,m):
@@ -80,16 +86,19 @@ class Update(shared['Shared']):
         m.regs[v.RAX]=m.regs[v.RDI]
 
     def alloc(self,m):
-        assert not self.live and 64<=m.regs[v.RDI]<=1024, m.regs
+        if not (not self.live and 64<=m.regs[v.RDI]<=1024):
+            raise AssertionError(m.regs)
         self.live=True
         m.regs[v.RAX]=temp
 
     def free(self,m):
-        assert self.live and m.regs[v.RDI]==temp
+        if not (self.live and m.regs[v.RDI]==temp):
+            raise AssertionError()
         self.live=False
 
     def compare(self,m):
-        assert m.regs[v.RDX]==20
+        if not (m.regs[v.RDX]==20):
+            raise AssertionError()
         a,b=(m.memory.bytes_at(m.regs[r],20) for r in (v.RDI,v.RSI))
         m.regs[v.RAX]=((a>b)-(a<b))&0xffffffff
 
@@ -117,9 +126,11 @@ if __name__=='__main__':
         print(inputs[i].strip(),expected[i])
     builds(inputs,expected)
     for pc,old,new in [(0x44ae009,0x77,0x73),(0x44ae085,8,4)]:
-        assert image.blob[image.offset(pc)]==old
+        if not (image.blob[image.offset(pc)]==old):
+            raise AssertionError()
         bad=Update(image,{pc:new})
         changes=sum(bad.one(initial,delta%(1<<64),bits,k,fault)!=out
                     for ((initial,delta),bits,k,fault),out in zip(cases,expected,strict=True))
         print(hex(pc),old,new,changes,'changed')
-        assert changes
+        if not (changes):
+            raise AssertionError()
