@@ -24,7 +24,7 @@ def symbol_name(e,rel,r):
 
 def extract(directory):
     found=[]
-    for p in directory.glob('release/deps/driver*.o'):
+    for p in sorted(directory.glob('release/deps/driver*.o')):
         with p.open('rb') as f:
             if f.read(4)!=b'\x7fELF':continue
             f.seek(0);e=ELFFile(f);s=e.get_section_by_name('.text.uint_triple')
