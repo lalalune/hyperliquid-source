@@ -339,7 +339,7 @@ def verify(t, obj):
 
 
 def main():
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument("--record", action="store_true", help="write local packet records")
     args = parser.parse_args()
     require(SHA == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "target pin")
