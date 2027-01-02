@@ -17,10 +17,12 @@ inv.BASE='b924a526e155a5cdc4aa90a9a8b538c2a60e07cf'
 
 def generate():
     summary,raw=scopes.reconcile()
-    assert summary['target']==inv.SHA
+    if not (summary['target']==inv.SHA):
+        raise AssertionError()
     header=raw.decode().splitlines()[0]
     rows={int(r['start'],16):r for r in csv.DictReader(raw.decode().splitlines(),delimiter='\t')}
-    assert len(rows)==sum(c['intervals'] for c in summary['components'].values())
+    if not (len(rows)==sum(c['intervals'] for c in summary['components'].values())):
+        raise AssertionError()
     img=inv.Image(inv.TARGET.read_bytes())
     ends=dict(inv.load_fdes(img.data))
     reg,outside=inv.registry(img,ends)
@@ -32,16 +34,22 @@ def generate():
         used.add(slot)
     doc=scopes.read_bound(HERE/'census.json','1abd756e28abd672d02c76d1413e1caca1ab1bbf1e0c27a51f79a3a623e195b7')
     result_path=HERE/'result.json'
-    assert hashlib.sha256(result_path.read_bytes()).hexdigest()=='932f5870e0bb03063e8d1f8fd092073233f1a516b18f9891a82530eb6e5d0567'
+    if not (hashlib.sha256(result_path.read_bytes()).hexdigest()=='932f5870e0bb03063e8d1f8fd092073233f1a516b18f9891a82530eb6e5d0567'):
+        raise AssertionError()
     result_probe=json.loads(result_path.read_bytes())
     shared=result_probe['start']
-    assert result_probe['sha256']==inv.SHA and ends[shared]==result_probe['end']
-    assert inc[shared]=={0x50e8120,0x50e8540} and shared not in rows and shared not in reg
+    if not (result_probe['sha256']==inv.SHA and ends[shared]==result_probe['end']):
+        raise AssertionError()
+    if not (inc[shared]=={0x50e8120,0x50e8540} and shared not in rows and shared not in reg):
+        raise AssertionError()
     reg[shared]=dict(dependency='serde_core',raw_equal=False,relocation_qualified=True)
     def add(a,src,pc,basis,state='open',window='-'):
-        assert a not in rows and a not in reg and inc[a]=={src}
-        assert (pc,'call',a,0) in edges[src] and 'foundation' in mapped[a]
-        assert not slots[a]
+        if not (a not in rows and a not in reg and inc[a]=={src}):
+            raise AssertionError()
+        if not ((pc,'call',a,0) in edges[src] and 'foundation' in mapped[a]):
+            raise AssertionError()
+        if not (not slots[a]):
+            raise AssertionError()
         loc=','.join(f'{ip:x}/{v:x}' for ip,v,_ in sorted(locations[a])) or '-'
         rows[a]=dict(start=hex(a),end=hex(ends[a]),member='foundation',basis=basis,
             comparison=state,window=window,shape=hex(shape[a]),with_targets=hex(strict[a]),
@@ -49,21 +57,28 @@ def generate():
             unresolved_branches=str(missing[a]),unused_slots='0')
     for r in doc['records']:
         a=r['start']
-        assert ends[a]==r['end']
+        if not (ends[a]==r['end']):
+            raise AssertionError()
         src,b,pc,_=r['caller']
-        assert ends[src]==b
+        if not (ends[src]==b):
+            raise AssertionError()
         add(a,src,pc,'clocked','reloc',f'node115-foundation-clocked-{a:x}')
         child=r['child']['start']
-        assert ends[child]==r['child']['end']
+        if not (ends[child]==r['child']['end']):
+            raise AssertionError()
         if child==0x50e50b0:
-            assert rows[child]['member']=='foundation' and rows[child]['comparison']=='reloc'
+            if not (rows[child]['member']=='foundation' and rows[child]['comparison']=='reloc'):
+                raise AssertionError()
         else:
             add(child,a,a+348,'writer-child','extent')
     # The other two inputs reach the same sink from mempool, without the clocked wrapper.
     for a,pc,parent in [(0x25ed1c0,0x25ed5c4,0x2e098e0),(0x25eeb10,0x25eef17,0x2e1a120)]:
-        assert (pc,'branch_slot',0x14c38a0,0x64e0018) in edges[a]
-        assert inc[a]=={parent} and 'consensus' in paths[parent] and a not in rows
-    assert all(ends[a]<=b for a,b in zip(sorted(rows),sorted(rows)[1:]))
+        if not ((pc,'branch_slot',0x14c38a0,0x64e0018) in edges[a]):
+            raise AssertionError()
+        if not (inc[a]=={parent} and 'consensus' in paths[parent] and a not in rows):
+            raise AssertionError()
+    if not (all(ends[a]<=b for a,b in zip(sorted(rows),sorted(rows)[1:]))):
+        raise AssertionError()
     members=[header]
     ledger=['source\tsite\tkind\tdestination\tslot\towner\tcomparison']
     result=dict(supplemental_serde_core=hex(shared),snapshot=inv.BASE,target=inv.SHA,components={},outside_fde=outside)
@@ -98,7 +113,8 @@ def generate():
         known={src for src in inc[a] if src in rows}
         other=inc[a]-known
         owners=sorted({rows[src]['member'] for src in known})
-        assert owners
+        if not (owners):
+            raise AssertionError()
         tags=sorted(paths[a]|entries[a])
         unused=slots[a]-used
         if len(tags)>1:
@@ -128,14 +144,17 @@ def generate():
         if sys.argv[1:]==['--write']:
             p.write_bytes(gzip.compress(data,mtime=0))
         else:
-            assert gzip.decompress(p.read_bytes())==data
+            if not (gzip.decompress(p.read_bytes())==data):
+                raise AssertionError()
     p=HERE/'counts.json'
     if sys.argv[1:]==['--write']:
         p.write_text(json.dumps(result,sort_keys=True,indent=2)+'\n')
     else:
-        assert json.loads(p.read_bytes())==result
+        if not (json.loads(p.read_bytes())==result):
+            raise AssertionError()
 
 
 if __name__=='__main__':
-    assert __debug__
+    if not (__debug__):
+        raise AssertionError()
     generate()
