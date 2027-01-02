@@ -13,7 +13,7 @@ class ChainSpecForkQueriesTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.image = packet.Image(packet.TARGET.read_bytes())
-        cls.recorded = packet.json.loads((PACKET / 'records.json').read_text())
+        cls.recorded = packet.json.loads((PACKET / 'records.json').read_text(encoding='utf-8'))
         cls.bodies = packet.load(cls.recorded)
 
     def test_recorded_comparison(self):
@@ -23,7 +23,7 @@ class ChainSpecForkQueriesTest(unittest.TestCase):
         packet.controls(self.image, self.bodies)
 
     def test_no_registry_dependency(self):
-        self.assertNotIn('registry+', (PACKET / 'harness/Cargo.lock').read_text())
+        self.assertNotIn('registry+', (PACKET / 'harness/Cargo.lock').read_text(encoding='utf-8'))
 
 
 if __name__ == '__main__':
