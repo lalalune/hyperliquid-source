@@ -20,7 +20,7 @@ def rows(path):
 class CompiledOperands(unittest.TestCase):
     def test_manifests_cover_the_packets(self):
         for packet in (OPERANDS, CENSUS):
-            listed = [line.split('  ', 1) for line in (packet / 'MANIFEST.sha256').read_text().splitlines()]
+            listed = [line.split('  ', 1) for line in (packet / 'MANIFEST.sha256').read_text(encoding='utf-8').splitlines()]
             for digest, name in listed:
                 self.assertEqual(hashlib.sha256((packet / name).read_bytes()).hexdigest(), digest, name)
             files = {str(p.relative_to(packet)) for p in packet.rglob('*')
