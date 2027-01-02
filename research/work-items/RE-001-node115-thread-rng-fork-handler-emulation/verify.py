@@ -102,6 +102,9 @@ class ForkRig(i.InitRig):
 def make_case(name, **values):
     case = i.make_case(name)
     case.update({"atfork": 0, "flag": 1, "fork": 0, "state": 1, "strong": 1, "weak": 1})
+    unknown = set(values) - {'atfork', 'flag', 'fork', 'state', 'strong', 'weak'}
+    if unknown:
+        raise ValueError('unknown case override: %s' % sorted(unknown))
     case.update(values)
     return case
 
