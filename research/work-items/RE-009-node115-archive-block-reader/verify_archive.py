@@ -148,7 +148,7 @@ def inspect(image, slots, decoder):
 def sources(directory):
     deps = directory/"release/deps"
     binary = deps.parent/"archive-block-reader"
-    stem, = [p.name for p in deps.glob("archive_block_reader-*") if p.samefile(binary)]
+    stem, = [p.name for p in sorted(deps.glob("archive_block_reader-*")) if p.samefile(binary)]
     live = {l.split()[-1] for l in subprocess.check_output(
         ["nm","--defined-only",binary],text=True).splitlines() if l.split()}
     found = {}
