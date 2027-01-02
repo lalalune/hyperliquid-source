@@ -71,7 +71,7 @@ def unwind(elf, offset, length, pc):
 def extract(folder):
     base = ROOT / 'work' / folder / 'release' / 'deps'
     objects = [ELFFile(io.BytesIO(path.read_bytes()))
-               for path in base.glob("fees_window_pair.fees_window_pair.*.o")]
+               for path in sorted(base.glob("fees_window_pair.fees_window_pair.*.o"))]
     obj, = [o for o in objects if o.get_section_by_name(".text.rolling_pair")]
     symbols = obj.get_section_by_name(".symtab")
     fn, = symbols.get_symbol_by_name("rolling_pair")
