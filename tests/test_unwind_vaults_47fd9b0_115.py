@@ -18,11 +18,11 @@ class Unwind47fd9b0(unittest.TestCase):
         self.assertEqual(run.stdout.count(': rejected'), 6)
 
     def test_record(self):
-        rec = json.loads((PACKET / 'record.json').read_text())
+        rec = json.loads((PACKET / 'record.json').read_text(encoding='utf-8'))
         self.assertEqual((rec['compiled']['range'], len(rec['compiled']['cfa'])), (404, 96))
 
     def test_manifest(self):
-        for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines():
+        for line in (PACKET / 'MANIFEST.sha256').read_text(encoding='utf-8').splitlines():
             digest, name = line.split('  ')
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
 
