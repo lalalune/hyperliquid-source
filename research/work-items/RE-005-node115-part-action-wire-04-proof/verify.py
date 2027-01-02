@@ -50,6 +50,8 @@ def rip(i):
 
 
 def entry(table, index):
+    if isinstance(index, bool) or index < 0:
+        raise ValueError("entry index must be non-negative: %r" % (index,))
     return table + struct.unpack("<i", read(table + index * 4, 4))[0]
 
 
