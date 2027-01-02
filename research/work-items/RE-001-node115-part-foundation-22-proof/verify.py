@@ -127,6 +127,7 @@ def inspect():
 
 
 def limbs(x):
+    require(0 <= x < 1 << 256, "limb value width")
     return [(x >> shift) & ((1 << 64) - 1) for shift in range(0, 256, 64)]
 
 
