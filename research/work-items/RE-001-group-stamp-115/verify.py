@@ -46,6 +46,7 @@ def main():
             digest, path = line.split(None, 1)
             manifest[path.strip()] = digest
     for path, digest in manifest.items():
+        check(f"manifest path {path}", not path.startswith('/') and '..' not in path.split('/'))
         target = PACKET / path if not path.startswith("tools/") and not path.startswith("tests/") else ROOT / path
         check(f"manifest {path}", hashlib.sha256(target.read_bytes()).hexdigest() == digest)
     for name, (start, stop) in WINDOWS.items():
