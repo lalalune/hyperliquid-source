@@ -37,7 +37,7 @@ class PacketControls(unittest.TestCase):
             (len(subject.FUNCTIONS), len(subject.WINDOWS), len(subject.TRANSFERS),
              len(subject.OPERANDS), len(subject.LITERALS)),
             (14, 70, 135, 91, 7))
-        summary = json.loads((PACKET / 'summary.json').read_text())
+        summary = json.loads((PACKET / 'summary.json').read_text(encoding='utf-8'))
         self.assertEqual(summary['target_sha256'], subject.SHA256)
         self.assertEqual(
             (summary['selected_fdes'], summary['selected_windows'],
@@ -54,14 +54,14 @@ class PacketControls(unittest.TestCase):
                              [row[0] for row in table], name)
 
     def test_packet_manifest_and_canonical_json(self):
-        for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines():
+        for line in (PACKET / 'MANIFEST.sha256').read_text(encoding='utf-8').splitlines():
             digest, name = line.split()
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(),
                              digest, name)
         for name in ('summary.json', 'joins.json', 'location.json'):
-            text = (PACKET / name).read_text()
+            text = (PACKET / name).read_text(encoding='utf-8')
             self.assertEqual(subject._render_json(json.loads(text)), text, name)
-        location = json.loads((PACKET / 'location.json').read_text())
+        location = json.loads((PACKET / 'location.json').read_text(encoding='utf-8'))
         self.assertEqual((location['path'], location['path_length'],
                           location['line'], location['column']),
                          ('l1/src/abci/state.rs', 20, 460, 78))
@@ -89,7 +89,7 @@ class PacketControls(unittest.TestCase):
             ['case', 'predicate_nonzero', 'pre_tag', 'item_tag', 'admitted',
              'inner_tag', 'initial_first', 'initial_second', 'final_first',
              'final_second', 'outcome'], rows)
-        self.assertEqual(rendered, (PACKET / 'synthetic-counters.tsv').read_text())
+        self.assertEqual(rendered, (PACKET / 'synthetic-counters.tsv').read_text(encoding='utf-8'))
         state_rows = []
         for label, tag, count in [('initialize', 0, 4), ('advance', 1, 4),
                                   ('saturated', 1, subject.U64_MAX),
@@ -99,7 +99,7 @@ class PacketControls(unittest.TestCase):
         self.assertEqual(
             subject._render_tsv(['case', 'initial_tag_word', 'initial_count',
                                  'final_tag_word', 'final_count'], state_rows),
-            (PACKET / 'synthetic-item-state.tsv').read_text())
+            (PACKET / 'synthetic-item-state.tsv').read_text(encoding='utf-8'))
         mode2_rows = []
         for label, counter, height in [('matches', 5, 6), ('mismatch', 5, 7),
                                        ('wraps_to_zero', subject.U64_MAX, 0),
@@ -109,7 +109,7 @@ class PacketControls(unittest.TestCase):
         self.assertEqual(
             subject._render_tsv(['case', 'initial_counter', 'height',
                                  'updated_counter', 'matched'], mode2_rows),
-            (PACKET / 'synthetic-mode2.tsv').read_text())
+            (PACKET / 'synthetic-mode2.tsv').read_text(encoding='utf-8'))
 
     def test_every_transfer_spec_decodes_to_its_destination(self):
         for label, site, raw_hex, dest, kind in subject.TRANSFERS:
@@ -353,8 +353,8 @@ class WriterIdentity(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / 'x.tsv'
             subject.tsv(path, ['a', 'b'], [['x', 1], ['', 0]])
-            self.assertEqual(path.read_text(), 'a\tb\nx\t1\n\t0\n')
-            before = path.read_text()
+            self.assertEqual(path.read_text(encoding='utf-8'), 'a\tb\nx\t1\n\t0\n')
+            before = path.read_text(encoding='utf-8')
             bad = [(['a', 'a'], [[1, 2]]), (['a'], [['x\ty']]), (['a'], [['x\ny']]),
                    (['a'], [[None]]), (['a'], [[True]]), (['a'], [[1.5]]),
                    (['a', 'b'], [[1]]), (['a'], (row for row in [[1]])),
@@ -363,7 +363,7 @@ class WriterIdentity(unittest.TestCase):
                 with self.subTest(header=header, rows=repr(rows)[:40]):
                     with self.assertRaises(ValueError):
                         subject.tsv(path, header, rows)
-                    self.assertEqual(path.read_text(), before)
+                    self.assertEqual(path.read_text(encoding='utf-8'), before)
             with self.assertRaises(ValueError):
                 subject.tsv(str(path), ['a'], [[1]])
 
@@ -371,9 +371,9 @@ class WriterIdentity(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / 'x.json'
             subject.dump_json(path, {'b': [1, 'x'], 'a': None})
-            self.assertEqual(path.read_text(),
+            self.assertEqual(path.read_text(encoding='utf-8'),
                              '{\n  "a": null,\n  "b": [\n    1,\n    "x"\n  ]\n}\n')
-            before = path.read_text()
+            before = path.read_text(encoding='utf-8')
             cyclic = []
             cyclic.append(cyclic)
             bad = [{'a': float('nan')}, {'a': float('inf')}, {'a': (1, 2)},
@@ -382,7 +382,7 @@ class WriterIdentity(unittest.TestCase):
                 with self.subTest(value=repr(value)[:40]):
                     with self.assertRaises(ValueError):
                         subject.dump_json(path, value)
-                    self.assertEqual(path.read_text(), before)
+                    self.assertEqual(path.read_text(encoding='utf-8'), before)
             with self.assertRaises(ValueError):
                 subject.dump_json(str(path), {})
 
