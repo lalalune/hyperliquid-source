@@ -152,6 +152,8 @@ print('chain encodings', chains)
 
 
 def fix(s):
+    if len(s) > 31:
+        raise ValueError("fixstr too long: %d bytes" % len(s))
     return bytes([0xa0 + len(s)]) + s
 
 
