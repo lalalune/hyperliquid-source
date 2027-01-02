@@ -6,6 +6,16 @@ import struct
 import sys
 from pathlib import Path
 
+def _strict_object_pairs_264_2334(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 NODE = ROOT / 'artifacts/node/115/hl-node'
@@ -54,7 +64,7 @@ class Node:
 def registered():
     out = {}
     for f in sorted(glob.glob(str(ROOT / 'research/byte-windows/*.json'))):
-        d = json.load(open(f))
+        d = json.load(open(f), object_pairs_hook=_strict_object_pairs_264_2334)
         for w in d if isinstance(d, list) else d.get('windows', []):
             if w.get('target') == 'node115':
                 out[w['start']] = w
@@ -89,7 +99,7 @@ def main():
     import hashlib
     h = hashlib.sha256(NODE.read_bytes()).hexdigest()
     assert h == SHA, h
-    results = json.loads((HERE / 'results.json').read_text())
+    results = json.loads((HERE / 'results.json').read_text(), object_pairs_hook=_strict_object_pairs_264_2334)
     v, l = validate(results, Node(NODE), registered())
     print(f'decoded vtables: {v}; panic locations: {l}; newly equal fees-only vtables: 4 (0x6468e00 0x64690b0 0x646a1c0 0x646a1e0); '
           '0x36ccc20 equal')
