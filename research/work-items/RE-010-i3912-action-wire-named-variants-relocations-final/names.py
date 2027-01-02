@@ -45,7 +45,7 @@ if __name__ == "__main__":
     for probe in ("operations", "requests", "deployments"):
         packet, copy = ROOT / ("research/work-items/RE-002-node115-deps-wave-" + probe), out / probe
         shutil.copytree(packet, copy, ignore=shutil.ignore_patterns("*.bin", "census*", "*.md", "*.log", "MANIFEST*"))
-        for path in copy.glob("src/*.rs"):
+        for path in sorted(copy.glob("src/*.rs")):
             text = path.read_text()
             new = renamed(text) if path.name == "vote.rs" else re.sub(r"\bvote::DeployerChange\b", "vote::ValidatorL1VoteAction", text)
             for was, name in TYPES.items():
