@@ -41,7 +41,7 @@ def main():
     data = BIN.read_bytes()
     check("artifact digest", hashlib.sha256(data).hexdigest() == DIGEST)
     manifest = {}
-    for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
+    for line in (PACKET / "MANIFEST.sha256").read_text(encoding="utf-8").splitlines():
         if line.strip():
             digest, path = line.split(None, 1)
             manifest[path.strip()] = digest
@@ -52,7 +52,7 @@ def main():
         fresh = subprocess.check_output(
             ["objdump", "-d", f"--start-address={hex(start)}",
              f"--stop-address={hex(stop)}", str(BIN)], text=True)
-        check(f"excerpt verbatim {name}", fresh == (PACKET / name).read_text())
+        check(f"excerpt verbatim {name}", fresh == (PACKET / name).read_text(encoding="utf-8"))
     for addr, raw in GATE.items():
         # Raw binary: .text file offset = vaddr - 0x1000.
         check(f"gate raw bytes {hex(addr)}", data[addr - 0x1000:addr - 0x1000 + len(raw)] == raw)
@@ -62,7 +62,7 @@ def main():
         line = [ln for ln in fresh.splitlines() if ln.strip().startswith(f"{addr:x}:")]
         check(f"gate objdump {hex(addr)}",
               bool(line) and line[0].split("\t")[1].strip().replace(" ", "") == raw.hex())
-    records = json.loads((PACKET / "records.json").read_text())
+    records = json.loads((PACKET / "records.json").read_text(encoding="utf-8"))
     check("records windows", set(records["windows"]) == {"predicate", "maximum", "caller"})
     census_out = subprocess.check_output(
         [sys.executable, str(PACKET / "census.py")], text=True, cwd=ROOT)
