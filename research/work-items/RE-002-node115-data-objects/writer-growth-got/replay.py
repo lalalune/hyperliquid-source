@@ -82,7 +82,7 @@ def compare(c, links):
 
 def build(tmp, found):
     _, info = prior["compile_object"](tmp, Path(sys.argv[1]))
-    [obj] = [f for f in tmp.glob("glue.glue*.rcgu.o") if " T " in run("nm", f)
+    [obj] = [f for f in sorted(tmp.glob("glue.glue*.rcgu.o")) if " T " in run("nm", f)
              and " T alloc::raw_vec::RawVecInner<A>::finish_grow" in run("nm", "-C", f)]
     rel = run("objdump", "-dr", obj).replace(str(obj), obj.name)
     bodies = {}
