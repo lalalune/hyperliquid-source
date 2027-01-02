@@ -28,7 +28,7 @@ assert links[slots[-1]] == 0x5c826c0
 assert links[slots[-1]] in n["ends"]
 
 def extract(root, name):
-    obj, = root.glob("main.core-*.o")
+    obj, = sorted(root.glob("main.core-*.o"))
     result = []
     with obj.open("rb") as f:
         elf = n["ELFFile"](f)
