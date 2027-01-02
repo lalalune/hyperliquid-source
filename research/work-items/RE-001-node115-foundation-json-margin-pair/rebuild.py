@@ -31,10 +31,12 @@ def pick(objects, *tags):
 
 def check_related(t, a, fn, expected):
     n = t.fde[a]-a
-    assert len(fn[1]) == n
+    if not (len(fn[1]) == n):
+        raise AssertionError()
     code = t.read(a, n)
     stats = census.byte_progress.compare(fn[1], code, census.rows_for(fn))
-    assert stats['relocation_qualified'] and bindings(a, code, fn[2]) == expected
+    if not (stats['relocation_qualified'] and bindings(a, code, fn[2]) == expected):
+        raise AssertionError()
     print(hex(a), digest(fn[1]), stats['raw_equal_bytes'], n, [hex(d) for d in expected])
 
 
@@ -42,7 +44,8 @@ def compare(t, dirs):
     objects, negative = load(dirs, 'margin.margin.*.rcgu.o')
     code = t.read(A, t.fde[A]-A)
     frame, = [r for r in eh_frame_records(t.raw)[1] if r['start'] == A]
-    assert len(code) == 1039
+    if not (len(code) == 1039):
+        raise AssertionError()
     call(t, 0x3caac10, 0xf1, PARENT)
     call(t, 0x3caac10, 0x232, MAP)
     call(t, PARENT, 0xce, A)
@@ -50,19 +53,27 @@ def compare(t, dirs):
     call(t, 0x3f4a540, 0x93, 0x40ff620)
     call(t, A, 0x23c, 0x40ff620)
     call(t, A, 0x319, 0x3f400d0)
-    assert rebuild.Target().plt_import(RESUME) == '_Unwind_Resume'
+    if not (rebuild.Target().plt_import(RESUME) == '_Unwind_Resume'):
+        raise AssertionError()
     obj, fn = pick(objects, 'MarginTableId', 'next_element_seed')
     name, body, fields, _, _ = fn
-    assert len(body) == 1039 and bindings(A, code, fields) == DESTS
-    assert not census.operand_check(t, obj, fn, A)[1]
+    if not (len(body) == 1039 and bindings(A, code, fields) == DESTS):
+        raise AssertionError()
+    if not (not census.operand_check(t, obj, fn, A)[1]):
+        raise AssertionError()
     table = unwind(t, frame, obj, fn)
     ctrl_obj, ctrl = pick(negative, 'MarginTableId', 'next_element_seed')
-    assert len(ctrl[1]) == len(code)
+    if not (len(ctrl[1]) == len(code)):
+        raise AssertionError()
     wrong = census.byte_progress.compare(ctrl[1], code, census.rows_for(ctrl))
-    assert wrong['non_relocation_difference_offsets'] == [0x315]
-    assert ctrl[1][0x311:0x316] == bytes.fromhex('488d7c2410')
-    assert code[0x311:0x316] == bytes.fromhex('488d7c2418')
-    assert 'MarginTableId' in reference(ctrl_obj, ctrl[2][9][2])
+    if not (wrong['non_relocation_difference_offsets'] == [0x315]):
+        raise AssertionError()
+    if not (ctrl[1][0x311:0x316] == bytes.fromhex('488d7c2410')):
+        raise AssertionError()
+    if not (code[0x311:0x316] == bytes.fromhex('488d7c2418')):
+        raise AssertionError()
+    if not ('MarginTableId' in reference(ctrl_obj, ctrl[2][9][2])):
+        raise AssertionError()
     print('control', digest(ctrl[1]), wrong['raw_equal_bytes'], wrong['non_relocation_difference_offsets'])
     print('cleanup argument', ctrl[1][0x311:0x316].hex(), code[0x311:0x316].hex())
 
@@ -70,12 +81,14 @@ def compare(t, dirs):
     map_obj, mp = pick(objects, 'MarginTableId', '4Rows', 'visit_map')
     check_related(t, PARENT, seq, [A] + SHARED)
     check_related(t, MAP, mp, [0x3f479f0, 0x3f4c8f0, 0x3f4a540] + SHARED)
-    assert reference(seq_obj, seq[2][0][2]) == name
+    if not (reference(seq_obj, seq[2][0][2]) == name):
+        raise AssertionError()
     value_name = reference(map_obj, mp[2][2][2])
     value_obj, value = pick(objects, value_name)
     check_related(t, 0x3f4a540, value, [0x3ef1a90, 0x40ff620, CONVERT, 0x647dd08, 0x64df520])
     for i, j in [(1, 6), (2, 8)]:
-        assert reference(value_obj, value[2][i][2]) == reference(obj, fields[j][2])
+        if not (reference(value_obj, value[2][i][2]) == reference(obj, fields[j][2])):
+            raise AssertionError()
     rels = census.rows_for(fn)
     for rel in rels:
         del rel['symbol']
@@ -84,35 +97,48 @@ def compare(t, dirs):
     for (off, kind, sym, add), dest in zip(fields, DESTS, strict=True):
         label = reference(obj, sym)
         names.append(label)
-        assert add == -4 and body[off:off+4] == bytes(4)
+        if not (add == -4 and body[off:off+4] == bytes(4)):
+            raise AssertionError()
         if dest == CONVERT:
-            assert kind == 9 and 'take_table' in label
-            assert t.rel[CONVERT] == 0x3896d80 in t.fde
+            if not (kind == 9 and 'take_table' in label):
+                raise AssertionError()
+            if not (t.rel[CONVERT] == 0x3896d80 in t.fde):
+                raise AssertionError()
         elif kind == 9:
             va, role = GOT[dest]
-            assert t.rel[dest] == va in t.fde and role in label
+            if not (t.rel[dest] == va in t.fde and role in label):
+                raise AssertionError()
         elif kind == 2:
             data(t, objects, obj, sym, dest, VT)
         else:
-            assert kind == 4
+            if not (kind == 4):
+                raise AssertionError()
             if dest == RESUME:
-                assert label == '_Unwind_Resume'
+                if not (label == '_Unwind_Resume'):
+                    raise AssertionError()
             elif dest in MISSES:
                 n, m, role = MISSES[dest]
                 child, = [f for o in (objects if sym.name else [obj]) for f in o.funcs if f[0] == label]
-                assert role in label and 'MarginTable' in label
-                assert len(child[1]) == n and t.fde[dest]-dest == m
+                if not (role in label and 'MarginTable' in label):
+                    raise AssertionError()
+                if not (len(child[1]) == n and t.fde[dest]-dest == m):
+                    raise AssertionError()
                 print('miss', hex(dest), n, m, digest(child[1]))
             else:
                 helper(t, objects, obj, sym, dest)
         bad = bytearray(code)
         bad[off] ^= 1
-        assert census.byte_progress.compare(body, bad, rels)['relocation_qualified']
-        assert bindings(A, bad, fields) != DESTS
-    assert names[26] == names[27] and 'MarginTableId' not in names[9]
-    assert 'NonZeroVisitor' in names[3]
+        if not (census.byte_progress.compare(body, bad, rels)['relocation_qualified']):
+            raise AssertionError()
+        if not (bindings(A, bad, fields) != DESTS):
+            raise AssertionError()
+    if not (names[26] == names[27] and 'MarginTableId' not in names[9]):
+        raise AssertionError()
+    if not ('NonZeroVisitor' in names[3]):
+        raise AssertionError()
     for bad in (t.read(A+1, len(body)), bytes([code[0]^1])+code[1:]):
-        assert not census.byte_progress.compare(body, bad, rels)['relocation_qualified']
+        if not (not census.byte_progress.compare(body, bad, rels)['relocation_qualified']):
+            raise AssertionError()
     print(hex(A), stats['raw_equal_bytes'], stats['equal_non_relocation_bytes'], len(fields))
     row = dict(**frame, component='foundation', dependency='vendored-crates',
                symbol=census.demangle([name])[0], mangled=name, offset=0,
@@ -127,7 +153,8 @@ if __name__ == '__main__':
     parser.add_argument('dirs', nargs=3, type=Path)
     parser.add_argument('--write', action='store_true')
     args = parser.parse_args()
-    assert __debug__ and len({p.resolve() for p in args.dirs}) == 3
+    if not (__debug__ and len({p.resolve() for p in args.dirs}) == 3):
+        raise AssertionError()
     t = census.Target()
     print('node115', digest(t.raw))
     body, row = compare(t, args.dirs)
@@ -136,7 +163,8 @@ if __name__ == '__main__':
     for name, blob in [('bodies.bin', body), ('census.json', json.dumps(doc, indent=2).encode()+b'\n')]:
         if args.write:
             (HERE / name).write_bytes(blob)
-        assert (HERE / name).read_bytes() == blob
+        if not ((HERE / name).read_bytes() == blob):
+            raise AssertionError()
         print(name, digest(blob))
     census.HERE = HERE
     census.verify()
