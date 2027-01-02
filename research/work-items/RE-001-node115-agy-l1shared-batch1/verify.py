@@ -99,7 +99,8 @@ def sha256_bytes(data: bytes) -> str:
 
 
 def parse_elf(buf: bytes):
-    assert buf[:4] == b"\x7fELF" and buf[4] == 2 and buf[5] == 1, "not ELF64 LE"
+    if not (buf[:4] == b"\x7fELF" and buf[4] == 2 and buf[5] == 1):
+        raise AssertionError("not ELF64 LE")
     e_shoff, = struct.unpack_from("<Q", buf, 40)
     e_shentsize, e_shnum, e_shstrndx = struct.unpack_from("<HHH", buf, 58)
     raw_secs = []
@@ -218,12 +219,14 @@ def verify_build(node_bytes: bytes, node_secs: dict, node_got: dict, fde_map: di
     for spec in WINDOWS:
         start, end = spec["start"], spec["end"]
         size = end - start
-        assert fde_map.get(start) == end, f"0x{start:x}..0x{end:x} is not an exact #115 .eh_frame FDE (got {fde_map.get(start)})"
+        if not (fde_map.get(start) == end):
+            raise AssertionError(f"0x{start:x}..0x{end:x} is not an exact #115 .eh_frame FDE (got {fde_map.get(start)})")
         target_body = read_va(node_bytes, node_secs, start, size)
 
         bdata, psecs, relas, by_name, by_va = parsed[spec["probe"]]
         matches = [v for k, v in by_name.items() if k == spec["caller_sym"] or f"{len(spec['caller_sym'])}{spec['caller_sym']}" in k]
-        assert len(matches) >= 1, f"caller {spec['caller_sym']}: {matches}"
+        if not (len(matches) >= 1):
+            raise AssertionError(f"caller {spec['caller_sym']}: {matches}")
         candidates = []
         for c_va, c_sz in matches:
             for r in relas:
@@ -231,7 +234,8 @@ def verify_build(node_bytes: bytes, node_secs: dict, node_got: dict, fde_map: di
                     p_va, p_sz = r["sym_value"], r["sym_size"]
                     if p_sz == size and (p_va, r["sym_name"]) not in candidates:
                         candidates.append((p_va, r["sym_name"]))
-        assert len(candidates) >= 1, f"{spec['id']}: expected >=1 size-matched callee for {spec['caller_sym']}, got {candidates}"
+        if not (len(candidates) >= 1):
+            raise AssertionError(f"{spec['id']}: expected >=1 size-matched callee for {spec['caller_sym']}, got {candidates}")
         p_va, p_sym = candidates[0]
         source_body = read_va(bdata, psecs, p_va, size)
 
@@ -242,7 +246,8 @@ def verify_build(node_bytes: bytes, node_secs: dict, node_got: dict, fde_map: di
         reloc_rows = []
         for r in fn_relas:
             off = r["r_offset"] - p_va
-            assert r["r_type"] in (2, 4, 9, 41, 42), f"unexpected reloc type {r['r_type']}"
+            if not (r["r_type"] in (2, 4, 9, 41, 42)):
+                raise AssertionError(f"unexpected reloc type {r['r_type']}")
             disp = struct.unpack_from("<i", target_body, off)[0]
             target_ref = start + off + 4 + disp
             row = {
@@ -254,30 +259,38 @@ def verify_build(node_bytes: bytes, node_secs: dict, node_got: dict, fde_map: di
                 "target": hex(target_ref),
             }
             if r["r_type"] in (9, 41, 42):  # GOTPCREL / GOTPCRELX / REX_GOTPCRELX
-                assert target_ref in node_got, f"0x{start:x}+0x{off:x}: GOT slot 0x{target_ref:x} not in #115 .rela.dyn"
+                if not (target_ref in node_got):
+                    raise AssertionError(f"0x{start:x}+0x{off:x}: GOT slot 0x{target_ref:x} not in #115 .rela.dyn")
                 row["got_target"] = hex(node_got[target_ref])
-                assert node_got[target_ref] in fde_map, f"GOT target 0x{node_got[target_ref]:x} not a #115 FDE start"
+                if not (node_got[target_ref] in fde_map):
+                    raise AssertionError(f"GOT target 0x{node_got[target_ref]:x} not a #115 FDE start")
             elif r["r_type"] == 4:  # PLT32
                 if r["sym_name"] == "_Unwind_Resume":
-                    assert target_ref == 0x63f0a50, f"expected _Unwind_Resume@plt 0x63f0a50, got 0x{target_ref:x}"
+                    if not (target_ref == 0x63f0a50):
+                        raise AssertionError(f"expected _Unwind_Resume@plt 0x63f0a50, got 0x{target_ref:x}")
                 else:
-                    assert target_ref in fde_map, f"0x{start:x}+0x{off:x}: PLT32 target 0x{target_ref:x} not a #115 FDE start"
+                    if not (target_ref in fde_map):
+                        raise AssertionError(f"0x{start:x}+0x{off:x}: PLT32 target 0x{target_ref:x} not a #115 FDE start")
             reloc_rows.append(row)
 
         comp = compare(source_body, target_body, reloc_rows)
-        assert comp["relocation_qualified"] is True and len(comp["non_relocation_difference_offsets"]) == 0, f"{spec['id']}: non-relocation diffs: {comp}"
+        if not (comp["relocation_qualified"] is True and len(comp["non_relocation_difference_offsets"]) == 0):
+            raise AssertionError(f"{spec['id']}: non-relocation diffs: {comp}")
 
         # Negative controls (must ALL fail!)
         masked_set = {r["offset"] + k for r in reloc_rows for k in range(r["width"])}
         first_unmasked = next(i for i in range(size) if i not in masked_set)
         bad_body = bytearray(source_body)
         bad_body[first_unmasked] ^= 0x01
-        assert compare(bytes(bad_body), target_body, reloc_rows)["relocation_qualified"] is False, "1-bit flip control failed"
+        if not (compare(bytes(bad_body), target_body, reloc_rows)["relocation_qualified"] is False):
+            raise AssertionError("1-bit flip control failed")
         for i in range(len(reloc_rows)):
             omitted = reloc_rows[:i] + reloc_rows[i + 1:]
-            assert compare(source_body, target_body, omitted)["relocation_qualified"] is False, f"omitted reloc {i} control failed"
+            if not (compare(source_body, target_body, omitted)["relocation_qualified"] is False):
+                raise AssertionError(f"omitted reloc {i} control failed")
         shifted = [dict(r, offset=r["offset"] - 1) for r in reloc_rows]
-        assert compare(source_body, target_body, shifted)["relocation_qualified"] is False, "shifted reloc control failed"
+        if not (compare(source_body, target_body, shifted)["relocation_qualified"] is False):
+            raise AssertionError("shifted reloc control failed")
         try:
             compare(source_body[:-1], target_body, reloc_rows)
             raise AssertionError("truncated body control did not fail")
@@ -307,27 +320,34 @@ def verify_build(node_bytes: bytes, node_secs: dict, node_got: dict, fde_map: di
 def check_offline_only():
     """Fast offline verification of committed bodies.bin & records.json against hl-node."""
     node_bytes = TARGET.read_bytes()
-    assert sha256_bytes(node_bytes) == TARGET_SHA
+    if not (sha256_bytes(node_bytes) == TARGET_SHA):
+        raise AssertionError()
     node_secs, _ = parse_elf(node_bytes)
     fde_map = {f["start"]: f["end"] for f in eh_frame_records(node_bytes)[1]}
     rec_doc = json.loads((PACKET / "records.json").read_text())
     bodies = (PACKET / "bodies.bin").read_bytes()
-    assert rec_doc["target_sha256"] == TARGET_SHA
+    if not (rec_doc["target_sha256"] == TARGET_SHA):
+        raise AssertionError()
     for r in rec_doc["records"]:
         start, end = r["start"], r["end"]
-        assert fde_map.get(start) == end
+        if not (fde_map.get(start) == end):
+            raise AssertionError()
         tb = read_va(node_bytes, node_secs, start, end - start)
         sb = bodies[r["source_offset"]:r["source_offset"] + (end - start)]
-        assert sha256_bytes(tb) == r["target_body_sha256"]
-        assert sha256_bytes(sb) == r["source_body_sha256"]
+        if not (sha256_bytes(tb) == r["target_body_sha256"]):
+            raise AssertionError()
+        if not (sha256_bytes(sb) == r["source_body_sha256"]):
+            raise AssertionError()
         comp = compare(sb, tb, r["relocations"])
-        assert comp["relocation_qualified"] is True and len(comp["non_relocation_difference_offsets"]) == 0
+        if not (comp["relocation_qualified"] is True and len(comp["non_relocation_difference_offsets"]) == 0):
+            raise AssertionError()
         # Negative control: flip first unmasked byte
         masked = {x["offset"] + k for x in r["relocations"] for k in range(x["width"])}
         pos = next(i for i in range(len(sb)) if i not in masked)
         mut = bytearray(sb)
         mut[pos] ^= 1
-        assert compare(bytes(mut), tb, r["relocations"])["relocation_qualified"] is False
+        if not (compare(bytes(mut), tb, r["relocations"])["relocation_qualified"] is False):
+            raise AssertionError()
     return rec_doc
 
 
@@ -344,7 +364,8 @@ def main():
         return
 
     node_bytes = TARGET.read_bytes()
-    assert sha256_bytes(node_bytes) == TARGET_SHA, "target SHA-256 mismatch"
+    if not (sha256_bytes(node_bytes) == TARGET_SHA):
+        raise AssertionError("target SHA-256 mismatch")
     node_secs, _ = parse_elf(node_bytes)
     node_got = parse_dynsym_relas(node_bytes, node_secs)
     fde_map = {f["start"]: f["end"] for f in eh_frame_records(node_bytes)[1]}
@@ -352,15 +373,18 @@ def main():
     with tempfile.TemporaryDirectory(prefix="agy_l1shared_b1_") as td:
         b1, r1 = verify_build(node_bytes, node_secs, node_got, fde_map, Path(td) / "run1", run_tests=True)
         b2, r2 = verify_build(node_bytes, node_secs, node_got, fde_map, Path(td) / "run2", run_tests=False)
-        assert b1 == b2 and r1 == r2, "non-deterministic rebuild!"
+        if not (b1 == b2 and r1 == r2):
+            raise AssertionError("non-deterministic rebuild!")
 
     rec_bytes = (json.dumps(r1, indent=2) + "\n").encode()
     if args.write:
         (PACKET / "bodies.bin").write_bytes(b1)
         (PACKET / "records.json").write_bytes(rec_bytes)
     else:
-        assert (PACKET / "bodies.bin").read_bytes() == b1, "bodies.bin drift"
-        assert (PACKET / "records.json").read_bytes() == rec_bytes, "records.json drift"
+        if not ((PACKET / "bodies.bin").read_bytes() == b1):
+            raise AssertionError("bodies.bin drift")
+        if not ((PACKET / "records.json").read_bytes() == rec_bytes):
+            raise AssertionError("records.json drift")
 
     total_b = sum(r["size"] for r in r1["records"])
     raw_eq = sum(r["comparison"]["raw_equal_bytes"] for r in r1["records"])
