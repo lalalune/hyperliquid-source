@@ -76,7 +76,11 @@ def parse(obj):
 
 def defined(parsed, name):
     # Shared constants may be defined in another object of the same build.
-    return next((p, idx, value) for p in parsed for n, _, idx, value, _ in p[3] if n == name and idx)
+    for p in parsed:
+        for n, _, idx, value, _ in p[3]:
+            if n == name and idx:
+                return p, idx, value
+    raise ValueError('undefined symbol ' + name)
 
 
 def location(parsed, name):
