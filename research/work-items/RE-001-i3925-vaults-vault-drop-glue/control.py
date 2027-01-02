@@ -23,14 +23,16 @@ def main():
         lib = work / "harness/l1/src/lib.rs"
         text = lib.read_text()
         text = text.replace("pub mod consume;\n", "").replace("    consume::anchor();\n", "")
-        assert "consume" not in text
+        if not ("consume" not in text):
+            raise AssertionError()
         lib.write_text(text)
         (work / "harness/l1/src/consume.rs").unlink()
         D.HERE = work
         funcs = D.build_functions()
     sizes = sorted(len(b) for s, (b, r) in funcs.items() if D.DROP_SYM in s)
     print("control build (no consume.rs): drop_in_place::<Vault> sizes", sizes)
-    assert sizes and D.SIZE not in sizes, sizes
+    if not (sizes and D.SIZE not in sizes):
+        raise AssertionError(sizes)
     print("CONTROL OK: target shape needs the second dying_next user")
 
 
