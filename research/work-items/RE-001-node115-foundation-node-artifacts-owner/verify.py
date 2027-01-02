@@ -51,8 +51,8 @@ def main():
     ro = sec[".data.rel.ro"]
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
     md.detail = True
-    reg = json.loads((ROOT / "research/byte-windows.json").read_text())
-    shards = {p: json.loads((ROOT / p).read_text()) for p in reg["shards"]}
+    reg = json.loads((ROOT / "research/byte-windows.json").read_text(encoding="utf-8"))
+    shards = {p: json.loads((ROOT / p).read_text(encoding="utf-8")) for p in reg["shards"]}
     where, label_at = {}, {}
     for p, d in shards.items():
         for i, w in enumerate(d.get("windows", [])):
@@ -129,7 +129,7 @@ def main():
             wr.writerow({k: r.get(k, "") for k in cols})
     summary = {"target_sha256": tro.SHA, "candidates": len(rows), "owner": TARGET,
                "verdicts": {k: {"windows": v[0], "bytes": v[1]} for k, v in sorted(size.items())}}
-    (out / "summary.json").write_text(json.dumps(summary, indent=1) + "\n")
+    (out / "summary.json").write_text(json.dumps(summary, indent=1) + "\n", encoding="utf-8")
     print(json.dumps(summary))
     if "--apply" in sys.argv:
         touched, moved, table = set(), [], []
@@ -140,11 +140,11 @@ def main():
             touched.add(p)
             moved.append("%s\t%s\t%s\n" % (w["id"], hex(w["start"]), TARGET))
         for p in sorted(touched):
-            (ROOT / p).write_text(json.dumps(shards[p], separators=(",", ":")) + "\n")
+            (ROOT / p).write_text(json.dumps(shards[p], separators=(",", ":")) + "\n", encoding="utf-8")
         if moved:
             with (ROOT / "research/work-items/RE-001-node115-function-owners/moved-windows.tsv").open("a") as fh:
                 fh.write("".join(table))
-            (PACKET / "moved.tsv").write_text("window_id\tstart_va\tcomponent\n" + "".join(moved))
+            (PACKET / "moved.tsv").write_text("window_id\tstart_va\tcomponent\n" + "".join(moved), encoding="utf-8")
         print("rewrote", len(touched), "shards; moved", len(moved))
 
 
