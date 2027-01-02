@@ -102,6 +102,7 @@ class Image:
 
 def decode(body, start, off, op):
     prefix = bytes.fromhex(op)
+    require(len(prefix) <= off and off + 4 <= len(body), 'decode offset')
     require(body[off-len(prefix):off] == prefix, f"opcode at +{off:#x}")
     # cmp [rip+disp32],imm8 counts its trailing immediate in RIP.
     return start + off + 4 + (op == "48833d") + struct.unpack_from("<i", body, off)[0]
