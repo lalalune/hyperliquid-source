@@ -554,7 +554,13 @@ def controls(node):
 
 
 def pick(built, c):
-    hits = {f['body']: f for nm, l in built.items() if re.search(c['symbol'], nm) for f in l}
+    cands = [f for nm, l in built.items() if re.search(c['symbol'], nm) for f in l]
+    by_body = {}
+    for f in cands:
+        by_body.setdefault(f['body'], []).append(f)
+    need(all(len({repr(x.get('rel')) for x in v}) == 1 for v in by_body.values()),
+         c['symbol'], 'same body, different relocations')
+    hits = {f['body']: f for f in cands}
     if len(hits) > 1:  # several compiled copies: the case is the one with the node's length
         want = int(c['bytes'])
         hits = {b: f for b, f in hits.items() if len(b) == want}
