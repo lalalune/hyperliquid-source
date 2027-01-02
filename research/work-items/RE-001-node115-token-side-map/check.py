@@ -48,7 +48,7 @@ def run(out):
         bound = {}
         directory = "token-pair"
         defs = {}
-        for path in (out / directory).glob("pair.pair.*.rcgu.o"):
+        for path in sorted((out / directory).glob("pair.pair.*.rcgu.o")):
             obj = ELFFile(io.BytesIO(path.read_bytes()))
             for sym in obj.get_section_by_name(".symtab").iter_symbols():
                 if sym["st_size"] and sym.name:
