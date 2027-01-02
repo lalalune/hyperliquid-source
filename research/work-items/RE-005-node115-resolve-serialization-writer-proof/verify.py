@@ -38,6 +38,8 @@ for key in (".eh_frame", ".eh_frame_hdr", ".rodata"):
 
 
 def i32(a):
+    if isinstance(a, bool) or a < 0:
+        raise ValueError("i32 offset must be non-negative")
     return struct.unpack_from("<i", image, a)[0]
 
 
