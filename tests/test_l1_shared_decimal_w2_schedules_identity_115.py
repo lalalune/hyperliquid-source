@@ -141,11 +141,11 @@ class DecimalW2SchedulesIdentity115Test(unittest.TestCase):
             rows[rel] = expected
             self.assertEqual(hashlib.sha256((PKT / rel).read_bytes()).hexdigest(), expected, rel)
         packet_files = {
-            p.relative_to(PKT).as_posix() for p in PKT.rglob("*")
+            p.relative_to(PKT).as_posix() for p in sorted(PKT.rglob("*"))
             if p.is_file() and p.name != "MANIFEST.sha256" and "__pycache__" not in p.parts
         }
         self.assertEqual(set(rows), packet_files)
-        locks = list((PKT / "probe").rglob("Cargo.lock"))
+        locks = list(sorted((PKT / "probe").rglob("Cargo.lock")))
         self.assertTrue(locks)
         for lock in locks:
             self.assertNotIn("registry+https", lock.read_text())
