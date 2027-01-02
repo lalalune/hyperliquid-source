@@ -43,6 +43,7 @@ def archive(path, encoding):
 def source(row):
     src = row['source']
     pos = src.get('offset', 0)
+    require(0 <= pos and row['end'] >= row['start'], 'source range')
     body = archive(src['path'], src['encoding'])[pos:pos+row['end']-row['start']]
     require(digest(body) == src['body_sha256'], 'source hash')
     return body
