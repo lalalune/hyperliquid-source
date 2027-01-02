@@ -31,6 +31,7 @@ def extract_frame(obj, sc):
     data = obj.data['.eh_frame']
     rels = list(obj.operands('.eh_frame'))
     pos, = [p for p, _, _, (_, section, _) in rels if section == sc]
+    require(pos >= 8, 'compiler FDE position')
     start = pos - 8
     length, backref, initial, size = struct.unpack_from('<IIII', data, start)
     cie = start + 4 - backref
