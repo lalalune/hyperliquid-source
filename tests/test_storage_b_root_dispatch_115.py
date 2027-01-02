@@ -16,15 +16,15 @@ class RootDispatch(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.node = jobs.elf.target()
-        cls.report = json.loads((PACKET / "records.json").read_text())
-        cls.data = bytes.fromhex((PACKET / "rebuilt.hex").read_text())
+        cls.report = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))
+        cls.data = bytes.fromhex((PACKET / "rebuilt.hex").read_text(encoding='utf-8'))
 
     def test_only_callback_credited(self):
         jobs.replay(self.node, self.report, self.data)
         shard = "research/byte-windows/storage-b-root-dispatch.json"
-        registry = json.loads((ROOT / "research/byte-windows.json").read_text())
+        registry = json.loads((ROOT / "research/byte-windows.json").read_text(encoding='utf-8'))
         self.assertIn(shard, registry["shards"])
-        win, = json.loads((ROOT / shard).read_text())["windows"]
+        win, = json.loads((ROOT / shard).read_text(encoding='utf-8'))["windows"]
         self.assertEqual(win["dependency"], "vendored-crates")
         self.assertEqual((win["start"], win["end"]), (jobs.ZIP, jobs.ZIP+137))
         want_sha = jobs.elf.sha(self.data[:137])
