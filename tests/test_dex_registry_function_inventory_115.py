@@ -7,13 +7,13 @@ PKT = ROOT / "research/work-items/RE-007-node115-dex-registry-function-inventory
 
 class DexRegistryFunctionInventory115Test(unittest.TestCase):
     def test_manifest(self):
-        lines = [l.split(None, 1) for l in (PKT / "MANIFEST.sha256").read_text().splitlines() if l.strip()]
+        lines = [l.split(None, 1) for l in (PKT / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines() if l.strip()]
         for digest, rel in lines:
             self.assertEqual(hashlib.sha256((PKT / rel).read_bytes()).hexdigest(), digest, rel)
         self.assertGreaterEqual(len(lines), 4)
 
     def test_counts(self):
-        doc = json.loads((PKT / "inventory.json").read_text())
+        doc = json.loads((PKT / "inventory.json").read_text(encoding='utf-8'))
         s = doc["summary"]
         rows = doc["rows"]
         self.assertEqual(len({r["start"] for r in rows}), len(rows))
