@@ -19,7 +19,7 @@ class AbciStateDataPathCopies115(unittest.TestCase):
                          "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301")
         text = [s for s in elf_index.sections(node) if s["name"] == ".text"][0]
         body = (FIRST / "bodies.bin").read_bytes()
-        doc = json.loads((PACKET / "compiled.json").read_text())
+        doc = json.loads((PACKET / "compiled.json").read_text(encoding='utf-8'))
         self.assertEqual(doc["census"], ["0x2c7d5f0", "0x38dbd80", "0x5942870"])
         windows = byte_progress.load_registry(REPO)["windows"]
         self.assertEqual([(r["start"], r["end"]) for r in doc["records"]],
