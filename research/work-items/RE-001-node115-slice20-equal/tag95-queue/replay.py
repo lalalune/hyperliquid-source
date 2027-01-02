@@ -6,7 +6,8 @@ import capstone as cs
 node = Path('artifacts/node/115/hl-node')
 data = node.read_bytes()
 digest = hashlib.sha256(data).hexdigest()
-assert digest == 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
+if not (digest == 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'):
+    raise AssertionError()
 print(digest, sys.version, cs.__version__)
 frames = sp.check_output(['readelf','-wf',node],text=True).splitlines()
 for a,b in [(0x5378220,0x537aa59),(0x57fa7e0,0x57fa991),(0x57d5580,0x57d63f0),(0x5820060,0x58200e4)]:
@@ -20,7 +21,8 @@ for a,b in [(0x53787be,0x53787e0),(0x57fa7e0,0x57fa991),(0x57d5580,0x57d55ce),
     for i in md.disasm(data[a-4096:b-4096],a):
         print(hex(i.address),i.bytes.hex(),i.mnemonic+(' '+i.op_str if i.op_str else ''))
         code[i.address]=i
-    assert i.address+i.size==b
+    if not (i.address+i.size==b):
+        raise AssertionError()
 for pos,n in [(0x935244+75*4,4),(0x935b84,24)]:
     print(hex(pos),data[pos:pos+n].hex())
 H=1<<63
@@ -45,7 +47,8 @@ def project(image,query,mutate=0):
         pos=addr(o)
         if pos in stack: return stack[pos]
         buf=data if pos>=0x900000 else mem
-        assert pos+o.size<=len(buf)
+        if not (pos+o.size<=len(buf)):
+            raise AssertionError()
         return int.from_bytes(buf[pos:pos+o.size],'little')
     def put(o,value):
         if o.type==3:
@@ -57,8 +60,10 @@ def project(image,query,mutate=0):
         if pc in (0x537890a,0x53787e0):
             return (regs['rax'],regs['rdx'],int(pc==0x537890a)),calls
         if pc==0x4e02ca0:
-            assert mem[regs['rsi']:regs['rsi']+32]==bytes(32)
-            assert mem[regs['rdi']:regs['rdi']+32]==struct.pack('<4Q',H,0,0,0)
+            if not (mem[regs['rsi']:regs['rsi']+32]==bytes(32)):
+                raise AssertionError()
+            if not (mem[regs['rdi']:regs['rdi']+32]==struct.pack('<4Q',H,0,0,0)):
+                raise AssertionError()
             regs['rax']=0
             pc=stack.pop(regs['rsp'])
             regs['rsp']+=8
@@ -81,15 +86,19 @@ def project(image,query,mutate=0):
             v=rest[0]
         if op=='call':
             if i.address==0x53787cd:
-                assert read(u)==0x57fa7e0 and regs['rsi']==20008
-                assert regs["rdi"]==240
+                if not (read(u)==0x57fa7e0 and regs['rsi']==20008):
+                    raise AssertionError()
+                if not (regs["rdi"]==240):
+                    raise AssertionError()
             if i.address==0x58200ca:
-                assert addr(u)==0x64dfb50 and regs['rdx']==20
+                if not (addr(u)==0x64dfb50 and regs['rdx']==20):
+                    raise AssertionError()
                 a,b=[mem[regs[r]:regs[r]+20] for r in ('rdi','rsi')]
                 regs['rax']=((a>b)-(a<b))&M
                 continue
             if i.address!=0x53787cd:
-                assert read(u)==0x57d5580 and regs['rdi']==20008
+                if not (read(u)==0x57d5580 and regs['rdi']==20008):
+                    raise AssertionError()
                 calls.append(regs['rsi'])
             regs['rsp']-=8
             stack[regs['rsp']]=pc
@@ -149,25 +158,31 @@ sp.check_call(['objcopy','-O','binary','-j',sec,obj,out/'body'])
 raw=(out/'body').read_bytes()
 sym,=[s for s in sp.check_output(['objdump','-t',obj],text=True).splitlines() if s.endswith(' lookup')]
 print(sym)
-assert int(sym.split()[4],16)==len(raw)==len(target)==433 and int(sym.split()[0],16)==0
+if not (int(sym.split()[4],16)==len(raw)==len(target)==433 and int(sym.split()[0],16)==0):
+    raise AssertionError()
 rows=[s.split() for s in sp.check_output(['objdump','-r','-j',sec,obj],text=True).splitlines() if 'R_X86' in s]
 placed=bytearray(raw)
 rel=[]
 for (offset,kind,name),pos in zip(rows,[67,202,238,347,384],strict=True):
     print(offset,kind,name)
-    assert int(offset,16)==pos and kind=='R_X86_64_PLT32' and 'queue7compare' in name
-    assert name.endswith('-0x0000000000000004') and raw[pos:pos+4]==bytes(4)
+    if not (int(offset,16)==pos and kind=='R_X86_64_PLT32' and 'queue7compare' in name):
+        raise AssertionError()
+    if not (name.endswith('-0x0000000000000004') and raw[pos:pos+4]==bytes(4)):
+        raise AssertionError()
     call=code[base+pos-1]
-    assert call.mnemonic=='call' and call.operands[0].imm==0x57d5580
+    if not (call.mnemonic=='call' and call.operands[0].imm==0x57d5580):
+        raise AssertionError()
     struct.pack_into('<i',placed,pos,0x57d5580-base-pos-4)
     rel.append(dict(offset=pos,type=kind,symbol=name.split('-')[0],destination=0x57d5580,addend=-4))
 diff=[j for j,(x,y) in enumerate(zip(raw,target,strict=True)) if x!=y]
-assert placed==target and len(diff)==20
+if not (placed==target and len(diff)==20):
+    raise AssertionError()
 print('compiler',raw.hex(),'target',target.hex(),'raw 413/433 placed 433/433')
 for pos in [0,432,*[r['offset'] for r in rel]]:
     bad=placed.copy()
     bad[pos]^=1
-    assert bad!=target
+    if not (bad!=target):
+        raise AssertionError()
     print('detected flip',pos)
 def sha(b):
     return hashlib.sha256(b).hexdigest()
@@ -208,10 +223,12 @@ for head in range(15):
     add(15,head,[0,2,4,6,8])
 lines=sp.check_output([out/'probe'],input=''.join(c[0]+'\n' for c in cases),text=True).splitlines()
 for j,((req,result,calls,_,_),line) in enumerate(zip(cases,lines,strict=True)):
-    assert tuple(map(int,line.split()))==result,(j,req,result,calls,line)
+    if not (tuple(map(int,line.split()))==result):
+        raise AssertionError((j,req,result,calls,line))
     print(j,line,calls)
 for site in [0x53787d5,0x57fa8b0,0x57fa941,0x57d55a6]:
     changed=sum(project(image,q,site)[0]!=answer for _,answer,_,image,q in cases)
-    assert changed
+    if not (changed):
+        raise AssertionError()
     print('mutation',hex(site),changed)
 print('cases',len(cases),'hit',sum(c[1][2] for c in cases),'visited',len(seen))
