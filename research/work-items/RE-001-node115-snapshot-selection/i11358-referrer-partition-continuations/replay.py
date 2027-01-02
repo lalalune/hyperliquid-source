@@ -27,8 +27,10 @@ def check(code, verbose=False):
             pc = lo
             while pc < hi:
                 i = code[base+pc]
-                assert i.mnemonic != 'call'
-                assert not live.intersection(i.reg_name(r) for r in i.regs_access()[1])
+                if not (i.mnemonic != 'call'):
+                    raise AssertionError()
+                if not (not live.intersection(i.reg_name(r) for r in i.regs_access()[1])):
+                    raise AssertionError()
                 pc += i.size
         # No other direct stack writes to the incoming ancestor or saved budget.
         writes = []
@@ -38,10 +40,12 @@ def check(code, verbose=False):
             i = code[addr]
             for o in i.operands:
                 if o.type == cs.CS_OP_MEM and o.access & cs.CS_AC_WRITE and o.mem.base == cs.x86.X86_REG_RSP:
-                    assert not o.mem.index
+                    if not (not o.mem.index):
+                        raise AssertionError()
                     if any(o.mem.disp <= k < o.mem.disp+o.size for k in (*range(20,24),*range(72,80))):
                         writes.append(addr-base)
-        assert writes == [0x3ce1,0x3d49,0x3de1,0x43dd], writes
+        if not (writes == [0x3ce1,0x3d49,0x3de1,0x43dd]):
+            raise AssertionError(writes)
 
         def transfer(n, depth, ancestor, sign, strict, inclusive):
             # Track only scalar operands. Stack keys are byte offsets.
@@ -54,7 +58,8 @@ def check(code, verbose=False):
                 if pc == 0x3d53:
                     if events:
                         events.append(('loop',r['r15'],r['r12'],r[20],r[72]))
-                        assert r[56] == r['r15']
+                        if not (r[56] == r['r15']):
+                            raise AssertionError()
                         break
                     # Pivot helper and row copy already checked separately.
                     pc = 0x3de1
@@ -103,22 +108,27 @@ def check(code, verbose=False):
                 elif op == 'call':
                     a,b,s,t = (r[k] for k in ('rdi','rsi','rdx','rcx'))
                     if i.disp_size and rip(i) == 0x64dfb50:
-                        assert (a,b,s) == (ancestor,10800,20)
+                        if not ((a,b,s) == (ancestor,10800,20)):
+                            raise AssertionError()
                         r['rax'] = sign
                         continue
-                    assert (s,t) == (50000,111)
+                    if not ((s,t) == (50000,111)):
+                        raise AssertionError()
                     if i.disp_size:
-                        assert slots[rip(i)] == base+0x3cd0 and r[0] == 777
+                        if not (slots[rip(i)] == base+0x3cd0 and r[0] == 777):
+                            raise AssertionError()
                         events.append(('recursive',a,b,r['r8'],r['r9']))
                         for k in ('rax','rdi','rsi','rdx','rcx','r8','r9'):
                             r.pop(k,None)
                     else:
                         dest = args[0].imm
                         if dest == drift:
-                            assert r['r8'] == 1 and r['r9'] == 777
+                            if not (r['r8'] == 1 and r['r9'] == 777):
+                                raise AssertionError()
                             events.append(('fallback',a,b))
                         else:
-                            assert dest == 0x53f0fd0 and r['r8'] == 777
+                            if not (dest == 0x53f0fd0 and r['r8'] == 777):
+                                raise AssertionError()
                             events.append(('small',a,b))
                         break
                 elif op in ('cmp','test'):
@@ -131,7 +141,8 @@ def check(code, verbose=False):
                     elif op == 'lea':
                         r[dst] = key(args[1])
                     elif op == 'xor':
-                        assert dst == key(args[1])
+                        if not (dst == key(args[1])):
+                            raise AssertionError()
                         r[dst] = 0
                     else:
                         x = r[dst]
@@ -155,7 +166,8 @@ def check(code, verbose=False):
             for depth in (0,1):
                 if n <= 32 or not depth:
                     expected = 'small' if n <= 32 else 'fallback'
-                    assert transfer(n,depth,0,0,0,0) == [(expected,10000,n)]
+                    if not (transfer(n,depth,0,0,0,0) == [(expected,10000,n)]):
+                        raise AssertionError()
                     if verbose:
                         print('entry', hex(base+0x3cd0), n, depth, expected)
         counts = {}
@@ -176,7 +188,8 @@ def check(code, verbose=False):
                             kind = 'small' if size < 33 else 'fallback' if depth == 1 else 'loop'
                             want.append((kind,ptr,size) + ((depth-1,parent) if kind == 'loop' else ()))
                             got = transfer(n,depth,ancestor,sign,strict,k)
-                            assert got == want, (got,want)
+                            if not (got == want):
+                                raise AssertionError((got,want))
                             label = ('left-' if strict else 'right-')+kind
                             counts[label] = counts.get(label,0)+1
                             if verbose and n == 97 and depth in (1,2) and ancestor and sign < 0 and k in (33,64,97):
