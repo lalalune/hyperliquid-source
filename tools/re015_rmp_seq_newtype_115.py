@@ -479,6 +479,8 @@ class Machine:
             return self.cf
         if code == 3:
             return not self.cf
+        if code in (4, 5, 6, 7) and getattr(self, "zf", None) is None:
+            fail(f"zero flag read without a defining instruction at {va:#x}")
         if code == 4:
             return self.zf
         if code == 5:
@@ -487,6 +489,8 @@ class Machine:
             return self.cf or self.zf
         if code == 7:
             return not (self.cf or self.zf)
+        if code in (8, 9) and getattr(self, "sf", None) is None:
+            fail(f"sign flag read without a defining instruction at {va:#x}")
         if code == 8:
             return self.sf
         if code == 9:
@@ -498,6 +502,8 @@ class Machine:
         if code in (12, 13, 14, 15):
             if getattr(self, "of", None) is None:
                 fail(f"signed condition without a defined overflow flag at {va:#x}")
+            if getattr(self, "sf", None) is None or (code in (14, 15) and getattr(self, "zf", None) is None):
+                fail(f"signed condition without a defined sign/zero flag at {va:#x}")
             less = self.sf != self.of
             if code == 12:
                 return less
@@ -757,6 +763,7 @@ class Machine:
                 else:  # CF/OF set iff the upper half is not the sign extension of the low half
                     low = prod & mask
                     self.cf = self.of = prod != low - ((low >> (size - 1)) << size)
+                self.sf = self.zf = self.pf = None  # SF/ZF/PF undefined after mul/imul
             elif kind == 6:  # unsigned div of rdx:rax (or edx:eax) by r/m
                 if a == 0:
                     fail(f"divide by zero at {va:#x}")
@@ -866,6 +873,7 @@ class Machine:
             # CF/OF are set when the product does not fit the truncated
             # sign-extended result (SF/ZF/PF are undefined for imul).
             self.cf = self.of = prod != (res - (1 << size) if res >> (size - 1) else res)
+            self.sf = self.zf = self.pf = None  # SF/ZF/PF undefined after mul/imul
         elif op in (0x0f6f, 0x0f74, 0x0fdb):
             rm = f["rm"]
             if rm[0] == "r":
