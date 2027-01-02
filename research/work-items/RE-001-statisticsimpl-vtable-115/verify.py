@@ -263,6 +263,8 @@ def load_segments(data):
         off = e_phoff + i * e_phentsize
         (p_type, _flags, p_offset, p_vaddr, _paddr, p_filesz,
          _memsz, _align) = struct.unpack_from("<IIQQQQQQ", data, off)
+        if p_type == 1 and p_filesz > _memsz:
+            fail("LOAD segment file size exceeds memory size")
         if p_type == 1:
             out.append((p_vaddr, p_offset, p_filesz))
     return out
