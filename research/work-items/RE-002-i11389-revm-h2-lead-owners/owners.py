@@ -10,6 +10,16 @@ sys.path.insert(0, str(ROOT / 'tools'))
 from elf_index import sections
 import capstone
 
+def _strict_object_pairs_264_2334(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
+
 LEADS = [(0x433e7a0, 22684), (0x4345480, 22298), (0x151d0f0, 21549), (0x2a66330, 17196)]
 raw = (ROOT / 'artifacts/node/115/hl-node').read_bytes()
 secs = sections(raw)
@@ -51,7 +61,7 @@ def locations(a, n, tag='/z_vendor/'):
 def windows():
     ws = []
     for f in sorted(glob.glob(str(ROOT / 'research/byte-windows/*.json'))):
-        for w in json.load(open(f)).get('windows', []):
+        for w in json.load(open(f), object_pairs_hook=_strict_object_pairs_264_2334).get('windows', []):
             if w.get('target', 'node115') == 'node115' and isinstance(w.get('start'), int):
                 ws.append((w['start'], w['end'], w['id'], w.get('component'), w.get('dependency')))
     ws.sort()
@@ -86,7 +96,7 @@ def build():
     return res
 
 def fit(src):
-    res = json.loads((Path(__file__).parent / 'owners.json').read_text())
+    res = json.loads((Path(__file__).parent / 'owners.json').read_text(), object_pairs_hook=_strict_object_pairs_264_2334)
     for r in res:
         for crate in r['crates']:
             for d in sorted(Path(src).glob(crate + '-[0-9]*')):
@@ -110,7 +120,7 @@ def caller_functions():
             gzip.open(ROOT / 'research/work-items/RE-001-node115-function-owners/owners.tsv.gz', 'rt')][1:]
     rows.sort(key=lambda r: int(r[0], 16))
     st = [int(r[0], 16) for r in rows]
-    res = json.loads((Path(__file__).parent / 'owners.json').read_text())
+    res = json.loads((Path(__file__).parent / 'owners.json').read_text(), object_pairs_hook=_strict_object_pairs_264_2334)
     for r in res:
         for c in r['direct_callers']:
             a = int(c['site'], 16)
@@ -130,8 +140,8 @@ if __name__ == '__main__':
     p = Path(__file__).parent / 'owners.json'
     if '--check' in sys.argv:
         saved_text = p.read_text()
-        saved = json.loads(saved_text)
-        normalized = json.loads(js)
+        saved = json.loads(saved_text, object_pairs_hook=_strict_object_pairs_264_2334)
+        normalized = json.loads(js, object_pairs_hook=_strict_object_pairs_264_2334)
         for cur, old in zip(normalized, saved):
             for c, o in zip(cur.get('direct_callers', []), old.get('direct_callers', [])):
                 if o.get('window') is None and c.get('site') == o.get('site'):
