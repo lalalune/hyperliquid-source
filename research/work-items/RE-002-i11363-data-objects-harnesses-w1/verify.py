@@ -42,6 +42,8 @@ def parse_elf64(data):
     for s in raw_secs:
         end = shstr.index(b"\x00", s[0])
         name = shstr[s[0]:end].decode("utf-8", errors="replace")
+        if name in sections:
+            raise ValueError('duplicate section name: ' + name)
         sections[name] = {
             "name": name, "type": s[1], "flags": s[2],
             "addr": s[3], "offset": s[4], "size": s[5], "entsize": s[9],
