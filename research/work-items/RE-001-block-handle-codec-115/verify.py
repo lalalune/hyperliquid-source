@@ -268,7 +268,7 @@ def frame_ranges():
 
 def census_list(out, target, label):
     match = re.search(
-        r"routine %#x: %s: (\[.*\])" % (target, label), out)
+        r"routine %#x: %s: (\[[^\]]*\])\s*$" % (target, label), out, re.M)
     if not match:
         fail("census output missing %s for %#x" % (label, target))
     return ast.literal_eval(match.group(1))
