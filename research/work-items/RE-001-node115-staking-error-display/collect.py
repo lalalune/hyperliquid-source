@@ -119,7 +119,7 @@ def classify(rows, targets, read):
                 elif match.group(1) == 'rdx':
                     lea_rdx = int(match.group(2), 16)
             if text.startswith('mov edx,0x'):
-                edx = int(text.split('0x', 1)[1], 16)
+                edx = int(re.search(r'0x([0-9a-fA-F]+)', text).group(1), 16)
             if text.startswith('movabs rax,0x'):
                 immediate = int(text.split('0x', 1)[1], 16)
         record = {'index': index, 'arm': hex(target)}
