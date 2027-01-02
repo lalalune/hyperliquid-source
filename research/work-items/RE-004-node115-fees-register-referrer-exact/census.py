@@ -12,7 +12,7 @@ VA = 0x3c193d0
 
 
 def objects(run):
-    return Objects((WORK / run / 'release/deps').glob('roots-*.rcgu.o.rcgu.o'))
+    return Objects(sorted((WORK / run / 'release/deps').glob('roots-*.rcgu.o.rcgu.o')))
 
 
 def body_of(objs):
