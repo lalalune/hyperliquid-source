@@ -25,6 +25,9 @@ def main(argv):
         return 1
     for line in (HERE / "MANIFEST.sha256").read_text().splitlines():
         digest, name = line.split(maxsplit=1)
+        if Path(name).is_absolute() or ".." in Path(name).parts:
+            print("MANIFEST entry escapes packet:", name)
+            return 1
         if hashlib.sha256((HERE / name).read_bytes()).hexdigest() != digest:
             print("MANIFEST mismatch:", name)
             return 1
