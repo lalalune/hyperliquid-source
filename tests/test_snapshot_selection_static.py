@@ -33,7 +33,7 @@ class SnapshotSelectionTests(unittest.TestCase):
         self.assertEqual((sum(x['bytes'] for x in self.report['owners']),sum(x['instructions'] for x in self.report['owners'])),(9917,2057))
         with tempfile.TemporaryDirectory() as directory:
             out=Path(directory);subject.generate(subject.TARGET,out)
-            for p in out.iterdir():self.assertEqual(p.read_bytes(),(subject.PACKET/p.name).read_bytes(),p.name)
+            for p in sorted(out.iterdir()):self.assertEqual(p.read_bytes(),(subject.PACKET/p.name).read_bytes(),p.name)
 
     def test_neg_overflow_selector_and_unsigned_count_boundaries(self):
         for a in subject.MAINS:
