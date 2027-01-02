@@ -278,7 +278,7 @@ def tls_offset(node, va, body, r, by):
 
 def same_object(a, b):
     """Built constant a against node constant b; first-party panic locations are only required to be first-party."""
-    if a['kind'] != 'location':
+    if a['kind'] != 'location' or b.get('kind') != 'location':
         return a == b
     x, y = library(a['file']), library(b['file'])
     if not x or not y:
