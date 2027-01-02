@@ -234,7 +234,8 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
             raise ValueError(f"Expected 1 .got slot for {label_sub!r} ({fdes[0]:#x}), got {gots}")
         return gots[0]
 
-    assert len(glob_dat.get("memcpy", [])) == 1
+    if not (len(glob_dat.get("memcpy", [])) == 1):
+        raise AssertionError()
     elf_got_memcpy = glob_dat["memcpy"][0]
     elf_got_json_syntax = unique_dep_got("10serde_json5error5Error6syntax")
     elf_got_panic = unique_dep_got("4core9panicking5panic")
