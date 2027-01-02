@@ -14,12 +14,12 @@ EXTENTS = [(0x15024A0, 0x15026D1), (0x15028F0, 0x1502B78), (0x1505A50, 0x1505B69
 
 class StorageShellFilesTests(unittest.TestCase):
     def test_manifest_and_windows(self):
-        for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
+        for line in (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines():
             digest, rel = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PACKET / rel).read_bytes()).hexdigest(), digest, rel)
-        rec = json.loads((PACKET / "records.json").read_text())
+        rec = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))
         self.assertEqual(rec["total"], dict(windows=4, bytes=3104, relocations=114))
-        windows = json.loads(SHARD.read_text())["windows"]
+        windows = json.loads(SHARD.read_text(encoding='utf-8'))["windows"]
         self.assertEqual([(w["start"], w["end"]) for w in windows], EXTENTS)
         for window, record in zip(windows, rec["records"]):
             self.assertIn(window["source"]["body_sha256"], (record["source_body_sha256"], record["target_body_sha256"]))
