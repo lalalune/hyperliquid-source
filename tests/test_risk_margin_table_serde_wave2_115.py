@@ -12,7 +12,7 @@ class RiskMarginTableSerdeWave2Test(unittest.TestCase):
     def test_manifest_sha256(self) -> None:
         manifest = WORK_ITEM / "MANIFEST.sha256"
         self.assertTrue(manifest.is_file(), "MANIFEST.sha256 missing")
-        lines = [l.strip() for l in manifest.read_text().splitlines() if l.strip()]
+        lines = [l.strip() for l in manifest.read_text(encoding='utf-8').splitlines() if l.strip()]
         self.assertGreaterEqual(len(lines), 6)
         for line in lines:
             expected, name = line.split(None, 1)
