@@ -13,9 +13,11 @@ moves=runpy.run_path(str(here.parent/'base-movements/replay.py'))
 image=m.Image(base['data'])
 lay,vm=m.Layout(image),m.machine(image)
 base['window'](0x44ae810,0x44af2e1,0x44ae810,0x44af2e1)
-assert base['rel'][0x64e7170][:2]==(8,0x447db40)
+if not (base['rel'][0x64e7170][:2]==(8,0x447db40)):
+    raise AssertionError()
 print('scale',lay.k['scale'])
-assert lay.k['scale']==1e6
+if not (lay.k['scale']==1e6):
+    raise AssertionError()
 leader,user=bytes([7])*20,bytes([8])*20
 inputs,expected,counts=[],[],Counter()
 rng=random.Random(392501)
@@ -39,17 +41,20 @@ for i in range(1024):
     case['avail']=int(source.read(fold,user,None).split()[0])
     with patch.object(m,'FILL',fill),patch.object(m,'value_of',lambda c,k: {vault:equity}[k]):
         got,_,where=m.run_case(vm,lay,case)
-    assert got['regs_ok']
+    if not (got['regs_ok']):
+        raise AssertionError()
     out=got['regions']['out']
     calls=got['calls']
     panic=int(bool(got['panic']))
     if panic:
-        assert got['panic'].startswith('panic:'+hex(lay.panic['negative-amount']))
+        if not (got['panic'].startswith('panic:'+hex(lay.panic['negative-amount']))):
+            raise AssertionError()
     logged=int(('log',0x34) in calls)
     movements=[c for c in calls if c[0] in ('debit','credit')]
     debit,credit=start,equity
     if movements:
-        assert movements==[('debit','ctx',user,delta),('credit','ctx',vault,delta)]
+        if not (movements==[('debit','ctx',user,delta),('credit','ctx',vault,delta)]):
+            raise AssertionError()
         debit=moves['evaluate'](False,start,delta)[0]
         credit=moves['evaluate'](True,equity,delta)[0]
     tail=b''.join(vm.load(where[user]+j,8).to_bytes(8,'little') for j in range(8,48,8))
@@ -63,7 +68,8 @@ for i in range(1024):
         print(i,kind,inputs[-1].strip(),'=>',line)
     counts[kind]+=1
 print(counts,hashlib.sha256(('\n'.join(expected)+'\n').encode()).hexdigest())
-assert len(counts)==7
+if not (len(counts)==7):
+    raise AssertionError()
 build=moves['build']
 for level in (0,3):
     build(here/'probe.rs',inputs,expected,level)
