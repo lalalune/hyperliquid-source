@@ -65,7 +65,7 @@ def build():
                    RUSTFLAGS=f"-C link-arg=-Wl,--unresolved-symbols=ignore-all --remap-path-prefix={ROOT}=/src")
         subprocess.run(CARGO, cwd=HERE, env=env, check=True)
         found = []
-        for obj in Path(tmp, "release/deps").glob("reassess_collect.reassess_collect.*.rcgu.o"):
+        for obj in sorted(Path(tmp, "release/deps").glob("reassess_collect.reassess_collect.*.rcgu.o")):
             blob = obj.read_bytes()
             elf = ELFFile(io.BytesIO(blob))
             for sym in elf.get_section_by_name(".symtab").iter_symbols():
