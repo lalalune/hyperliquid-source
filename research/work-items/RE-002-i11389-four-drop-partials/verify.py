@@ -42,6 +42,8 @@ def parse_elf(elf: bytes):
         if nm == ".rela.dyn":
             for j in range(0, s[5], s[9]):
                 r_off, r_info, r_add = struct.unpack_from("<QQq", elf, s[4] + j)
+                if r_off in rela_dyn:
+                    raise ValueError(f"duplicate .rela.dyn offset {r_off:#x}")
                 rela_dyn[r_off] = (r_info & 0xFFFFFFFF, r_add)
 
     def va_to_off(va: int) -> int:
