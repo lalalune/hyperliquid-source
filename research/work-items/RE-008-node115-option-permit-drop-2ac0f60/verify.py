@@ -61,7 +61,7 @@ def imported(target, slot):
 def build(edit=None):
     with tempfile.TemporaryDirectory(dir=ROOT / "work") as tmp:
         tmp = Path(tmp)
-        for src in (HERE / "source").iterdir():
+        for src in sorted((HERE / "source").iterdir()):
             if edit and src.name == edit[0]:
                 text = src.read_text()
                 check(text.count(edit[1]) == 1, f"control edit match in {src.name}")
