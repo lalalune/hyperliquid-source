@@ -130,7 +130,7 @@ def main():
     table, checks = record_operands(img, table, listed, V / 'records', 'records')
     table, tracker = record_operands(img, table, listed, V / 'records/tracker', 'tracker')
     checks.update(tracker)
-    out = {**count(img, table, clones, listed), 'controls': {**controls(img, table, clones), **checks}}; text = json.dumps(out, indent=1) + '\n'
+    out = {**count(img, table, clones, listed), 'controls': {**controls(img, table, clones), **checks}}; text = json.dumps(out, indent=1, sort_keys=True) + '\n'
     if '--write' in sys.argv: (V / 'current.json').write_text(text)
     same = (V / 'current.json').read_text() == text
     print(text, end=''); print('current.json', 'recomputes' if same else 'DIFFERS')
