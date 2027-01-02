@@ -13,7 +13,7 @@ spec.loader.exec_module(audit)
 class PanicTls(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.records = json.loads((PACKET/'records.json').read_text())
+        cls.records = json.loads((PACKET/'records.json').read_text(encoding='utf-8'))
         cls.bodies = (PACKET/'linked.bin').read_bytes()
 
     def test_complete_replay(self):
