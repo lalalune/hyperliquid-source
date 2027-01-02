@@ -20,7 +20,7 @@ STARTS = ('0x22a79f0', '0x276ef80', '0x2ed8c30', '0x36cb530', '0x4515ea0', '0x4d
 
 
 def save(name, value):
-    (D / name).write_bytes(gzip.compress(json.dumps(value).encode()))
+    (D / name).write_bytes(gzip.compress(json.dumps(value, sort_keys=True).encode()))
 
 
 def capture(dest, objects, starts):
@@ -63,7 +63,7 @@ def capture(dest, objects, starts):
     dest.mkdir(exist_ok=True)
     with gzip.open(D / 'keys.tsv.gz', 'rt') as keys:
         graph['keys'] = {k: v or None for k, v in (s.split('\t') for s in keys.read().splitlines())}
-    (dest / 'compiled.json').write_text(json.dumps(graph, indent=1) + '\n')
+    (dest / 'compiled.json').write_text(json.dumps(graph, indent=1, sort_keys=True) + '\n')
 
 
 if __name__ == '__main__':
