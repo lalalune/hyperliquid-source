@@ -88,6 +88,8 @@ def byte_progress_sha(img):
 def shard(c):
     out = []
     for i, w in enumerate(c['windows']):
+        if any(o['start'] == w['start'] for o in out):
+            raise ValueError('duplicate window start')
         out.append(dict(id=f"node115-fp-l1map-set-struct-drop-{w['start']:x}", target='node115', component=w['component'],
                         label=f"drop_in_place of a struct {{L1Map<u64, (L1Map<u64, 24 B>, BTreeSet<[u8; 20]>)> @0, L1Map<u64, BTreeSet<[u8; 20]>> @0x28, BTreeSet<[u8; 20]> @0x70}}, called from {len(w['call_sites'])} sites ({w['start']:#x}) [layout stand-in types]",
                         source_kind='Independent Rust 1.95.0 rebuild (probe/main.rs)',
