@@ -18,7 +18,8 @@ def emit(name,rows,summary):
     if sys.argv[1:]==['--write']:
         path.write_bytes(gzip.compress(raw,mtime=0))
     else:
-        assert gzip.decompress(path.read_bytes())==raw
+        if not (gzip.decompress(path.read_bytes())==raw):
+            raise AssertionError()
 
 
 def sources(reg):
@@ -32,11 +33,13 @@ def sources(reg):
             a=w['start']
             if a not in reg or w['id']!=reg[a]['id']:
                 continue
-            assert w['end']==reg[a]['end'] and w['target_body_sha256']==reg[a]['target_body_sha256']
+            if not (w['end']==reg[a]['end'] and w['target_body_sha256']==reg[a]['target_body_sha256']):
+                raise AssertionError()
             digest=w['source']['body_sha256']
             groups[digest].add(a)
             addresses[a]=digest
-    assert addresses.keys()==reg.keys()
+    if not (addresses.keys()==reg.keys()):
+        raise AssertionError()
     return addresses,groups
 
 
@@ -48,53 +51,75 @@ def reconcile():
     mapped,entries,literals=inv.mapping(img,ends)
     edges,inc,loc,paths,strings,slots,used,missing,indirect,shape,strict=inv.graph(img,ends,literals)
     counts=json.loads((BASE/'counts.json').read_bytes())
-    assert counts['target']==SHA
+    if not (counts['target']==SHA):
+        raise AssertionError()
     raw=gzip.decompress((BASE/'members.tsv.gzip').read_bytes())
-    assert sha(raw)==counts['members_sha256']
+    if not (sha(raw)==counts['members_sha256']):
+        raise AssertionError()
     prev={int(r['start'],16):r for r in csv.DictReader(raw.decode().splitlines(),delimiter='\t')}
-    assert len(prev)==9816
+    if not (len(prev)==9816):
+        raise AssertionError()
     upcasts=json.loads((BASE.parent/'RE-001-node115-error-object-tables/scopes.json').read_bytes())['upcasts']
     for line in upcasts:
         a,pc,base,slot,d=map(lambda s:int(s,16),line)
-        assert img.relative[slot]==d and img.relative[base+40] in (slot,slot-24)
+        if not (img.relative[slot]==d and img.relative[base+40] in (slot,slot-24)):
+            raise AssertionError()
         edges[a].add((pc,'upcast',d,slot))
         inc[d].add(a)
         used.add(slot)
     report=dict(target=SHA,snapshot=inv.BASE,outside_full_fde=other,components={})
     rows={}
     for a,r in prev.items():
-        assert ends[a]==int(r['end'],16) and shape[a]==int(r['shape'],16) and strict[a]==int(r['with_targets'],16)
+        if not (ends[a]==int(r['end'],16) and shape[a]==int(r['shape'],16) and strict[a]==int(r['with_targets'],16)):
+            raise AssertionError()
         rows[a]=[r['member'],r['basis'],r['comparison'],r['window']]
     # Apply newer registry allocations once. Keep reviewed constants and codec scopes.
     for a,w in reg.items():
         if a in rows:
-            assert not w.get('dependency') and w['component'] in inv.LANE
+            if not (not w.get('dependency') and w['component'] in inv.LANE):
+                raise AssertionError()
             if rows[a][0]!=w['component']:
-                assert a==0x595aff0 and rows[a][0]=='foundation' and w['component']=='abci'
+                if not (a==0x595aff0 and rows[a][0]=='foundation' and w['component']=='abci'):
+                    raise AssertionError()
         elif w.get('dependency') or w['component'] not in inv.LANE or w['component'] in ('constants','serialization'):
             continue
         rows[a]=[w['component'],'registry',inv.status(w),w['id']]
-    assert {a for a,w in reg.items() if w['component'] in inv.LANE and not w.get('dependency') and a not in rows}=={0x268fe60}
-    assert 0x268fe60 not in entries or 'constants' not in entries[0x268fe60]
-    assert rows[0x5a72eb0][2]=='open'
+    if not ({a for a,w in reg.items() if w['component'] in inv.LANE and not w.get('dependency') and a not in rows}=={0x268fe60}):
+        raise AssertionError()
+    if not (0x268fe60 not in entries or 'constants' not in entries[0x268fe60]):
+        raise AssertionError()
+    if not (rows[0x5a72eb0][2]=='open'):
+        raise AssertionError()
     rows[0x5a72eb0][2:]=['extent','consensus-error-fields']
-    assert all(ends[a]<=b for a,b in zip(sorted(rows),sorted(rows)[1:]))
-    assert all(a in reg for a in set(LAYOUT)|{TIME} if a!=A)
-    assert P in rows and rows[P][0]=='foundation' and A not in reg and A not in rows
-    assert inc[A]=={P} and not slots[A] and shape[A]==shape[T] and strict[A]!=strict[T]
-    assert sorted(pc for pc,k,d,s in edges[P] if d==A and k=='call')==[0x15491ed,0x1549217]
-    assert (A+182,'call',U,0) in edges[A]
-    assert (0x14c33c1,'call',P,0) in edges[0x14c3370]
-    assert {a for a in ends if shape[a]==shape[A]}=={A,T}
+    if not (all(ends[a]<=b for a,b in zip(sorted(rows),sorted(rows)[1:]))):
+        raise AssertionError()
+    if not (all(a in reg for a in set(LAYOUT)|{TIME} if a!=A)):
+        raise AssertionError()
+    if not (P in rows and rows[P][0]=='foundation' and A not in reg and A not in rows):
+        raise AssertionError()
+    if not (inc[A]=={P} and not slots[A] and shape[A]==shape[T] and strict[A]!=strict[T]):
+        raise AssertionError()
+    if not (sorted(pc for pc,k,d,s in edges[P] if d==A and k=='call')==[0x15491ed,0x1549217]):
+        raise AssertionError()
+    if not ((A+182,'call',U,0) in edges[A]):
+        raise AssertionError()
+    if not ((0x14c33c1,'call',P,0) in edges[0x14c3370]):
+        raise AssertionError()
+    if not ({a for a in ends if shape[a]==shape[A]}=={A,T}):
+        raise AssertionError()
     doc=json.loads((HERE/'comparison.json').read_bytes())
-    assert doc['sha256']==SHA
+    if not (doc['sha256']==SHA):
+        raise AssertionError()
     for r in doc['records']:
         a=r['start']
-        assert r['end']==ends[a] and r['target']==read(img,a,ends[a]-a).hex()
+        if not (r['end']==ends[a] and r['target']==read(img,a,ends[a]-a).hex()):
+            raise AssertionError()
         if a!=A:
-            assert (reg[a].get('dependency') is None)==(a==P)
+            if not ((reg[a].get('dependency') is None)==(a==P)):
+                raise AssertionError()
     supplemental={0x59f6ce0:'serde_core',0x5ab1af0:'serde_json',A:'serde_core'}
-    assert not supplemental.keys() & (reg.keys() | rows.keys())
+    if not (not supplemental.keys() & (reg.keys() | rows.keys())):
+        raise AssertionError()
     print('node 115',SHA,inv.BASE)
     relaxed,report["partitions"],pairs=audit(img,ends,shape,strict,groups,rows)
     emit("pairs",pairs,report)
@@ -151,7 +176,8 @@ def reconcile():
     residual=[['start','end','scope_callers','other_callers','unused_slots','owners','path_or_entry','location','literals']]
     for a in sorted(frontier):
         scoped=inc[a]&rows.keys()
-        assert scoped
+        if not (scoped):
+            raise AssertionError()
         residual.append([hex(a),hex(ends[a]),len(scoped),len(inc[a]-scoped),len(slots[a]-used),
                          ','.join(sorted({rows[x][0] for x in scoped})),','.join(sorted(paths[a]|entries[a])) or '-',
                          ','.join(f'{ip:x}/{p:x}/{name}' for ip,p,name in sorted(loc[a])) or '-',
@@ -163,10 +189,12 @@ def reconcile():
 
 
 if __name__=='__main__':
-    assert __debug__
+    if not (__debug__):
+        raise AssertionError()
     expected=json.dumps(reconcile(),indent=2,sort_keys=True)+'\n'
     path=HERE/'counts.json'
     if sys.argv[1:]==['--write']:
         path.write_text(expected)
     else:
-        assert expected==path.read_text()
+        if not (expected==path.read_text()):
+            raise AssertionError()
