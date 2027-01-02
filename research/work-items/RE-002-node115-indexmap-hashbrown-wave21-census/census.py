@@ -101,7 +101,7 @@ LICENSES = load_licenses()
 
 def harness_workspaces():
     """One independent cargo workspace per lane: harness/<lane>/Cargo.toml + Cargo.lock."""
-    ws = sorted(p.parent for p in HARNESS_DIR.glob('*/Cargo.toml') if (p.parent / 'Cargo.lock').is_file())
+    ws = sorted(p.parent for p in sorted(HARNESS_DIR.glob('*/Cargo.toml')) if (p.parent / 'Cargo.lock').is_file())
     if not ws:
         raise SystemExit(f'No harness workspaces under {HARNESS_DIR}')
     return ws
@@ -128,7 +128,7 @@ def program_versions():
             if len(cands) != 1:
                 raise SystemExit(f'{ws.name}/Cargo.lock: unresolvable dependency {dep!r}')
             return cands[0]
-        std_hash = any(_STD_HASH_COLLECTIONS.search(f.read_text()) for f in ws.rglob('*.rs'))
+        std_hash = any(_STD_HASH_COLLECTIONS.search(f.read_text()) for f in sorted(ws.rglob('*.rs')))
         for p in pkgs:
             if 'source' in p or not p['name'].startswith(HARNESS_PREFIX + 'bin'):
                 continue
@@ -198,7 +198,7 @@ def _sysroot_rlibs():
     root = subprocess.run(['rustc', '+1.95.0', '--print', 'sysroot'], capture_output=True, text=True,
                           check=True).stdout.strip()
     lib = Path(root) / 'lib/rustlib/x86_64-unknown-linux-gnu/lib'
-    return [m for p in lib.glob('lib*.rlib') for m in [re.match(r'^lib([A-Za-z0-9_]+)-([0-9a-f]{16})\.rlib$', p.name)] if m]
+    return [m for p in sorted(lib.glob('lib*.rlib')) for m in [re.match(r'^lib([A-Za-z0-9_]+)-([0-9a-f]{16})\.rlib$', p.name)] if m]
 
 
 def sysroot_hashes():
@@ -442,7 +442,7 @@ def parse_templates(deps_dirs):
     generate() labels a site only when the node's own Locations name exactly one of them."""
     if isinstance(deps_dirs, (str, Path)):
         deps_dirs = [deps_dirs]
-    objs = sorted(p for d in deps_dirs for p in Path(d).glob(OBJECT_GLOB))
+    objs = sorted(p for d in deps_dirs for p in sorted(Path(d).glob(OBJECT_GLOB)))
     if not objs:
         raise SystemExit(f'No {OBJECT_GLOB} objects in {deps_dirs}')
     templates, owners, names_by_key = {}, {}, {}
