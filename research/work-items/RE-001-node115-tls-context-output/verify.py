@@ -9,7 +9,7 @@ def main():
  data=TARGET.read_bytes(); assert hashlib.sha256(data).hexdigest()==SHA==DATA["sha256"]
  assert len(DATA["windows"])==3
  for row in DATA["windows"]:
-  raw=bytes.fromhex(row["bytes"]); va=int(row["va"],16); assert data[va-0x1000:va-0x1000+len(raw)]==raw
+  raw=bytes.fromhex(row["bytes"]); assert raw, "empty window"; va=int(row["va"],16); assert data[va-0x1000:va-0x1000+len(raw)]==raw
  excerpt=(Path(__file__).parent/"excerpts.objdump.txt").read_text()
  for marker in ("5ce0207","5ce023f","5ce06a0"): assert marker in excerpt
  print(json.dumps({"target_sha256":SHA,"windows_verified":3,"captured_code_executed_or_emulated":False},sort_keys=True))
