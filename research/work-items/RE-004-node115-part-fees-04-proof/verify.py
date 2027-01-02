@@ -72,6 +72,8 @@ edges = set()
 
 def replay(case):
     kind, amount, gross, rebate, protocol, credit, paid, net, pool, other, dest, stop = case
+    if dest not in (0, 1):
+        raise ValueError("dest must select payer or recipient")
     payer, recipient, arg = 0x100, 0x200, 0x300
     cells = [11, credit, 13, paid, net, pool, 21, other, 23, 24, 25, 26]
     slots = [base+8*j for base in (payer, recipient) for j in range(6)]
