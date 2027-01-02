@@ -18,7 +18,8 @@ def build_delta(records,bodies_sha,census_sha):
     src,ev=[str(directory/p) for p in ('bodies.bin','census.json')]
     windows=[]
     for i,(a,r) in enumerate(zip(LABELS,records,strict=True)):
-        assert a==r['start']
+        if not (a==r['start']):
+            raise AssertionError()
         windows.append(dict(id=WINDOW_PREFIX+f'{a:x}',component='foundation',target='node115',
             label=f'base read_from_file, {LABELS[a]} layout probe ({a:#x})',start=a,end=r['end'],
             target_body_sha256=r['target_body_sha256'],source_kind='first-party clean-room rebuild',
@@ -30,7 +31,8 @@ def build_delta(records,bodies_sha,census_sha):
 
 
 if __name__=='__main__':
-    assert __debug__
+    if not (__debug__):
+        raise AssertionError()
     doc=json.loads((HERE/'records.json').read_text())
     rows=[]
     bodies=b''
@@ -38,9 +40,11 @@ if __name__=='__main__':
         r,=[v for v in doc['records'] if v['start']==a]
         b=bytes.fromhex(r['source'])
         t=bytes.fromhex(r['target'])
-        assert len(b)==len(t)==r['end']-a and r['fixed']==len(b)-96
+        if not (len(b)==len(t)==r['end']-a and r['fixed']==len(b)-96):
+            raise AssertionError()
         rel=[dict(offset=f['offset'],type=f['kind'],size=4,addend=f['addend']) for f in r['fields']]
-        assert len(rel)==24 and all(f['addend']==-4 for f in rel)
+        if not (len(rel)==24 and all(f['addend']==-4 for f in rel)):
+            raise AssertionError()
         rows.append(dict(start=a,end=r['end'],source_offset=len(bodies),source_body_sha256=sha(b),
                          target_body_sha256=sha(t),symbol=r['symbol'],relocations=rel,
                          bindings=r['fields'],raw_equal=r['raw'],fixed=r['fixed']))
@@ -50,4 +54,5 @@ if __name__=='__main__':
         if sys.argv[1:]==['--write']:
             (HERE/name).write_bytes(raw)
         else:
-            assert (HERE/name).read_bytes()==raw
+            if not ((HERE/name).read_bytes()==raw):
+                raise AssertionError()
