@@ -96,7 +96,7 @@ def select(name):
 
 
 def build(deps, negative=False, tests=False):
-    allocator, = deps.glob("libtikv_jemallocator-*.rlib")
+    allocator, = sorted(deps.glob("libtikv_jemallocator-*.rlib"))
     with tempfile.TemporaryDirectory(dir=ROOT / "work") as tmp:
         path = Path(tmp)
         src = source()
