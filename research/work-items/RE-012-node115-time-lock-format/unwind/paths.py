@@ -87,7 +87,7 @@ def check(m, native, elf, name, va, limited, frames):
 def join(m, folder, parents, native, limited, frames):
     result = {}
     for crate, va, field, suffix in [('core', UTF8, 1, '9from_utf8'), ('std', NEXT, 0, '9next_back')]:
-        path, = folder.glob('hl.'+crate+'-*.o')
+        path, = sorted(folder.glob('hl.'+crate+'-*.o'))
         elf = c.ELFFile(c.BytesIO(path.read_bytes()))
         require(elf['e_type'] == 'ET_REL' and elf['e_machine'] == 'EM_X86_64', 'ELF type')
         name = parents[field][-1]
