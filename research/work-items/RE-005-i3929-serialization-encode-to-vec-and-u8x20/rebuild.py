@@ -190,7 +190,7 @@ def compile_templates(jemalloc_deps: Path | None = None, target_dir: Path | None
             tdir = target_dir if target_dir is not None else (ws / "target")
             deps = tdir / "release/deps"
             if deps.exists():
-                for old in deps.glob("app-*.o"):
+                for old in sorted(deps.glob("app-*.o")):
                     old.unlink()
             env = os.environ.copy()
             env["CARGO_TARGET_DIR"] = str(tdir)
