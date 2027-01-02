@@ -168,6 +168,9 @@ def rows(rig):
 
 def render(lines):
     header = "fn\tvalue\tstart\tfree\trefuse\toutcome\tcount_or_cap\tlen\tbytes\trequests"
+    for line in lines:
+        if "\n" in line or "\r" in line or line.count("\t") != header.count("\t"):
+            raise ValueError('render row does not match TSV header columns: %r' % (line,))
     return "\n".join([header, *lines]) + "\n"
 
 
