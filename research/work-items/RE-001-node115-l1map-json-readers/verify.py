@@ -396,7 +396,7 @@ def rebuild(name, target_root=None):
     stem = (b.get('target') or pkg).replace('-', '_')
     # a program's objects are named after it with a hash, those of a shared library without one, and examples have a directory of their own
     def files(end=''):
-        return [x for d in ('deps', 'examples') for s in '-.' for x in glob.glob(str(t / f'release/{d}/{stem}{s}*{end}'))]
+        return [x for d in ('deps', 'examples') for s in '-.' for x in sorted(glob.glob(str(t / f'release/{d}/{stem}{s}*{end}')))]
     for x in files():
         os.remove(x)
     env = dict(os.environ, CARGO_INCREMENTAL='0')
