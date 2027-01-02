@@ -57,7 +57,7 @@ def object_definition(folder, link, start):
     name = refs.plain(link.elf.names[start])
     code = link.read(start, size)
     definitions = set()
-    for path in folder.glob('*.o'):
+    for path in sorted(folder.glob('*.o')):
         obj = uc.Object(path.read_bytes())
         for names, sec, pos, n in obj.functions():
             if size != n or name not in map(refs.plain, names):
