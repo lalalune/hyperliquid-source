@@ -27,8 +27,10 @@ def run(args):
         for call in calls:
             edge(t, parent, call, child)
         text = b'spot_to_rangeensure_order_bucket_guardstruct Hyperliquidity with 2 elements'
-        assert parent < site < t.fde[parent]
-        assert t.read(lea(t, site), len(text)) == text
+        if not (parent < site < t.fde[parent]):
+            raise AssertionError()
+        if not (t.read(lea(t, site), len(text)) == text):
+            raise AssertionError()
         print(hex(parent), *map(hex, calls), hex(child), hex(site), text)
     edge(t, 0x1923450, 0x1923633, 0x27f36d0)
     edge(t, 0x18caef0, 0x18cb347, 0x181b7d0)
@@ -38,7 +40,8 @@ def run(args):
     edge(t, 0x22a83b0, 0x22a84b8, 0x1f88db0)
     for site, text in [(0x22a849a, b'Range'), (0x1f88e7e, b'order_sz'),
                        (0x1f8933b, b'pointsstruct Range with 2 elements')]:
-        assert t.read(lea(t, site), len(text)) == text
+        if not (t.read(lea(t, site), len(text)) == text):
+            raise AssertionError()
         print(hex(site), hex(lea(t, site)), text)
     edge(t, 0x2803960, 0x2803ac6, BUILD)
     frames = {f['start']: f for f in fde_extents.eh_frame_records(t.raw)[1]}
@@ -56,19 +59,23 @@ def run(args):
         return result
 
     def compare(a, n, contains, selected=None):
-        assert frames[a]['end'] == t.fde[a] == a + n
+        if not (frames[a]['end'] == t.fde[a] == a + n):
+            raise AssertionError()
         if selected is None:
             [selected] = [(o, f) for o in objects for f in o.funcs
                           if len(f[1]) == n and contains in f[0] and 'Entry' in f[0]]
         obj, fn = selected
-        assert len(fn[1]) == n and contains in fn[0]
+        if not (len(fn[1]) == n and contains in fn[0]):
+            raise AssertionError()
         name = c.demangle([fn[0]])[0]
         target = t.read(a, n)
         counts, bad, literals = c.operand_check(t, obj, fn, a)
-        assert not bad
+        if not (not bad):
+            raise AssertionError()
         rel = c.rows_for(fn)
         result = c.byte_progress.compare(fn[1], target, rel)
-        assert result['relocation_qualified']
+        if not (result['relocation_qualified']):
+            raise AssertionError()
         frame = frames[a]
         eh = unwind(t, obj, fn, frame) if frame['lsda'] else frame_check(t, frame, obj, fn)
         print(hex(a), hex(a+n), name)
@@ -88,12 +95,14 @@ def run(args):
     def follow(owner, fn, body, addr, dest, n, tag):
         off = [off for off, _, _, add in fn[2]
                if addr + off - add + struct.unpack_from('<i', body, off)[0] == dest]
-        assert off
+        if not (off):
+            raise AssertionError()
         for pos in off:
             [sym] = [sym for i, k, sym, add in fn[2] if i == pos and k == 4 and add == -4]
             actual = resolve(owner, sym)
             if dest in selected:
-                assert actual == selected[dest]
+                if not (actual == selected[dest]):
+                    raise AssertionError()
             else:
                 selected[dest] = actual
                 compare(dest, n, tag, actual)
@@ -105,9 +114,11 @@ def run(args):
         [sym] = [sym for off, k, sym, add in fn[2] if k == 4 and add == -4 and
                  a + off + 4 + struct.unpack('<i', t.read(a+off, 4))[0] == dst]
         _, other = resolve(owner, sym)
-        assert tag in other[0]
+        if not (tag in other[0]):
+            raise AssertionError()
         expected = t.read(dst, t.fde[dst]-dst)
-        assert len(other[1]) != len(expected)
+        if not (len(other[1]) != len(expected)):
+            raise AssertionError()
         print('unmatched', hex(dst), tag, 'source', len(other[1]), sha(other[1]),
               'target', len(expected), sha(expected))
 
@@ -115,15 +126,20 @@ def run(args):
     a, n, caller, site = 0x2803960, 531, 0x2d88950, 0x2d88a41
     seed, vt = 0x1de8960, 0x64216d8
     obj, fn, name, target, rel, result, eh, counts, literals = compare(a, n, 'visit_seq')
-    assert PAIR in name and JSON in name and b'duplicate key' in literals
-    assert t.read(0x2803a60, 4) == bytes.fromhex('4983c628')
-    assert t.read(0x2803a6d, 5) == bytes.fromhex('4885c07eee')
-    assert t.read(0x2803a75, 8) == bytes.fromhex('48c1e003488d3440')
+    if not (PAIR in name and JSON in name and b'duplicate key' in literals):
+        raise AssertionError()
+    if not (t.read(0x2803a60, 4) == bytes.fromhex('4983c628')):
+        raise AssertionError()
+    if not (t.read(0x2803a6d, 5) == bytes.fromhex('4885c07eee')):
+        raise AssertionError()
+    if not (t.read(0x2803a75, 8) == bytes.fromhex('48c1e003488d3440')):
+        raise AssertionError()
     want = [seed, GROW, FREE, FREE, BUILD, 0x5f7454, CUSTOM, FREE,
             VECTOR, RESUME, VECTOR, RESUME]
     bound = bindings(t, obj, fn, a, target, want)
     for dst in [GROW, seed, BUILD, VECTOR]:
-        assert PAIR in bound[want.index(dst)]['symbol']
+        if not (PAIR in bound[want.index(dst)]['symbol']):
+            raise AssertionError()
     grow = resolve(obj, fn[2][1][2])
     compare(SLOTS[GROW], 100, 'grow_one', grow)
     vec, drop = follow(obj, fn, target, a, VECTOR, 132, 'drop_in_place')
@@ -142,13 +158,17 @@ def run(args):
         follow(own, elem, reader, seed, dest, length, tag)
     tables = [sym['st_shndx'] for pos, k, sym, add in elem[2]
               if k == 2 and seed + pos - add + struct.unpack_from('<i', reader, pos)[0] == vt]
-    assert len(tables) == 3 and len(set(tables)) == 1
+    if not (len(tables) == 3 and len(set(tables)) == 1):
+        raise AssertionError()
     table = tables[0]
-    assert own.bytes(table) == t.read(vt, 32) == struct.pack('<4Q', 0, 0, 1, 0)
+    if not (own.bytes(table) == t.read(vt, 32) == struct.pack('<4Q', 0, 0, 1, 0)):
+        raise AssertionError()
     [(pos, (kind, method, add))] = own.relocs[table].items()
-    assert (pos, kind, add, t.rel[vt+24]) == (24, 1, 0, 0x26a13d0)
+    if not ((pos, kind, add, t.rel[vt+24]) == (24, 1, 0, 0x26a13d0)):
+        raise AssertionError()
     method_fn = resolve(own, method)
-    assert b'a tuple of size 2' in compare(0x26a13d0, 25, 'TupleVisitor', method_fn)[-1]
+    if not (b'a tuple of size 2' in compare(0x26a13d0, 25, 'TupleVisitor', method_fn)[-1]):
+        raise AssertionError()
     print('tuple table', hex(vt), 'slot +24', hex(t.rel[vt+24]))
 
     # This root resolves the same target separately. The tuple's actual
@@ -156,33 +176,42 @@ def run(args):
     [(opt, value)] = [(o, f) for o in objects for f in o.funcs
                       if len(f[1]) == 394 and 'Range' in f[0] and 'Option' in f[0]]
     dec = compare(0x22a83b0, 394, 'deserialize', (opt, value))
-    assert 'Option<map_rows::Range>' in dec[2]
+    if not ('Option<map_rows::Range>' in dec[2]):
+        raise AssertionError()
     miss(opt, value, 0x22a83b0, 0x1d77b20, 'error')
     [tab] = [sym['st_shndx'] for off, k, sym, add in value[2]
              if k == 2 and 0x22a83b0 + off - add + struct.unpack_from('<i', dec[3], off)[0] == 0x6451008]
-    assert opt.bytes(tab) == t.read(0x6451008, 32)
-    assert set(opt.relocs[tab]) == {0, 16}
+    if not (opt.bytes(tab) == t.read(0x6451008, 32)):
+        raise AssertionError()
+    if not (set(opt.relocs[tab]) == {0, 16}):
+        raise AssertionError()
     for slot, text in [(0, b'order_sz'), (16, b'points')]:
         k, sym, add = opt.relocs[tab][slot]
-        assert k == 1 and add == 0
+        if not (k == 1 and add == 0):
+            raise AssertionError()
         start, length = sym['st_value'], sym['st_size']
-        assert length == len(text)
-        assert opt.bytes(sym['st_shndx'])[start:start+length] == text == t.read(t.rel[0x6451008+slot], len(text))
+        if not (length == len(text)):
+            raise AssertionError()
+        if not (opt.bytes(sym['st_shndx'])[start:start+length] == text == t.read(t.rel[0x6451008+slot], len(text))):
+            raise AssertionError()
         print('field', hex(0x6451008+slot), text)
     rec, record = follow(opt, value, dec[3], 0x22a83b0, 0x1f88db0, 2381, 'Range')
     for dst, size, tag in [(0x1e29610, 515, 'deserialize_seq'), (0x1d92de0, 97, 'drop_in_place')]:
         follow(rec, record, t.read(0x1f88db0, 2381), 0x1f88db0, dst, size, tag)
     for shifted in (a-1, a+1):
-        assert not c.byte_progress.compare(fn[1], t.read(shifted, n), rel)['relocation_qualified']
+        if not (not c.byte_progress.compare(fn[1], t.read(shifted, n), rel)['relocation_qualified']):
+            raise AssertionError()
     probes = [0, 0x2803a63-a, 0x2803a70-a, 0x2803a78-a, n-5]
     for off in probes:
         corrupt = bytearray(target)
         corrupt[off] ^= 1
-        assert not c.byte_progress.compare(fn[1], corrupt, rel)['relocation_qualified']
+        if not (not c.byte_progress.compare(fn[1], corrupt, rel)['relocation_qualified']):
+            raise AssertionError()
     for r in rel:
         corrupt = bytearray(target)
         corrupt[r['offset']] ^= 1
-        assert c.byte_progress.compare(fn[1], corrupt, rel)['relocation_qualified']
+        if not (c.byte_progress.compare(fn[1], corrupt, rel)['relocation_qualified']):
+            raise AssertionError()
         try:
             bindings(t, obj, fn, a, corrupt, want)
         except AssertionError:
@@ -202,7 +231,8 @@ def run(args):
         if args.write:
             (HERE / file).write_bytes(data)
         else:
-            assert (HERE / file).read_bytes() == data
+            if not ((HERE / file).read_bytes() == data):
+                raise AssertionError()
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('deps', type=Path)
