@@ -49,7 +49,9 @@ def check(image, source, relocations):
 
 
 def pointee(build, section, offset, length):
-    pos, kind, add, (_, ref, value) = next(r for r in build.operands(section) if r[0] == offset)
+    matches = [r for r in build.operands(section) if r[0] == offset]
+    require(len(matches) == 1, 'pointee operand')
+    pos, kind, add, (_, ref, value) = matches[0]
     require(kind == 1, "absolute data reference")
     return build.data[ref][value+add:value+add+length]
 
