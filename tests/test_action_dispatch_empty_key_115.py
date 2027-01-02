@@ -14,8 +14,8 @@ SPEC.loader.exec_module(handlers)
 class EmptyKeyHandlers(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.packet = json.loads((PACKET / "records.json").read_text())
-        cls.raw = bytes.fromhex((PACKET / "rebuilt.hex").read_text())
+        cls.packet = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))
+        cls.raw = bytes.fromhex((PACKET / "rebuilt.hex").read_text(encoding='utf-8'))
 
     def bodies(self):
         with handlers.d.NODE.open("rb") as node:
