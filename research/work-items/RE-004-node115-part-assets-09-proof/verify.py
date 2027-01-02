@@ -68,6 +68,7 @@ def build():
 
 def read(elf, section, va, size):
     s = elf.get_section_by_name(section)
+    check(size >= 0, section + ' size')
     off = va - s['sh_addr']
     check(0 <= off <= s['sh_size'] - size, section)
     elf.stream.seek(s['sh_offset'] + off)
