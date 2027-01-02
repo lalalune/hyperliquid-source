@@ -143,7 +143,7 @@ def portable(rows, proof):
 
 
 def main():
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument('--link', type=Path)
     parser.add_argument('--negative', type=Path)
     parser.add_argument('--save', action='store_true')
