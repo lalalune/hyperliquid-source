@@ -14,7 +14,7 @@ DEPENDENCY_STARTS = set()
 
 class TestEvmRpcPermitTimeoutDrop115(unittest.TestCase):
     def test_manifest(self):
-        rows = [line.split(None, 1) for line in (PACKET / "MANIFEST.sha256").read_text().splitlines()]
+        rows = [line.split(None, 1) for line in (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines()]
         self.assertGreaterEqual(len(rows), 6)
         for digest, name in rows:
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
@@ -28,8 +28,8 @@ class TestEvmRpcPermitTimeoutDrop115(unittest.TestCase):
         self.assertIn("5/5 negative controls rejected", res.stdout)
 
     def test_registry_entries(self):
-        records = json.loads((PACKET / "records.json").read_text())["records"]
-        shard = json.loads((ROOT / "research/byte-windows/fp-evm-rpc.json").read_text())
+        records = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))["records"]
+        shard = json.loads((ROOT / "research/byte-windows/fp-evm-rpc.json").read_text(encoding='utf-8'))
         def _origin(w):
             cur = w
             while not cur["source"]["path"].startswith("research/work-items/" + PACKET.name) and "prior_candidate" in cur:
@@ -46,7 +46,7 @@ class TestEvmRpcPermitTimeoutDrop115(unittest.TestCase):
             self.assertEqual(w["source"]["body_sha256"], rec["source_body_sha256"])
             self.assertEqual(w["relocations"]["pointer"], ["records", i, "relocations"])
             self.assertEqual(w.get("dependency"), "vendored-crates" if rec["start"] in DEPENDENCY_STARTS else None)
-        pins = json.loads((ROOT / "research/byte-windows.json").read_text())["evidence_sha256"]
+        pins = json.loads((ROOT / "research/byte-windows.json").read_text(encoding='utf-8'))["evidence_sha256"]
         for name in ("bodies.bin", "records.json"):
             rel = "research/work-items/" + PACKET.name + "/" + name
             self.assertEqual(pins[rel], hashlib.sha256((ROOT / rel).read_bytes()).hexdigest())
