@@ -94,6 +94,8 @@ def parse_bytes(text):
             # continuation lines (split instructions) append to cur.
             parts = rest.split("\t")
             hexpart = parts[0].strip()
+            if cur in out:
+                fail("duplicate instruction address: %#x" % cur)
             if re.fullmatch(r"[0-9a-f ]+", hexpart):
                 out[cur] = bytes.fromhex(hexpart.replace(" ", ""))
             else:
