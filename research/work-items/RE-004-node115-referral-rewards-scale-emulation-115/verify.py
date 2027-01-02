@@ -453,6 +453,8 @@ class ScaleRun:
 def scale_expected(case):
     _, primary, secondary, gross, rebate, protocol = case
     for v in (gross, rebate, primary, secondary, protocol):
+        if v is not None and v < 0:
+            raise ValueError("scale_x100 amounts must be u64")
         if v is not None and v * 100 > U64:
             return {"status": "overflow", "panic": "mul_overflow@%#x" % LOC_COMPUTE}
     return {
