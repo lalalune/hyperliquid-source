@@ -27,7 +27,7 @@ def _read_elf_text(va: int, size: int) -> bytes:
 
 class FeesRelocationFieldsTest(unittest.TestCase):
     def test_manifest_sha256(self) -> None:
-        lines = [l.strip() for l in (PKT / "MANIFEST.sha256").read_text().splitlines() if l.strip()]
+        lines = [l.strip() for l in (PKT / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines() if l.strip()]
         self.assertGreaterEqual(len(lines), 6)
         for line in lines:
             expected, fname = line.split("  ", 1)
@@ -46,7 +46,7 @@ class FeesRelocationFieldsTest(unittest.TestCase):
         self.assertIn("SELF-TEST PASS: 11 windows (3522/3522 B raw-equal, 46 relocations audited, 8/8 controls rejected)", r.stdout)
 
     def test_promoted_windows_registered_raw_equal_with_prior_candidate(self) -> None:
-        doc = json.loads((PKT / "records.json").read_text())
+        doc = json.loads((PKT / "records.json").read_text(encoding='utf-8'))
         recs = doc["records"]
         self.assertEqual(len(recs), 11)
         by_shard = {}
@@ -54,7 +54,7 @@ class FeesRelocationFieldsTest(unittest.TestCase):
             by_shard.setdefault(r["shard"], {})[r["id"]] = r
 
         for shard_rel, wanted in by_shard.items():
-            data = json.loads((ROOT / shard_rel).read_text())
+            data = json.loads((ROOT / shard_rel).read_text(encoding='utf-8'))
             ws = data["windows"] if isinstance(data, dict) else data
             found = {w["id"]: w for w in ws if w.get("id") in wanted}
             self.assertEqual(set(found), set(wanted), shard_rel)
@@ -77,9 +77,9 @@ class FeesRelocationFieldsTest(unittest.TestCase):
                 self.assertEqual(w["prior_candidate"]["id"], wid)
 
     def test_byte_progress_compare_and_summarize_subset(self) -> None:
-        doc = json.loads((PKT / "records.json").read_text())
+        doc = json.loads((PKT / "records.json").read_text(encoding='utf-8'))
         wanted = {r["id"]: r for r in doc["records"]}
-        idx = json.loads((ROOT / "research/byte-windows.json").read_text())
+        idx = json.loads((ROOT / "research/byte-windows.json").read_text(encoding='utf-8'))
         ev = idx.get("evidence_sha256", {})
         placed_rel = "research/work-items/RE-004-node115-agy-fees-relocation-fields/placed.bin"
         recs_rel = "research/work-items/RE-004-node115-agy-fees-relocation-fields/records.json"
