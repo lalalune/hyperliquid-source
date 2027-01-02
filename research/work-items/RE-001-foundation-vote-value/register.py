@@ -4,6 +4,13 @@ import sys
 
 from census import ROOT_DROP, PACKET, ROOT, WINDOW_PREFIX
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 sys.path.insert(0, str(ROOT / "tools"))
 from register_census_delta import register
 
@@ -15,7 +22,7 @@ registry = json.loads(index.read_bytes())
 assert str(shard.relative_to(ROOT)) in registry["shards"]
 rows = [r for r in registry["windows"] if r["id"].startswith(WINDOW_PREFIX)]
 assert [r["start"] for r in rows] == [ROOT_DROP]
-assert all(r["component"] == "foundation" for r in rows)
+assert _strict_all(r["component"] == "foundation" for r in rows)
 doc = json.loads(shard.read_bytes())
 doc["windows"].extend(rows)
 registry["windows"] = [r for r in registry["windows"] if not r["id"].startswith(WINDOW_PREFIX)]
