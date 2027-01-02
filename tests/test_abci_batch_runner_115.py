@@ -28,7 +28,7 @@ class AbciBatchRunner115(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.target = Target()
-        cls.data = json.loads((PACKET / "compiled.json").read_text())
+        cls.data = json.loads((PACKET / "compiled.json").read_text(encoding='utf-8'))
         cls.blob = (PACKET / "bodies.bin").read_bytes()
         cls.windows = byte_progress.load_registry(REPO)["windows"]
 
