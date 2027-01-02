@@ -18,7 +18,7 @@ def match(cap, name, packet, out):
     t, todo = target()
     out = Path(out); out.mkdir(parents=True, exist_ok=True)
     found = set()
-    for p in out.glob('*.json'):
+    for p in sorted(out.glob('*.json')):
         found |= {r['start'] for r in json.loads(p.read_text())['records']}
     m = X.Matcher(t, todo, found)
     blobs = []
