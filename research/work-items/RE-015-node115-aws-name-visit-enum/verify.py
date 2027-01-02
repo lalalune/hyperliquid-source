@@ -31,6 +31,14 @@ sys.path.insert(0, str(ROOT / "tools"))
 import byte_progress
 import fde_extents
 
+def _strict_object_pairs_268_0134(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
 TARGET_REL = "artifacts/node/115/hl-node"
 TARGET_SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 EMIT_RELOCS = "-C link-arg=-Wl,--emit-relocs"
@@ -206,7 +214,7 @@ def analyze(registry=None) -> dict:
     node = Elf(data)
     _c, fdes = fde_extents.eh_frame_records(data, fde_extents.sections(data))
     fde_by_start = dict((f["start"], f["end"]) for f in fdes)
-    meta = json.loads((HERE / "ours.json").read_text())
+    meta = json.loads((HERE / "ours.json").read_text(), object_pairs_hook=_strict_object_pairs_268_0134)
     blob = (HERE / "ours.bin").read_bytes()
     reg = RECORDED_CALLEE_WINDOWS if registry is None else [w for w in registry if w.get("target") == "node115"]
     rows, node_any_inner = [], set()
