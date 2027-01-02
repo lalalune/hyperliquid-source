@@ -10,8 +10,10 @@ weight = runpy.run_path(str(here.parent/'packed-writeback/replay.py'))
 builds = weight['builds']
 builds.__globals__['here'] = here
 image = s.F.load_image()
-assert s.SHA256 == weight['v'].SHA256
-assert image.exact_fde(s.ENTRY) == (s.ENTRY,s.ENTRY_END)
+if not (s.SHA256 == weight['v'].SHA256):
+    raise AssertionError()
+if not (image.exact_fde(s.ENTRY) == (s.ENTRY,s.ENTRY_END)):
+    raise AssertionError()
 print('split', *map(hex,image.exact_fde(s.ENTRY)))
 temp = s.HEAP_BASE+0x52000
 
@@ -28,16 +30,19 @@ class Split(s.Harness):
             m.slots[slot] = hook
 
     def allocate(self,m):
-        assert not self.live and 0 < m.regs[s.RDI] <= 1024
+        if not (not self.live and 0 < m.regs[s.RDI] <= 1024):
+            raise AssertionError()
         self.live = True
         m.regs[s.RAX] = temp
 
     def resize(self,m):
-        assert self.live and m.regs[s.RDI] == temp and m.regs[s.RSI] <= 1024
+        if not (self.live and m.regs[s.RDI] == temp and m.regs[s.RSI] <= 1024):
+            raise AssertionError()
         m.regs[s.RAX] = temp
 
     def free(self,m):
-        assert self.live and m.regs[s.RDI] == temp
+        if not (self.live and m.regs[s.RDI] == temp):
+            raise AssertionError()
         self.live = False
 
     def copy(self,m):
@@ -56,8 +61,10 @@ class Split(s.Harness):
             case.items[s.KEYS[5]] = (s.to_bits(0.125),7000,-90)
         self.live = False
         result,log,(counter,values) = self.run(case)
-        assert not self.live
-        assert self.machine.memory.read(s.STATE,8) == (0x45423f3c << 32) | tag
+        if not (not self.live):
+            raise AssertionError()
+        if not (self.machine.memory.read(s.STATE,8) == (0x45423f3c << 32) | tag):
+            raise AssertionError()
         keys = ''.join(str(s.KEYS.index(x[2])) for x in log if x[0]=='amount')
         rows = [f'{self.machine.memory.read(self.vaddr[k],8)} {basis} {net}'
                 for k,(basis,net) in zip(sorted(case.items),values,strict=True)]
@@ -83,9 +90,11 @@ for i in (48,50,51,58,434,435):
     print(inputs[i].strip(),expected[i])
 builds(inputs,expected)
 for pc,old,new in [(0x44afc86,0xd8,0xd0),(0x44afe2c,8,16)]:
-    assert image.blob[image.offset(pc)]==old
+    if not (image.blob[image.offset(pc)]==old):
+        raise AssertionError()
     bad = Split({pc:new})
     changed = sum(bad.one(a,r,h,x,y,n,t)!=out
                   for (a,r,h,(x,y),n,t),out in zip(cases,expected,strict=True))
     print(hex(pc),old,new,changed,'changed')
-    assert changed
+    if not (changed):
+        raise AssertionError()
