@@ -72,7 +72,8 @@ def compile_all():
             data = (OUT / "target/release/sender-arc-drop").read_bytes()
             name, pc, body, rels = prior.function_and_relocations(data, prior.TARGETS[0]["symbol"])
             print("build", iteration+1, key, digest(path.read_bytes()), hex(pc), len(body), digest(body))
-            assert builds.setdefault(key, data) == data
+            if not (builds.setdefault(key, data) == data):
+                raise AssertionError()
     return builds
 
 
@@ -100,10 +101,13 @@ class Image:
         fde, lsda = frame["fde"], frame["lsda"]
         n, = struct.unpack("<I", self.read(fde, 4))
         # zPLR FDE after pc, range, augmentation length and LSDA pointer.
-        assert self.read(fde+16, 1) == b"\x04"
-        assert self.read(lsda, 2) == b"\xff\x9b"
+        if not (self.read(fde+16, 1) == b"\x04"):
+            raise AssertionError()
+        if not (self.read(lsda, 2) == b"\xff\x9b"):
+            raise AssertionError()
         size = self.read(lsda+2, 1)[0]
-        assert size < 128
+        if not (size < 128):
+            raise AssertionError()
         return self.read(fde+21, n-17), self.read(lsda, 3+size)
 
 
@@ -125,7 +129,8 @@ def helper(source, target, pc, va):
             continue
         for addr, kind, add in struct.iter_unpack("<QQq", source.data[off:off+size]):
             if pc <= addr < pc+len(a):
-                assert kind & 0xffffffff in (2, 4, 9) and add == -4
+                if not (kind & 0xffffffff in (2, 4, 9) and add == -4):
+                    raise AssertionError()
                 fields.update(range(addr-pc, addr-pc+4))
     diffs = [i for i, (x, y) in enumerate(zip(a, b)) if x != y and i not in fields]
     print("helper", hex(pc), hex(va), len(a), "raw", sum(x == y for x, y in zip(a, b)),
@@ -136,7 +141,8 @@ def helper(source, target, pc, va):
 
 def replay():
     target = Image(prior.target_data())
-    assert digest(target.data) == SHA
+    if not (digest(target.data) == SHA):
+        raise AssertionError()
     print("RE-001 #3906 node115", SHA)
     print(subprocess.check_output(["rustc", "+1.95.0", "-V"], text=True).strip(),
           "pyelftools", elftools.__version__, "capstone", capstone.__version__)
@@ -150,14 +156,19 @@ def replay():
         typ, stride, close = TYPES[key]
         target_body = target.body(start)
         end = start + len(target_body)
-        assert src.body(pc) == body and len(body) == len(target_body)
-        assert len(body) == (238 if key == "shared" else 222)
+        if not (src.body(pc) == body and len(body) == len(target_body)):
+            raise AssertionError()
+        if not (len(body) == (238 if key == "shared" else 222)):
+            raise AssertionError()
         call, = [i for i in md.disasm(target.body(caller), caller) if i.address == site]
-        assert call.mnemonic in ("call", "jmp") and call.operands[0].type == capstone.x86.X86_OP_IMM
-        assert call.operands[0].imm == start
+        if not (call.mnemonic in ("call", "jmp") and call.operands[0].type == capstone.x86.X86_OP_IMM):
+            raise AssertionError()
+        if not (call.operands[0].imm == start):
+            raise AssertionError()
         print(hex(caller), hex(site), call.bytes.hex(), call.mnemonic, hex(start), hex(end), key)
         cfi, lsda = target.unwind(start)
-        assert (cfi, lsda) == src.unwind(pc)
+        if not ((cfi, lsda) == src.unwind(pc)):
+            raise AssertionError()
         print("FDE", hex(target.frames[start]["fde"]), "CFI", cfi.hex(),
               "LSDA", hex(target.frames[start]["lsda"]), lsda.hex())
         counter = 0x64e4ca8 if key == "shared" else 0x64e6eb0
@@ -173,35 +184,48 @@ def replay():
         fields, bindings, mask, seen = [], [], set(), {}
         for r, (kind, name, dest, slot) in zip(rels, expected, strict=True):
             off = r["offset"]
-            assert r["type"] == kind and name in r["symbol"] and r["addend"] == -4
-            assert body[off-1] == 0xe8 if kind == 4 else body[off-2:off] in (b"\xff\x15", b"\xff\x25")
+            if not (r["type"] == kind and name in r["symbol"] and r["addend"] == -4):
+                raise AssertionError()
+            if not (body[off-1] == 0xe8 if kind == 4 else body[off-2:off] in (b"\xff\x15", b"\xff\x25")):
+                raise AssertionError()
             actual = destination(body, pc, off)
             if slot is not None:
-                assert target.slots[dest] == slot and slot in target.frames
+                if not (target.slots[dest] == slot and slot in target.frames):
+                    raise AssertionError()
                 resolved = src.slots[actual]
-                assert resolved in src.frames
+                if not (resolved in src.frames):
+                    raise AssertionError()
             elif dest == close:
                 resolved = actual
-                assert struct.unpack_from("<I", target.body(close), 0x26)[0] == stride*32
+                if not (struct.unpack_from("<I", target.body(close), 0x26)[0] == stride*32):
+                    raise AssertionError()
             else:
                 for image, addr in [(src, actual), (target, dest)]:
                     jump = image.read(addr, 6)
-                    assert jump[:2] == b"\xff\x25"
-                    assert image.plt[destination(jump, addr, 2)] == "_Unwind_Resume"
+                    if not (jump[:2] == b"\xff\x25"):
+                        raise AssertionError()
+                    if not (image.plt[destination(jump, addr, 2)] == "_Unwind_Resume"):
+                        raise AssertionError()
                 resolved = actual
             value = (actual, resolved, r["symbol"])
-            assert seen.setdefault(dest, value) == value
+            if not (seen.setdefault(dest, value) == value):
+                raise AssertionError()
             fields.append(dict(offset=off, kind=kind, width=4, addend=-4))
             bindings.append(dict(symbol=r["symbol"], source=actual, target=dest, relative_addend=slot))
             mask.update(range(off, off+4))
             print(f"+{off:#x} kind={kind} {name} {actual:#x} -> {dest:#x}",
                   hex(slot) if slot else "direct")
-        assert len(mask) == 4*len(fields)
-        assert seen[chan][1] != seen[counter][1]
-        assert helper(src, target, seen[close][1], close)
-        assert helper(src, target, seen[counter][1], 0x5a8c0f0)
+        if not (len(mask) == 4*len(fields)):
+            raise AssertionError()
+        if not (seen[chan][1] != seen[counter][1]):
+            raise AssertionError()
+        if not (helper(src, target, seen[close][1], close)):
+            raise AssertionError()
+        if not (helper(src, target, seen[counter][1], 0x5a8c0f0)):
+            raise AssertionError()
         matched = helper(src, target, seen[chan][1], final)
-        assert bool(matched) == (key == "words")
+        if not (bool(matched) == (key == "words")):
+            raise AssertionError()
 
         def same(candidate):
             return (len(candidate) == len(body)
@@ -209,11 +233,13 @@ def replay():
                     and all(destination(candidate, start, f["offset"]) == b["target"]
                             for f, b in zip(fields, bindings)))
 
-        assert same(target_body) and not same(target_body[:-1]) and not same(target_body+b"\xcc")
+        if not (same(target_body) and not same(target_body[:-1]) and not same(target_body+b"\xcc")):
+            raise AssertionError()
         for i in range(len(body)):
             bad = bytearray(target_body)
             bad[i] ^= 1
-            assert not same(bad)
+            if not (not same(bad)):
+                raise AssertionError()
         raw = sum(x == y for x, y in zip(body, target_body))
         print("raw", raw, "/", len(body), "unmasked equal", len(body)-len(mask),
               "mutations rejected", len(body), "plus short and long")
@@ -232,15 +258,18 @@ def main():
         raise SystemExit("Use python3 replay.py with assertions enabled")
     records, blob = replay()
     doc = dict(target_sha256=SHA, records=records)
-    assert (HERE / "windows.json").read_text() == json.dumps(doc, indent=2) + "\n"
-    assert (HERE / "bodies.bin").read_bytes() == blob
+    if not ((HERE / "windows.json").read_text() == json.dumps(doc, indent=2) + "\n"):
+        raise AssertionError()
+    if not ((HERE / "bodies.bin").read_bytes() == blob):
+        raise AssertionError()
     # The eight intervals already have other candidates. Require one
     # owner per complete FDE and identical target hashes, never upsert.
     windows = load()["windows"]
     for r in records:
         owner, = [w for w in windows if w["target"] == "node115"
                   and w["start"] < r["end"] and w["end"] > r["start"]]
-        assert all(owner[k] == r[k] for k in ("start", "end", "target_body_sha256"))
+        if not (all(owner[k] == r[k] for k in ("start", "end", "target_body_sha256"))):
+            raise AssertionError()
         print(hex(r["start"]), "existing", owner["id"])
     print("verified", len(records), "alternative comparisons, zero new windows")
 
