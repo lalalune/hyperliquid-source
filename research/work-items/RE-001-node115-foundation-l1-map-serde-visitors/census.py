@@ -81,7 +81,8 @@ def write(objdir):
         good, types, fn, counts, known, m = rows[0]
         body, target = fn[1], t.read(a, len(fn[1]))
         r = base.byte_progress.compare(body, target, base.rows_for(fn))
-        assert r['relocation_qualified']
+        if not (r['relocation_qualified']):
+            raise AssertionError()
         if body not in where:
             where[body] = len(pool)
             pool += body
