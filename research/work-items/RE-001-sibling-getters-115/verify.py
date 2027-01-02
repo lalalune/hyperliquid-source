@@ -88,6 +88,8 @@ def fail(message):
 
 def raw_at(data, address, length):
     # .text vaddr base 0x1419300 maps to file offset 0x1418300.
+    if length < 0 or address < 0x1000 or address - 0x1000 + length > len(data):
+        raise ValueError('read at %#x overruns data' % address)
     return data[address - 0x1000:address - 0x1000 + length]
 
 
