@@ -29,6 +29,7 @@ _, fdes = eh_frame_records(data, sec)
 
 
 def read(addr, size):
+    check(size >= 0, 'read size')
     s, = [s for s in sec if s['type'] != 8 and s['address'] <= addr
           and addr + size <= s['address'] + s['size']]
     pos = s['offset'] + addr - s['address']
