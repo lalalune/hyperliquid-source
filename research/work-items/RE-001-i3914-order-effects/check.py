@@ -17,6 +17,13 @@ from pathlib import Path
 
 from elftools.elf.elffile import ELFFile
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent
 ROOT = next(p for p in HERE.parents if (p / 'tools/byte_progress.py').is_file())
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -169,7 +176,7 @@ def arms(defined):
         rows = f.rows(sym['st_shndx'], sym['st_value'], 32)
         glue = [s for s in f.syms.iter_symbols() if re.search(MATCHED[1][1], s.name) and s['st_size'] == size]
         if glue and len(rows) == 8:
-            assert all(r['r_info_type'] == 2 for r in rows)
+            assert _strict_all(r['r_info_type'] == 2 for r in rows)
             out = []
             for i, r in enumerate(rows):
                 to = f.syms.get_symbol(r['r_info_sym'])
