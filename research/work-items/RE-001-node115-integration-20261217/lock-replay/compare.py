@@ -56,7 +56,7 @@ def compare(name, key, alias, probe, columns, packet, old, new):
     for profile in ['debug', 'release']:
         actual = subprocess.check_output([parent / 'target' / profile / probe], input=inputs)
         assert actual == expected, (name, profile)
-    dep, = Path('work/remap', key, 'release').glob('lib*.rlib')
+    dep, = sorted(Path('work/remap', key, 'release').glob('lib*.rlib'))
     extern = ['--extern', f'node115_{alias}={dep}', '-L', f'dependency={dep.parent}']
     if columns == 7:
         other = 'varint_buffer_writer' if key == 'counter' else 'varint_size_state'
