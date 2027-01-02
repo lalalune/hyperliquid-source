@@ -157,13 +157,13 @@ def run(root):
     assert l.sha(img.data)==l.SHA
     ends=dict(l.load_fdes(img.data))
     frames={r['start']:r for r in l.eh_frame_records(img.data)[1] if r['start'] in set(ROWS)|set(l.KEYS)}
-    paths=list((root/'body').glob('*.o'))
+    paths=list(sorted((root/'body').glob('*.o')))
     objs=l.objects(paths)
     linked=l.compare(img,ends,frames,objs,l.ROT)
     prior=json.loads((LINER/'census.json').read_bytes())['records'][1]
     assert all(prior[k]==v for k,v in linked.items())
     functions=find(paths)
-    ctrl=find((root/'target/release/deps').glob('hl-*.base-*.o'))
+    ctrl=find(sorted((root/'target/release/deps').glob('hl-*.base-*.o')))
     records=[]
     blob=b''
     for a in ROWS:
