@@ -25,14 +25,16 @@ TAGS = {CTOR: 'observe', OUTER: 'drop_in_place$LT$observer..Observer', OPTIONAL:
 
 def replay(root):
     img = c.Image(c.TARGET.read_bytes())
-    assert c.sha(img.data) == c.SHA and __debug__
+    if not (c.sha(img.data) == c.SHA and __debug__):
+        raise AssertionError()
     ends = dict(c.load_fdes(img.data))
     frames = {r['start']: r for r in c.eh_frame_records(img.data)[1] if r['start'] in TARGETS}
     print('node 115', c.SHA)
     node = c.load(c.TARGET)
     timer.plt(node, RESUME, timer.imports(node))
     for slot, a in SLOTS.items():
-        assert img.relative[slot] == a and a in ends
+        if not (img.relative[slot] == a and a in ends):
+            raise AssertionError()
     linked = c.load(root/'libobserver.so')
     dynamic = timer.imports(linked)
     funcs = {s.name: (s['st_value'],s['st_size']) for s in linked.get_section_by_name('.symtab').iter_symbols()
@@ -48,11 +50,14 @@ def replay(root):
             for a, tag in TAGS.items():
                 if s.name == tag or a != CTOR and tag in s.name:
                     sec = obj.get_section(s['st_shndx'])
-                    assert a not in parts and sec.name=='.text.'+s.name
+                    if not (a not in parts and sec.name=='.text.'+s.name):
+                        raise AssertionError()
                     pc,n = funcs[s.name]
-                    assert s['st_value']==0 and s['st_size']==sec.data_size==n
+                    if not (s['st_value']==0 and s['st_size']==sec.data_size==n):
+                        raise AssertionError()
                     parts[a] = obj,sec,pc
-    assert parts.keys()==TAGS.keys()
+    if not (parts.keys()==TAGS.keys()):
+        raise AssertionError()
     records = {}
     for a in TAGS:
         obj,sec,pc=parts[a]
@@ -64,30 +69,39 @@ def replay(root):
                                      linked=pc,linked_hex=y.hex(),fields=fields)
         if a not in TARGETS:
             print(hex(a),'extent mismatch',len(t),len(b))
-            assert len(t)!=len(b)
+            if not (len(t)!=len(b)):
+                raise AssertionError()
             if a==CTOR:
                 # The otherwise unequal constructor must actually use this option drop.
                 sites=[o for o,k,add,name in fields if name.removeprefix('.text.')==parts[OPTIONAL][1].name[6:]]
-                assert len(sites)==4 and all(c.dest(y,pc,o)==parts[OPTIONAL][2] for o in sites)
+                if not (len(sites)==4 and all(c.dest(y,pc,o)==parts[OPTIONAL][2] for o in sites)):
+                    raise AssertionError()
                 record['cleanup_fields']=sites
             continue
-        assert len(t)==len(b)
+        if not (len(t)==len(b)):
+            raise AssertionError()
         links=TARGETS[a]
         masks=[]
         for (o,k,add,name),d in zip(fields,links,strict=True):
             x=c.dest(y,pc,o)
-            assert add==-4 and b[o:o+4]==bytes(4) and c.dest(t,a,o)==d
+            if not (add==-4 and b[o:o+4]==bytes(4) and c.dest(t,a,o)==d):
+                raise AssertionError()
             if d in parts:
-                assert k==4 and name.removeprefix('.text.')==parts[d][1].name[6:] and x==parts[d][2]
+                if not (k==4 and name.removeprefix('.text.')==parts[d][1].name[6:] and x==parts[d][2]):
+                    raise AssertionError()
             elif d==RESUME:
-                assert k==4 and name=='_Unwind_Resume'
+                if not (k==4 and name=='_Unwind_Resume'):
+                    raise AssertionError()
                 timer.plt(linked,x,dynamic)
             else:
-                assert k==9 and {FREE:'_rjem_sdallocx',CLEAN:'panic_in_cleanup',RELEASE:'registration..Registration$u20$as'}[d] in name
-                assert local[x]==funcs[name][0]
+                if not (k==9 and {FREE:'_rjem_sdallocx',CLEAN:'panic_in_cleanup',RELEASE:'registration..Registration$u20$as'}[d] in name):
+                    raise AssertionError()
+                if not (local[x]==funcs[name][0]):
+                    raise AssertionError()
             masks.append(dict(offset=o,kind=k,addend=add,node=d,linked=x))
         result=compare(b,t,masks)
-        assert result['relocation_qualified'] and compare(y,t,masks)['relocation_qualified']
+        if not (result['relocation_qualified'] and compare(y,t,masks)['relocation_qualified']):
+            raise AssertionError()
         covered={i for m in masks for i in range(m['offset'],m['offset']+4)}
         def same(z):
             return len(z)==len(b) and all(i in covered or z[i]==v for i,v in enumerate(b))
@@ -95,18 +109,24 @@ def replay(root):
             return [c.dest(z,start,m['offset']) for m in masks]
         def valid(z):
             return same(z) and refs(z,a)==links
-        assert valid(t) and not valid(t[:-1]) and not valid(t+b'\0')
-        assert all(not valid(t[:i]+bytes([v^1])+t[i+1:]) for i,v in enumerate(t))
+        if not (valid(t) and not valid(t[:-1]) and not valid(t+b'\0')):
+            raise AssertionError()
+        if not (all(not valid(t[:i]+bytes([v^1])+t[i+1:]) for i,v in enumerate(t))):
+            raise AssertionError()
         hits=[[p,*refs(z,p)] for p,e in ends.items() if e-p==len(b) and same(z:=c.read(img,p,len(b)))]
         bound=[p for p,*v in hits if v==links]
-        assert a in bound
+        if not (a in bound):
+            raise AssertionError()
         if a in (OUTER,OPTIONAL):
-            assert bound==[a]
+            if not (bound==[a]):
+                raise AssertionError()
             twin = 0x4770650 if a==OUTER else 0x4770830
             alt={OPTIONAL:0x4770830,TOKEN:0x47706e0,STREAM:0x4770570}
-            assert [twin,*[alt.get(v,v) for v in links]] in hits
+            if not ([twin,*[alt.get(v,v) for v in links]] in hits):
+                raise AssertionError()
         else:
-            assert 0x47706e0 in bound
+            if not (0x47706e0 in bound):
+                raise AssertionError()
         unwind=c.unwind(img,obj,sec,frames[a])
         raw=sum(u==v for u,v in zip(t,y))
         record.update(metrics=result,linked_raw=raw,relocations=masks,hits=hits,bound=bound,unwind=unwind)
@@ -121,4 +141,5 @@ if __name__=='__main__':
     raw = json.dumps(data,sort_keys=True,indent=2)+'\n'
     if '--write' in sys.argv:
         out.write_text(raw)
-    assert out.read_text()==raw
+    if not (out.read_text()==raw):
+        raise AssertionError()
