@@ -50,7 +50,7 @@ def scan(directory):
     """
     bodies, objects = {}, []
     for source in sorted((HERE/'src/bin').glob('*.rs')):
-        for path in sorted(p for stem in (source.stem, 'alloy_chains') for p in (Path(directory)/'release/deps').glob(stem+'-*.o')):
+        for path in sorted(p for stem in (source.stem, 'alloy_chains') for p in sorted((Path(directory)/'release/deps').glob(stem+'-*.o'))):
             if path.read_bytes()[:4] != b'\x7fELF':
                 continue
             obj = rows.insert.Object(path)
