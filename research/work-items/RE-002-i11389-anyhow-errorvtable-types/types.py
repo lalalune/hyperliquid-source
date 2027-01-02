@@ -10,6 +10,16 @@ import struct
 import sys
 from pathlib import Path
 
+def _strict_object_pairs_264_2334(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
+
 ROOT = Path(__file__).resolve().parents[3]
 BIN = ROOT / "artifacts/node/115/hl-node"
 HERE = Path(__file__).resolve().parent
@@ -42,10 +52,10 @@ def load_elf():
 
 
 def load_registry():
-    ws = list(json.load(open(ROOT / "research/byte-windows.json"))["windows"])
+    ws = list(json.load(open(ROOT / "research/byte-windows.json"), object_pairs_hook=_strict_object_pairs_264_2334)["windows"])
     for p in sorted(glob.glob(str(ROOT / "research/byte-windows/*.json"))):
         try:
-            ws += json.load(open(p)).get("windows", [])
+            ws += json.load(open(p), object_pairs_hook=_strict_object_pairs_264_2334).get("windows", [])
         except (ValueError, AttributeError):
             pass
     by = {}
