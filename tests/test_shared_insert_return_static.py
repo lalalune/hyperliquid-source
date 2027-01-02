@@ -64,12 +64,12 @@ class SharedInsertReturnStaticTests(unittest.TestCase):
             self.assertEqual(generated['twin_difference']
                              ['differing_bytes'], 57)
             retained_files = sorted(
-                path.name for path in PACKET.iterdir()
+                path.name for path in sorted(PACKET.iterdir())
                 if path.is_file() and path.name not in ('MANIFEST.sha256', 'README.md')
             )
             self.assertEqual(
                 retained_files,
-                sorted(path.name for path in output.iterdir()),
+                sorted(path.name for path in sorted(output.iterdir())),
             )
             for name in retained_files:
                 self.assertEqual(
