@@ -11,6 +11,14 @@ import struct
 import subprocess
 import tempfile
 
+def _strict_object_pairs_268_0134(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 spec = importlib.util.spec_from_file_location(
@@ -94,7 +102,7 @@ def observations(node):
     census = {}
     for wave in (6, 8, 9):
         folder = HERE.parent / f"RE-001-node115-first-party-wave{wave}-consolidation"
-        records = json.loads((folder / "census.json").read_text())["records"]
+        records = json.loads((folder / "census.json").read_text(), object_pairs_hook=_strict_object_pairs_268_0134)["records"]
         census.update({r["start"]: r for r in records if r["component"] == "info-api"})
     section = next(s for s in node.sections if s["name"] == ".rela.dyn")
     data = node.data[section["offset"]:section["offset"] + section["size"]]
@@ -187,7 +195,7 @@ def main():
     if args.generate:
         records.write_text(json.dumps(doc, indent=2) + "\n")
         binary.write_bytes(body)
-    require(doc == json.loads(records.read_text()) and binary.read_bytes() == body, "replay")
+    require(doc == json.loads(records.read_text(), object_pairs_hook=_strict_object_pairs_268_0134) and binary.read_bytes() == body, "replay")
     print(HERE.name, elf.SHA, doc["rustc"])
     if args.self_test:
         controls(node, tables, users, others)
