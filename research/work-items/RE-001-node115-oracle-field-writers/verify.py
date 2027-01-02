@@ -65,6 +65,8 @@ def build():
 def masked(body, rows):
     b = bytearray(body)
     for r in rows:
+        if not 0 <= r["offset"] <= len(body) - 4:
+            raise ValueError(f"relocation offset {r['offset']} outside {len(body)}-byte body")
         b[r["offset"]:r["offset"] + 4] = bytes(4)
     return bytes(b)
 
