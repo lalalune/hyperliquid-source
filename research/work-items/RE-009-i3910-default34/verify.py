@@ -135,7 +135,7 @@ def addition(report, payload):
 
 
 def main():
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(allow_abbrev=False)
     ap.add_argument("--build", type=Path, help="output of build.sh")
     ap.add_argument("--export", type=Path, help="save a fresh records.json here")
     ap.add_argument("--addition", type=Path, help="write a proposed one-row shard")
