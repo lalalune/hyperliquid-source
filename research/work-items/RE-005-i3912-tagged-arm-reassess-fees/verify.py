@@ -59,6 +59,8 @@ CROSS_CHECK = [
 def check_jump_table(node: bytes, sec: dict, spec: dict, table_va: int, want: list) -> list[dict]:
     """Each int32 entry (relative to the table) must land inside the FDE on a
     lea rsi,[rip+disp32] whose 1-byte literal is the expected variant string."""
+    if len(set(want)) != len(want):
+        raise ValueError('duplicate expected jump literals: %r' % (want,))
     tshift = sec[".text"]["offset"] - sec[".text"]["address"]
     rshift = sec[".rodata"]["offset"] - sec[".rodata"]["address"]
     out = []
