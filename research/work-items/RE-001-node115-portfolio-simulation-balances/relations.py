@@ -47,7 +47,8 @@ def cmov(condition, borrow, zero):
 
 def residual(quantity, presence, value, p):
     """Per yielded pair in R9B=0 mode; lookup result supplied as a premise."""
-    assert 0 <= quantity <= MASK and 0 <= value <= MASK
+    if not (0 <= quantity <= MASK and 0 <= value <= MASK):
+        raise AssertionError()
     product = quantity * p['scale']
     if product > MASK:
         return {'request': False, 'reason': 'unsigned product overflow'}
