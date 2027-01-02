@@ -53,7 +53,7 @@ def check(directory, image):
         assert len(root.body) == len(raw)
         controls = []
         for label, length in [(".", 218), ("4", 232)]:
-            control, = [g for path in (Path(directory) / label).glob("it81.it81.*.rcgu.o")
+            control, = [g for path in sorted((Path(directory) / label).glob("it81.it81.*.rcgu.o"))
                         for g in h.functions([path], "6Owning") if g.name == root.name]
             assert len(control.body) == length
             controls.append(dict(profile=label, length=length, sha256=h.sha(control.body)))
