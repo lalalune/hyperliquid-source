@@ -10,7 +10,8 @@ prev = root.parent / "driver-callback-5ce8a90"
 log = io.StringIO()
 with contextlib.redirect_stdout(log):
     prior = runpy.run_path(str(prev / "replay.py"))
-assert log.getvalue() == (prev / "offline.txt").read_text()
+if not (log.getvalue() == (prev / "offline.txt").read_text()):
+    raise AssertionError()
 h = prior["h"]
 spawn = h["spawn"]
 ctx = spawn["ctx"]
@@ -28,11 +29,13 @@ def check(name, elf, base, end, offset, spec, routes):
     raw = elf.get_section_by_name(".gcc_except_table."+name).data()
     target, _ = ctx["lsda"](base)
     print(name, "object LSDA", raw.hex(), "target", target.hex())
-    assert raw == target
+    if not (raw == target):
+        raise AssertionError()
     for i in range(len(raw)):
         bad = bytearray(raw)
         bad[i] ^= 1
-        assert bad != target
+        if not (bad != target):
+            raise AssertionError()
     print(len(raw), "LSDA controls")
 
 
