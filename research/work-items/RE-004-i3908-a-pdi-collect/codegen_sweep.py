@@ -32,7 +32,7 @@ def main():
             units = row['codegen_units']
             (harness / 'Cargo.toml').write_text(manifest.replace(
                 'codegen-units = 256', f'codegen-units = {units}'))
-            for stale in (target_dir / 'release/deps').glob('assets_a_pdi_bin-*.o'):
+            for stale in sorted((target_dir / 'release/deps').glob('assets_a_pdi_bin-*.o')):
                 stale.unlink()
             subprocess.run(['cargo', '+1.95.0', 'build', '--offline', '--locked',
                             '--release', '--manifest-path', str(harness / 'Cargo.toml')],
