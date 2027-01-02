@@ -7,6 +7,16 @@ import tarfile
 import tomllib
 from pathlib import Path
 
+def _strict_object_pairs_264_2334(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
+
 if not __debug__:
     raise RuntimeError("enable assertions")
 crate = "alloy-rpc-types-eth"
@@ -45,7 +55,7 @@ for harness in [
             bits.append(int(len(lines) >= line and lines[line-1] == " "*(col-1)+expression))
         print(harness, version, digest, *bits)
         if all(bits):
-            vcs = json.load(z.extractfile(name+"/.cargo_vcs_info.json"))
+            vcs = json.load(z.extractfile(name+"/.cargo_vcs_info.json"), object_pairs_hook=_strict_object_pairs_264_2334)
             print(vcs["git"]["sha1"], *hashes)
             matches[version] = hashes
 assert list(matches) == ["2.0.5", "2.1.1"] and matches["2.0.5"] == matches["2.1.1"]
