@@ -111,7 +111,7 @@ def run_build_sh(ledger, prior, owners, max_scripts=0, timeout=3600):
     try:
         for idx, (cnt, pkt, script, rel) in enumerate(scripts, 1):
             began = time.time()
-            before = set(work.iterdir())
+            before = set(sorted(work.iterdir()))
             note = ''
             for arg in (f'work/uws-{idx}-{os.getpid()}', f'uws{idx}x{os.getpid()}'):
                 try:
@@ -121,9 +121,9 @@ def run_build_sh(ledger, prior, owners, max_scripts=0, timeout=3600):
                     note = '' if run.returncode == 0 else f'exit {run.returncode}: ' + (errs[-1] if errs else '')[:120]
                 except subprocess.TimeoutExpired:
                     note = 'timeout'
-                if set(work.iterdir()) - before:
+                if set(sorted(work.iterdir())) - before:
                     break
-            new = sorted(set(work.iterdir()) - before)
+            new = sorted(set(sorted(work.iterdir())) - before)
             blobs = []
             for folder in new:
                 if folder.is_dir():
@@ -171,7 +171,7 @@ def run_recipes(ledger, timeout=3600):
     try:
         for idx, (pkt, cmds) in enumerate(RECIPES, 1):
             began = time.time()
-            before = set(work.iterdir())
+            before = set(sorted(work.iterdir()))
             pdir = "research/work-items/" + pkt
             out = "work/uwsr%dx%d" % (idx, os.getpid())
             note = ""
@@ -186,7 +186,7 @@ def run_recipes(ledger, timeout=3600):
                 except subprocess.TimeoutExpired:
                     note = "timeout"
                     break
-            new = sorted(set(work.iterdir()) - before)
+            new = sorted(set(sorted(work.iterdir())) - before)
             blobs = []
             for folder in new:
                 if folder.is_dir():
