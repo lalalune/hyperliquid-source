@@ -11,7 +11,10 @@ DATA = json.loads((Path(__file__).parent / "records.json").read_text())
 
 def read(va, n):
     # Target virtual addresses map 0x1000 above file offsets in this artifact.
-    return TARGET.read_bytes()[int(va, 16) - 0x1000 : int(va, 16) - 0x1000 + n].hex()
+    data = TARGET.read_bytes()
+    offset = int(va, 16) - 0x1000
+    assert 0 <= offset and offset + n <= len(data), 'read past artifact end'
+    return data[offset : offset + n].hex()
 
 
 actual = hashlib.sha256(TARGET.read_bytes()).hexdigest()
