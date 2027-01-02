@@ -20,7 +20,8 @@ if not __debug__:
 packet = Path(__file__).resolve().parent
 sha = lambda data: hashlib.sha256(data).hexdigest()
 blob = x.BINARY.read_bytes()
-assert sha(blob) == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+if not (sha(blob) == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"):
+    raise AssertionError()
 print("node115", sha(blob))
 image = x.Image(blob)
 md = Cs(CS_ARCH_X86, CS_MODE_64)
@@ -33,12 +34,15 @@ def read(va, n):
 
 
 def fde(start, end):
-    assert image.exact_fde(start) == (start, end)
+    if not (image.exact_fde(start) == (start, end)):
+        raise AssertionError()
     rows = {i.address: i for i in md.disasm(read(start, end-start), start)}
-    assert sum(i.size for i in rows.values()) == end-start
+    if not (sum(i.size for i in rows.values()) == end-start):
+        raise AssertionError()
     for i in rows.values():
         if i.group(CS_GRP_JUMP):
-            assert i.operands[0].type == CS_OP_IMM and i.operands[0].imm in rows
+            if not (i.operands[0].type == CS_OP_IMM and i.operands[0].imm in rows):
+                raise AssertionError()
     print("FDE", hex(start), hex(end), len(rows), "instructions")
     return rows
 
@@ -50,15 +54,19 @@ window, = json.loads(Path("research/byte-windows/evm-i11388-chainspec-builder.js
 src = window["source"]
 ref = Path(src["path"]).read_bytes()[src["offset"]:][:src["length"]]
 target = read(min(builder), 2645)
-assert len(ref) == len(target) and sha(ref) == src["body_sha256"]
-assert sha(target) == window["target_body_sha256"]
+if not (len(ref) == len(target) and sha(ref) == src["body_sha256"]):
+    raise AssertionError()
+if not (sha(target) == window["target_body_sha256"]):
+    raise AssertionError()
 relocs = json.loads(Path(window["evidence"]).read_text())["records"][0]["relocations"]
 diff = [j for j, pair in enumerate(zip(ref, target)) if pair[0] != pair[1]]
-assert set(diff) <= {r["offset"]+j for r in relocs for j in range(4)}
+if not (set(diff) <= {r["offset"]+j for r in relocs for j in range(4)}):
+    raise AssertionError()
 print("registered builder source", sha(ref), "target", sha(target))
 print("raw differences", len(diff), *diff)
 r, = [r for r in relocs if r["offset"] == 473]
-assert (r["kind"], r["symbol"], r["addend"]) == (9, "chainspec_make_genesis_header", -4)
+if not ((r["kind"], r["symbol"], r["addend"]) == (9, "chainspec_make_genesis_header", -4)):
+    raise AssertionError()
 print("builder object +471", ref[471:477].hex(), "R_X86_64_GOTPCREL +473 chainspec_make_genesis_header -4")
 
 
@@ -68,19 +76,27 @@ def rip(i):
 
 call = builder[0x5bcd167]
 cmp_slot = rip(body[0x5bcda86])
-assert call.mnemonic == "call" and rip(call) == 0x64ec230 and cmp_slot == 0x64dfb50
+if not (call.mnemonic == "call" and rip(call) == 0x64ec230 and cmp_slot == 0x64dfb50):
+    raise AssertionError()
 links = {a: (k, v, s) for a, k, v, s in image.relocations() if a in (rip(call), cmp_slot, 0x64be9c8+11*8)}
-assert links[rip(call)][:2] == (8, min(body))
+if not (links[rip(call)][:2] == (8, min(body))):
+    raise AssertionError()
 with x.BINARY.open("rb") as stream:
     symbols = ELFFile(stream).get_section_by_name(".dynsym")
-    assert links[cmp_slot][0] == 6 and symbols.get_symbol(links[cmp_slot][2]).name == "memcmp"
-assert insert[0x5bcc867].operands[0].imm == 0x5bd51a0
-assert insert[0x5bcc862].operands[1].imm == 11
+    if not (links[cmp_slot][0] == 6 and symbols.get_symbol(links[cmp_slot][2]).name == "memcmp"):
+        raise AssertionError()
+if not (insert[0x5bcc867].operands[0].imm == 0x5bd51a0):
+    raise AssertionError()
+if not (insert[0x5bcc862].operands[1].imm == 11):
+    raise AssertionError()
 block_zero = tuple(insert[pc].operands[1].imm for pc in (0x5bcc857, 0x5bcc84e))
-assert block_zero == (2, 0)
+if not (block_zero == (2, 0)):
+    raise AssertionError()
 key = rip(body[0x5bcda2b])
-assert read(key, 6) == b"London" and read(0x940c50+11*8, 8) == (6).to_bytes(8, "little")
-assert read(links[0x64be9c8+11*8][1], 6) == b"London"
+if not (read(key, 6) == b"London" and read(0x940c50+11*8, 8) == (6).to_bytes(8, "little")):
+    raise AssertionError()
+if not (read(links[0x64be9c8+11*8][1], 6) == b"London"):
+    raise AssertionError()
 print("London id 11, key", hex(key), "memcmp GLOB_DAT", hex(cmp_slot), "builder RELATIVE", hex(rip(call)), "->", hex(min(body)))
 for rows, start, stop in [(insert, 0x5bcc84e, 0x5bcc86c), (builder, 0x5bcd154, 0x5bcd16d),
                           (body, 0x5bcda2b, 0x5bcda32), (body, 0x5bcda73, 0x5bcda8c),
@@ -97,16 +113,19 @@ for pc, ins in body.items():
         for op in ins.operands:
             if op.type == X86_OP_MEM and op.mem.base == X86_REG_RSP:
                 for slot in (0x58, 0x68, 0x78):
-                    assert op.mem.disp + op.size <= slot or op.mem.disp >= slot + 8
+                    if not (op.mem.disp + op.size <= slot or op.mem.disp >= slot + 8):
+                        raise AssertionError()
     if 0x5bce251 <= pc < 0x5bce3c8:
-        assert all(ins.reg_name(reg) not in ("rax", "eax", "ax", "al", "ah")
-                   for reg in ins.regs_access()[1])
+        if not (all(ins.reg_name(reg) not in ("rax", "eax", "ax", "al", "ah")
+                   for reg in ins.regs_access()[1])):
+            raise AssertionError()
 
 
 def compare(m):
     n = m.regs[x.RDX]
     a, b = [m.memory.bytes_at(m.regs[j], n) for j in (x.RDI, x.RSI)]
-    assert a == b"London"
+    if not (a == b"London"):
+        raise AssertionError()
     m.regs[x.RAX] = ((a > b) - (a < b)) & 0xffffffff
 
 
@@ -121,7 +140,8 @@ def step(pc):
     if pc not in m.cache:
         m.cache[pc] = x.decode(m.read_code, pc)
     ins = m.cache[pc]
-    assert ins.size == body[pc].size
+    if not (ins.size == body[pc].size):
+        raise AssertionError()
     return m.step(ins)
 
 
@@ -150,12 +170,14 @@ def header(condition, fee, label=b"London"):
     else:
         raise AssertionError("London exit not reached")
     # Skip unrelated header fields and helpers. Reload sret and project fee stores.
-    assert step(0x5bce24c) == 0x5bce251 and m.regs[x.RAX] == out
+    if not (step(0x5bce24c) == 0x5bce251 and m.regs[x.RAX] == out):
+        raise AssertionError()
     pc = 0x5bce3c8
     while pc != 0x5bce3d9:
         pc = step(pc)
     tag = mem.read(out, 8)
-    assert tag in (0, 1)
+    if not (tag in (0, 1)):
+        raise AssertionError()
     return mem.read(out+8, 8) if tag else None
 
 
@@ -169,7 +191,8 @@ for condition in conditions:
     values = [header(condition, fee) for fee in fees]
     print("lookup", condition, "=>", *values)
     expected.extend(zip(fees, values))
-assert header((2, 0), 17) == 17 and header((2, 0), 17, b"Londom") is None
+if not (header((2, 0), 17) == 17 and header((2, 0), 17, b"Londom") is None):
+    raise AssertionError()
 print("REJECT single-byte corrupt key London -> Londom: Some(17) -> None")
 
 
@@ -187,17 +210,20 @@ def check(crate, path, before):
                     "-L", f"dependency={build}/debug/deps", "--extern",
                     f"reth_chainspec={build}/debug/libreth_chainspec.rlib", "-o", exe], check=True)
     lines = subprocess.check_output([exe], text=True).splitlines()
-    assert len(lines) == len(expected) == 70
+    if not (len(lines) == len(expected) == 70):
+        raise AssertionError()
     checked = failures = 0
     for (fee, value), line in zip(expected, lines):
         if before and fee is not None and fee > maximum:
             continue  # not representable by the old public API
         original, actual = line.split()
-        assert original == option(fee)
+        if not (original == option(fee)):
+            raise AssertionError()
         checked += 1
         failures += actual != option(value)
     print("base" if before else "fixed", source, "checked", checked, "header mismatches", failures)
-    assert failures == (24 if before else 0)
+    if not (failures == (24 if before else 0)):
+        raise AssertionError()
 
 
 print(subprocess.check_output(["rustc", "+1.95.0", "-V"], text=True).strip())
@@ -210,7 +236,8 @@ with tempfile.TemporaryDirectory(dir="work") as tmp:
         shutil.copyfile(current / filename, old / filename)
     (old.parent / "reth-ethereum-forks").symlink_to(Path("src/reth-ethereum-forks").resolve())
     base = subprocess.check_output(["git", "cat-file", "blob", "d0c15854a102748553b6effbb7a35ab5e21067e9"])
-    assert sha(base) == "84c07cf585043fdc51754d1412208957bdf2e7dfe5700fa1e3e6f60c545a22c7"
+    if not (sha(base) == "84c07cf585043fdc51754d1412208957bdf2e7dfe5700fa1e3e6f60c545a22c7"):
+        raise AssertionError()
     (old / "src/spec.rs").write_bytes(base)
     check(old, old.parent, True)
     check(current, root, False)
