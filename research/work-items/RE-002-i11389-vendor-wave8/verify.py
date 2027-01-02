@@ -436,6 +436,9 @@ def run_source_controls(elf_path: Path, cargo_home: Path) -> list[dict[str, Any]
 
 
 def canonical_relocs(rels: list[dict[str, Any]]) -> list[tuple[int, int, int, int, str]]:
+    seen = [(int(r["offset"]), int(r["width"])) for r in rels]
+    if len(set(seen)) != len(seen):
+        raise ValueError('duplicate relocation offset/width')
     return [
         (int(r["offset"]), int(r["width"]), int(r["kind"]), int(r["addend"]), str(r.get("relaxation", "")))
         for r in rels
