@@ -314,7 +314,7 @@ def check(node, folder, target, control):
     print(folder.name, hex(target), len(node.body(target)), len(im.body(va)),
           "first", diff["first"], "all changed", len(diff["changed"]),
           "refs", diff["different_reference_counts"])
-    objfile, = folder.glob("vote.vote.*.rcgu.o")
+    objfile, = sorted(folder.glob("vote.vote.*.rcgu.o"))
     obj = ELFFile(BytesIO(objfile.read_bytes()))
     sections = {s.name:s for s in obj.iter_sections()}
     demangled = subprocess.check_output(["c++filt", *[syms[d] for d in pairs.values()]], text=True).splitlines()
