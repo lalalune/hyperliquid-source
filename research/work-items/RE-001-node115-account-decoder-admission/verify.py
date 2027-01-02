@@ -112,6 +112,8 @@ def call_candidates(image, target, prefix):
 
 
 def dynamic_symbol(image, info):
+    if not isinstance(info, int) or isinstance(info, bool) or info < 0:
+        raise ValueError('dynamic symbol info must be a non-negative integer')
     sym, = [s for s in image.sections if s['name'] == '.dynsym']
     strings, = [s for s in image.sections if s['name'] == '.dynstr']
     index = info >> 32
