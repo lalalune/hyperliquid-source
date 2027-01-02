@@ -47,7 +47,9 @@ def check_facts(image, relocations, packet, decoder):
             require(image.get(address, len(expected)) == expected, fact["label"])
             continue
         if kind == "relative_word":
-            displacement = struct.unpack("<i", image.get(address, 4))[0]
+            raw = image.get(address, 4)
+            require(len(raw) == 4, fact["label"] + ": short relative word")
+            displacement = struct.unpack("<i", raw)[0]
             require(int(fact["base"], 16) + displacement == int(fact["target"], 16), fact["label"])
             continue
         if kind == "import":
