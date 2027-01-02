@@ -105,10 +105,10 @@ class TestMultiArray115(unittest.TestCase):
             writer.report(self.image, self.obj, self.resolution[:-1])
 
     def test_manifest_and_local_dependencies(self):
-        for line in (PKT / "MANIFEST.sha256").read_text().splitlines():
+        for line in (PKT / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines():
             digest, path = line.split("  ", 1)
             self.assertEqual(writer.digest((PKT / path).read_bytes()), digest, path)
-        self.assertNotIn("registry+", (PKT / "Cargo.lock").read_text())
+        self.assertNotIn("registry+", (PKT / "Cargo.lock").read_text(encoding='utf-8'))
         self.assertEqual(writer.digest((writer.OLD / "src/tags.rs").read_bytes()),
                          "9692faecea5a3f676003c07722dcc6f57a87e02f78694f78ba0844a7238e3508")
 
