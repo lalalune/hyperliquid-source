@@ -249,11 +249,11 @@ def main():
                 collect(item, out, in_exhibits)
 
     scan_dirs = [os.path.join(root, "research/work-items")]
-    scan_dirs += glob.glob(os.path.expanduser(
-        "~/workspace/hl-wt-calls*-115/research/work-items"))
+    scan_dirs += sorted(glob.glob(os.path.expanduser(
+        "~/workspace/hl-wt-calls*-115/research/work-items")))
     prior = set()
     for d in scan_dirs:
-        for rf in glob.glob(os.path.join(d, "*/records.json")):
+        for rf in sorted(glob.glob(os.path.join(d, "*/records.json"))):
             slug = os.path.basename(os.path.dirname(rf))
             if slug == OWN_SLUG:
                 continue
