@@ -54,7 +54,8 @@ def relocs(w):
 def source_bytes(w):
     s = w["source"]
     body = (ROOT / s["path"]).read_bytes()[s["offset"]:s["offset"] + w["end"] - w["start"]]
-    assert sha(body) == s["body_sha256"], w["id"]
+    if not (sha(body) == s["body_sha256"]):
+        raise AssertionError(w["id"])
     return body
 
 
@@ -87,9 +88,11 @@ def finish_witnesses(blob, reg):
                 continue
             key = (tuple(sorted(found[b" }"])), tuple(sorted(found[b"}"])))
             pairs.setdefault(key, []).append(w["id"])
-    assert len(pairs) == 1, pairs
+    if not (len(pairs) == 1):
+        raise AssertionError(pairs)
     (sp,), (cb,) = next(iter(pairs))
-    assert spaced == {sp}, spaced
+    if not (spaced == {sp}):
+        raise AssertionError(spaced)
     return {" }": sp, "}": cb}, sorted(next(iter(pairs.values())))
 
 
@@ -168,30 +171,39 @@ def run(reg_path):
     root = windows[USER_STATE]
     while root.get("prior_candidate"):
         root = root["prior_candidate"]
-    assert slots["body_sha256"] == root["source"]["body_sha256"]
+    if not (slots["body_sha256"] == root["source"]["body_sha256"]):
+        raise AssertionError()
     preds, finish, witnesses = predict(blob, reg, windows, slots)
-    assert len(witnesses) >= 28, len(witnesses)
+    if not (len(witnesses) >= 28):
+        raise AssertionError(len(witnesses))
     placed, records, delta = bytearray(), [], []
     for wid in (USER_STATE, OWNERSHIP):
         w = windows[wid]
         s, e = w["start"], w["end"]
         body, rels = source_bytes(w), relocs(w)
         target = blob[s - TEXT_DELTA:e - TEXT_DELTA]
-        assert sha(target) == w["target_body_sha256"]
+        if not (sha(target) == w["target_body_sha256"]):
+            raise AssertionError()
         p = sorted(preds[wid])
         rel_offs = {r["offset"] for r in rels}
-        assert all(off in rel_offs for off, _, _ in p)
+        if not (all(off in rel_offs for off, _, _ in p)):
+            raise AssertionError()
         cand = encode(body, s, p)
         left = [r for r in rels if r["offset"] not in {o for o, _, _ in p}]
         before, after = bp.compare(body, target, rels), bp.compare(cand, target, left)
-        assert after["relocation_qualified"], wid
-        assert all(cand[o:o + 4] == target[o:o + 4] for o, _, _ in p), wid
-        assert encode(cand, s, [(o, s + o + 4, r) for o, _, r in p]) == body
+        if not (after["relocation_qualified"]):
+            raise AssertionError(wid)
+        if not (all(cand[o:o + 4] == target[o:o + 4] for o, _, _ in p)):
+            raise AssertionError(wid)
+        if not (encode(cand, s, [(o, s + o + 4, r) for o, _, r in p]) == body):
+            raise AssertionError()
         for o, d, _ in p:
-            assert bp.compare(encode(body, s, [(o, d + 8, "")]), target, left)["relocation_qualified"] is False
+            if not (bp.compare(encode(body, s, [(o, d + 8, "")]), target, left)["relocation_qualified"] is False):
+                raise AssertionError()
         flip = bytearray(cand)
         flip[p[0][0]] ^= 1
-        assert bp.compare(bytes(flip), target, left)["relocation_qualified"] is False
+        if not (bp.compare(bytes(flip), target, left)["relocation_qualified"] is False):
+            raise AssertionError()
         offset = len(placed)
         placed += cand
         records.append({"id": wid, "start": s, "end": e, "bytes": e - s, "source_offset": offset,
@@ -231,7 +243,8 @@ def main():
         slots = recompile(source_bytes(first))
         blob = json.dumps(slots, indent=2) + "\n"
         if a.check:
-            assert (PACKET_DIR / "source_slots.json").read_text() == blob, "source_slots.json drift"
+            if not ((PACKET_DIR / "source_slots.json").read_text() == blob):
+                raise AssertionError("source_slots.json drift")
         else:
             (PACKET_DIR / "source_slots.json").write_text(blob)
     placed, comp, delta = run(reg_path)
@@ -239,8 +252,10 @@ def main():
         (PACKET_DIR / "placed.bin").write_bytes(placed)
         (PACKET_DIR / "comparison.json").write_bytes(comp)
     if a.check:
-        assert (PACKET_DIR / "placed.bin").read_bytes() == placed, "placed.bin drift"
-        assert (PACKET_DIR / "comparison.json").read_bytes() == comp, "comparison.json drift"
+        if not ((PACKET_DIR / "placed.bin").read_bytes() == placed):
+            raise AssertionError("placed.bin drift")
+        if not ((PACKET_DIR / "comparison.json").read_bytes() == comp):
+            raise AssertionError("comparison.json drift")
     if a.apply:
         ev = dict((f"{REL}/{f}", sha((PACKET_DIR / f).read_bytes())) for f in ("comparison.json", "placed.bin"))
         vreg.replace_windows(delta, ev)
