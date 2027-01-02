@@ -95,7 +95,7 @@ def context(read, idx, elf):
 
 def extract(folder):
     funcs = {}
-    for p in folder.glob("node.node.*.o"):
+    for p in sorted(folder.glob("node.node.*.o")):
         o = ELFFile(io.BytesIO(p.read_bytes()))
         for s in o.get_section_by_name(".symtab").iter_symbols():
             if s["st_info"]["type"] == "STT_FUNC" and s["st_size"]:
