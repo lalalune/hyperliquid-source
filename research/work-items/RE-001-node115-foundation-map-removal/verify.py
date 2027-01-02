@@ -60,6 +60,7 @@ def imports(image):
 
 
 def data_binding(image, build, sec, index, dest):
+    require(0 <= index <= len(build.data[sec]), "data offset")
     data = build.data[sec][index:]
     if sec.startswith(".rodata"):
         require(data and data == read_at(image, dest, len(data)), "changed literal")
