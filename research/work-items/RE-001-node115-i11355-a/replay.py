@@ -4,6 +4,13 @@ from pathlib import Path
 import subprocess
 import sys
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "RE-001-node115-exact-copy-registration"))
 import search as s
@@ -24,7 +31,7 @@ body = src.body(twin)
 rows = s.fields(im, TWIN, src.relocations(twin))
 refs = im.refs(TWIN)[1]
 assert len(rows) == len(refs) == 21
-assert all((r["offset"], r["width"], r["addend"], r["kind"]) ==
+assert _strict_all((r["offset"], r["width"], r["addend"], r["kind"]) ==
            (o, 4, -4, 4 if k == "c" else 9) for r, (o, k, _, _) in zip(rows, refs))
 assert s.qualifies(body, im, TWIN, rows)[0]
 print("source", s.sha(body), "twin", hex(TWIN), "fields", len(rows))
