@@ -15,7 +15,7 @@ from elf_index import sections  # noqa: E402
 
 class DirectVoteJson(unittest.TestCase):
     def test_dispatcher_and_operands(self):
-        doc = json.loads((HERE / 'comparison.json').read_text())
+        doc = json.loads((HERE / 'comparison.json').read_text(encoding='utf-8'))
         row, = doc['records']
         data = (ROOT / 'artifacts/node/115/hl-node').read_bytes()
         self.assertEqual(doc['target_sha256'], 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301')
