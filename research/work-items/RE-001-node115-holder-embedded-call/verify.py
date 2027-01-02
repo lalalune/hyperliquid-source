@@ -16,23 +16,31 @@ END = 0x5D5B4B7
 
 def check_edges(code):
     # mov 0x160(%rdi), %rdi / test %rdi,%rdi / je short
-    assert code[13:24] == bytes.fromhex("488bbf600100004885ff74")
+    if not (code[13:24] == bytes.fromhex("488bbf600100004885ff74")):
+        raise AssertionError()
     branch = 25 + int.from_bytes(code[24:25], "little", signed=True)
-    assert branch == 30
-    assert code[30:37] == bytes.fromhex("488dbd10010000")
+    if not (branch == 30):
+        raise AssertionError()
+    if not (code[30:37] == bytes.fromhex("488dbd10010000")):
+        raise AssertionError()
     for i, dest in [(25, 0x5D350C0), (37, 0x60D5170)]:
-        assert code[i] == 0xE8
+        if not (code[i] == 0xE8):
+            raise AssertionError()
         rel = int.from_bytes(code[i + 1:i + 5], "little", signed=True)
-        assert START + i + 5 + rel == dest
-    assert code[42:49] == bytes.fromhex("488b9de8000000")
+        if not (START + i + 5 + rel == dest):
+            raise AssertionError()
+    if not (code[42:49] == bytes.fromhex("488b9de8000000")):
+        raise AssertionError()
 
 
 def main():
     node = (ROOT / "artifacts/node/115/hl-node").read_bytes()
-    assert sha256(node).hexdigest() == TARGET
+    if not (sha256(node).hexdigest() == TARGET):
+        raise AssertionError()
     text, = (s for s in sections(node) if s["name"] == ".text")
     fde, = (r for r in fde_extents(node)[1] if r["start"] == START)
-    assert fde["end"] == END and fde["section"] == ".text"
+    if not (fde["end"] == END and fde["section"] == ".text"):
+        raise AssertionError()
     off = START - text["address"] + text["offset"]
     code = node[off:off + END - START]
     check_edges(code)
@@ -57,9 +65,12 @@ def main():
                 trace = destruct(holder)
                 expected = prefix + [("call", 0x60D5170, "+0x110")]
                 expected.extend(("free_node", 0x63F0D80, 24, n) for n in nodes)
-                assert trace[:len(expected)] == expected
-                assert trace[len(expected)][0] == "memset"
-                assert trace.count(("call", 0x60D5170, "+0x110")) == 1
+                if not (trace[:len(expected)] == expected):
+                    raise AssertionError()
+                if not (trace[len(expected)][0] == "memset"):
+                    raise AssertionError()
+                if not (trace.count(("call", 0x60D5170, "+0x110")) == 1):
+                    raise AssertionError()
                 trials += 1
     print("Accepted traces", trials, "rejected instruction mutations", 36)
 
