@@ -21,19 +21,19 @@ class TestEvmHardforkActivation115(unittest.TestCase):
                              capture_output=True, text=True, check=False)
         self.assertEqual(res.returncode, 0, msg=res.stdout + res.stderr)
         self.assertIn("unmasked equal True, relocations bound 2/2", res.stdout)
-        self.assertIn(res.stdout, (PACKET / "offline.log").read_text())
+        self.assertIn(res.stdout, (PACKET / "offline.log").read_text(encoding='utf-8'))
 
     def test_log_records_object_and_controls(self) -> None:
-        log = (PACKET / "offline.log").read_text()
+        log = (PACKET / "offline.log").read_text(encoding='utf-8')
         self.assertIn("equals rebuilt.bin and named relocations: True", log)
         self.assertIn("control unmodified: target 301 B, rebuilt sizes [301], match True", log)
         self.assertIn("control plain-condition-map: target 301 B, rebuilt sizes [293], match False", log)
         self.assertIn("control plain-map-is-some-and: target 301 B, rebuilt sizes [301], match False", log)
 
     def test_registered_windows(self) -> None:
-        recs = json.loads((PACKET / "match.json").read_text())["records"]
+        recs = json.loads((PACKET / "match.json").read_text(encoding='utf-8'))["records"]
         self.assertEqual(len(recs), 8)
-        shard = json.loads((REPO / "research" / "byte-windows" / "storage-p01-rebuilds.json").read_text())
+        shard = json.loads((REPO / "research" / "byte-windows" / "storage-p01-rebuilds.json").read_text(encoding='utf-8'))
         wins = dict((w["id"], w) for w in shard["windows"])
         for rec in recs:
             w = wins["node115-p01-hardfork-activation-" + format(rec["start"], "x")]
