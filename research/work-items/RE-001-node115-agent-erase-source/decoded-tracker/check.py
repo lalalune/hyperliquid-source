@@ -2,15 +2,19 @@ from pathlib import Path
 from datetime import date
 import hashlib, json, struct, subprocess
 
-assert __debug__
+if not (__debug__):
+    raise AssertionError()
 elf = Path('artifacts/node/115/hl-node').read_bytes()
 sha = lambda x: hashlib.sha256(x).hexdigest()
-assert sha(elf)=='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
+if not (sha(elf)=='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'):
+    raise AssertionError()
 delta, = struct.unpack_from('<d',elf,0x458e08)
-assert delta==6
+if not (delta==6):
+    raise AssertionError()
 def status(pc):
     p=pc-4096
-    assert elf[p:p+3]==bytes.fromhex('66c700')
+    if not (elf[p:p+3]==bytes.fromhex('66c700')):
+        raise AssertionError()
     return int.from_bytes(elf[p+3:p+5],'little')
 miss,hit=status(0x3be7d01),status(0x3be7df2)
 print(delta,miss,hit)
@@ -70,9 +74,11 @@ for k in range(20):
                                     controls[i]=cases[-1].replace(expected+'\n',wire(e,p,named)+'\n')
 data=''.join(cases).encode()
 out=subprocess.check_output(['work/l1-decoded'],input=data)
-assert list(map(int,out.splitlines()))==answers
+if not (list(map(int,out.splitlines()))==answers):
+    raise AssertionError()
 for case in controls:
     r=subprocess.run(['work/l1-decoded'],input=case.encode(),capture_output=True)
-    assert r.returncode!=0 and b'case 0' in r.stderr
+    if not (r.returncode!=0 and b'case 0' in r.stderr):
+        raise AssertionError()
 print(json.dumps(dict(cases=len(cases),hits=answers.count(hit),misses=answers.count(miss),
                       differences=0,rejected=len(controls),inputs=sha(data),outputs=sha(out))))
