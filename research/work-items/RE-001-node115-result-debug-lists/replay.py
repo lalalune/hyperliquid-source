@@ -34,7 +34,7 @@ def compile_probe(out, crate, units):
                     f"-Ccodegen-units={units}", "-Csave-temps", "-Clinker=true", "--out-dir", out,
                     HERE / (crate+".rs")], check=True)
     defs = {}
-    for path in out.glob(crate+".*.rcgu.o"):
+    for path in sorted(out.glob(crate+".*.rcgu.o")):
         obj = ELFFile(io.BytesIO(path.read_bytes()))
         for sym in obj.get_section_by_name(".symtab").iter_symbols():
             if sym["st_shndx"] == "SHN_UNDEF" or not sym["st_size"]:
