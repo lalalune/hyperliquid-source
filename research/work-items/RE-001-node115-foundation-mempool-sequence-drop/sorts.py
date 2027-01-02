@@ -37,27 +37,36 @@ def imports(t):
         for off in range(section["sh_offset"], section["sh_offset"] + section["sh_size"], 24):
             slot, info, addend = struct.unpack_from("<QQq", t.raw, off)
             if slot in EXTERNAL:
-                assert slot not in found and addend == 0
+                if not (slot not in found and addend == 0):
+                    raise AssertionError()
                 found[slot] = (info & 0xffffffff, symbols.get_symbol(info >> 32).name)
-    assert found == EXTERNAL
-    assert t.read(0x63f0a50, 2) == b"\xff\x25" and frames["rel"](t, 0x63f0a52) == 0x64ee178
+    if not (found == EXTERNAL):
+        raise AssertionError()
+    if not (t.read(0x63f0a50, 2) == b"\xff\x25" and frames["rel"](t, 0x63f0a52) == 0x64ee178):
+        raise AssertionError()
     print("dynamic", [(hex(x), *found[x]) for x in sorted(found)])
 
 
 def panic(t, obj, sym, dest):
     sec = sym["st_shndx"]
     b = obj.bytes(sec)
-    assert sym["st_value"] == 0 and b == t.read(dest, len(b))
+    if not (sym["st_value"] == 0 and b == t.read(dest, len(b))):
+        raise AssertionError()
     if dest == 0x7c95f1:
-        assert b == b"mid > len" and not obj.relocs.get(sec)
+        if not (b == b"mid > len" and not obj.relocs.get(sec)):
+            raise AssertionError()
         return b
     line, column = {0x64840d0: (77, 31), 0x64840e8: (71, 23)}[dest]
-    assert struct.unpack("<QQII", b) == (0, 95, line, column)
+    if not (struct.unpack("<QQII", b) == (0, 95, line, column)):
+        raise AssertionError()
     (x, (kind, path, add)), = obj.relocs[sec].items()
-    assert (x, kind, path["st_value"], add) == (0, 1, 0, 0)
+    if not ((x, kind, path["st_value"], add) == (0, 1, 0, 0)):
+        raise AssertionError()
     file = obj.bytes(path["st_shndx"])
-    assert t.rel[dest] == 0x440d59 and file == t.read(0x440d59, 95) + b"\0"
-    assert file.endswith(b"/library/core/src/slice/sort/stable/quicksort.rs\0")
+    if not (t.rel[dest] == 0x440d59 and file == t.read(0x440d59, 95) + b"\0"):
+        raise AssertionError()
+    if not (file.endswith(b"/library/core/src/slice/sort/stable/quicksort.rs\0")):
+        raise AssertionError()
     return b, file
 
 
@@ -77,38 +86,47 @@ def walk(t, directory):
         kind = 9 if slot else 4
         sym, = [s for x, k, s, add in fn[2] if (x, k, add) == (offset, kind, -4)]
         addr = frames["rel"](t, a+offset)
-        assert addr == (slot or dest)
+        if not (addr == (slot or dest)):
+            raise AssertionError()
         if slot:
-            assert t.rel[slot] == dest
+            if not (t.rel[slot] == dest):
+                raise AssertionError()
         key = symname(obj, sym)
         child, = [p for p in objects[key] if p[0] is obj] or objects[key]
         ok, row = compare(t, dest, *child)
-        assert ok
+        if not (ok):
+            raise AssertionError()
         if dest in rows:
             # Distinct closure names can select the same complete function.
             old = rows[dest]
-            assert old[:2] == row[:2] and old[3:] == row[3:]
+            if not (old[:2] == row[:2] and old[3:] == row[3:]):
+                raise AssertionError()
         else:
             rows[dest] = row
         edges[a, offset] = dest
         return child
 
-    assert compare(t, VISITOR, *root)[0]
+    if not (compare(t, VISITOR, *root)[0]):
+        raise AssertionError()
     coll = edge(VISITOR, root, 457, COLLECT)
     tree = edge(COLLECT, coll, 231, TREE)
     for i, (a, x, slot, entry, drift, qslot, quick) in enumerate(PATHS):
         caller = [coll, tree][i]
-        assert t.read(a+x-2, 2) == b"\xff\x15"
+        if not (t.read(a+x-2, 2) == b"\xff\x15"):
+            raise AssertionError()
         start = edge(a, caller, x, entry, slot)
         other = PATHS[1-i]
-        assert ("from_unique_rows" if i == 0 else "BTreeMap") in rows[entry][2]
+        if not (("from_unique_rows" if i == 0 else "BTreeMap") in rows[entry][2]):
+            raise AssertionError()
         # Redirect the parent to the other valid entry. The byte test passes.
         native = bytearray(t.read(a, t.fde[a]-a))
         struct.pack_into("<i", native, x, other[2]-a-x-4)
-        assert state.byte_progress.compare(caller[1][1], bytes(native),
-                                           state.rows_for(caller[1]))["relocation_qualified"]
+        if not (state.byte_progress.compare(caller[1][1], bytes(native),
+                                           state.rows_for(caller[1]))["relocation_qualified"]):
+            raise AssertionError()
         changed = a+x+4+struct.unpack_from("<i", native, x)[0]
-        assert t.rel[changed] == other[3] != entry
+        if not (t.rel[changed] == other[3] != entry):
+            raise AssertionError()
         d = edge(entry, start, 191, drift)
         edge(entry, start, 205, VECTOR)
         edge(entry, start, 303, OUTER)
@@ -129,19 +147,25 @@ def walk(t, directory):
                 if kind == 2:
                     data[target] = panic(t, obj, sym, target)
                 elif kind == 4:
-                    assert target == 0x63f0a50 and sym.name == "_Unwind_Resume"
+                    if not (target == 0x63f0a50 and sym.name == "_Unwind_Resume"):
+                        raise AssertionError()
                 elif target in EXTERNAL:
-                    assert EXTERNAL[target] == (6, sym.name)
+                    if not (EXTERNAL[target] == (6, sym.name)):
+                        raise AssertionError()
                 else:
                     dest, role = RUNTIME[target]
-                    assert t.rel[target] == dest and dest in t.fde
-                    assert role in state.demangle([sym.name])[0]
+                    if not (t.rel[target] == dest and dest in t.fde):
+                        raise AssertionError()
+                    if not (role in state.demangle([sym.name])[0]):
+                        raise AssertionError()
     for addr in (COLLECT, TREE, OUTER, VECTOR):
         del rows[addr]
-    assert len(rows) == 8 and len(data) == 3
+    if not (len(rows) == 8 and len(data) == 3):
+        raise AssertionError()
     for j in (3, 4, 6):
         left, right = (rows[p[j]] for p in PATHS)
-        assert left[4] == right[4] and left[5] != right[5]
+        if not (left[4] == right[4] and left[5] != right[5]):
+            raise AssertionError()
     return rows, edges, data
 
 
@@ -149,12 +173,14 @@ if __name__ == "__main__":
     if not __debug__ or len(sys.argv) != 3:
         raise ValueError("provide two split builds with assertions enabled")
     first, second = map(Path, sys.argv[1:])
-    assert first.resolve() != second.resolve()
+    if not (first.resolve() != second.resolve()):
+        raise AssertionError()
     t = state.Target()
     print("node115", state.SHA)
     imports(t)
     rows, edges, data = walk(t, first)
-    assert (rows, edges, data) == walk(t, second)
+    if not ((rows, edges, data) == walk(t, second)):
+        raise AssertionError()
     print("field VAs and callees", [(hex(a+x), hex(d)) for (a,x), d in sorted(edges.items())])
     print("data", [(hex(a), data[a]) for a in sorted(data)])
     for a in sorted(rows):
