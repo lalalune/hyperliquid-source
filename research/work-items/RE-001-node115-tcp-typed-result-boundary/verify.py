@@ -61,6 +61,8 @@ def _exact_bool(value, label):
 
 
 def _exact_float(value, label):
+    if type(value) is float and value != value:
+        raise ValueError("%s must be an exact float" % label)
     if type(value) is not float:
         raise ValueError("%s must be an exact float" % label)
     return value
