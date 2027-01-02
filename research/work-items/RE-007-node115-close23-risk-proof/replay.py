@@ -81,7 +81,7 @@ for mode, extra in [("rustc", ["--", "-Csave-temps"]), ("test", [])]:
         assert "1 passed; 0 failed" in Path(log.name).read_text()
         print("replace_boundaries PASS")
 sections = {}
-for path in (build/"release/deps").glob("descriptions-*.descriptions.*.rcgu.o"):
+for path in sorted((build/"release/deps").glob("descriptions-*.descriptions.*.rcgu.o")):
     obj = ELFFile(io.BytesIO(path.read_bytes()))
     for s in obj.iter_sections():
         if s.name.startswith((".text.", ".data.rel.ro.")):
