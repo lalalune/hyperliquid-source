@@ -40,7 +40,7 @@ def build(work, label, lock, checked, ar, fetch, captured):
         subprocess.run([cargo, "fetch", "--locked"], cwd=project, env=env, check=True)
     subprocess.run([cargo, "build", "--release", "--frozen", "--target", TARGET, "-p", "rust_decimal"],
                    env=env, cwd=project, check=True)
-    archive, = (project / "target" / TARGET / "release/deps").glob("librust_decimal-*.rlib")
+    archive, = sorted((project / "target" / TARGET / "release/deps").glob("librust_decimal-*.rlib"))
     compared = compare(ar, archive, captured)
     summary = {"crate": decimal["name"], "version": decimal["version"],
                "crate_sha256": decimal["checksum"], "overflow_checks": checked}
