@@ -917,32 +917,51 @@ def check(facts):
     """The census statements this packet makes; each must hold on the derived facts."""
     refs = facts['references']
     lazy_fdes = sorted({r['fde'] for r in refs['lazy_init']})
-    assert len(refs['lazy_init']) == 9 and len(lazy_fdes) == 9, refs['lazy_init']
-    assert all(row['previous'] == 'xor esi, esi' for row in facts['lazy_init_calls'])
-    assert set(facts['tls_slot_fdes']) == set(lazy_fdes), (facts['tls_slot_fdes'], lazy_fdes)
+    if not (len(refs['lazy_init']) == 9 and len(lazy_fdes) == 9):
+        raise AssertionError(refs['lazy_init'])
+    if not (all(row['previous'] == 'xor esi, esi' for row in facts['lazy_init_calls'])):
+        raise AssertionError()
+    if not (set(facts['tls_slot_fdes']) == set(lazy_fdes)):
+        raise AssertionError((facts['tls_slot_fdes'], lazy_fdes))
     rows = facts['tls_slot_instructions']
-    assert len(rows) == 24 and {r[1] for r in rows} == {h(TP_BOX & ((1 << 64) - 1)), h(TP_STATE & ((1 << 64) - 1))}
-    assert {r[4].split(',')[0] for r in rows if r[3] == 'fs operand'} == {'cmp byte ptr fs:[0xfffffffffffffb60]'}
+    if not (len(rows) == 24 and {r[1] for r in rows} == {h(TP_BOX & ((1 << 64) - 1)), h(TP_STATE & ((1 << 64) - 1))}):
+        raise AssertionError()
+    if not ({r[4].split(',')[0] for r in rows if r[3] == 'fs operand'} == {'cmp byte ptr fs:[0xfffffffffffffb60]'}):
+        raise AssertionError()
     other = {k.split(': ')[1] for k in facts['tls_fields'] if k.startswith('other base: ')}
-    assert other <= {'rbp', 'rip'}, other
-    assert facts['raw_pointers_outside_text_and_rela'] == []
-    assert refs['getter'] == [] and len(refs['slot:getter']) == 2
+    if not (other <= {'rbp', 'rip'}):
+        raise AssertionError(other)
+    if not (facts['raw_pointers_outside_text_and_rela'] == []):
+        raise AssertionError()
+    if not (refs['getter'] == [] and len(refs['slot:getter']) == 2):
+        raise AssertionError()
     writers = [r for r in facts['fork_counter_references'] if 'W' in r['access']]
-    assert [w['insn'] for w in writers] == [h(FORK_HANDLER)], writers
-    assert facts['base_writers'] == [[h(LAZY), '0x5bb952c', 'mov qword ptr [rax + 0x150], 0x10000']], facts['base_writers']
-    assert facts['box_writes_at_unknown_offsets'] == []
-    assert facts['indirect_jumps_with_live_values'] == []
-    assert facts['dataflow']['incomplete_sweeps'] == []
+    if not ([w['insn'] for w in writers] == [h(FORK_HANDLER)]):
+        raise AssertionError(writers)
+    if not (facts['base_writers'] == [[h(LAZY), '0x5bb952c', 'mov qword ptr [rax + 0x150], 0x10000']]):
+        raise AssertionError(facts['base_writers'])
+    if not (facts['box_writes_at_unknown_offsets'] == []):
+        raise AssertionError()
+    if not (facts['indirect_jumps_with_live_values'] == []):
+        raise AssertionError()
+    if not (facts['dataflow']['incomplete_sweeps'] == []):
+        raise AssertionError()
     for fn, info in facts['incidental_return_references'].items():
-        assert info['slots'] == [], (fn, info)
+        if not (info['slots'] == []):
+            raise AssertionError((fn, info))
         for fde, at, text, after, killed in info['references']:
-            assert killed is True or (fn == h(DTOR) and at == h(DTOR_LEA)), (fn, at, text, after)
+            if not (killed is True or (fn == h(DTOR) and at == h(DTOR_LEA))):
+                raise AssertionError((fn, at, text, after))
     users = {k for k, v in facts['box_users'].items() if v['writes'] or v['reads']}
-    assert len(users) == 26, sorted(users)
+    if not (len(users) == 26):
+        raise AssertionError(sorted(users))
     windows = {k for k, v in facts['box_users'].items() if '+0x110..+0x118' in v['writes']}
-    assert windows == {h(v) for v in WINDOWS}, sorted(windows)
-    assert {r['fde'] for r in refs['slot:reseed']} == windows
-    assert {r['fde'] for r in refs['fork_counter'] if r['text'].startswith('mov')} == windows
+    if not (windows == {h(v) for v in WINDOWS}):
+        raise AssertionError(sorted(windows))
+    if not ({r['fde'] for r in refs['slot:reseed']} == windows):
+        raise AssertionError()
+    if not ({r['fde'] for r in refs['fork_counter'] if r['text'].startswith('mov')} == windows):
+        raise AssertionError()
 
 
 def controls(image, lsda, entries):
@@ -958,7 +977,8 @@ def controls(image, lsda, entries):
 
     def patched(va, old, new):
         at = image.offset(va)
-        assert bytes(image.blob[at:at + len(old)]) == old, (h(va), bytes(image.blob[at:at + len(old)]).hex())
+        if not (bytes(image.blob[at:at + len(old)]) == old):
+            raise AssertionError((h(va), bytes(image.blob[at:at + len(old)]).hex()))
         blob = bytearray(image.blob)
         blob[at:at + len(old)] = new
         clone = copy.copy(image)
@@ -1017,7 +1037,8 @@ def controls(image, lsda, entries):
     code = Code(img, lsda)
     records, complete = Flow(code, {}).run(0x5bbb030, entries[0x5bbb030])
     moved = [e[2:] for e in records.get(0x5bbb572, []) if e[0] == 'mem']
-    assert moved == [('box', 0x141, 16, 'RW')], moved
+    if not (moved == [('box', 0x141, 16, 'RW')]):
+        raise AssertionError(moved)
     out.append(['0x5bbb576 20->21 (16-byte RW store [rdi + 0x20] -> [rdi + 0x21], box +0x140 -> +0x141)',
                 'base writers in 0x5bbb030', writers(code, 0x5bbb030, records, complete)])
     return out
@@ -1035,7 +1056,8 @@ def main():
     facts, rows, _, entries = census(image, code)
     check(facts)
     facts['controls'] = controls(image, code.lsda, entries)
-    assert [c[2] for c in facts['controls']] == EXPECTED_CONTROLS, facts['controls']
+    if not ([c[2] for c in facts['controls']] == EXPECTED_CONTROLS):
+        raise AssertionError(facts['controls'])
     document = {
         'binary': {'path': 'artifacts/node/115/hl-node', 'sha256': x.SHA256, 'bytes': len(image.blob)},
         'tools': {'capstone': CAPSTONE, 'python': '%d.%d.%d' % sys.version_info[:3]},
