@@ -17,7 +17,7 @@ LOCK = "1c5854a3983ffe830a2ae12d8d7b7e5efd62830c505488dd7b5940340b8dbc48"
 
 def members(p, directory, lane, requests, facts):
     prefixes = (lane, "hashbrown-", "indexmap-", "std-", "core-", "alloc-", "serde_json-", "foldhash-", "http-")
-    paths = sorted(f for f in (directory / lane / W["I"]["DEPS"]).glob(lane+"-*.rcgu.o")
+    paths = sorted(f for f in sorted((directory / lane / W["I"]["DEPS"]).glob(lane+"-*.rcgu.o"))
                    if f.name.split(".")[1].startswith(prefixes) and f.read_bytes()[:4] == b"\x7fELF")
     p.symbols, _ = T["objects"](paths)
     return U["materialize"](p, requests, facts)
