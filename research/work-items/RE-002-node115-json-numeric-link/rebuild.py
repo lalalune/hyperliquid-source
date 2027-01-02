@@ -42,7 +42,7 @@ def generate(base, directory, image):
         return prior["read_va"](image, t, frames[t]["end"]-t)
 
     def unit(key):
-        path, = directory.glob("serde_json-*-cgu."+key+".rcgu.o")
+        path, = sorted(directory.glob("serde_json-*-cgu."+key+".rcgu.o"))
         return path, prior["NAME"]["Object"](path.read_bytes())
 
     units = {str(i).zfill(2): unit(str(i).zfill(2))[1] for i in (2, 3)}
@@ -211,7 +211,7 @@ def generate(base, directory, image):
 
     # Place core panic helpers by their own unlinked code and messages.
     sys = Path(subprocess.check_output(["rustc", "+1.95.0", "--print", "target-libdir"], text=True).strip())
-    archive, = sys.glob("libcore-*.rlib")
+    archive, = sorted(sys.glob("libcore-*.rlib"))
     core_sha = digest(archive.read_bytes())
     require(core_sha == "ab33e4effb345047ed8302d2d278518b04ab70d53f21cc9924066394bfc8d4e2", "libcore")
     unit, = [s for s in subprocess.check_output(["ar", "t", archive], text=True).splitlines() if s.endswith(".o")]
