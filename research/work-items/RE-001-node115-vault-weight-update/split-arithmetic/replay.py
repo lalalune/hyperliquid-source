@@ -6,16 +6,19 @@ import vault_split_body115 as s
 
 here = Path(__file__).resolve().parent
 image = s.F.load_image()
-assert image.exact_fde(s.ENTRY) == (s.ENTRY,s.ENTRY_END)
+if not (image.exact_fde(s.ENTRY) == (s.ENTRY,s.ENTRY_END)):
+    raise AssertionError()
 print(s.SHA256, *map(hex,image.exact_fde(s.ENTRY)))
 baseline = sys.argv[1:] == ['baseline']
 h = s.Harness(image)
 corrupt = {}
 for pc,old,new in [(0x44b01f2,0x81,0x80),(0x44afe06,0x73,0x72)]:
-    assert image.blob[image.offset(pc)] == old
+    if not (image.blob[image.offset(pc)] == old):
+        raise AssertionError()
     corrupt[pc] = s.Harness(image,{pc:new})
 locations = s.locations(image)
-assert set(locations)==set(s.EVENT_SITES.values())
+if not (set(locations)==set(s.EVENT_SITES.values())):
+    raise AssertionError()
 sites = dict(zip(s.EVENT_SITES, (
     'ChildSum','Cut','Remainder','BalanceGap','RepeatedGap','AdjustedRemainder',
     'Basis','Debit','Profit','Keep','Leader','Depositor','Net','Limit','ClosingGap'
@@ -49,14 +52,16 @@ for row in rows:
         if kind=='event':
             va,location = args
             name = s.SITE_NAME[va]
-            assert location==locations[va]
+            if not (location==locations[va]):
+                raise AssertionError()
             events.append(sites[name])
     status = result[0]
     if status=='ok':
         data = dict(result[1])
         status += ' '+' '.join(map(str,struct.unpack('<5Q',data[8]+data[24]+data[40])))
     else:
-        assert status=='none'
+        if not (status=='none'):
+            raise AssertionError()
     inputs.append(' '.join(map(str,row))+'\n')
     expected.append(f"{status} {end} {units} {slot} [{','.join(events)}]")
     if set(events)-counts.keys():
@@ -77,9 +82,11 @@ for profile in ('debug','release'):
             i = differences[0]
             print(rows[i],expected[i],out.splitlines()[i])
 
-        assert len(differences)==(699 if baseline else 0)
+        if not (len(differences)==(699 if baseline else 0)):
+            raise AssertionError()
 if not baseline:
     for name,va in sorted(s.EVENT_SITES.items(),key=lambda x:x[1]):
         print(hex(va),hex(locations[va]),sites[name],counts[sites[name]])
-    assert len(changed)==len(corrupt)
+    if not (len(changed)==len(corrupt)):
+        raise AssertionError()
     print('mutated call traces',changed)
