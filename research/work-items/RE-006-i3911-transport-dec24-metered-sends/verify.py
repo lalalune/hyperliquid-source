@@ -94,6 +94,8 @@ def senders(blobs):
 
 
 def pick(found, name):
+    if not name:
+        raise ValueError('pick requires a non-empty name')
     hit = [u for u in found if any(name in r["symbol"] for r in u[1])]
     require(len(hit) == 1, f"one sender for {name}")
     return hit[0]
