@@ -33,6 +33,8 @@ def require(ok, reason):
 
 
 def rip_target(i):
+    if not i.operands:
+        raise ValueError("rip_target requires an operand")
     operand = i.operands[-1]
     require(operand.type == cs.CS_OP_MEM and operand.mem.base == cs.x86.X86_REG_RIP,
             "expected RIP-relative reference")
