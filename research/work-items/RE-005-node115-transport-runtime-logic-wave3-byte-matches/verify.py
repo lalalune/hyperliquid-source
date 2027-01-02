@@ -176,7 +176,10 @@ def load_fde_map() -> dict[int, int]:
     for line in FDE_TSV.read_text(encoding="utf-8").splitlines()[1:]:
         parts = line.split("\t")
         if len(parts) >= 2:
-            fdes[int(parts[0], 16)] = int(parts[1], 16)
+            key = int(parts[0], 16)
+            if key in fdes:
+                raise ValueError(f"duplicate FDE address {key:#x}")
+            fdes[key] = int(parts[1], 16)
     return fdes
 
 
