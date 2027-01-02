@@ -212,7 +212,7 @@ def parse_obj_funcs(obj_path: Path) -> dict[str, dict]:
     shstr = data[secs[e_shstrndx]["offset"] : secs[e_shstrndx]["offset"] + secs[e_shstrndx]["size"]]
     for s in secs:
         end = shstr.index(b"\x00", s["name_off"])
-        s["name"] = shstr[s["name_off"] : end].decode("utf-8", errors="replace")
+        s["name"] = shstr[s["name_off"] : end].decode("utf-8")
 
     symtab = next(s for s in secs if s["type"] == 2)
     strtab = secs[symtab["link"]]
@@ -224,7 +224,7 @@ def parse_obj_funcs(obj_path: Path) -> dict[str, dict]:
             "<IBBHQQ", data, symtab["offset"] + i * 24
         )
         end = strs.index(b"\x00", st_name)
-        name = strs[st_name:end].decode("utf-8", errors="replace")
+        name = strs[st_name:end].decode("utf-8")
         syms.append(
             {
                 "idx": i,
