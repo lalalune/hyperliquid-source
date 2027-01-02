@@ -3,6 +3,13 @@ import runpy
 from pathlib import Path
 from capstone.x86 import X86_OP_IMM, X86_OP_MEM, X86_OP_REG
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 packet = Path(__file__).resolve().parent
 base = runpy.run_path(str(packet.parent / "argv-parser/check.py"))
 globals().update({k:base[k] for k in "sha native image rel struct extents md".split()})
@@ -40,7 +47,7 @@ def command(init,start,table,case,end,parent,drop,change=0):
     for i in writes:
         if not change:
             print(hex(i.address),i.bytes.hex(),(i.mnemonic+" "+i.op_str).rstrip())
-    assert all(i.mnemonic not in ("jmp","ret") for i in pre)
+    assert _strict_all(i.mnemonic not in ("jmp","ret") for i in pre)
     assert writes[0].operands[1].imm % (2**64)==high
     if parent=="rbx":
         assert [i.op_str for i in writes]==["rbp, 0x8000000000000000","r14, [rbp + 1]"]
