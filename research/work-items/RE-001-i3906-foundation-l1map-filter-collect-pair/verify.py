@@ -212,7 +212,7 @@ def build_and_verify(bin_path: Path, write_outputs: bool, double_build: bool) ->
                 raise AssertionError("Non-deterministic double-build output!")
 
         # Compiled source negative control 1: threshold 100 -> 99 must fail 0x5a329e0.
-        for stale in (td1 / "release" / "deps").glob("hl-*.rcgu.o"):
+        for stale in sorted((td1 / "release" / "deps").glob("hl-*.rcgu.o")):
             stale.unlink()
         ch_c1 = td_path / "ch_c1"
         ch_c1.mkdir()
@@ -221,7 +221,7 @@ def build_and_verify(bin_path: Path, write_outputs: bool, double_build: bool) ->
             raise AssertionError("Source control control_threshold_99 was not rejected on 0x5a329e0!")
 
         # Compiled source negative control 2: .skip(1) adapter must fail 0x5b7ca10.
-        for stale in (td1 / "release" / "deps").glob("hl-*.rcgu.o"):
+        for stale in sorted((td1 / "release" / "deps").glob("hl-*.rcgu.o")):
             stale.unlink()
         ch_c2 = td_path / "ch_c2"
         ch_c2.mkdir()
