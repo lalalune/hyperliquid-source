@@ -66,7 +66,7 @@ def build(deps, extra):
     with tempfile.TemporaryDirectory(dir=ROOT / "work") as folder:
         subprocess.run(["rustc", "+1.95.0", *deps, *FLAGS, *extra, str(HERE / "groups.rs")],
                        cwd=folder, check=True)
-        objects = [ELFFile(io.BytesIO(p.read_bytes())) for p in Path(folder).glob("probe.probe.*.rcgu.o")]
+        objects = [ELFFile(io.BytesIO(p.read_bytes())) for p in sorted(Path(folder).glob("probe.probe.*.rcgu.o"))]
     obj, section = spot.definition(objects, "net_groups")
     body = section.data()
     rel = obj.get_section_by_name(".rela.text.net_groups")
@@ -93,7 +93,7 @@ def dependencies():
                     '-p', 'ad_val_ref', '--target-dir', work], cwd=spot.HARNESS, check=True,
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     deps = work / 'release/deps'
-    lib, = deps.glob('libtikv_jemallocator-*.rlib')
+    lib, = sorted(deps.glob('libtikv_jemallocator-*.rlib'))
     return [f'-Ldependency={deps}', '--extern', f'tikv_jemallocator={lib}']
 
 
