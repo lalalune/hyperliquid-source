@@ -47,7 +47,8 @@ def object_functions():
 
 def load_target():
     data = TARGET.read_bytes()
-    assert sha(data) == TARGET_SHA256, 'target SHA-256 mismatch'
+    if not (sha(data) == TARGET_SHA256):
+        raise AssertionError('target SHA-256 mismatch')
     return data
 
 
@@ -141,15 +142,19 @@ def rebuild():
 
 def check(data, body, relocs):
     fde = [r for r in fde_extents(data)[1] if r['start'] == START]
-    assert len(fde) == 1 and fde[0]['end'] - fde[0]['start'] == SIZE and fde[0]['section'] == '.text', 'FDE extent'
+    if not (len(fde) == 1 and fde[0]['end'] - fde[0]['start'] == SIZE and fde[0]['section'] == '.text'):
+        raise AssertionError('FDE extent')
     target = va_bytes(data, START, SIZE)
     res = bp.compare(body, target, relocs)
-    assert res['relocation_qualified'] and not res['non_relocation_difference_offsets'], res
+    if not (res['relocation_qualified'] and not res['non_relocation_difference_offsets']):
+        raise AssertionError(res)
     hits = masked_hits(data, body, relocs)
-    assert hits == [START], [hex(h) for h in hits]
+    if not (hits == [START]):
+        raise AssertionError([hex(h) for h in hits])
     dests = [START + r['offset'] + 4 + struct.unpack_from('<i', target, r['offset'])[0] for r in relocs]
     for key, va in KEYS:
-        assert va_bytes(data, va, len(key)) == key and va in dests, key
+        if not (va_bytes(data, va, len(key)) == key and va in dests):
+            raise AssertionError(key)
     neg = {'bit_flips_rejected': 0, 'bit_flip_sites': 0, 'reloc_shifts_rejected': 0, 'truncation_rejected': 0}
     mask = mask_of(relocs)
     for i in range(SIZE):
@@ -195,7 +200,8 @@ def main():
     if args.rebuild or args.write:
         found = [f for f in rebuild() if len(f[1]) == SIZE]
         print('rebuilt PerpDexState serialize bodies of', SIZE, 'B:', len(found))
-        assert len(found) == 1, 'expected one JSON PerpDexState::serialize body of the target size'
+        if not (len(found) == 1):
+            raise AssertionError('expected one JSON PerpDexState::serialize body of the target size')
         sym, body, relocs = found[0]
     if args.write:
         res, dests, neg = check(data, body, relocs)
@@ -211,16 +217,21 @@ def main():
         (HERE / 'records.json').write_text(json.dumps({'packet': REL, 'target_sha256': TARGET_SHA256,
                                                        'records': [rec]}, indent=1) + '\n')
     recs = json.loads((HERE / 'records.json').read_text())['records']
-    assert len(recs) == 1
+    if not (len(recs) == 1):
+        raise AssertionError()
     rec = recs[0]
     body = (HERE / 'bodies.bin').read_bytes()
-    assert sha(body) == rec['body_sha256'] == rec['source_body_sha256'] and rec['source_offset'] == 0
+    if not (sha(body) == rec['body_sha256'] == rec['source_body_sha256'] and rec['source_offset'] == 0):
+        raise AssertionError()
     if args.rebuild:
-        assert body == found[0][1] and rec['relocations'] == found[0][2], 'rebuild differs from committed body'
+        if not (body == found[0][1] and rec['relocations'] == found[0][2]):
+            raise AssertionError('rebuild differs from committed body')
         print('rebuild reproduces committed body and relocations')
     res, dests, neg = check(data, body, rec['relocations'])
-    assert [hex(d) for d in dests] == rec['target_relocation_destinations']
-    assert neg == rec['negative_controls']
+    if not ([hex(d) for d in dests] == rec['target_relocation_destinations']):
+        raise AssertionError()
+    if not (neg == rec['negative_controls']):
+        raise AssertionError()
     print('target extent', hex(START), SIZE, 'B; masked occurrences in target: 1')
     print('comparison', {k: res[k] for k in ('bytes', 'raw_equal_bytes', 'relocation_bytes', 'equal_non_relocation_bytes',
                                               'raw_equal', 'relocation_qualified')})
