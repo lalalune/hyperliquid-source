@@ -103,7 +103,7 @@ def build():
     tgt = Path('work/structvecdrop-target').resolve()
     env = dict(os.environ, CARGO_TARGET_DIR=str(tgt), RUSTFLAGS='-C save-temps')
     subprocess.run(['cargo', '+1.95.0', 'build', '--release', '--locked'], cwd=HERE / 'harness', env=env, check=True)
-    objs = glob.glob(str(tgt / 'release/deps/hl_structvec_bin-*.hl_structvec_bin.*-cgu.0.rcgu.o'))
+    objs = sorted(glob.glob(str(tgt / 'release/deps/hl_structvec_bin-*.hl_structvec_bin.*-cgu.0.rcgu.o')))
     assert len(objs) == 1, objs
     fns = obj_functions(objs[0], r'drop_in_place.*hl_structvec_bin..S')
     blob, recs = b'', []
