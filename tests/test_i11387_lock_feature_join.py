@@ -15,7 +15,7 @@ class LockFeatureJoin(unittest.TestCase):
 
     def test_join_reproduced(self):
         doc = join.join()
-        self.assertEqual(join.dump(doc), (PACKET / "join.json").read_text())
+        self.assertEqual(join.dump(doc), (PACKET / "join.json").read_text(encoding='utf-8'))
         self.assertEqual(doc["problems"], [])
         by = {(p["crate"], p["lock"]): p for p in doc["lock_packages"]}
         self.assertEqual(by["libc", "0.2.186"]["verdict"], "agrees")
@@ -38,7 +38,7 @@ class LockFeatureJoin(unittest.TestCase):
         self.assertNotIn("unstable", low[key])
 
     def test_manifest(self):
-        for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
+        for line in (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines():
             digest, name = line.split(maxsplit=1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
 
