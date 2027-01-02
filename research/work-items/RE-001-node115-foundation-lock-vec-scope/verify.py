@@ -11,6 +11,13 @@ import struct
 import sys
 from pathlib import Path
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 ROOT = Path(__file__).resolve().parents[3]
 sys.path[:0] = [str(ROOT/"research/work-items/RE-001-node115-foundation-lock-sender-scope"), str(ROOT/"tools")]
 import capstone  # noqa: E402
@@ -136,7 +143,7 @@ def probe(directory, target, body, table):
     same = [r == t for r, t in zip(src, table)]
     shifted = [(s, t) for s, t in zip(src, table) if s != t]
     assert len(src) == 25 and sum(same) == 18
-    assert all(s[3] == t[3] for s, t in zip(src, table))
+    assert _strict_all(s[3] == t[3] for s, t in zip(src, table))
     print("LSDA rows equal", sum(same), "of 25; the rest differ only by landing pad or later offsets:",
           [(hex(s[2]), hex(t[2])) for s, t in shifted])
     x, y = norm(body), norm(code)
