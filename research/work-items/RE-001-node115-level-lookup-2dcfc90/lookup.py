@@ -27,13 +27,19 @@ def callers(t):
             t.read(owner, t.fde[owner] - owner), owner)}
         edge(t, owner, site, start)
         edge(t, owner, site + 33, next_fn)
-        assert ins[site] == ('call', hex(start))
-        assert ins[site + 30] == ('mov', 'r9, rax')
-        assert ins[site + 33] == ('call', hex(next_fn))
+        if not (ins[site] == ('call', hex(start))):
+            raise AssertionError()
+        if not (ins[site + 30] == ('mov', 'r9, rax')):
+            raise AssertionError()
+        if not (ins[site + 33] == ('call', hex(next_fn))):
+            raise AssertionError()
         ops = [op for pc, (op, arg) in ins.items() if site - 60 <= pc < site]
-        assert 'neg' in ops and 'cmovne' in ops and 'shl' in ops
-        assert t.read(site-60, 60).count(bytes.fromhex('4889c248f7da84c9480f45d0')) == 1
-        assert t.read(site-60, 60).count(bytes.fromhex('0fb6f9c1e705')) == 1
+        if not ('neg' in ops and 'cmovne' in ops and 'shl' in ops):
+            raise AssertionError()
+        if not (t.read(site-60, 60).count(bytes.fromhex('4889c248f7da84c9480f45d0')) == 1):
+            raise AssertionError()
+        if not (t.read(site-60, 60).count(bytes.fromhex('0fb6f9c1e705')) == 1):
+            raise AssertionError()
         print(hex(owner), hex(site), hex(start), hex(next_fn), t.read(site-56, 94).hex())
 
 
@@ -41,13 +47,20 @@ def callers(t):
         # Follow the incoming pointer through the normal size-change path.
         ops = {pc: (op, arg) for pc, _, op, arg in md.disasm_lite(
             t.read(addr, t.fde[addr] - addr), addr)}
-        assert ops[addr+0x21] == ('mov', 'rbx, r9')
-        assert ops[addr+0x104] == ('test', 'rbx, rbx')
-        assert ops[addr+0x107][0] == 'je'
-        assert ops[addr+0x109] == ('mov', 'r15, qword ptr [rbx + 0x70]')
-        assert ops[addr+0x10d] == ('sub', 'r15, r13')
-        assert ops[store-5] == ('add', 'rax, r14')
-        assert ops[store] == ('mov', 'qword ptr [rbx + 0x70], rax')
+        if not (ops[addr+0x21] == ('mov', 'rbx, r9')):
+            raise AssertionError()
+        if not (ops[addr+0x104] == ('test', 'rbx, rbx')):
+            raise AssertionError()
+        if not (ops[addr+0x107][0] == 'je'):
+            raise AssertionError()
+        if not (ops[addr+0x109] == ('mov', 'r15, qword ptr [rbx + 0x70]')):
+            raise AssertionError()
+        if not (ops[addr+0x10d] == ('sub', 'r15, r13')):
+            raise AssertionError()
+        if not (ops[store-5] == ('add', 'rax, r14')):
+            raise AssertionError()
+        if not (ops[store] == ('mov', 'qword ptr [rbx + 0x70], rax')):
+            raise AssertionError()
         print('consumer', hex(addr), t.read(addr+0x21, 3).hex(),
               hex(addr+0x104), t.read(addr+0x104, store-addr-0x100).hex())
 
@@ -55,41 +68,51 @@ def callers(t):
 def compare(t, frames, obj, fn, a, expected):
     source = fn[1]
     n = len(source)
-    assert a+n == frames[a]['end'] == t.fde[a]
+    if not (a+n == frames[a]['end'] == t.fde[a]):
+        raise AssertionError()
     body = t.read(a, n)
     fields = c.rows_for(fn)
     diff = c.byte_progress.compare(source, body, fields)
-    assert diff['relocation_qualified'] and linked(a, body, fields) == expected
+    if not (diff['relocation_qualified'] and linked(a, body, fields) == expected):
+        raise AssertionError()
     counts, bad, _ = c.operand_check(t, obj, fn, a)
-    assert not bad
+    if not (not bad):
+        raise AssertionError()
     name = c.demangle([fn[0]])[0]
     print(hex(a), hex(a+n), name, sha(source), sha(body), diff)
     print(hex(a), body.hex())
     for dest, field, (x, kind, sym, add) in zip(expected, fields, fn[2], strict=True):
-        assert (x, kind, add) == (167, 4, -4)
-        assert source[x-1:x+4] == bytes.fromhex('e800000000')
+        if not ((x, kind, add) == (167, 4, -4)):
+            raise AssertionError()
+        if not (source[x-1:x+4] == bytes.fromhex('e800000000')):
+            raise AssertionError()
         field.update(destination=hex(dest), symbol=c.demangle([sym.name])[0])
         print('PLT32', x, add, hex(dest))
     eh = frame(t, obj, fn, frames[a])
-    assert eh['extra_source_nops'] == 0
+    if not (eh['extra_source_nops'] == 0):
+        raise AssertionError()
 
     def accept(addr, data):
         return (c.byte_progress.compare(source, data, fields)['relocation_qualified']
                 and linked(addr, data, fields) == expected)
 
     for delta in (-1, 1):
-        assert not accept(a+delta, t.read(a+delta, n))
+        if not (not accept(a+delta, t.read(a+delta, n))):
+            raise AssertionError()
     for i in range(n):
         changed = bytearray(body)
         changed[i] ^= 1
-        assert not accept(a, changed)
+        if not (not accept(a, changed)):
+            raise AssertionError()
     hits = [va for va in t.bylen[n] if c.byte_progress.compare(
         source, t.read(va, n), fields)['relocation_qualified']]
-    assert sorted(hits) == sorted(ROOTS if expected else ROOTS.values())
+    if not (sorted(hits) == sorted(ROOTS if expected else ROOTS.values())):
+        raise AssertionError()
     print('same-length FDEs', len(t.bylen[n]), 'qualified', list(map(hex, hits)),
           'rejected shifts and flips', n)
     if expected:
-        assert [va for va in hits if accept(va, t.read(va, n))] == [a]
+        if not ([va for va in hits if accept(va, t.read(va, n))] == [a]):
+            raise AssertionError()
     return dict(start=a, end=a+n, rust_symbol=name, comparison=diff,
                 raw_equal_bytes=diff['raw_equal_bytes'], operands=dict(counts),
                 body_sha256=sha(source), target_body_sha256=sha(body),
@@ -103,10 +126,12 @@ def run(root):
     frames = {r['start']: r for r in fde_extents.eh_frame_records(t.raw)[1]}
     models = {}
     for path in sorted(root.glob('level.*.rcgu.o')):
-        assert path.with_suffix('.thin-lto-after-pm.bc').stat().st_size
+        if not (path.with_suffix('.thin-lto-after-pm.bc').stat().st_size):
+            raise AssertionError()
         obj = c.Obj(path)
         for f in obj.funcs:
-            assert f[0] not in models
+            if not (f[0] not in models):
+                raise AssertionError()
             models[f[0]] = (obj, f)
 
     def probe(label):
@@ -114,19 +139,25 @@ def run(root):
         print(label, len(f[1]), sha(f[1]))
         return obj, f
 
-    assert len(probe('unsigned')[1][1]) == 245
-    assert len(probe('narrow')[1][1]) == 222
+    if not (len(probe('unsigned')[1][1]) == 245):
+        raise AssertionError()
+    if not (len(probe('narrow')[1][1]) == 222):
+        raise AssertionError()
     unit, fn = probe('lookup_mut')
     _, other = probe('lookup')
-    assert len(fn[1]) == 261 and fn[1] == other[1]
+    if not (len(fn[1]) == 261 and fn[1] == other[1]):
+        raise AssertionError()
     children = []
     for parent in (fn, other):
         [(x, kind, sym, add)] = parent[2]
-        assert (x, kind, add) == (167, 4, -4) and 'binary_search_by' in sym.name
+        if not ((x, kind, add) == (167, 4, -4) and 'binary_search_by' in sym.name):
+            raise AssertionError()
         children.append(models[sym.name])
     child, search = children[0]
-    assert search[1] == children[1][1][1] and len(search[1]) == 357
-    assert not search[2] and not children[1][1][2]
+    if not (search[1] == children[1][1][1] and len(search[1]) == 357):
+        raise AssertionError()
+    if not (not search[2] and not children[1][1][2]):
+        raise AssertionError()
     rows = []
     for a, dest in ROOTS.items():
         helper = compare(t, frames, child, search, dest, [])
@@ -147,10 +178,12 @@ if __name__ == '__main__':
     parser.add_argument('root', type=Path)
     parser.add_argument('--write', action='store_true')
     args = parser.parse_args()
-    assert __debug__
+    if not (__debug__):
+        raise AssertionError()
     for file, data in run(args.root).items():
         print(file, sha(data))
         if args.write:
             (HERE/file).write_bytes(data)
         else:
-            assert (HERE/file).read_bytes() == data
+            if not ((HERE/file).read_bytes() == data):
+                raise AssertionError()
