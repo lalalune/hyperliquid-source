@@ -39,7 +39,7 @@ class FirstPartyByteCensus115Tests(unittest.TestCase):
         self.assertEqual(totals['raw_equal_windows'], 6)
 
     def test_registry_registers_first_party_windows_separately_from_dependencies(self):
-        components = json.loads((ROOT / 'research/components.json').read_text())['components']
+        components = json.loads((ROOT / 'research/components.json').read_text(encoding='utf-8'))['components']
         coverage = byte_progress.load_coverage(ROOT, 'research/byte-windows.json', components)
         fp_rows = [r for r in coverage['windows'] if 'dependency' not in r]
         dep_rows = [r for r in coverage['windows'] if 'dependency' in r]
@@ -72,19 +72,19 @@ class FirstPartyByteCensus115Tests(unittest.TestCase):
         }
         pinned(constants)
         orderbook = ROOT / 'research/work-items/RE-006-node115-orderbook-fde-rebuild/windows.json'
-        rebuilt_ids = {w['id'] for w in json.loads(orderbook.read_text())['windows']}
+        rebuilt_ids = {w['id'] for w in json.loads(orderbook.read_text(encoding='utf-8'))['windows']}
         for packet in ('RE-011-node115-evm-scaled-precompile-selector-identity',
                        'RE-007-node115-risk-spot-balance-guards',
                        'RE-011-node115-evm-rpc-field-identifier-expecting-identity'):
             records = ROOT / 'research/work-items' / packet / 'records.json'
-            rebuilt_ids.update(w['id'] for w in json.loads(records.read_text())['records'])
+            rebuilt_ids.update(w['id'] for w in json.loads(records.read_text(encoding='utf-8'))['records'])
         assets = ROOT / 'research/work-items/RE-004-i3908-spot-meta-and-px-diff/windows.json'
-        rebuilt_ids.update(w['id'] for w in json.loads(assets.read_text())['windows'])
+        rebuilt_ids.update(w['id'] for w in json.loads(assets.read_text(encoding='utf-8'))['windows'])
         staking = ROOT / 'research/work-items/RE-008-node115-staking-state-field-visitors/windows.json'
-        rebuilt_ids.update(w['id'] for w in json.loads(staking.read_text())['records'])
+        rebuilt_ids.update(w['id'] for w in json.loads(staking.read_text(encoding='utf-8'))['records'])
         for batch in (1, 2, 3, 4, 5, 6):
             vaults = ROOT / f'research/work-items/RE-007-node115-vaults-identity-batch-{batch}/windows.json'
-            rebuilt_ids.update(w['id'] for w in json.loads(vaults.read_text())['windows'])
+            rebuilt_ids.update(w['id'] for w in json.loads(vaults.read_text(encoding='utf-8'))['windows'])
         # The 811-byte method is implemented by the local RegistryKey type.
         ep, = [r for r in fp_rows if r['id'] == 'node115-tcp-reports-4781f10']
         self.assertEqual((ep['component'], ep['bytes'], ep['raw_equal']), ('transport', 811, True))
@@ -110,7 +110,7 @@ class FirstPartyByteCensus115Tests(unittest.TestCase):
         self.assertEqual(ROOT / collector['source']['path'], home / 'rebuilt.hex')
         self.assertEqual(collector['source']['offset'], 0)
         self.assertEqual(ROOT / collector['evidence'], home / 'records.json')
-        body = bytes.fromhex((home / 'rebuilt.hex').read_text())
+        body = bytes.fromhex((home / 'rebuilt.hex').read_text(encoding='utf-8'))
         packed = json.loads((home / 'records.json').read_bytes())
         typed, = json.loads((home / 'typed-expiry/records.json').read_bytes())['records']
         self.assertEqual(byte_progress.digest(body), collector['source']['body_sha256'])
@@ -146,7 +146,7 @@ class FirstPartyByteCensus115Tests(unittest.TestCase):
         pinned(dex, 'dex-registry')
         rebuilt_ids.update(dex)
         bridge = ROOT / 'research/work-items/RE-001-i3917-bridge-abi-and-state-serialize/records.json'
-        rebuilt_ids.update(w['id'] for w in json.loads(bridge.read_text())['records']
+        rebuilt_ids.update(w['id'] for w in json.loads(bridge.read_text(encoding='utf-8'))['records']
                            if not w.get('dependency'))
         for ident, batch, address, length, input_key in (
             ('node115-i3917-bridge-withdraw-44d83f0', 2, 0x44d83f0, 403, 'input_sha256'),
@@ -164,7 +164,7 @@ class FirstPartyByteCensus115Tests(unittest.TestCase):
             rebuilt_ids.add(ident)
         self.assertLessEqual(rebuilt_ids, {r['id'] for r in fp_rows})
         map_packet = ROOT / 'research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json'
-        map_ids = {w['id'] for w in json.loads(map_packet.read_text())['windows']}
+        map_ids = {w['id'] for w in json.loads(map_packet.read_text(encoding='utf-8'))['windows']}
         self.assertLessEqual(map_ids, {r['id'] for r in fp_rows})
         # Check each documented partial comparison. Every other first-party
         # window must qualify.
@@ -1209,7 +1209,7 @@ class FirstPartyByteCensus115Tests(unittest.TestCase):
 
     def test_negative_controls_reject_non_relocation_byte_mutation(self):
         census_data = json.loads(
-            (ROOT / 'research/work-items/RE-001-node115-first-party-byte-census/census.json').read_text()
+            (ROOT / 'research/work-items/RE-001-node115-first-party-byte-census/census.json').read_text(encoding='utf-8')
         )
         bodies = (ROOT / 'research/work-items/RE-001-node115-first-party-byte-census/bodies.bin').read_bytes()
         # Pick one zero-relocation raw-equal window and one relocation-qualified window
