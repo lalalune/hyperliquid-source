@@ -64,6 +64,7 @@ def imports(image):
             row = image.named[".dynsym"]["address"] + symbol * 24
             idx, = struct.unpack("<I", read_at(image, row, 4))
             start = image.named[".dynstr"]["address"] + idx
+            require(addr not in slots, 'duplicate import slot')
             slots[addr] = read_at(image, start, 96).split(b"\0")[0].decode()
     return slots
 
