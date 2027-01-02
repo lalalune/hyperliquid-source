@@ -59,7 +59,7 @@ def build(out):
         assert r['addend'] == ({3:896,23:968,25:1868}.get(i,-4))
     assert all(slots[i]['role']==1 for i in (1,3,23,25))
     labels = []
-    for path in (out/'release/deps').glob('family_b_bin-*.rcgu.o'):
+    for path in sorted((out/'release/deps').glob('family_b_bin-*.rcgu.o')):
         obj = path.read_bytes()
         if not obj.startswith(b'\x7fELF') or slots[1]['symbol'].encode() not in obj:
             continue
