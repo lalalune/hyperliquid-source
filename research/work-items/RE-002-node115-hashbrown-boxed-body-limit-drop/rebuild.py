@@ -87,7 +87,7 @@ def build(target):
 def read(target, variant):
     objects, members = {}, {}
     for cgu, (pattern, pin) in OBJECTS[variant].items():
-        path, = target.glob("error_probe."+pattern)
+        path, = sorted(target.glob("error_probe."+pattern))
         members[cgu] = path.name
         objects[cgu] = compiler(path, pin)
     elf, syms, rel = objects["probe.0"]
