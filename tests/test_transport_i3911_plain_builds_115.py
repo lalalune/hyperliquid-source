@@ -14,24 +14,24 @@ sha = lambda b: hashlib.sha256(b).hexdigest()
 
 class TransportPlainBuilds(unittest.TestCase):
     def test_manifest_covers_the_packet(self):
-        rows = [line.split('  ', 1) for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines()]
+        rows = [line.split('  ', 1) for line in (PACKET / 'MANIFEST.sha256').read_text(encoding='utf-8').splitlines()]
         for digest, name in rows:
             self.assertEqual(sha((PACKET / name).read_bytes()), digest, name)
         files = {str(p.relative_to(PACKET)) for p in PACKET.rglob('*') if p.is_file() and '__pycache__' not in p.parts}
         self.assertEqual({name for _, name in rows}, files - {'MANIFEST.sha256'})
 
     def test_the_build_is_plain(self):
-        self.assertNotIn('registry+', (PACKET / 'Cargo.lock').read_text())
+        self.assertNotIn('registry+', (PACKET / 'Cargo.lock').read_text(encoding='utf-8'))
         for name in ('Cargo.toml', 'build.sh'):
-            self.assertNotRegex((PACKET / name).read_text(), r'llvm-args|passes|RUSTFLAGS|RUSTC_BOOTSTRAP')
+            self.assertNotRegex((PACKET / name).read_text(encoding='utf-8'), r'llvm-args|passes|RUSTFLAGS|RUSTC_BOOTSTRAP')
 
     def test_rows_name_the_placed_bodies(self):
         placed = (PACKET / 'placed.bin').read_bytes()
-        records = {r['address']: r for r in json.loads((PACKET / 'records.json').read_text())['functions']}
-        wanted = json.loads((PACKET / 'rows.json').read_text())
+        records = {r['address']: r for r in json.loads((PACKET / 'records.json').read_text(encoding='utf-8'))['functions']}
+        wanted = json.loads((PACKET / 'rows.json').read_text(encoding='utf-8'))
         self.assertEqual(sum(map(len, wanted.values())), len(records))
         for shard, rows in wanted.items():
-            windows = {w['start']: w for w in json.loads((ROOT / 'research/byte-windows' / shard).read_text())['windows']}
+            windows = {w['start']: w for w in json.loads((ROOT / 'research/byte-windows' / shard).read_text(encoding='utf-8'))['windows']}
             for address in rows:
                 r, w = records[address], windows[int(address, 16)]
                 body = placed[r['offset']:r['offset'] + r['size']]
