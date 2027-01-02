@@ -22,10 +22,10 @@ class TestUserOrderCountDec115(unittest.TestCase):
                              capture_output=True, text=True, check=False)
         self.assertEqual(res.returncode, 0, msg=res.stdout + res.stderr)
         self.assertEqual(res.stdout.count("unmasked equal True, 0 unmasked bytes differ"), 4, msg=res.stdout)
-        self.assertIn(res.stdout, (PACKET / "offline.log").read_text())
+        self.assertIn(res.stdout, (PACKET / "offline.log").read_text(encoding='utf-8'))
 
     def test_log_records_object_and_control(self) -> None:
-        log = (PACKET / "offline.log").read_text()
+        log = (PACKET / "offline.log").read_text(encoding='utf-8')
         self.assertEqual(log.count("equals rebuilt.bin and named relocations: True"), 4)
         self.assertIn("control Outer::note_a1: target 586 B, rebuilt 1021 B, unmasked bytes that differ: sizes differ", log)
         for name, size in (("note_a1", 586), ("note_b0", 583), ("note_a0", 583), ("note_b1", 586)):
@@ -39,8 +39,8 @@ class TestUserOrderCountDec115(unittest.TestCase):
         self.assertIn("corruption control: %d single-bit flips refused" % (2 * (586 + 583) - 4 * 56), res.stdout)
 
     def test_registered_windows(self) -> None:
-        recs = json.loads((PACKET / "comparison.json").read_text())["records"]
-        shard = json.loads((REPO / "research" / "byte-windows" / SHARD).read_text())
+        recs = json.loads((PACKET / "comparison.json").read_text(encoding='utf-8'))["records"]
+        shard = json.loads((REPO / "research" / "byte-windows" / SHARD).read_text(encoding='utf-8'))
         self.assertEqual(len(shard["windows"]), 4)
         for rec, win in zip(recs, shard["windows"]):
             self.assertTrue(rec["unmasked_equal"])
