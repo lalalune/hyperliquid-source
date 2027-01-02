@@ -44,6 +44,8 @@ def objects(objdir, crate):
     """The harness is a binary crate: its post-ThinLTO objects are DIR/<crate>-H.<crate>.H-cgu.N.rcgu.o."""
     out = []
     for d in str(objdir).split(chr(44)):
+        if not Path(d).is_dir():
+            raise ValueError(f"object directory not found: {{d}}")
         out.extend(sorted(Path(d).glob(crate + "-*." + crate + ".*-cgu.*.rcgu.o")))
     return out
 
