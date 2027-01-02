@@ -10,6 +10,13 @@ import sys
 import capstone
 from elftools.elf.elffile import ELFFile
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent
 ITEMS = Path("research/work-items")
 spec = importlib.util.spec_from_file_location(
@@ -103,7 +110,7 @@ def inspect(directory, elf, frames, read):
         builds.append((code, row, rows))
     (code, row, rows), (alt, _, others) = builds
     assert code == alt and rows.keys() == others.keys()
-    assert all(r["source_body_sha256"] == others[a]["source_body_sha256"] for a, r in rows.items())
+    assert _strict_all(r["source_body_sha256"] == others[a]["source_body_sha256"] for a, r in rows.items())
     row["bytes_symbols"] = {hex(a): h["symbol"] for a, h in others.items()}
     row["descending"] = control(directory / "descending", read, code, rows)
     sample = read(0x3ce00c9, 0x3ce011d-0x3ce00c9)
