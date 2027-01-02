@@ -33,7 +33,7 @@ HTTP = '0409d2f607f22df0a908a966de8c59ea6ab5e730dbdf7b540330d1d7410629d6'
 
 def library(crate):
     deps = CACHE/'release/deps'
-    candidates = list(deps.glob(f'lib{crate}-*.rlib'))
+    candidates = list(sorted(deps.glob(f'lib{crate}-*.rlib')))
     if crate in ('http', 'hyper'):
         candidates = [p for p in candidates if f'/{crate}-0.' in
                       p.with_name(p.name[3:-5]+'.d').read_text()]
