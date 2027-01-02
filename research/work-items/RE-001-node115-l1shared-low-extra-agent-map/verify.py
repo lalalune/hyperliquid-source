@@ -49,6 +49,7 @@ def assess(source, captured, va, fields):
     require(len(fields) == len(EXPECTED), "relocation inventory")
     for f, (o, kind, op, td, name) in zip(fields, EXPECTED):
         opcode = bytes.fromhex(op)
+        require(len(opcode) <= o and o + 4 <= len(source), 'field offset')
         require((f["offset"], f["type"], f["addend"]) == (o, kind, -4), "field kind")
         for code, base, expected in ((source, va, f["compiled_va"]), (captured, START, td)):
             require(code[o-len(opcode):o] == opcode and dest(code, base, o) == expected,
