@@ -7,6 +7,13 @@ from pathlib import Path
 import struct
 import sys
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent
 ROOT = Path('research/work-items')
 sys.path.insert(0,str(ROOT/'RE-001-node115-counter-owners'))
@@ -155,10 +162,10 @@ def compare(root,img,ends):
         if mode=='reverse':
             assert len(different)==6
             alt = {A:B,B:A}
-            assert all(f[3]==names[alt.get(d,d)] for f,d in zip(record['fields'],LINKS[TASK],strict=True))
+            assert _strict_all(f[3]==names[alt.get(d,d)] for f,d in zip(record['fields'],LINKS[TASK],strict=True))
             assert secs[PAIR].data()==neg[PAIR].data()
             record['pair'] = raw(other,neg[PAIR])
-            assert all(f[3]==names[alt.get(d,d)] for f,d in zip(record['pair']['fields'],LINKS[PAIR],strict=True))
+            assert _strict_all(f[3]==names[alt.get(d,d)] for f,d in zip(record['pair']['fields'],LINKS[PAIR],strict=True))
         record.update(changes=changes,different_names=different)
         controls[mode] = record
         print(mode,len(bad),'byte differences',len(changes),'symbol changes',len(different))
@@ -307,7 +314,7 @@ def run(root,previous):
     print('node 115',SHA,'registry',BASE)
     ends = dict(load_fdes(img.data))
     windows,controls = compare(root,img,ends)
-    assert all(r['unwind']['same_fixed'] for r in windows.values())
+    assert _strict_all(r['unwind']['same_fixed'] for r in windows.values())
     inv.BASE = BASE
     reg,_ = inv.registry(img,ends)
     routes = graph(img,ends,reg)
