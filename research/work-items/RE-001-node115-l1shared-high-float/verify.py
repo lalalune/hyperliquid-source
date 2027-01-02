@@ -36,6 +36,7 @@ def check(image, pc, body, rows, specs, expected, callbacks, linked):
     destinations = []
     for r, (off, op, role), target in zip(rows, specs, expected):
         kind = 4 if op in ("e8", "e9") else 2
+        require(0 <= off <= len(body) - 4, "field extent")
         require((r["offset"], r["kind"]) == (off, kind), "field offset or kind")
         # cmpltsd has a trailing predicate byte after the displacement.
         extra = int(op == "f20fc20d")
