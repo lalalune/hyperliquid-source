@@ -53,6 +53,8 @@ for start, end in bounds.items():
 
 
 def block(start, end, branches):
+    if end <= start:
+        raise ValueError("block range must be non-empty")
     seen = []
     while start < end:
         i = ins[start]
