@@ -26,7 +26,7 @@ def candidate(folder):
     sym, = [s for s in image.elf.get_section_by_name(".symtab").iter_symbols()
             if "arms..CreateVaultAction$u20$as$u20$serde_core..ser..Serialize" in s.name and s["st_size"]]
     section = ".text." + sym.name
-    obj, = [arms.ELFFile(arms.BytesIO(o.read_bytes())) for o in folder.glob("*.o")
+    obj, = [arms.ELFFile(arms.BytesIO(o.read_bytes())) for o in sorted(folder.glob("*.o"))
             if (section + "\0").encode() in o.read_bytes()]
     raw = obj.get_section_by_name(section).data()
     assert len(raw) == sym["st_size"] == len(image.body(sym["st_value"]))
