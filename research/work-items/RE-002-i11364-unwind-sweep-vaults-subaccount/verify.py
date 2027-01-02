@@ -45,7 +45,7 @@ def dec(rec):
     out = {}
     for f in unwind.FIELDS:
         v = rec[f]
-        out[f] = bytes.fromhex(v) if isinstance(v, str) else v
+        out[f] = bytes.fromhex(v) if f in ('cfa', 'cie', 'lsda') and isinstance(v, str) else v
     return out
 
 
