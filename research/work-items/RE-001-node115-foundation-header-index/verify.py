@@ -36,6 +36,7 @@ def metadata(img, pc):
         return arc.unwind(img, pc)
     assert img.read(f["fde"]+16, 1) == b"\0"
     n, = struct.unpack("<I", img.read(f["fde"], 4))
+    assert n >= 13, 'CIE length shorter than header'
     return img.read(f["fde"]+17, n-13), b""
 
 
