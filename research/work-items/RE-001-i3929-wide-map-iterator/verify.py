@@ -67,8 +67,10 @@ def data(s):
 
 
 def branches(body):
-    return [(i.address, i.mnemonic, i.operands[0].imm) for i in decoder.disasm(body, 0)
+    out = [(i.address, i.mnemonic, i.operands[0].imm) for i in decoder.disasm(body, 0)
             if i.mnemonic.startswith("j") and i.mnemonic != "jmp"]
+    check(all(isinstance(t, int) and not isinstance(t, bool) for _, _, t in out), "branch target must be an integer")
+    return out
 
 
 windows = [w for w in load_registry(".")["windows"] if w["target"] == "node115"]
