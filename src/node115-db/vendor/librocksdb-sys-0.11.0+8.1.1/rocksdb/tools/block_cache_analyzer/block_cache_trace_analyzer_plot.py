@@ -52,7 +52,7 @@ def plot_miss_stats_graphs(
     csv_result_dir, output_result_dir, file_prefix, file_suffix, ylabel, pdf_file_name
 ):
     miss_ratios = {}
-    for file in os.listdir(csv_result_dir):
+    for file in sorted(os.listdir(csv_result_dir)):
         if not file.startswith(file_prefix):
             continue
         if not file.endswith(file_suffix):
@@ -94,7 +94,7 @@ def plot_miss_stats_diff_lru_graphs(
     csv_result_dir, output_result_dir, file_prefix, file_suffix, ylabel, pdf_file_name
 ):
     miss_ratios = {}
-    for file in os.listdir(csv_result_dir):
+    for file in sorted(os.listdir(csv_result_dir)):
         if not file.startswith(file_prefix):
             continue
         if not file.endswith(file_suffix):
@@ -221,7 +221,7 @@ def plot_line_charts(
 ):
     global color_index, bar_color_maps, colors
     pdf = matplotlib.backends.backend_pdf.PdfPages(output_result_dir + "/" + pdf_name)
-    for file in os.listdir(csv_result_dir):
+    for file in sorted(os.listdir(csv_result_dir)):
         if not file.endswith(filename_suffix):
             continue
         if not file.startswith(filename_prefix):
@@ -273,7 +273,7 @@ def plot_stacked_bar_charts(
     pdf = matplotlib.backends.backend_pdf.PdfPages(
         "{}/{}".format(output_result_dir, pdf_name)
     )
-    for file in os.listdir(csv_result_dir):
+    for file in sorted(os.listdir(csv_result_dir)):
         if not file.endswith(filename_suffix):
             continue
         with open(csv_result_dir + "/" + file, "r") as csvfile:
@@ -319,7 +319,7 @@ def plot_heatmap(csv_result_dir, output_result_dir, filename_suffix, pdf_name, t
     pdf = matplotlib.backends.backend_pdf.PdfPages(
         "{}/{}".format(output_result_dir, pdf_name)
     )
-    for file in os.listdir(csv_result_dir):
+    for file in sorted(os.listdir(csv_result_dir)):
         if not file.endswith(filename_suffix):
             continue
         csv_file_name = "{}/{}".format(csv_result_dir, file)
@@ -357,7 +357,7 @@ def convert_to_0_if_nan(n):
 def plot_correlation(csv_result_dir, output_result_dir):
     # Processing the correlation input first.
     label_str_file = {}
-    for file in os.listdir(csv_result_dir):
+    for file in sorted(os.listdir(csv_result_dir)):
         if not file.endswith("correlation_input"):
             continue
         csv_file_name = "{}/{}".format(csv_result_dir, file)
@@ -662,7 +662,7 @@ if __name__ == "__main__":
             csv_result_dir, output_result_dir
         )
     )
-    for csv_relative_dir in os.listdir(csv_result_dir):
+    for csv_relative_dir in sorted(os.listdir(csv_result_dir)):
         csv_abs_dir = csv_result_dir + "/" + csv_relative_dir
         result_dir = output_result_dir + "/" + csv_relative_dir
         if not os.path.isdir(csv_abs_dir):
