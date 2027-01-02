@@ -24,7 +24,7 @@ def build():
         root = Path(td)
         (root/'tree.rs').write_text(s)
         subprocess.run(cmd,cwd=root,check=True)
-        obj, = root.glob('*tree*-cgu.*.rcgu.o')
+        obj, = sorted(root.glob('*tree*-cgu.*.rcgu.o'))
         rel = run('readelf','-Wr',obj)
         def section(name):
             out = root/'section'
