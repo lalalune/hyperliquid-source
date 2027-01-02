@@ -20,7 +20,7 @@ class AgentEraseIdentity115Tests(unittest.TestCase):
     def test_registry_row(self):
         row, = [w for w in load_registry(ROOT)["windows"] if w["start"] == 0x3be79a0]
         self.assertEqual((row["id"], row["end"]), ("node115-i3914-l1-shared-agent-erase-3be79a0", 0x3be7e79))
-        self.assertEqual(len(json.loads((PACKET / "records.json").read_text())["relocations"]), 25)
+        self.assertEqual(len(json.loads((PACKET / "records.json").read_text(encoding='utf-8'))["relocations"]), 25)
 
 
 if __name__ == "__main__":
