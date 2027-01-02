@@ -155,7 +155,7 @@ def capture(folder, record):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument("--built", type=Path, help="use an existing private Cargo target directory")
     parser.add_argument("--record", action="store_true")
     args = parser.parse_args()
