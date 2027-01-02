@@ -4,7 +4,7 @@ import subprocess
 from metadata import arguments, fingerprint, one_symbol, out, probe, require, extract
 
 for name, log in (("b", "dev"), ("alias", "alias-dev")):
-    archive, = (out / name / "debug/deps").glob("libnode115_fee_segments-*.rlib")
+    archive, = sorted((out / name / "debug/deps").glob("libnode115_fee_segments-*.rlib"))
     symbols = subprocess.check_output(["nm", str(archive)], text=True)
     pair = [one_symbol(symbols, "_ZN12node115_fees11volume_fold18accumulate_compact17h"),
             one_symbol(symbols, "_ZN20node115_fee_segments5batch17h")]
