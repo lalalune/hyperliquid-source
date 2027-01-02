@@ -8,7 +8,7 @@ PKT = ROOT / 'research/work-items/RE-001-node115-gate-review-s4'
 
 class GateReviewS4(unittest.TestCase):
     def test_manifest(self):
-        for line in (PKT / 'MANIFEST.sha256').read_text().splitlines():
+        for line in (PKT / 'MANIFEST.sha256').read_text(encoding='utf-8').splitlines():
             h, name = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PKT / name.strip()).read_bytes()).hexdigest(), h, name)
 
@@ -17,12 +17,12 @@ class GateReviewS4(unittest.TestCase):
         self.assertEqual(out.returncode, 0, out.stderr[-1500:])
 
     def test_recorded_review(self):
-        d = json.loads((PKT / 'review.json').read_text())
+        d = json.loads((PKT / 'review.json').read_text(encoding='utf-8'))
         self.assertEqual(len(d['components']), 23)
         for r in d['components']:
             self.assertEqual(r['ready_for_identity_decision'], not r['blockers'])
             self.assertFalse(r['ready_for_identity_decision'], r['component'])
-        self.assertIn(hashlib.sha256((PKT / 'review.json').read_bytes()).hexdigest(), (PKT / 'offline.log').read_text())
+        self.assertIn(hashlib.sha256((PKT / 'review.json').read_bytes()).hexdigest(), (PKT / 'offline.log').read_text(encoding='utf-8'))
 
 
 if __name__ == '__main__':
