@@ -10,7 +10,8 @@ builds = runpy.run_path(str(here.parent / "amount-stores/replay.py"))
 builds["builds"].__globals__["here"] = here
 DIV = 0x63efec0
 SLOT = 0x64dfaf8
-assert base["rel"][SLOT][:2] == (8, DIV)
+if not (base["rel"][SLOT][:2] == (8, DIV)):
+    raise AssertionError()
 print(hex(SLOT), base["rel"][SLOT])
 for start, end in [(v.EXTRA, 0x3694ba9), (0x4556410, 0x4556544),
                    (0x455b7b0, 0x455b8cc), (DIV, 0x63eff7e)]:
@@ -53,8 +54,10 @@ def compare(m, cases):
         store(mem, u, out+512, a, 32, 1 if up else 3, x)
         store(mem, f, out+2048, b, 176, 11 if up else 15, y)
         before = mem.heap[16:]
-        assert m.run(v.EXTRA, {v.RDI: out, v.RSI: u, v.RDX: 8, v.RCX: up, v.R8: f}) == out
-        assert before == mem.heap[16:]
+        if not (m.run(v.EXTRA, {v.RDI: out, v.RSI: u, v.RDX: 8, v.RCX: up, v.R8: f}) == out):
+            raise AssertionError()
+        if not (before == mem.heap[16:]):
+            raise AssertionError()
         tag = mem.read(out, 1)
         yield f"{tag} {mem.read(out+1, 1) if tag else mem.read(out+8, 8)}"
 
@@ -65,7 +68,8 @@ if __name__ == "__main__":
     cases = list(itertools.product(range(4), range(4), words, words, range(2)))
     m = v.Machine(image)
     expected = list(compare(m, cases))
-    assert {v.EXTRA, DIV, 0x4556410, 0x455b7b0, 0x3694b75, 0x3694a0f, 0x3694aff} <= m.seen
+    if not ({v.EXTRA, DIV, 0x4556410, 0x455b7b0, 0x3694b75, 0x3694a0f, 0x3694aff} <= m.seen):
+        raise AssertionError()
     print("seen", len(m.seen), "missing", expected.count("1 9"), "overflow", expected.count("1 3"))
     for i in [0, 7, 63, 112, 126, 128, 512, 1407]:
         print(cases[i], expected[i])
@@ -73,5 +77,6 @@ if __name__ == "__main__":
         bad = v.Machine(image, {at: val})
         changes = sum(a != b for a, b in zip(expected, compare(bad, cases)))
         print(hex(at), val, changes)
-        assert changes
+        if not (changes):
+            raise AssertionError()
     builds["builds"](base["src"], [" ".join(map(str, c))+"\n" for c in cases], expected)
