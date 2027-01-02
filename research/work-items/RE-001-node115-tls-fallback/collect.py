@@ -362,6 +362,7 @@ def join_lock(rows):
     allowed={0x5ca0e87:'480fb13d18df8500',0x5ca54f3:'48ff48f0'}
     while i<len(rows):
         pc,b=rows[i];i+=1
+        if not b: raise ValueError('Empty native row')
         if pc in allowed and b==b'\xf0':
             tail=bytes.fromhex(allowed[pc])
             if i>=len(rows) or rows[i]!=(pc+1,tail):raise ValueError('Invalid LOCK continuation')
