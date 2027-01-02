@@ -60,8 +60,8 @@ def read(target):
     objects, members = {}, {}
     for cgu, pin in OBJECTS.items():
         crate = "hyper" if cgu in (9, 11) else HARNESS+"_lib"
-        path, = (target / "x86_64-unknown-linux-gnu/release/deps").glob(
-            f"{HARNESS}_bin-*.{crate}-*.{crate}.*-cgu.{cgu:02}.rcgu.o.rcgu.o")
+        path, = sorted((target / "x86_64-unknown-linux-gnu/release/deps").glob(
+            f"{HARNESS}_bin-*.{crate}-*.{crate}.*-cgu.{cgu:02}.rcgu.o.rcgu.o"))
         members[cgu] = path.name
         objects[cgu] = compiler(path, pin)
     elf, syms, rel = objects[4]
