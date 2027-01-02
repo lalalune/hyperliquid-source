@@ -97,6 +97,7 @@ def walk(cfg, words, visited):
         if pc in arms or pc == fallback:
             return f"{pc:x} {events}"
         visited.add(pc)
+        assert pc in cfg, f'walk pc {pc:x} not decoded'
         m, v, pc = cfg[pc]
         if m == "load":
             rax = words[loads]
