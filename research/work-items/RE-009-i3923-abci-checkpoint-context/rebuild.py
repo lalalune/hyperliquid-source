@@ -47,5 +47,5 @@ for mode in ("swap","key","base"):
     dest.mkdir(exist_ok=True)
     shutil.copyfile(probe/lib,dest/"lib.rs")
     shutil.copyfile(probe/app,dest/"main.rs")
-    for obj in (probe/"target/release/deps").glob("*.rcgu.o"):
+    for obj in sorted((probe/"target/release/deps").glob("*.rcgu.o")):
         shutil.copyfile(obj,dest/obj.name)
