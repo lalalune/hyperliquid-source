@@ -14,5 +14,6 @@ assert DATA["sha256"]==SHA and len(DATA["families"])==4
 for f in DATA["families"]:
     assert int(f["start"],16)<int(f["end"],16)
     for k in ("call","terminal","ret"):
+        assert int(f[k],16)+len(f[k+"_bytes"])//2<=int(f["end"],16), k+" bytes past family end"
         assert read(f[k],len(f[k+"_bytes"])//2)==f[k+"_bytes"]
 print(json.dumps({"target_sha256":actual,"families_verified":4,"captured_code_executed_or_emulated":False},sort_keys=True))
