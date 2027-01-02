@@ -176,16 +176,22 @@ def main():
     x = bytes(range(64))
     y = [99]
     events = []
-    assert mod.adapter(out, holder, x, y, None, events) is out
-    assert bytes(holder.cache.key) == x[:25]
-    assert holder.cache.record.blob == x[:32] and y == [0]
-    assert holder.cache.present == 1
+    if not (mod.adapter(out, holder, x, y, None, events) is out):
+        raise AssertionError()
+    if not (bytes(holder.cache.key) == x[:25]):
+        raise AssertionError()
+    if not (holder.cache.record.blob == x[:32] and y == [0]):
+        raise AssertionError()
+    if not (holder.cache.present == 1):
+        raise AssertionError()
     out2 = mod.Out("o2")
     events = []
     mod.adapter(out2, holder, x, [1], None, events)
-    assert out2.writes == {0x00: ("dword", 11), 0x04: ("word", 0),
-                           0x08: ("qword", 0)}
-    assert events == [("acquire",), ("release",)]
+    if not (out2.writes == {0x00: ("dword", 11), 0x04: ("word", 0),
+                           0x08: ("qword", 0)}):
+        raise AssertionError()
+    if not (events == [("acquire",), ("release",)]):
+        raise AssertionError()
     spec2 = importlib.util.spec_from_file_location(
         "test_lazy_cache_adapter_548a0_115",
         ROOT / "tests/test_lazy_cache_adapter_548a0_115.py")
