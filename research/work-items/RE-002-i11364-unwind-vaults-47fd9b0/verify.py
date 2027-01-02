@@ -34,7 +34,10 @@ def enc(frame):
 
 
 def dec(rec):
-    return {f: bytes.fromhex(rec[f]) if f in HEX and rec[f] is not None else rec[f] for f in unwind.FIELDS}
+    out = {f: bytes.fromhex(rec[f]) if f in HEX and rec[f] is not None else rec[f] for f in unwind.FIELDS}
+    if isinstance(out['types'], list):
+        out['types'] = tuple(out['types'])
+    return out
 
 
 def window():
