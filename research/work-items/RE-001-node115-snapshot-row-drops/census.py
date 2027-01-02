@@ -39,13 +39,13 @@ TREE, ROW, LOCATION = 0x2474870, 0x230e5c0, 0x642fba8
 
 def build(tmp, deps, command, probe):
     out = Path(tmp)
-    jem, = deps.glob("libtikv_jemallocator-*.rlib")
+    jem, = sorted(deps.glob("libtikv_jemallocator-*.rlib"))
     subprocess.run(command.split() + ["-L", f"dependency={deps}", "--extern",
                    f"tikv_jemallocator={jem}", str(HERE.relative_to(ROOT)/probe),
                    "--out-dir", tmp], cwd=ROOT, check=True)
     functions = {}
     sizes = (39, 252, 268, 845)
-    for path in out.glob("probe.probe.*.rcgu.o"):
+    for path in sorted(out.glob("probe.probe.*.rcgu.o")):
         obj = path.read_bytes()
         elf = ELFFile(BytesIO(obj))
         for sym in elf.get_section_by_name(".symtab").iter_symbols():
