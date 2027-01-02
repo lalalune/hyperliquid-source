@@ -1,8 +1,18 @@
 """Registry window (component, label, shard) holding each hex address, and its RE-001 owner row (run from the repository root)."""
 import json,glob,gzip,sys,bisect
+
+def _strict_object_pairs_264_2334(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
 W=[]
 for f in glob.glob('research/byte-windows/*.json'):
-    for w in json.load(open(f)).get('windows',[]):
+    for w in json.load(open(f), object_pairs_hook=_strict_object_pairs_264_2334).get('windows',[]):
         if w.get('target')=='node115': W.append((w['start'],w['end'],w.get('component'),w.get('label','')[:90],f.split('/')[-1]))
 W.sort()
 O={}
