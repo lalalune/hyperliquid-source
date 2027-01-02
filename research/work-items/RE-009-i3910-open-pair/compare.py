@@ -136,7 +136,7 @@ def native(entry):
 
 def stores(folder):
     result = {}
-    for path in folder.glob("*.rcgu.o"):
+    for path in sorted(folder.glob("*.rcgu.o")):
         with path.open("rb") as stream:
             obj = ELFFile(stream)
             for s in obj.get_section_by_name(".symtab").iter_symbols():
