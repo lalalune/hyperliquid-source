@@ -49,7 +49,7 @@ def node_image():
 def build(out):
     out = Path(out).resolve()
     out.mkdir(parents=True, exist_ok=True)
-    for p in glob.glob(str(out / "*.o")) + glob.glob(str(out / "*.bc")):
+    for p in sorted(glob.glob(str(out / "*.o"))) + sorted(glob.glob(str(out / "*.bc"))):
         os.remove(p)
     env = dict(os.environ, CARGO_INCREMENTAL="0")
     subprocess.run(CMD + [str(HERE / "main.rs"), "-o", str(out / "vd")], cwd=out, check=True, env=env)
