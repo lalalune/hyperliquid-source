@@ -795,7 +795,7 @@ def build():
 def main():
     records, callers = build()
     with open(os.path.join(HERE, "records.json"), "w") as fh:
-        json.dump(records, fh, indent=1)
+        json.dump(records, fh, indent=1, sort_keys=True)
         fh.write("\n")
     with open(os.path.join(HERE, "callers.tsv"), "w") as fh:
         fh.write("target\tsite\tkind\tcontaining_fde_start\tcontaining_fde_end\trole\n")
