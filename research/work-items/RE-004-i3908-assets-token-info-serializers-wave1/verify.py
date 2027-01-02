@@ -235,6 +235,8 @@ def sha256_bytes(data: bytes) -> str:
 def parse_pt_load(elf: bytes) -> list[tuple[int, int, int]]:
     e_phoff = struct.unpack_from("<Q", elf, 32)[0]
     e_phentsize, e_phnum = struct.unpack_from("<HH", elf, 54)
+    if e_phentsize < 56 or e_phoff + e_phnum * e_phentsize > len(elf):
+        raise ValueError('program header extent')
     segs = []
     for i in range(e_phnum):
         off = e_phoff + i * e_phentsize
