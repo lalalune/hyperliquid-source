@@ -5,6 +5,13 @@ import struct
 import subprocess
 import sys
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent.relative_to(Path.cwd())
 sys.path.insert(0, "research/work-items/RE-001-node115-foundation-header-index")
 import verify as index
@@ -69,7 +76,7 @@ def plain_pop(plain, target):
     fields = sorted(k-pc for k in plain.fields if pc <= k < pc+len(a))
     assert fields == [126, 468, 474]
     mask = {i+j for i in fields for j in range(4)}
-    assert all(a[i] == v for i, v in enumerate(b) if i not in mask)
+    assert _strict_all(a[i] == v for i, v in enumerate(b) if i not in mask)
     print("plain pop control", hex(va), arc.digest(a), arc.digest(b),
           "raw", sum(x == y for x, y in zip(a, b)), "outside", len(a)-len(mask))
     for i in fields:
@@ -146,14 +153,14 @@ def main():
     overlaps = [w for w in registry["windows"] if w["target"] == "node115"
                 and any(w["start"] < r["end"] and w["end"] > r["start"] for r in rows)]
     if "--register" in sys.argv:
-        assert all(w in rows for w in overlaps), [w["id"] for w in overlaps]
+        assert _strict_all(w in rows for w in overlaps), [w["id"] for w in overlaps]
         for path, data in files.items():
             path.write_bytes(data)
         arc.upsert_windows(rows, shard=arc.SHARD, evidence=pins)
     else:
         assert len(overlaps) == 2 and all(r in overlaps for r in rows)
-        assert all(path.read_bytes() == data for path, data in files.items())
-        assert all(registry["evidence_sha256"][k] == v for k, v in pins.items())
+        assert _strict_all(path.read_bytes() == data for path, data in files.items())
+        assert _strict_all(registry["evidence_sha256"][k] == v for k, v in pins.items())
     print("two dependency FDEs", len(bodies), "raw", sum(r["raw_equal_bytes"] for r in records),
           "outside", sum(r["unmasked_equal_bytes"] for r in records))
 
