@@ -29,17 +29,22 @@ def functions(label):
 
 
 def incoming(t, graph, parent, child, count):
-    assert graph.referrers(child) == {parent}
+    if not (graph.referrers(child) == {parent}):
+        raise AssertionError()
     sites = sorted(pc for b, kind, pc in graph.sites[parent] if b == child and kind == 'call')
-    assert len(sites) == count
+    if not (len(sites) == count):
+        raise AssertionError()
     for pc in sites:
-        assert parent <= pc <= t.fde[parent]-5 and t.read(pc, 1) == b'\xe8'
-        assert resolve(t, pc+1) == child != resolve(t, pc+2)
+        if not (parent <= pc <= t.fde[parent]-5 and t.read(pc, 1) == b'\xe8'):
+            raise AssertionError()
+        if not (resolve(t, pc+1) == child != resolve(t, pc+2)):
+            raise AssertionError()
     return [[hex(pc), t.read(pc, 5).hex()] for pc in sites]
 
 
 def ancestry(t, graph, outer, parent, a):
-    assert t.fde[outer] == outer + 9824
+    if not (t.fde[outer] == outer + 9824):
+        raise AssertionError()
     names = {}
     for literal in (b'struct DelayedAction with 6 elements', b'broadcaster'):
         hits = []
@@ -48,9 +53,11 @@ def ancestry(t, graph, outer, parent, a):
                 continue
             dest = t.rel.get(b, b)
             if t.read(dest, len(literal)) == literal:
-                assert resolve(t, pc+3) == b and t.read(dest+1, len(literal)) != literal
+                if not (resolve(t, pc+3) == b and t.read(dest+1, len(literal)) != literal):
+                    raise AssertionError()
                 hits.append([hex(pc), hex(b), hex(dest), t.read(pc, 7).hex()])
-        assert hits
+        if not (hits):
+            raise AssertionError()
         names[literal.decode()] = sorted(hits)
     return dict(envelope=hex(outer), end=hex(t.fde[outer]), names=names,
                 enum_calls=incoming(t, graph, outer, parent, 2),
@@ -64,15 +71,20 @@ def bound(t, a, f):
     masks = base.rows_for(f)
     def qualified(body):
         return base.byte_progress.compare(src, body, masks)['relocation_qualified']
-    assert qualified(dst) and not qualified(t.read(a+1, len(src)))
-    assert a+1 not in t.fde and t.fde[a] == a+len(src)
-    assert not qualified(bytes([dst[0]^1])+dst[1:])
+    if not (qualified(dst) and not qualified(t.read(a+1, len(src)))):
+        raise AssertionError()
+    if not (a+1 not in t.fde and t.fde[a] == a+len(src)):
+        raise AssertionError()
+    if not (not qualified(bytes([dst[0]^1])+dst[1:])):
+        raise AssertionError()
     fields = {}
     for x, k, _, add in f[2]:
-        assert k in (2, 4) and add == -4
+        if not (k in (2, 4) and add == -4):
+            raise AssertionError()
         dest = resolve(t, a+x)
         mutated = dst[:x]+bytes([dst[x]^1])+dst[x+1:]
-        assert qualified(mutated) and a+x+4+struct.unpack_from('<i', mutated, x)[0] != dest
+        if not (qualified(mutated) and a+x+4+struct.unpack_from('<i', mutated, x)[0] != dest):
+            raise AssertionError()
         fields[x] = hex(dest)
     return fields
 
@@ -85,30 +97,41 @@ def payload(t, funcs, a, pair):
         b = resolve(t, a+x)
         i = sym['st_shndx']
         if k == 4:
-            assert b in t.fde and t.read(a+x-1, 1) == b'\xe8'
+            if not (b in t.fde and t.read(a+x-1, 1) == b'\xe8'):
+                raise AssertionError()
             result['children'][hex(b)] = compare(t, b, funcs[sym.name])
         elif b in t.rel:
-            assert sym['st_size'] == 24 and t.read(b, 24) == obj.bytes(i)
-            assert struct.unpack('<QQ', t.read(b+8, 16)) == (27, 37)
+            if not (sym['st_size'] == 24 and t.read(b, 24) == obj.bytes(i)):
+                raise AssertionError()
+            if not (struct.unpack('<QQ', t.read(b+8, 16)) == (27, 37)):
+                raise AssertionError()
             (ptr,) = obj.relocs[i].items()
             off, (kind, s, d) = ptr
-            assert (off, kind, d) == (0, 1, 0)
+            if not ((off, kind, d) == (0, 1, 0)):
+                raise AssertionError()
             text = obj.bytes(s['st_shndx'])[s['st_value']:s['st_value']+27]
-            assert text == t.read(t.rel[b], 27) == b'failed to fill whole buffer'
-            assert t.read(t.rel[b]+1, 27) != text
+            if not (text == t.read(t.rel[b], 27) == b'failed to fill whole buffer'):
+                raise AssertionError()
+            if not (t.read(t.rel[b]+1, 27) != text):
+                raise AssertionError()
             result['eof'] = [hex(b), hex(t.rel[b]), text.decode()]
         else:
             rows = sorted(obj.relocs[i].items())
-            assert len(rows) == 18
+            if not (len(rows) == 18):
+                raise AssertionError()
             labels = []
             for j, (off, (kind, s, d)) in enumerate(rows):
-                assert (off, kind, s['st_shndx']) == (4*j, 2, f[3])
+                if not ((off, kind, s['st_shndx']) == (4*j, 2, f[3])):
+                    raise AssertionError()
                 label = s['st_value'] + d - off - f[4]
-                assert 0 <= label < len(f[1])
-                assert a+label == b+struct.unpack('<i', t.read(b+off, 4))[0]
+                if not (0 <= label < len(f[1])):
+                    raise AssertionError()
+                if not (a+label == b+struct.unpack('<i', t.read(b+off, 4))[0]):
+                    raise AssertionError()
                 labels.append(label)
             result['switch'] = [hex(b), labels, t.read(b, 72).hex()]
-    assert len(result['children']) == 2 and 'eof' in result and 'switch' in result
+    if not (len(result['children']) == 2 and 'eof' in result and 'switch' in result):
+        raise AssertionError()
     return result
 
 
@@ -118,55 +141,73 @@ def run(t, graph, programs, label):
                in base.demangle([s])[0] and 'DelayedActionBroadcaster' in s]
     (enum,) = [p for s, p in funcs.items() if 'deserialize_enum' in s and 'DelayedActionBroadcaster' in s]
     obj, f = pair
-    assert [(x,k) for x,k,_,_ in f[2]] == [(22,4),(47,2),(63,4),(163,2),(179,4)]
-    assert any(k == 4 and s.name == f[0] for _, k, s, _ in enum[1][2])
-    assert len(f[1]) == 271
-    assert all(t.fde[v] == graph.end[v] for band in BANDS for v in band)
+    if not ([(x,k) for x,k,_,_ in f[2]] == [(22,4),(47,2),(63,4),(163,2),(179,4)]):
+        raise AssertionError()
+    if not (any(k == 4 and s.name == f[0] for _, k, s, _ in enum[1][2])):
+        raise AssertionError()
+    if not (len(f[1]) == 271):
+        raise AssertionError()
+    if not (all(t.fde[v] == graph.end[v] for band in BANDS for v in band)):
+        raise AssertionError()
     copies = [a for a in t.bylen[271] if base.byte_progress.compare(
         f[1], t.read(a,271), base.rows_for(f))['relocation_qualified']]
-    assert set(copies) == VISITORS
+    if not (set(copies) == VISITORS):
+        raise AssertionError()
     records, selected = {}, {}
     for outer, parent, a, key, user, evm in BANDS:
         info = ancestry(t, graph, outer, parent, a)
         info['parent'] = compare(t, parent, enum)
-        assert info['parent']['result'] == 'extent mismatch'
+        if not (info['parent']['result'] == 'extent mismatch'):
+            raise AssertionError()
         info['destinations'] = bound(t, a, f)
         info['visitor'] = compare(t, a, pair)
-        assert info['visitor']['result'] == 'qualified' and frame(pair) == programs[a]
+        if not (info['visitor']['result'] == 'qualified' and frame(pair) == programs[a]):
+            raise AssertionError()
         selected[a] = f
         _, bad, text = base.operand_check(t, obj, f, a)
-        assert not bad and text == [b'Broadcaster', b'EvmTxHash']
+        if not (not bad and text == [b'Broadcaster', b'EvmTxHash']):
+            raise AssertionError()
         info['names_at_visitor'] = [s.decode() for s in text]
         for off, length in [(47,11),(163,9)]:
-            assert t.read(a+off+4, 8) == b'\x48\x89\xe7\xb9'+struct.pack('<I',length)
-        assert not graph.indirect[a]
+            if not (t.read(a+off+4, 8) == b'\x48\x89\xe7\xb9'+struct.pack('<I',length)):
+                raise AssertionError()
+        if not (not graph.indirect[a]):
+            raise AssertionError()
         children = {}
         for (x, k, s, _), dest in zip(f[2][::2], (key,user,evm), strict=True):
-            assert resolve(t, a+x) == dest and (dest,'call',a+x-1) in map(tuple,graph.sites[a])
+            if not (resolve(t, a+x) == dest and (dest,'call',a+x-1) in map(tuple,graph.sites[a])):
+                raise AssertionError()
             child = funcs[s.name]
             r = compare(t, dest, child)
             if dest == 0x17f7c60:
-                assert r['result'] == 'extent mismatch' and r['length'] == 608
+                if not (r['result'] == 'extent mismatch' and r['length'] == 608):
+                    raise AssertionError()
             else:
-                assert r['result'] == 'qualified' and frame(child) == programs[dest]
+                if not (r['result'] == 'qualified' and frame(child) == programs[dest]):
+                    raise AssertionError()
                 if dest != key:
                     r['data'] = payload(t, funcs, dest, child)
                 if dest in NEW:
                     selected[dest] = child[1]
             children[hex(dest)] = r
-        assert 'FieldVisitor' in children[hex(key)]['symbol']
-        assert '::Broadcaster as ' in children[hex(user)]['symbol']
-        assert '::EvmTxHash as ' in children[hex(evm)]['symbol']
+        if not ('FieldVisitor' in children[hex(key)]['symbol']):
+            raise AssertionError()
+        if not ('::Broadcaster as ' in children[hex(user)]['symbol']):
+            raise AssertionError()
+        if not ('::EvmTxHash as ' in children[hex(evm)]['symbol']):
+            raise AssertionError()
         info['children'] = children
         records[hex(a)] = info
-    assert set(selected) == NEW
+    if not (set(selected) == NEW):
+        raise AssertionError()
     blob, windows = b'', []
     for a, fn in sorted(selected.items()):
         src = fn[1]
         target = t.read(a, len(src))
         masks = base.rows_for(fn)
         r = base.byte_progress.compare(src,target,masks)
-        assert r['relocation_qualified'] and not r['raw_equal']
+        if not (r['relocation_qualified'] and not r['raw_equal']):
+            raise AssertionError()
         desc = ('DelayedActionBroadcaster::visit_enum (rmp-serde VariantAccess)' if a in VISITORS
                 else 'rmp-serde deserialize_newtype_struct (EvmTxHash)')
         windows.append(dict(start=a,end=t.fde[a],symbol=desc,source_symbol=base.demangle([fn[0]])[0],
@@ -188,13 +229,15 @@ def main():
     sizes = {a:t.fde[a]-a for band in BANDS for a in band[2:] if a != 0x17f7c60}
     programs = frames.read('artifacts/node/115/hl-node', sizes)
     doc, blob = run(t, graph, programs, 'a')
-    assert (doc, blob) == run(t, graph, programs, 'b')
+    if not ((doc, blob) == run(t, graph, programs, 'b')):
+        raise AssertionError()
     for name, out in [('census.json',(json.dumps(doc,sort_keys=True,indent=1)+'\n').encode()),
                       ('bodies.bin',blob)]:
         path = HERE/name
         if '--write' in sys.argv:
             path.write_bytes(out)
-        assert path.read_bytes() == out
+        if not (path.read_bytes() == out):
+            raise AssertionError()
     base.HERE = HERE
     base.verify()
 
