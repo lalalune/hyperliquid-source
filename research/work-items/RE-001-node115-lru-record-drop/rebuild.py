@@ -96,7 +96,7 @@ def demangle(names):
 
 
 def build(target):
-    require(not target.exists() or not any(target.iterdir()), 'target must be a new or empty directory')
+    require(not target.exists() or not any(sorted(target.iterdir())), 'target must be a new or empty directory')
     target.mkdir(parents=True, exist_ok=True)
     env = dict(os.environ, RUSTFLAGS=RUSTFLAGS, CARGO_TARGET_DIR=str(target))
     subprocess.run(['cargo', '+1.95.0', 'build', '--release', '--offline', '--locked', '--manifest-path', str(HERE / 'Cargo.toml')],
