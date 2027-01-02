@@ -22,7 +22,9 @@ def objdump_bytes():
     for line in OBJ.read_text().splitlines():
         match = pattern.match(line)
         if match:
-            rows[int(match.group(1), 16)] = bytes.fromhex(match.group(2))
+            value = bytes.fromhex(match.group(2))
+            assert len(value) <= 15, 'instruction row over 15 bytes'
+            rows[int(match.group(1), 16)] = value
     return rows
 
 def main():
