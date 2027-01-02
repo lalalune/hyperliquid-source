@@ -52,7 +52,7 @@ def capture(path, patterns):
 
 
 base = Path(sys.argv[1])
-other, = base.glob('probe.core-*.rcgu.o.rcgu.o')
+other, = sorted(base.glob('probe.core-*.rcgu.o.rcgu.o'))
 core = Object(other.read_bytes())
 
 
@@ -63,7 +63,7 @@ def provider(name):
 
 
 
-obj, = base.glob('probe.probe.*rcgu.o')
+obj, = sorted(base.glob('probe.probe.*rcgu.o'))
 result = dict(
     probe=capture(obj, dict(contains='15is_contained_in', next='Searcher10next_match',
                             simd='13simd_contains', display='core..fmt..Display$GT$3fmt')),
