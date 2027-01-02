@@ -13,15 +13,15 @@ TARGET = ROOT / "artifacts/node/115/hl-node"
 
 class JsonDateKeyTests(unittest.TestCase):
     def test_manifest_covers_the_packet(self):
-        rows = [line.split("  ", 1) for line in (PACKET / "MANIFEST.sha256").read_text().splitlines()]
+        rows = [line.split("  ", 1) for line in (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines()]
         for digest, name in rows:
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
         files = {str(p.relative_to(PACKET)) for p in PACKET.rglob("*") if p.is_file() and "__pycache__" not in p.parts}
         self.assertEqual({name for _, name in rows}, files - {"MANIFEST.sha256"})
 
     def test_rows_use_this_packet(self):
-        rec = json.loads((PACKET / "records.json").read_text())
-        shard = json.loads((ROOT / "research/byte-windows/five-foundation-match-1225.json").read_text())
+        rec = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))
+        shard = json.loads((ROOT / "research/byte-windows/five-foundation-match-1225.json").read_text(encoding='utf-8'))
         rows = {w["start"]: w for w in shard["windows"]}
         self.assertEqual([(r["start"], r["end"]) for r in rec["records"]], [(0x2C7F890, 0x2C7FA36)])
         for r in rec["records"]:
@@ -35,7 +35,7 @@ class JsonDateKeyTests(unittest.TestCase):
             self.assertEqual(w["target_body_sha256"], r["target_body_sha256"])
 
     def test_log_names_the_rejected_source_controls(self):
-        log = (PACKET / "offline.log").read_text()
+        log = (PACKET / "offline.log").read_text(encoding='utf-8')
         self.assertEqual(log.count("NEGATIVE source control"), 1)
         self.assertIn("REBUILD OK: two identical builds", log)
 
