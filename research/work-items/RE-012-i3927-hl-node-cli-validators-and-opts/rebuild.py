@@ -307,7 +307,7 @@ def compile_thinlto_probe() -> tuple[dict[str, tuple[str, bytes, list[dict]]], l
                 for c in cmd
             ]
             commands.append(" ".join(sanitized))
-        objs = sorted(Path(p) for p in glob.glob(str(out_dir / "driver*node_lib*.o")))
+        objs = sorted(Path(p) for p in sorted(glob.glob(str(out_dir / "driver*node_lib*.o"))))
         if not objs:
             raise RuntimeError("No ThinLTO node_lib .o files emitted")
         return parse_elf64_objects(objs), commands
