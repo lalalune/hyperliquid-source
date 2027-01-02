@@ -32,7 +32,7 @@ def build():
                         '-Ccodegen-units=16', '--emit=obj', str(HERE / 'batch.rs')],
                        check=True, cwd=tmp)
         found = []
-        for path in Path(tmp).glob('*.o'):
+        for path in sorted(Path(tmp).glob('*.o')):
             with path.open('rb') as stream:
                 elf = v.ELFFile(stream)
                 for sec in elf.iter_sections():
