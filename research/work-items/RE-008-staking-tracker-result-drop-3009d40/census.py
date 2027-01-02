@@ -30,7 +30,7 @@ def build(root):
     lib["FLAGS"][10:] = ["-L", "dependency="+str(root/"release/deps"),
                         "-L", "dependency="+str(deps)]
     for crate in ("alt_state_decode", "rmp_serde"):
-        archive, = deps.glob(f"lib{crate}-*.rlib")
+        archive, = sorted(deps.glob(f"lib{crate}-*.rlib"))
         lib["FLAGS"].extend(["--extern", crate+"="+str(archive)])
     lib["FLAGS"].extend(["--cfg","by_ref","-Csymbol-mangling-version=v0","-Cllvm-args=-inline-threshold=200"])
     source = ALLOC.read_text() + (HERE/"probe.rs").read_text()
@@ -41,8 +41,8 @@ def build(root):
 
 
 def read(root, t, node, frames):
-    path, = (root/"x86_64-unknown-linux-gnu/release/deps").glob(
-        "*.alt_state_decode-*-cgu.00.rcgu.o.rcgu.o")
+    path, = sorted((root/"x86_64-unknown-linux-gnu/release/deps").glob(
+        "*.alt_state_decode-*-cgu.00.rcgu.o.rcgu.o"))
     obj = vis["Obj"](path)
     caller, = [fn for fn in obj.funcs if len(fn[1]) == 8184 and "ValidatorL1VoteTracker" in fn[0]]
     fn, = [fn for fn in obj.funcs if "ValidatorL1VoteTracker" in fn[0] and "drop_in_place" in fn[0]
