@@ -7,6 +7,16 @@ sys.path.insert(0, str(ROOT / "tools"))
 from elf_index import sections
 from byte_progress import load_registry
 
+def _strict_object_pairs_264_2334(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
+
 data = (ROOT / "artifacts/node/115/hl-node").read_bytes()
 text = next(s for s in sections(data) if s["name"] == ".text")
 b = data[text["offset"]:text["offset"] + text["size"]]; va0 = text["address"]
@@ -20,7 +30,7 @@ def label(a):
 def owner(a):
     r = rows[bisect.bisect_right(starts, a) - 1]
     return "%s..%s %s %s" % (r[0], r[1], r[5], r[6])
-want = sorted(int(k, 16) for k in (sys.argv[1:] or json.load(open(HERE / "select.json"))))
+want = sorted(int(k, 16) for k in (sys.argv[1:] or json.load(open(HERE / "select.json"), object_pairs_hook=_strict_object_pairs_264_2334)))
 sites = {a: [] for a in want}
 for m in re.finditer(rb"[\xe8\xe9]", b):
     i = m.start()
