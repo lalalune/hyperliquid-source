@@ -34,7 +34,7 @@ class TransportP01Packets(unittest.TestCase):
             with self.subTest(name):
                 packet = ITEMS / name
                 listed = dict(reversed(line.split('  ', 1)) for line in (packet / 'MANIFEST.sha256').read_text().splitlines())
-                present = {p.relative_to(packet).as_posix() for p in packet.rglob('*') if p.is_file() and '__pycache__' not in p.parts}
+                present = {p.relative_to(packet).as_posix() for p in sorted(packet.rglob('*')) if p.is_file() and '__pycache__' not in p.parts}
                 self.assertEqual(set(listed), present - {'MANIFEST.sha256'})
                 for path, expected in listed.items():
                     self.assertEqual(hashlib.sha256((packet / path).read_bytes()).hexdigest(), expected, path)
