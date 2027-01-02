@@ -18,6 +18,14 @@ import re
 import struct
 from pathlib import Path
 
+def _strict_object_pairs_269_0204(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
 PACKET_DIR = Path(__file__).resolve().parent
 REPO_ROOT = PACKET_DIR.parents[2]
 TARGET_BIN = REPO_ROOT / "artifacts/node/115/hl-node"
@@ -199,7 +207,7 @@ def scan_info_api(secs: dict[str, tuple[int, int, bytes]]) -> dict:
                 )
 
     # 2. Cross-check against hl-node-115.inventory.json
-    inv_data = json.loads(INVENTORY_JSON.read_text())
+    inv_data = json.loads(INVENTORY_JSON.read_text(), object_pairs_hook=_strict_object_pairs_269_0204)
     inv_files = sorted(f"info_server/src/{f}" for f in inv_data["first_party_files"]["info_server"])
     loc_files = sorted({loc["file"] for loc in locations})
     assert inv_files == loc_files == sorted(FILE_MAP.keys()), (
@@ -339,7 +347,7 @@ def main() -> int:
         return 0
 
     assert RECORDS_JSON.exists(), f"Missing {RECORDS_JSON}"
-    recorded = json.loads(RECORDS_JSON.read_text())
+    recorded = json.loads(RECORDS_JSON.read_text(), object_pairs_hook=_strict_object_pairs_269_0204)
     assert recorded == payload, "Live ELF scan drifted from records.json!"
     s = payload["summary"]
     print(
