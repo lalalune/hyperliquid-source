@@ -197,7 +197,7 @@ def context(im):
 
 def helper_extents(build, comparison, im):
     wanted={r['source_symbol']:r['target'] for r in comparison['relocations'] if r['offset'] in [54,528]};out={}
-    for p in (build/'release/deps').glob('*rcgu.o'):
+    for p in sorted((build/'release/deps').glob('*rcgu.o')):
         with p.open('rb') as f:
             if f.read(4)!=b'\x7fELF':continue
             f.seek(0);e=ELFFile(f)
