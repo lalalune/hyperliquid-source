@@ -327,7 +327,11 @@ def predict(p, work):
 
 def rows(path):
     with path.open() as f:
-        return list(csv.DictReader(f, delimiter="\t"))
+        reader = csv.DictReader(f, delimiter="\t")
+        check(reader.fieldnames and len(set(reader.fieldnames)) == len(reader.fieldnames), "duplicate TSV header")
+        out = list(reader)
+        check(all(None not in r for r in out), "extra TSV fields")
+        return out
 
 
 def compare(root, work, elf, bodies, result, wrong):
