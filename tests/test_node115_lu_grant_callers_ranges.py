@@ -24,9 +24,9 @@ class CallerRangeTests(unittest.TestCase):
             packet = Path(folder) / "packet"
             shutil.copytree(subject.PACKET, packet)
             path = packet / "records.json"
-            record = json.loads(path.read_text())
+            record = json.loads(path.read_text(encoding='utf-8'))
             edit(record)
-            path.write_text(json.dumps(record))
+            path.write_text(json.dumps(record), encoding='utf-8')
             with patch.object(subject, "PACKET", packet):
                 with self.assertRaisesRegex(ValueError, message):
                     subject.verify(self.data)
