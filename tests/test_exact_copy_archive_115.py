@@ -18,12 +18,12 @@ class ExactCopyArchive(unittest.TestCase):
     def test_archive_and_live_pointers(self):
         run = subprocess.run([sys.executable, "-B", str(PACKET / "verify.py")], cwd=ROOT, capture_output=True, text=True)
         self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
-        self.assertEqual(run.stdout, (PACKET / "offline.log").read_text())
+        self.assertEqual(run.stdout, (PACKET / "offline.log").read_text(encoding='utf-8'))
 
     def test_wrong_body_and_missing_relocation_are_refused(self):
         node = (ROOT / "artifacts/node/115/hl-node").read_bytes()
         blob = (PACKET / "bodies.bin").read_bytes()
-        doc = json.loads((PACKET / "records.json").read_text())
+        doc = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))
         changed = bytes([blob[0] ^ 1]) + blob[1:]
         with self.assertRaisesRegex(ValueError, "input digest"):
             packet.check(node, changed, doc)
