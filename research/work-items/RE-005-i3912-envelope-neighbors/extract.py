@@ -112,7 +112,7 @@ def main():
     if op == "compose":
         (root / "main.rs").write_text(compose(unit))
     elif op == "select":
-        raw, record = extract(unit, root.glob("probe.probe.*.rcgu.o"))
+        raw, record = extract(unit, sorted(root.glob("probe.probe.*.rcgu.o")))
         (root / "selected.o").write_bytes(raw)
         print(unit, record["elf_sha256"], record["source_body_sha256"], record["section"])
     else:
