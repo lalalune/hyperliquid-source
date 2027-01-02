@@ -148,8 +148,10 @@ def selected(arms):
             rendered = arm['text']
         elif arm['kind'] == 'format':
             rendered = ''.join(arm['literals'])
-        else:
+        elif arm['kind'] == 'other':
             continue
+        else:
+            raise ValueError('unknown arm kind')
         if any(key in rendered.lower() for key in KEYWORDS):
             chosen.append(arm)
     return chosen
