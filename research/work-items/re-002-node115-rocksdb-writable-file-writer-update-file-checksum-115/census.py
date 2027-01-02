@@ -56,6 +56,8 @@ def load_text():
                   out)
     va, off, size = (int(m.group(i), 16) for i in (1, 2, 3))
     data = open(BIN, "rb").read()
+    if len(data) < off + size:
+        raise RuntimeError("truncated .text section")
     return va, off, data[off:off + size]
 
 
