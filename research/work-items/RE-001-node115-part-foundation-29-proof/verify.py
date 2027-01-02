@@ -23,7 +23,8 @@ SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 print("RE-001 #115", SHA, "base", BASE)
 print("capstone", cs.__version__, "pyelftools", elftools.__version__)
 stream = TARGET.open("rb")
-assert hashlib.sha256(stream.read()).hexdigest() == SHA
+if not (hashlib.sha256(stream.read()).hexdigest() == SHA):
+    raise AssertionError()
 elf = ELFFile(stream)
 frame = elf.get_section_by_name(".eh_frame")
 origin = frame["sh_addr"]
@@ -47,12 +48,15 @@ for fde, start, end in [
     (0xfe28a4, 0x5ca1930, 0x5ca19b9),
 ]:
     h = cfi._parse_entry_at(fde - origin).header
-    assert (h.initial_location, h.address_range) == (start, end - start)
+    if not ((h.initial_location, h.address_range) == (start, end - start)):
+        raise AssertionError()
     body = {i.address: i for i in md.disasm(read(start, end-start), start)}
-    assert sum(i.size for i in body.values()) == end-start
+    if not (sum(i.size for i in body.values()) == end-start):
+        raise AssertionError()
     for i in body.values():
         if i.group(cs.CS_GRP_JUMP) and i.operands[0].type == cs.CS_OP_IMM:
-            assert i.operands[0].imm in body
+            if not (i.operands[0].imm in body):
+                raise AssertionError()
     ins.update(body)
     print(f"FDE {fde:x} [{start:x},{end:x}) {len(body)} instructions")
 
@@ -65,18 +69,22 @@ for offset, info, addend in struct.iter_unpack("<QQq", rela.data()):
         if info == 8:
             found[offset] = addend
         else:
-            assert info & 0xffffffff == 6
+            if not (info & 0xffffffff == 6):
+                raise AssertionError()
             found[offset] = symbols.get_symbol(info >> 32).name
-assert found == slots
+if not (found == slots):
+    raise AssertionError()
 for va, expected in [
     (0x5c8f750, 0x64e0938), (0x5c8f766, 0x64e09b0),
     (0x5c8ff30, 0x64e0938), (0x5c8ff4a, 0x64e09b0),
     (0x5c8faa2, 0x64ec690), (0x5c90129, 0x64ec690),
 ]:
     i = ins[va]
-    assert i.mnemonic == "call" and i.operands[0].mem.base == cs.x86.X86_REG_RIP
+    if not (i.mnemonic == "call" and i.operands[0].mem.base == cs.x86.X86_REG_RIP):
+        raise AssertionError()
     slot = va + i.size + i.disp
-    assert slot == expected
+    if not (slot == expected):
+        raise AssertionError()
     dest = found[slot]
     print(f"{va:x} call [{slot:x}] ->", hex(dest) if isinstance(dest, int) else dest)
 
@@ -85,19 +93,23 @@ for va, target in [
     (0x5c8fb14, 0x5ca1930), (0x5c9018d, 0x5ca1930),
 ]:
     i = ins[va]
-    assert i.mnemonic == "call" and i.operands[0].imm == target
+    if not (i.mnemonic == "call" and i.operands[0].imm == target):
+        raise AssertionError()
 
 for va, mnemonic, target in [
     (0x5c8e82a, "je", 0x5c8e868), (0x5c8e830, "je", 0x5c8e861),
     (0x5cab633, "je", 0x5cab5d0), (0x5c8e9d3, "ja", 0x5c8e9a0),
     (0x5c8fb6a, "jne", 0x5c8f710), (0x5c901af, "jne", 0x5c90243),
 ]:
-    assert ins[va].mnemonic == mnemonic and ins[va].operands[0].imm == target
+    if not (ins[va].mnemonic == mnemonic and ins[va].operands[0].imm == target):
+        raise AssertionError()
 
 table = 0x948920
 leaf = table + struct.unpack("<i", read(table + 4, 4))[0]
-assert ins[leaf].mnemonic == "xor" and ins[leaf].op_str in ("eax, eax", "al, al")
-assert ins[leaf + ins[leaf].size].mnemonic == "ret"
+if not (ins[leaf].mnemonic == "xor" and ins[leaf].op_str in ("eax, eax", "al, al")):
+    raise AssertionError()
+if not (ins[leaf + ins[leaf].size].mnemonic == "ret"):
+    raise AssertionError()
 print("errno 2 leaf", hex(leaf))
 for lo, hi in [
     (0x5c8e7ff, 0x5c8e807), (0x5c8e825, 0x5c8e830), (0x5c8e861, 0x5c8e86e),
@@ -119,9 +131,11 @@ def dot_edge(data):
 
 
 edge = bytearray(read(0x5c8e861, 5))
-assert dot_edge(edge)
+if not (dot_edge(edge)):
+    raise AssertionError()
 edge[2] ^= 1
-assert not dot_edge(edge)
+if not (not dot_edge(edge)):
+    raise AssertionError()
 print("rejected dot -> slash mutation", edge.hex())
 
 print(subprocess.check_output(["rustc", "+1.95.0", "-V"], text=True).strip())
@@ -135,11 +149,13 @@ with tempfile.TemporaryDirectory(dir="work") as tmp:
     subprocess.run(["rustc", "+1.95.0", "--edition", "2021", "--test", case,
                     "-o", exe], check=True, env=env)
     run = subprocess.run([exe, "trailing_dot"], capture_output=True, text=True, env=env)
-    assert run.returncode == 101 and "on an `Ok` value" in run.stdout
+    if not (run.returncode == 101 and "on an `Ok` value" in run.stdout):
+        raise AssertionError()
     print("base", next(line for line in run.stdout.splitlines() if "unwrap_err" in line))
     run = subprocess.run(["cargo", "+1.95.0", "test", "--offline", "--locked", "-j2",
                           "--manifest-path", SRC.with_name("Cargo.toml"), "--target-dir", tmp,
                           "--", "--test-threads=1"], env=env, check=True, text=True,
                          stdout=subprocess.PIPE)
-    assert "trailing_dot_does_not_add_a_missing_directory_to_replay ... ok" in run.stdout
+    if not ("trailing_dot_does_not_add_a_missing_directory_to_replay ... ok" in run.stdout):
+        raise AssertionError()
     print(run.stdout.strip())
