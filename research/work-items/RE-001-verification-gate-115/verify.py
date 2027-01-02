@@ -139,7 +139,7 @@ def main():
         seen.add(name)
         actual = hashlib.sha256((HERE / name).read_bytes()).hexdigest()
         check(actual == h, f"manifest hash {name}")
-    packet_files = {p.name for p in HERE.iterdir()
+    packet_files = {p.name for p in sorted(HERE.iterdir())
                     if p.is_file() and p.name != "MANIFEST.sha256"}
     check(packet_files == seen,
           f"manifest covers every packet file ({sorted(packet_files)})")
