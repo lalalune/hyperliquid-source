@@ -185,6 +185,7 @@ def check_code(row, code, target):
     require(result['relocation_qualified'], 'opcode')
     for field, link in zip(row['relocations'], row['bindings'], strict=True):
         pos = field['offset']
+        require(field['kind'] in (2, 4, 9, 22), 'relocation kind')
         disp, = struct.unpack_from('<i', target, pos)
         dest = disp if field['kind'] == 22 else row['start'] + pos - link['addend'] + disp
         require(dest == link['destination'], 'redirect')
