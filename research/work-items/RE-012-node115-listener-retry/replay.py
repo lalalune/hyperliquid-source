@@ -156,7 +156,7 @@ def evidence(im):
 
 def objects(directory):
     deps = directory / 'release/deps'
-    root, = (p.name for p in deps.glob('listener_retry-????????????????')
+    root, = (p.name for p in sorted(deps.glob('listener_retry-????????????????'))
              if p.samefile(deps.parent / 'listener-retry'))
     return {crate: [Object(p) for p in sorted(deps.glob(root+'.'+crate+sep+'*.o'))]
             for crate, sep in [('listener_retry', '.'), ('tokio', '-'), ('mio', '-')]}
