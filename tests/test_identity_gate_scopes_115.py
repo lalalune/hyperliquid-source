@@ -29,7 +29,7 @@ class IdentityGateScopes(unittest.TestCase):
             digest, name = line.split('  ', 1)
             named.add(name)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
-        self.assertEqual(named, {p.name for p in PACKET.iterdir() if p.is_file()} - {'MANIFEST.sha256'})
+        self.assertEqual(named, {p.name for p in sorted(PACKET.iterdir()) if p.is_file()} - {'MANIFEST.sha256'})
 
     def test_summary_is_the_sum_of_the_tables(self):
         summary = json.loads((PACKET / 'summary.json').read_text())['components']
