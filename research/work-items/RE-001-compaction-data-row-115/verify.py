@@ -389,7 +389,8 @@ def rebuild_spot_check(records):
     rendered = spot["input"]["rendered_strings"]
     fmt = records["formats"]["row"]["format"]
     cols = records["columns"]["per_key"]
-    assert [c["key"] for c in cols] == list(range(1, 22))
+    if not ([c["key"] for c in cols] == list(range(1, 22))):
+        raise AssertionError()
     values = [spot["input"]["label"]]
     for c in cols:
         if c["format"].endswith("s"):
@@ -407,8 +408,9 @@ def rebuild_spot_check(records):
         vi += 1
         pos = m.end()
     out.append(fmt[pos:])
-    assert vi == len(values), "format has %d conversions, %d values" % (
-        vi, len(values))
+    if not (vi == len(values)):
+        raise AssertionError("format has %d conversions, %d values" % (
+        vi, len(values)))
     return "".join(out)
 
 
@@ -529,7 +531,8 @@ def main():
     # 9. literals: pinned .rodata strings and doubles match the binary.
     def read_vaddr(addr, size):
         off = vaddr_to_offset(loads, addr, size)
-        assert off is not None, hex(addr)
+        if not (off is not None):
+            raise AssertionError(hex(addr))
         return data[off:off + size]
 
     lit_ok = True
