@@ -7,6 +7,13 @@ import struct
 import sys
 import capstone
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 sys.path.insert(0, 'research/work-items/RE-001-agent-seq-180fd00')
 from check import (c, edge, fde_extents, helper, imports, objects, relocs, resolve,
                    select, sha, unwind, FIELDS)
@@ -56,7 +63,7 @@ def direct(t, a, objs, obj, fn, aligned=True):
             groups[g[0]].append((x, g))
     for instances in groups.values():
         _, g = instances[0]
-        assert all(h[1] == g[1] for _, h in instances)
+        assert _strict_all(h[1] == g[1] for _, h in instances)
         if aligned:
             targets = {a+x+4+struct.unpack_from('<i', body, x)[0] for x, _ in instances}
             dst, = targets
