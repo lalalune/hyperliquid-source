@@ -23,7 +23,11 @@ def check_row(node, row, blob):
     V.require(V.digest(target) == row['target_body_sha256'], 'target digest')
     V.require(V.digest(body) == source['body_sha256'], 'placed digest')
     V.require(bool(row['placed_fields']), 'no placed operands')
+    seen = set()
     for field in row['placed_fields']:
+        if field['offset'] in seen:
+            raise ValueError('duplicate placed field offset')
+        seen.add(field['offset'])
         off = field['offset']
         V.require(field['kind'] in (2, 4, 9) and field['width'] == 4,
                   'placement field kind/width')
