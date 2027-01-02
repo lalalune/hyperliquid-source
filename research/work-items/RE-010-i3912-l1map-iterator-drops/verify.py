@@ -162,7 +162,7 @@ def mismatch(image, functions, name, start, assumed=None):
 
 
 def build(target):
-    require(not target.exists() or not any(target.iterdir()), f'{target} must be a new or empty directory')
+    require(not target.exists() or not any(sorted(target.iterdir())), f'{target} must be a new or empty directory')
     environment = dict(os.environ, RUSTFLAGS='-C save-temps', CARGO_TARGET_DIR=str(target.resolve()))
     subprocess.run(['cargo', '+1.95.0', 'build', '--release', '--offline', '--locked', '--target', TRIPLE,
                     '--manifest-path', str(HERE / 'Cargo.toml')], check=True, env=environment)
