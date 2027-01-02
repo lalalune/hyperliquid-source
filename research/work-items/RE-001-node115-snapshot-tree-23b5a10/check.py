@@ -197,7 +197,7 @@ if __name__ == "__main__":
     assert edge["symbol"] == records[2]["symbol"]
     assert records[1]["helpers"][hex(DROP)]["source_sha256"] == records[2]["source_body_sha256"]
     doc = dict(target_sha256=h.SHA256, records=records)
-    for name, data in [(SRC, bodies), (EV, (json.dumps(doc, indent=1)+"\n").encode())]:
+    for name, data in [(SRC, bodies), (EV, (json.dumps(doc, indent=1, sort_keys=True)+"\n").encode())]:
         if "--write" in sys.argv:
             Path(name).write_bytes(data)
         assert Path(name).read_bytes() == data
