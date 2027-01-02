@@ -4,7 +4,7 @@
 import hashlib, shutil, subprocess, tempfile
 from pathlib import Path
 p=Path(__file__).resolve().parent
-files=[f for f in p.iterdir() if f.is_file() and f.name!='isolation.log']
+files=[f for f in sorted(p.iterdir()) if f.is_file() and f.name!='isolation.log']
 source={f.name:hashlib.sha256(f.read_bytes()).hexdigest() for f in files}
 with tempfile.TemporaryDirectory(prefix='.isolated-',dir=p) as td:
     for label in ['a','different-longer-path-b']:
