@@ -38,7 +38,7 @@ def dependency(manifest, out, package, remap=()):
     subprocess.run(["cargo", "+1.95.0", "build", "--offline", "--locked", "--release",
                     "-j3", "--manifest-path", manifest, "--target-dir", out, "-p", package],
                    env=dict(os.environ, CARGO_ENCODED_RUSTFLAGS="\x1f".join(remap)), check=True)
-    lib, = (out/"release/deps").glob("lib"+package.replace("-", "_")+"-*.rlib")
+    lib, = sorted((out/"release/deps").glob("lib"+package.replace("-", "_")+"-*.rlib"))
     return ["--extern", package.replace("-", "_")+"="+str(lib), "-Ldependency="+str(lib.parent)]
 
 
@@ -58,7 +58,7 @@ def compile_probe(tmp, alloc):
                         "-Cllvm-args=-inline-threshold=920", "-Cllvm-args=-import-instr-limit=800",
                         "--emit=obj", "-Csave-temps", "example.rs"], cwd=folder, env=env, check=True)
         selected = []
-        for path in folder.glob("example.example.*.rcgu.o"):
+        for path in sorted(folder.glob("example.example.*.rcgu.o")):
             obj = unwind.Object(path.read_bytes())
             for names, sec, off, size in obj.functions():
                 for name in names:
