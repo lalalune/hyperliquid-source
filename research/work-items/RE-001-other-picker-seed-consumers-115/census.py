@@ -47,6 +47,7 @@ def main(path="work/hl-node-115.bin"):
             target = va + 5 + rel
             if target in calls:
                 (calls if op == 0xE8 else tails)[target].append(hex(va))
+    addend_fields = {RELA_OFF + k * 24 + 16 for k in range(RELA_SIZE // 24)}
     hits = {t: [] for t in TARGETS}
     for t in TARGETS:
         pat = struct.pack("<Q", t)
@@ -55,7 +56,8 @@ def main(path="work/hl-node-115.bin"):
             j = data.find(pat, start)
             if j < 0:
                 break
-            hits[t].append(hex(j))
+            if j not in addend_fields:
+                hits[t].append(hex(j))
             start = j + 1
     slots = {t: [] for t in TARGETS}
     for k in range(RELA_SIZE // 24):
