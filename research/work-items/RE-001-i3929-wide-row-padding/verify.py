@@ -42,6 +42,13 @@ def sha(data):
 
 
 def encode(value):
+    def _no_tuples(v):
+        check(not isinstance(v, tuple), "evidence values must not be tuples")
+        if isinstance(v, dict):
+            for x in v.values(): _no_tuples(x)
+        elif isinstance(v, list):
+            for x in v: _no_tuples(x)
+    _no_tuples(value)
     return (json.dumps(value, ensure_ascii=False, separators=(",", ":")) + "\n").encode()
 
 
