@@ -17,16 +17,19 @@ OBJECT = ([WRITE,FREE,ROWS,FREE,HEAD]+CAPTURES+[BODY,FREE,FREE]+CAPTURES+
 
 def sites(tab):
     # This LSDA form has a one-byte type table offset and ULEB call sites.
-    assert tab[:2]==b'\xff\x9b' and tab[3]==1 and tab[2]<128
+    if not (tab[:2]==b'\xff\x9b' and tab[3]==1 and tab[2]<128):
+        raise AssertionError()
     end = 5+tab[4]
-    assert tab[4]<128 and tab[end:]==b'\x7f'+bytes(len(tab)-end-1) and 3+tab[2]<=len(tab)
+    if not (tab[4]<128 and tab[end:]==b'\x7f'+bytes(len(tab)-end-1) and 3+tab[2]<=len(tab)):
+        raise AssertionError()
     j = 5
 
     def number():
         nonlocal j
         x = 0
         for shift in range(0,21,7):
-            assert j<end
+            if not (j<end):
+                raise AssertionError()
             v = tab[j]
             j += 1
             x |= (v&127)<<shift
@@ -37,7 +40,8 @@ def sites(tab):
     result = []
     while j<end:
         a,n,d,k = (number() for _ in range(4))
-        assert k in (0,1) and n and (not result or a>=result[-1][1])
+        if not (k in (0,1) and n and (not result or a>=result[-1][1])):
+            raise AssertionError()
         result.append((a,a+n,d,k))
     return result
 
@@ -46,7 +50,8 @@ def decode(text,tab,refs=None):
     decoder = Cs(CS_ARCH_X86,CS_MODE_64)
     decoder.detail = True
     ins = {x.address:x for x in decoder.disasm(text,0)}
-    assert sum(x.size for x in ins.values())==len(text)
+    if not (sum(x.size for x in ins.values())==len(text)):
+        raise AssertionError()
     table = sites(tab)
     edges = {}
     seen = {}
@@ -67,8 +72,10 @@ def decode(text,tab,refs=None):
         else:
             edges[pc] = ((bytes(x.bytes).hex(),),[] if x.mnemonic=='ret' else [after])
     if refs is not None:
-        assert seen==refs
-    assert all(v in edges for _,targets in edges.values() for v in targets)
+        if not (seen==refs):
+            raise AssertionError()
+    if not (all(v in edges for _,targets in edges.values() for v in targets)):
+        raise AssertionError()
     return edges,seen,table
 
 
@@ -94,27 +101,33 @@ def walk(left,right):
             todo.append((a,ys[0],index))
             continue
         if y in [('41be41010000',),('41bec1010000',)]:
-            assert index is None
+            if not (index is None):
+                raise AssertionError()
             todo.append((a,ys[0],int.from_bytes(bytes.fromhex(y[0])[2:],'little')))
             continue
         if y==('42c6043300',):
-            assert index in (0x141,0x1c1)
+            if not (index in (0x141,0x1c1)):
+                raise AssertionError()
             y = ('c683'+struct.pack('<I',index).hex()+'00',)
             index = None
         elif index is not None:
-            assert y in [('31c0',),('483b8370010000',),('jo',),('4c8dbb70010000',),
+            if not (y in [('31c0',),('483b8370010000',),('jo',),('4c8dbb70010000',),
                          ('4c89ff',),('498b07',),('4885c0',),('je',),('488bbb78010000',),
                          ('4869f090010000',),('4885f6',),('488bbbe0010000',),('31d2',)] or (
-                         y[0]=='external' and y[3] in (ROWS,FREE))
-        assert x==y and len(xs)==len(ys),(hex(a),hex(b),x,y,xs,ys)
+                         y[0]=='external' and y[3] in (ROWS,FREE))):
+                raise AssertionError()
+        if not (x==y and len(xs)==len(ys)):
+            raise AssertionError((hex(a),hex(b),x,y,xs,ys))
         matched.append([a,b])
         for n,(u,v) in enumerate(zip(xs,ys,strict=True)):
             # Exceptional transfer from the rows call saves the exception
             # pointer over r14 immediately.
             if index is not None and x[0]=='external' and n==1:
-                assert right[v][0]==('4989c6',)
+                if not (right[v][0]==('4989c6',)):
+                    raise AssertionError()
                 todo.append((u,v,None))
             else:
                 todo.append((u,v,index))
-    assert used==[set(left),set(right)],(set(left)-used[0],set(right)-used[1])
+    if not (used==[set(left),set(right)]):
+        raise AssertionError((set(left)-used[0],set(right)-used[1]))
     return sorted(matched)
