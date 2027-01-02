@@ -207,7 +207,7 @@ def compare(node, case, f):
 
 def rebuild():
     t = Path(os.environ.get('AGY_RUNTIME_B2_TARGET', ROOT / 'work/agy-runtime-b2-target'))
-    for x in glob.glob(str(t / 'release/deps/agy_runtime_batch2*')):
+    for x in sorted(glob.glob(str(t / 'release/deps/agy_runtime_batch2*'))):
         os.remove(x)
     subprocess.run(['cargo', 'rustc', '--release', '--offline', '--locked', '--manifest-path',
                     str(HERE / 'harness/Cargo.toml'), '--target-dir', str(t), '-j4', '--', '-Csave-temps',
