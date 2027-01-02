@@ -19,7 +19,7 @@ class RevmRandTests(unittest.TestCase):
     def setUpClass(cls):
         cls.image = census.Image()
         cls.blob = (PACKET / "bodies.bin").read_bytes()
-        cls.doc = json.loads((PACKET / "records.json").read_text())
+        cls.doc = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))
 
     def body(self, record):
         m = self.doc["models"][record["model"]]
@@ -28,7 +28,7 @@ class RevmRandTests(unittest.TestCase):
     def test_population(self):
         self.assertEqual(census.check(self.image, self.blob, self.doc), (13, 13089, 12408, 45, 10))
         self.assertEqual(len(self.doc["models"]), 8)
-        shard = json.loads((ROOT / census.SHARD).read_text())
+        shard = json.loads((ROOT / census.SHARD).read_text(encoding='utf-8'))
         shard["windows"] = [packet_row(self, w, PACKET.name) for w in shard["windows"]]
         self.assertEqual(shard, census.windows(self.doc))
 
@@ -65,7 +65,7 @@ class RevmRandTests(unittest.TestCase):
             census.check(self.image, self.blob, doc)
 
     def test_manifest(self):
-        lines = (PACKET / "MANIFEST.sha256").read_text().splitlines()
+        lines = (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines()
         listed = dict(reversed(line.split("  ", 1)) for line in lines)
         files = {p.relative_to(PACKET).as_posix() for p in PACKET.rglob("*")
                  if p.is_file() and "__pycache__" not in p.parts and p.name != "MANIFEST.sha256"}
