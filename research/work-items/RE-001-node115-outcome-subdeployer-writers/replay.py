@@ -9,6 +9,13 @@ from pathlib import Path
 
 from elftools.elf.elffile import ELFFile
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent.relative_to(Path.cwd())
 sys.path.insert(0, str(Path("research/work-items") / "RE-001-node115-genesis-account-cleanup"))
 from rebuild import check, prior, sha, fde_extents, load, upsert_windows
@@ -123,7 +130,7 @@ def run(out):
                     rels = other.get_section_by_name(".rela"+code.name)
                     sites = [r["r_offset"] for r in rels.iter_relocations()]
                     mask = {q+i for q in sites for i in range(4)}
-                    assert all(i in mask or x == y for i, (x, y) in
+                    assert _strict_all(i in mask or x == y for i, (x, y) in
                                enumerate(zip(code.data(), read(dest, m), strict=True)))
                     field.update(helper_size=m, helper_offsets=sites)
                     print(hex(dest), m, "enum bytes agree outside", len(sites), "fields")
