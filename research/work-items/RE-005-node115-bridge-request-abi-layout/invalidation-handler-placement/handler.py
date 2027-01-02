@@ -76,7 +76,7 @@ def place(va, body, rels, bindings):
 
 
 def core(root, symbol):
-    (raw, rels), = [(code,r) for o in Path(root,'release/deps').glob('bridge_hashes_probe.core-*.rcgu.o')
+    (raw, rels), = [(code,r) for o in sorted(Path(root,'release/deps').glob('bridge_hashes_probe.core-*.rcgu.o'))
                     for n,code,r in b.v.functions(o) if n == symbol]
     va, = [p for p,q in t.fde.items() if q-p == len(raw) and b.v.equal(t,p,raw,rels)]
     got, = [p for p,a in b.relative.items() if a == va and t.at(p,8) == ('.got', bytes(8))]
