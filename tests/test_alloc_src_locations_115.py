@@ -14,36 +14,36 @@ import byte_progress  # noqa: E402
 
 class AllocSrcLocations115(unittest.TestCase):
     def test_manifest(self):
-        for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
+        for line in (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines():
             digest, name = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
 
     def test_records_against_target(self):
         self.assertTrue(locations.verify())
-        doc = json.loads((PACKET / "records.json").read_text())
+        doc = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))
         self.assertEqual(len(doc["records"]), 377)
         self.assertEqual(doc["probe_records"], 66)
         self.assertEqual(len({(r["file"], r["line"], r["column"]) for r in doc["records"]}), 66)
 
     def test_probe_source_places_calls(self):
-        doc = json.loads((PACKET / "records.json").read_text())
+        doc = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))
         for r in doc["records"]:
             rel = r["file"][len(locations.COMMIT) + 1:]
-            text = (PACKET / "probe-src" / rel).read_text().splitlines()[r["line"] - 1]
+            text = (PACKET / "probe-src" / rel).read_text(encoding='utf-8').splitlines()[r["line"] - 1]
             self.assertTrue(text[r["column"] - 1:].startswith(locations.CALL), r["address"])
 
     def test_target_split(self):
-        doc = json.loads((PACKET / "target.json").read_text())
+        doc = json.loads((PACKET / "target.json").read_text(encoding='utf-8'))
         self.assertEqual(len(doc["records"]), 377)
         self.assertEqual(len(doc["already_registered"]), 41)
         self.assertTrue(all(r["file"].startswith(locations.PREFIX) for r in doc["records"] + doc["already_registered"]))
         self.assertFalse({r["address"] for r in doc["records"]} & {r["address"] for r in doc["already_registered"]})
 
     def test_data_windows(self):
-        components = json.loads((ROOT / "research/components.json").read_text())["components"]
+        components = json.loads((ROOT / "research/components.json").read_text(encoding='utf-8'))["components"]
         coverage = byte_progress.load_coverage(ROOT, "research/byte-windows.json", components)
         # Another packet may have registered the same extent first; every record is still compared exactly once.
-        wanted = {int(r["address"], 16) for r in json.loads((PACKET / "records.json").read_text())["records"]}
+        wanted = {int(r["address"], 16) for r in json.loads((PACKET / "records.json").read_text(encoding='utf-8'))["records"]}
         covering = [r for r in coverage["data_windows"] if r["start"] in wanted]
         self.assertEqual((len(wanted), len(covering)), (377, 377))
         self.assertEqual(sum(r["bytes"] for r in covering), 9048)
