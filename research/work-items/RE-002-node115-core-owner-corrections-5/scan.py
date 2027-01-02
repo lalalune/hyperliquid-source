@@ -1,7 +1,17 @@
 import json,glob,re,sys
+
+def _strict_object_pairs_264_2334(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
 rows=[]
 for f in glob.glob('research/byte-windows/*.json'):
-    try: d=json.load(open(f))
+    try: d=json.load(open(f), object_pairs_hook=_strict_object_pairs_264_2334)
     except Exception: continue
     for w in d.get('windows',[]):
         if w.get('target')!='node115': continue
