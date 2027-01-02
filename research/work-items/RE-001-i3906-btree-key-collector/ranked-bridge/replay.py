@@ -8,6 +8,13 @@ import subprocess as sp
 import sys
 import tempfile
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 here = Path(__file__).parent
 m = runpy.run_path(str(here.parent / "ranked-insertion/replay.py"))
 read, sha = m["read"], m["sha"]
@@ -84,7 +91,7 @@ if __name__ == "__main__":
     assert bridge[0]["symbol"] in built and "consume_iter" in bridge[0]["symbol"]
     assert [x["kind"] for x in bridge]==[4,4,4,9,4,9,2,2,9]
     assert [x["offset"] for x in bridge]==[106,139,164,200,341,426,532,539,550]
-    assert all(s in x["symbol"] for s,x in zip(["consume_iter","ListVecFolder","call_once",
+    assert _strict_all(s in x["symbol"] for s,x in zip(["consume_iter","ListVecFolder","call_once",
                "global_registry","in_worker","sdallocx","anon","anon","panic_fmt"],bridge))
     wrong=bytearray.fromhex(records[1]["target"])
     struct.pack_into("<i",wrong,106,0x35c3940-0x3ebd810-110)
