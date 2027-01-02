@@ -373,9 +373,10 @@ def decode(read, va):
         # writemask aaa=k1-k7, z zeroing, mod==3
         # (size 6): dest input is the byte
         # index, src1 is table1, src2 is
-        # table2; index bit7 selects table2
-        # else table1, low6 bits select the
-        # byte (bit6 ignored), mask per byte
+        # table2; index is taken mod 128,
+        # bit6 selects table2 else table1,
+        # low6 bits select the byte (bit7
+        # ignored), mask per byte
         # (64 lanes); set takes permuted byte,
         # clear preserves dest/index or zero
         # with {z}. Src2 0-15, dest or src1
@@ -1490,9 +1491,10 @@ class Machine:
             # (cc packs aaa | z << 3 | src1 << 4,
             # width 64, b=0, EVEX.512). Dest input
             # is the index, src1 is table1, src2
-            # is table2: index bit7 selects
-            # table2 else table1, low6 bits
-            # select the byte (bit6 ignored).
+            # is table2: index mod 128, bit6
+            # selects table2 else table1,
+            # low6 bits select the byte
+            # (bit7 ignored).
             # Set mask bit (per byte, 64 lanes)
             # takes permuted byte, clear
             # preserves dest/index or zero with
@@ -1516,7 +1518,7 @@ class Machine:
             for lane in range(64):
                 if mask >> lane & 1:
                     idx = (old >> (8 * lane)) & 0xFF
-                    table = table2 if idx & 0x80 else table1
+                    table = table2 if idx & 0x40 else table1
                     lane_val = (table >> (8 * (idx & 0x3F))) & 0xFF
                 elif row.cc >> 3 & 1:
                     lane_val = 0
