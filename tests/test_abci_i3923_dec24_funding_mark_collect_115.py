@@ -31,13 +31,13 @@ class FundingMarkCollect115(unittest.TestCase):
     def test_records_and_shard_follow_from_the_bodies(self):
         raw, doc, shard = proof.assemble(self.node, self.windows, self.bodies)
         self.assertEqual(raw, (PACKET / "bodies.bin").read_bytes())
-        self.assertEqual(doc, json.loads((PACKET / "records.json").read_text()))
-        live = json.loads(proof.SHARD.read_text())
+        self.assertEqual(doc, json.loads((PACKET / "records.json").read_text(encoding='utf-8')))
+        live = json.loads(proof.SHARD.read_text(encoding='utf-8'))
         live["windows"] = packet_rows(ROOT, live["windows"], PACKET.name)
         self.assertEqual(shard, live)
 
     def test_each_copy_keeps_its_own_chain(self):
-        records = {(r["role"], r["copy"]): r for r in json.loads((PACKET / "records.json").read_text())["records"]}
+        records = {(r["role"], r["copy"]): r for r in json.loads((PACKET / "records.json").read_text(encoding='utf-8'))["records"]}
         for copy, chain in proof.PER_COPY.items():
             self.assertIn(chain["helper"], [x.get("function") for x in records["collect", copy]["links"]])
             self.assertEqual(records["helper", copy]["start"], chain["helper"])
@@ -60,13 +60,13 @@ class FundingMarkCollect115(unittest.TestCase):
         self.assertEqual(log.getvalue().count("rejected:"), 12)
 
     def test_manifest_covers_the_packet_and_no_registry_is_used(self):
-        rows = dict(reversed(line.split("  ", 1)) for line in (PACKET / "MANIFEST.sha256").read_text().splitlines())
+        rows = dict(reversed(line.split("  ", 1)) for line in (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines())
         files = {p.relative_to(PACKET).as_posix() for p in PACKET.rglob("*")
                  if p.is_file() and "__pycache__" not in p.parts and p.name != "MANIFEST.sha256"}
         self.assertEqual(set(rows), files)
         for name, digest in rows.items():
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
-        self.assertNotIn("crates.io-index", (PACKET / "probe/Cargo.lock").read_text())
+        self.assertNotIn("crates.io-index", (PACKET / "probe/Cargo.lock").read_text(encoding='utf-8'))
 
 
 if __name__ == "__main__":
