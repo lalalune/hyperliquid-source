@@ -84,7 +84,7 @@ def prepare(directory, control):
 
 
 def build(directory, control=None):
-    require(not directory.exists() or not any(directory.iterdir()), f"{directory} must be new or empty")
+    require(not directory.exists() or not any(sorted(directory.iterdir())), f"{directory} must be new or empty")
     directory.mkdir(parents=True, exist_ok=True)
     directory = directory.resolve()
     prepare(directory, control)
