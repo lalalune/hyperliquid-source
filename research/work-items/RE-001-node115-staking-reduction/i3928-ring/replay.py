@@ -24,10 +24,12 @@ for entry, start, end in [(0x36c7b30, 0x36c7cfe, 0x36c7d22),
                           (0x4351de0, 0x4351de0, 0x4351f56)]:
     bounds = image.exact_fde(entry)
     print('FDE', *map(hex, bounds))
-    assert bounds[0] <= start < end <= bounds[1] and (entry != start or bounds[1] == end)
+    if not (bounds[0] <= start < end <= bounds[1] and (entry != start or bounds[1] == end)):
+        raise AssertionError()
     raw = image.blob[image.offset(start):image.offset(end)]
     rows = list(decoder.disasm(raw, start))
-    assert sum(i.size for i in rows) == len(raw)
+    if not (sum(i.size for i in rows) == len(raw)):
+        raise AssertionError()
     for i in rows:
         print(hex(i.address), i.bytes.hex(), i.mnemonic, i.op_str or '-')
 
@@ -55,7 +57,8 @@ class Caller(x.Machine):
         self.memory.put_bytes(data, b''.join(b'\xab'*24 + pack('<Q', v) for v in slots))
         self.block(0x36c7cfe, 0x36c7d22)
         self.block(0x36c7d93, 0x36c7ee4)
-        assert self.regs[x.RSP] == sp and self.regs[x.RSI] == sp + 0xf8
+        if not (self.regs[x.RSP] == sp and self.regs[x.RSI] == sp + 0xf8):
+            raise AssertionError()
         return self.memory.bytes_at(self.regs[x.RSI], 48).hex()
 
 
@@ -72,7 +75,8 @@ def compare(cases):
         actual = check_output([exe], input=inputs, text=True).splitlines()
     wrong = [(case, a, b) for case, a, b in zip(cases, expected, actual, strict=True) if a != b]
     print('48-byte mismatches', len(wrong), '/', len(cases), wrong[:2])
-    assert not wrong
+    if not (not wrong):
+        raise AssertionError()
     return expected
 
 
@@ -87,7 +91,8 @@ for cap in range(9):
 expected = compare(cases)
 for va, old, new in [(0x4351e43, 24, 16), (0x4351e49, 0x42, 0x43),
                      (0x36c7e4d, 5, 6), (0x36c7e17, 0x43, 0x47)]:
-    assert image.blob[image.offset(va)] == old
+    if not (image.blob[image.offset(va)] == old):
+        raise AssertionError()
     mutant = Caller({va: new})
     for case, exp in zip(cases, expected):
         got = mutant.record(*case)
@@ -95,5 +100,6 @@ for va, old, new in [(0x4351e43, 24, 16), (0x4351e49, 0x42, 0x43),
             print('detected', hex(va), hex(old), '->', hex(new), case, exp, got)
             break
     else:
-        assert va == 0x36c7e17
+        if not (va == 0x36c7e17):
+            raise AssertionError()
         print("undistinguished at output", hex(va), hex(old), "->", hex(new), len(cases))
