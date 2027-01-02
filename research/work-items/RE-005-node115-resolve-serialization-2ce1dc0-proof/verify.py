@@ -26,6 +26,8 @@ def read(va, size):
 
 
 def rel(data, at):
+    if isinstance(at, bool) or at < 0:
+        raise ValueError('rel offset must be non-negative')
     return struct.unpack_from('<i', data, at)[0]
 
 
