@@ -22,7 +22,10 @@ def frame(e, va, size):
     require(f["end"] == va+size and f["lsda"] is None, "extent or LSDA")
     def raw(k):
         width, = struct.unpack("<I", e.read(f[k], 4))
-        return e.read(f[k], 4+width)
+        raw = e.read(f[k], 4+width)
+        if len(raw) != 4 + width:
+            raise ValueError('truncated frame record')
+        return raw
     return dict(f, cie_hex=raw("cie").hex(), fde_hex=raw("fde").hex())
 
 
