@@ -66,6 +66,7 @@ class Object:
             self.symbols.append((label, info, index, value, length))
 
     def cstr(self, at):
+        assert 0 <= at < len(self.blob), at
         return self.blob[at:self.blob.index(b'\0', at)].decode()
 
     def data(self, index):
