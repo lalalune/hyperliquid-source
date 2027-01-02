@@ -82,7 +82,7 @@ def build(root, t, va, control=""):
     subprocess.run(cmd, cwd=root, check=True)
     found = []
     symbol = "vec_deque..VecDeque" if va == VA else "btree..map..IntoIter"
-    for path in root.glob("app.app.*.rcgu.o"):
+    for path in sorted(root.glob("app.app.*.rcgu.o")):
         obj = Object(path.read_bytes())
         for names, sec, start, size in obj.functions():
             if any(symbol in n and "ops..drop..Drop$GT$4drop17h" in n and "DropGuard" not in n for n in names):
