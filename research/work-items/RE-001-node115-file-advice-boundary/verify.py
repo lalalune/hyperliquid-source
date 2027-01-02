@@ -27,7 +27,7 @@ class Image:
         require(struct.unpack_from("<H", data, 18)[0] == 62, "x86-64 required")
         off = struct.unpack_from("<Q", data, 40)[0]
         size, count, names = struct.unpack_from("<HHH", data, 58)
-        require(size == 64 and off + size * count <= len(data), "section table bounds")
+        require(size == 64 and names < count and off + size * count <= len(data), "section table bounds")
         self.sections = [struct.unpack_from("<IIQQQQIIQQ", data, off + i * size) for i in range(count)]
         strings = self.raw(self.sections[names])
         self.named = {strings[s[0]:].split(b"\0", 1)[0].decode(): s for s in self.sections}
