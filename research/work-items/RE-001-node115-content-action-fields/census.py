@@ -68,8 +68,10 @@ def build(test=False):
         shutil.copytree(HERE / "src", tmp / "src")
         shutil.copytree("src/node-runtime/vendor/serde-1.0.229", tmp / "serde")
         src = tmp / "serde/src/private/ser.rs"
-        assert sha(src.read_bytes()) == "bea364a6199b57c2aa5a96a6bb0530176850dbeaaee908a6307fe610c873c8e3"
-        assert src.read_text().count("\nmod content {") == 1
+        if not (sha(src.read_bytes()) == "bea364a6199b57c2aa5a96a6bb0530176850dbeaaee908a6307fe610c873c8e3"):
+            raise AssertionError()
+        if not (src.read_text().count("\nmod content {") == 1):
+            raise AssertionError()
         src.write_text(src.read_text().replace("\nmod content {", "\npub mod content {"))
         args = ["--locked", "--offline", "-j", "2", "--target", "x86_64-unknown-linux-gnu",
                 "--manifest-path", str(tmp / "Cargo.toml")]
@@ -98,26 +100,34 @@ def build(test=False):
                         role = "serde_core3ser10Serializer11collect_seq"
                     if size != end - va or not any(role in name for name in names):
                         continue
-                    assert len(names) == 1
-                    assert "serde..private..ser..content" in names[0] or "11collect_seq" in names[0]
-                    assert va not in candidates and off == 0 and len(obj.section(sh)) == size
+                    if not (len(names) == 1):
+                        raise AssertionError()
+                    if not ("serde..private..ser..content" in names[0] or "11collect_seq" in names[0]):
+                        raise AssertionError()
+                    if not (va not in candidates and off == 0 and len(obj.section(sh)) == size):
+                        raise AssertionError()
                     refs = []
                     for p, (kind, sym, addend) in sorted(obj.relocations(sh).items()):
-                        assert kind in (2, 4, 9) and addend == -4 and p + 4 <= size
+                        if not (kind in (2, 4, 9) and addend == -4 and p + 4 <= size):
+                            raise AssertionError()
                         name = obj.symbol(sym)
                         if kind == 2:
                             if va == 0x45a43b0:
                                 _, _, section, value, _ = obj.syms[sym]
-                                assert section and value == 0
+                                if not (section and value == 0):
+                                    raise AssertionError()
                                 literal = obj.section(section)
                             else:
                                 literal = constants[name]
-                            assert literal in LITERALS.values()
+                            if not (literal in LITERALS.values()):
+                                raise AssertionError()
                             name = literal.decode()
                         refs.append((p, kind, name))
                     candidates[va] = names[0], obj.section(sh), refs, obj.frame(sh, off)
-        assert candidates.keys() == CASES.keys()
-        assert (45, 4, candidates[0x459ea10][0]) in candidates[0x45a84e0][2]
+        if not (candidates.keys() == CASES.keys()):
+            raise AssertionError()
+        if not ((45, 4, candidates[0x459ea10][0]) in candidates[0x45a84e0][2]):
+            raise AssertionError()
         helpers = {}
         for va, (_, _, refs, _) in candidates.items():
             for p, kind, symbol in refs:
@@ -130,13 +140,16 @@ def build(test=False):
                     continue
                 (obj, sh, n), = [(o, section, n) for o in objects for names, section, off, n in o.functions()
                               if symbol in names and off == 0]
-                assert n == len(obj.section(sh))
+                if not (n == len(obj.section(sh))):
+                    raise AssertionError()
                 fields = [(q, k, obj.symbol(y), d) for q, (k, y, d) in sorted(obj.relocations(sh).items())]
                 if addr in (0x37c3fe0, 0x37c96c0):
                     # The outlined probe method is only a tail call. Record its actual destination.
-                    assert n == 5 and obj.section(sh)[0] == 0xe9
+                    if not (n == 5 and obj.section(sh)[0] == 0xe9):
+                        raise AssertionError()
                     (p, k, follow, d), = fields
-                    assert (p, k, d) == (1, 4, -4) and "btree..map..Iter" in follow and "4next" in follow
+                    if not ((p, k, d) == (1, 4, -4) and "btree..map..Iter" in follow and "4next" in follow):
+                        raise AssertionError()
                     (tree, sec, length), = [(o, sect, length) for o in objects
                         for names, sect, off, length in o.functions() if follow in names and off == 0]
                     helpers[addr, follow] = tree.section(sec), [], tree.frame(sec, 0)
@@ -162,10 +175,12 @@ def binding(va, kind, name, p):
     if "9next_tree" in name:
         return {0x45f4180: 0x37c3fe0, 0x4617840: 0x37c96c0}[va]
     if "UnvalidatedReferenceOracleConfigChange" in name:
-        assert va == 0x4617840
+        if not (va == 0x4617840):
+            raise AssertionError()
         return 0x46b3cb0
     if "58drop_in_place" in name:
-        assert "content..Content$GT" in name
+        if not ("content..Content$GT" in name):
+            raise AssertionError()
         if va in (0x45f4180, 0x4617840):
             return 0x3d90d10 if p in (1406, 1502, 1693, 1773, 974, 1054, 1213, 1293) else 0x46ecd10
         return 0x3d90d10 if p in [1038, 1118, 1325, 1405, 1166, 1262, 1453, 1533] else 0x46ecd10
@@ -179,64 +194,91 @@ def binding(va, kind, name, p):
 
 def measure():
     node = NODE.read_bytes()
-    assert sha(node) == SHA
+    if not (sha(node) == SHA):
+        raise AssertionError()
     fdes = {f["start"]: f for f in fde_extents(node)[1] if f["section"] == ".text"}
     with open("research/work-items/RE-001-node115-fde-residual-ledger-s3/residual.tsv") as f:
         rows = list(csv.reader(f, delimiter="\t"))
     for va, (end, lsda, caller, limit, site, _) in CASES.items():
         row, = [r for r in rows if r[0] == hex(va)]
-        assert row[-1] == "" and int(row[1], 16) == fdes[va]["end"] == end
-        assert int(row[3], 16) == fdes[va]["lsda"] == lsda
-        assert fdes[caller]["end"] == limit and caller <= site < limit - 4
+        if not (row[-1] == "" and int(row[1], 16) == fdes[va]["end"] == end):
+            raise AssertionError()
+        if not (int(row[3], 16) == fdes[va]["lsda"] == lsda):
+            raise AssertionError()
+        if not (fdes[caller]["end"] == limit and caller <= site < limit - 4):
+            raise AssertionError()
         code = node[caller-4096:limit-4096]
-        assert code[site-caller] == 0xe8 and rip(code, caller, site-caller+1) == va
+        if not (code[site-caller] == 0xe8 and rip(code, caller, site-caller+1) == va):
+            raise AssertionError()
         if va in (0x45f4180, 0x4617840):
             outer, end_outer, via, at = {
                 0x45f4180: (0x46740e0, 0x46742a6, 0x467410e, 0x46740fa),
                 0x4617840: (0x467c640, 0x467c7e2, 0x467c661, 0x467c652),
             }[va]
-            assert fdes[outer]["end"] == end_outer and outer <= at < via < end_outer - 4
-            assert node[via-4096] == 0xe8 and rip(node, 4096, via-4096+1) == caller
-            assert node[at-4096:at-4093] == bytes.fromhex("488d35")
-            assert rip(node, 4096, at-4096+3) == 0x7d39d4
-            assert bytes.fromhex("ba15000000") in node[at-4089:via-4096]
+            if not (fdes[outer]["end"] == end_outer and outer <= at < via < end_outer - 4):
+                raise AssertionError()
+            if not (node[via-4096] == 0xe8 and rip(node, 4096, via-4096+1) == caller):
+                raise AssertionError()
+            if not (node[at-4096:at-4093] == bytes.fromhex("488d35")):
+                raise AssertionError()
+            if not (rip(node, 4096, at-4096+3) == 0x7d39d4):
+                raise AssertionError()
+            if not (bytes.fromhex("ba15000000") in node[at-4089:via-4096]):
+                raise AssertionError()
             continue
         literal, length, at = {
             0x459d2a0: (0x7d39d4, 21, 21), 0x459e390: (0x7d39d4, 21, 26),
             0x45a43b0: (0x7c95c3, 6, 0x27),
             0x459ea10: (0x7c93bd, 5, 29), 0x45a84e0: (0x7b9af8, 1, 0x3be41e3-caller),
         }[va]
-        assert code[at:at+3] == bytes.fromhex("488d35") and rip(code, caller, at+3) == literal
-        assert b"\xba" + struct.pack("<I", length) in code[at+7:site-caller]
+        if not (code[at:at+3] == bytes.fromhex("488d35") and rip(code, caller, at+3) == literal):
+            raise AssertionError()
+        if not (b"\xba" + struct.pack("<I", length) in code[at+7:site-caller]):
+            raise AssertionError()
         if va == 0x45a43b0:
-            assert node[literal:literal+6] == b"NodeIp"
-            assert code[46:49] == bytes.fromhex("4c8d05") and rip(code, caller, 49) == 0x7c821b
-            assert node[0x7c821b:0x7c821d] == b"Ip"
-            assert code[63:71] == bytes.fromhex("41b90200000031c9")
-    assert node[0x7b9af8] == ord("c")
-    assert node[0x7db5c4:0x7db5c4+38] == b"UnvalidatedReferenceOracleConfigChange"
-    assert rip(node, 4096, 0x46b3cf4-4096+3) == 0x7db5c4
+            if not (node[literal:literal+6] == b"NodeIp"):
+                raise AssertionError()
+            if not (code[46:49] == bytes.fromhex("4c8d05") and rip(code, caller, 49) == 0x7c821b):
+                raise AssertionError()
+            if not (node[0x7c821b:0x7c821d] == b"Ip"):
+                raise AssertionError()
+            if not (code[63:71] == bytes.fromhex("41b90200000031c9")):
+                raise AssertionError()
+    if not (node[0x7b9af8] == ord("c")):
+        raise AssertionError()
+    if not (node[0x7db5c4:0x7db5c4+38] == b"UnvalidatedReferenceOracleConfigChange"):
+        raise AssertionError()
+    if not (rip(node, 4096, 0x46b3cf4-4096+3) == 0x7db5c4):
+        raise AssertionError()
     with NODE.open("rb") as file:
         elf = ELFFile(file)
         for name, delta in [(".text", 4096), (".rodata", 0), (".plt", 4096)]:
             sec = elf.get_section_by_name(name)
-            assert sec["sh_addr"] - sec["sh_offset"] == delta
+            if not (sec["sh_addr"] - sec["sh_offset"] == delta):
+                raise AssertionError()
         dyn = {r["r_offset"]: r["r_addend"] for r in elf.get_section_by_name(".rela.dyn").iter_relocations()
                if r["r_info_type"] == 8}
         for slot, addr in GOT.values():
-            assert dyn[slot] == addr and addr in fdes
+            if not (dyn[slot] == addr and addr in fdes):
+                raise AssertionError()
         copy, = [r for r in elf.get_section_by_name(".rela.dyn").iter_relocations() if r["r_offset"] == 0x64df508]
-        assert copy["r_info_type"] == 6 and elf.get_section_by_name(".dynsym").get_symbol(copy["r_info_sym"]).name == "memcpy"
+        if not (copy["r_info_type"] == 6 and elf.get_section_by_name(".dynsym").get_symbol(copy["r_info_sym"]).name == "memcpy"):
+            raise AssertionError()
         stub = node[0x63f0a50-4096:0x63f0a50-4096+6]
-        assert stub[:2] == b"\xff\x25"
+        if not (stub[:2] == b"\xff\x25"):
+            raise AssertionError()
         slot = rip(stub, 0x63f0a50, 2)
         jump, = [r for r in elf.get_section_by_name(".rela.plt").iter_relocations() if r["r_offset"] == slot]
-        assert jump["r_info_type"] == 7
-        assert elf.get_section_by_name(".dynsym").get_symbol(jump["r_info_sym"]).name == "_Unwind_Resume"
+        if not (jump["r_info_type"] == 7):
+            raise AssertionError()
+        if not (elf.get_section_by_name(".dynsym").get_symbol(jump["r_info_sym"]).name == "_Unwind_Resume"):
+            raise AssertionError()
     for addr, literal in LITERALS.items():
-        assert node[addr:addr+len(literal)] == literal
+        if not (node[addr:addr+len(literal)] == literal):
+            raise AssertionError()
     candidates, helpers = build(True)
-    assert (candidates, helpers) == build()
+    if not ((candidates, helpers) == build()):
+        raise AssertionError()
     image = unwind.Image(node, unwind.TARGET_NAMES)
     records, blob, support = [], b"", []
     for va, (end, _, caller, limit, site, _) in CASES.items():
@@ -249,26 +291,33 @@ def measure():
         extra = dict(start=addr, symbol=sym, source_hex=body.hex(), target_body_sha256=sha(target))
         if addr in (0x37c3fe0, 0x37c96c0, 0x46b3cb0):
             size, orig = {0x37c3fe0: (503, 535), 0x37c96c0: (520, 552), 0x46b3cb0: (466, 1397)}[addr]
-            assert len(target) == orig and len(body) == (5 if "9next_tree" in sym else size)
+            if not (len(target) == orig and len(body) == (5 if "9next_tree" in sym else size)):
+                raise AssertionError()
             extra.update(unmatched=True, target_size=orig)
             if "9next_tree" in sym:
                 extra.update(tail_call=rels[0][2])
         elif addr == 0x469a670:
-            assert len(body) == 20 and len(target) == 253
+            if not (len(body) == 20 and len(target) == 253):
+                raise AssertionError()
             extra.update(unmatched=True, target_size=len(target))
         else:
-            assert len(body) == len(target)
+            if not (len(body) == len(target)):
+                raise AssertionError()
             cause = unwind.cause(frame, image.frame(addr))
-            assert cause in ("equal", "padding")
+            if not (cause in ("equal", "padding")):
+                raise AssertionError()
             operands = []
             for p, k, name, d in rels:
-                assert d == -4 and k in (2, 4, 9)
+                if not (d == -4 and k in (2, 4, 9)):
+                    raise AssertionError()
                 dest = rip(target, addr, p)
                 if addr == 0x45a2dd0:
-                    assert dest == binding(addr, k, name, p)
+                    if not (dest == binding(addr, k, name, p)):
+                        raise AssertionError()
                 operands.append(dict(offset=p, kind=k, width=4, addend=d, symbol=name, destination=hex(dest)))
             check = byte_progress.compare(body, target, operands)
-            assert check["relocation_qualified"]
+            if not (check["relocation_qualified"]):
+                raise AssertionError()
             extra.update(comparison=check, relocations=operands, unwind=cause)
         support.append(extra)
     return blob, dict(existing_helpers=support, target_sha256=SHA, bodies_sha256=sha(blob), records=records,
@@ -278,27 +327,36 @@ def measure():
 def compare(va, end, candidate, image, node, fdes, dyn):
     name, obj, refs, frame = candidate
     original = image.frame(va)
-    assert unwind.cause(frame, original) == "equal"
-    assert unwind.cause(dict(frame, range=len(obj)-1), original) == "range"
+    if not (unwind.cause(frame, original) == "equal"):
+        raise AssertionError()
+    if not (unwind.cause(dict(frame, range=len(obj)-1), original) == "range"):
+        raise AssertionError()
     target = node[va-4096:end-4096]
     fields, endpoints = [], []
     for p, k, sym in refs:
-        assert obj[p:p+4] == bytes(4)
+        if not (obj[p:p+4] == bytes(4)):
+            raise AssertionError()
         addr = binding(va, k, sym, p)
-        assert rip(target, va, p) == addr, (p, sym, hex(addr))
-        assert k != 4 or addr == 0x63f0a50 or addr in fdes
+        if not (rip(target, va, p) == addr):
+            raise AssertionError((p, sym, hex(addr)))
+        if not (k != 4 or addr == 0x63f0a50 or addr in fdes):
+            raise AssertionError()
         fields.append(dict(offset=p, kind=k, width=4, addend=-4))
         endpoints.append(dict(symbol=sym, destination=hex(addr), got_target=hex(dyn[addr]) if addr in dyn else None))
     cmp = byte_progress.compare(obj, target, fields)
-    assert cmp["relocation_qualified"] and cmp["relocation_bytes"] == 4 * len(refs)
+    if not (cmp["relocation_qualified"] and cmp["relocation_bytes"] == 4 * len(refs)):
+        raise AssertionError()
     bad = bytearray(target)
     bad[0] ^= 1
-    assert not byte_progress.compare(obj, bad, fields)["relocation_qualified"]
+    if not (not byte_progress.compare(obj, bad, fields)["relocation_qualified"]):
+        raise AssertionError()
     for p, k, sym in refs:
         bad = bytearray(target)
         bad[p] ^= 1
-        assert byte_progress.compare(obj, bad, fields)["relocation_qualified"]
-        assert rip(bad, va, p) != binding(va, k, sym, p)
+        if not (byte_progress.compare(obj, bad, fields)["relocation_qualified"]):
+            raise AssertionError()
+        if not (rip(bad, va, p) != binding(va, k, sym, p)):
+            raise AssertionError()
     return dict(start=va, end=end, fde=hex(fdes[va]["fde"]),
                symbol=name, source_body_sha256=sha(obj), target_body_sha256=sha(target),
                comparison=cmp, relocations=fields, destinations=endpoints,
@@ -323,11 +381,13 @@ def build_delta(records, bodies_sha, census_sha):
 
 
 if __name__ == "__main__":
-    assert __debug__
+    if not (__debug__):
+        raise AssertionError()
     blob, doc = measure()
     print(doc["summary"])
     for name, data in [("bodies.bin", blob), ("census.json", (json.dumps(doc, indent=1)+"\n").encode())]:
         if sys.argv[1:] == ["--write"]:
             (HERE / name).write_bytes(data)
         else:
-            assert data == (HERE / name).read_bytes(), name
+            if not (data == (HERE / name).read_bytes()):
+                raise AssertionError(name)
