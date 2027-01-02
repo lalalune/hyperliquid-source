@@ -14,7 +14,7 @@ import byte_progress  # noqa: E402
 
 class TestAgyConsensusRelocationFieldsW2115(unittest.TestCase):
     def test_manifest_and_verify_self_test(self) -> None:
-        for line in (PKT / "MANIFEST.sha256").read_text().splitlines():
+        for line in (PKT / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines():
             h, fn = line.split("  ", 1)
             self.assertEqual(hashlib.sha256((PKT / fn).read_bytes()).hexdigest(), h, fn)
         r = subprocess.run(
@@ -25,7 +25,7 @@ class TestAgyConsensusRelocationFieldsW2115(unittest.TestCase):
         self.assertIn("SELF-TEST PASS: 14 windows (2544/2544 B raw-equal, 34 relocations audited, 8/8 controls rejected)", r.stdout)
 
     def test_registry_subset_raw_equal_and_zero_overlaps(self) -> None:
-        doc = json.loads((PKT / "records.json").read_text())
+        doc = json.loads((PKT / "records.json").read_text(encoding='utf-8'))
         promoted_ids = {rec["id"]: rec for rec in doc["records"]}
         self.assertEqual(len(promoted_ids), 14)
 
