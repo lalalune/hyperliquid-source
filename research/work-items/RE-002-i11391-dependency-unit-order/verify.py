@@ -26,7 +26,16 @@ def require(ok, what):
 
 def quiet(f):
     with contextlib.redirect_stdout(io.StringIO()):
-        return json.loads(json.dumps(f([])))
+        out = f([])
+    def walk(v):
+        if isinstance(v, tuple):
+            raise ValueError("tuple in recomputed result would be masked as a list")
+        if isinstance(v, dict):
+            for x in v.values(): walk(x)
+        elif isinstance(v, list):
+            for x in v: walk(x)
+    walk(out)
+    return json.loads(json.dumps(out))
 
 
 def main(argv):
