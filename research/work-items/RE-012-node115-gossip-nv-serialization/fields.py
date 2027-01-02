@@ -12,8 +12,8 @@ import verify_integer
 
 def compile_fields(out, dest):
     cache = Path.home() / '.cargo/registry/cache'
-    archive = next(cache.glob('*/'+VERSION+'.crate'))
-    itoa = next(cache.glob('*/'+verify_integer.CRATE+'.crate'))
+    archive = next(sorted(cache.glob('*/'+VERSION+'.crate')))
+    itoa = next(sorted(cache.glob('*/'+verify_integer.CRATE+'.crate')))
     build(dest)
     compile_hex(dest, archive)
     check(sha(itoa.read_bytes()) == verify_integer.ARCHIVE, 'itoa archive')
@@ -23,7 +23,7 @@ def compile_fields(out, dest):
             '-Crelocation-model=pie', f'-Ldependency={deps}', f'-Ldependency={dest}',
             f'--extern=impl_serde={dest}/libimpl_serde.rlib']
     for name in ('serde', 'serde_json'):
-        lib, = deps.glob(f'lib{name}-*.rlib')
+        lib, = sorted(deps.glob(f'lib{name}-*.rlib'))
         args.append(f'--extern={name}={lib}')
     rlib = out / 'libfields.rlib'
     subprocess.run(args + ['--crate-type=rlib', '--crate-name=fields', '-Ccodegen-units=16',
