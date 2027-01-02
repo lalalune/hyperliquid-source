@@ -500,7 +500,7 @@ class FlowProjectionExactValuesTest(unittest.TestCase):
     def test_missing_and_aliased_values_refused(self):
         import re as _re
         from pathlib import Path as _P
-        src = _P(subject.__file__).read_text()
+        src = _P(subject.__file__).read_text(encoding='utf-8')
         keys = sorted(set(_re.findall(r"v\['([a-z_]+)'\]",
                         src.split('def derive_flow')[1].split('def scalar_model')[0])))
         base = {k: 0 for k in keys}
