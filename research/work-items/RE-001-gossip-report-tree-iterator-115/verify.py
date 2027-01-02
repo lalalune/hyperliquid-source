@@ -10,6 +10,7 @@ def binding_check(im):
  seen={}
  for o in range(sec['offset'],sec['offset']+sec['size'],24):
   a,i,t=struct.unpack_from('<QQq',im.b,o)
+  c.require(a!=0,'null relocation slot')
   if a in c.BINDINGS:
    c.require(a not in seen,'duplicate binding');seen[a]=(i,t)
  for a,t in c.BINDINGS.items():c.require(seen.get(a)==(8,t),'changed binding: '+hex(a))
