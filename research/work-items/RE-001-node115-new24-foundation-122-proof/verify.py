@@ -12,6 +12,13 @@ from capstone import Cs, CS_ARCH_X86, CS_MODE_64, CS_GRP_JUMP, CS_OP_IMM
 from capstone.x86_const import X86_REG_RSP, X86_OP_MEM
 from elftools.elf.elffile import ELFFile
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 sys.path.insert(0, "tools")
 import x86_115 as x
 
@@ -99,7 +106,7 @@ for pc, ins in body.items():
                 for slot in (0x58, 0x68, 0x78):
                     assert op.mem.disp + op.size <= slot or op.mem.disp >= slot + 8
     if 0x5bce251 <= pc < 0x5bce3c8:
-        assert all(ins.reg_name(reg) not in ("rax", "eax", "ax", "al", "ah")
+        assert _strict_all(ins.reg_name(reg) not in ("rax", "eax", "ax", "al", "ah")
                    for reg in ins.regs_access()[1])
 
 
