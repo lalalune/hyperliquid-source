@@ -17,6 +17,15 @@ import subprocess
 import sys
 from pathlib import Path
 
+def _strict_object_pairs_273_0240(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
 PACKET_DIR = Path(__file__).resolve().parent
 REPO_ROOT = PACKET_DIR.parents[2]
 BINARY = REPO_ROOT / "work" / "hl-node-115.bin"
@@ -112,7 +121,7 @@ def main():
         capture_output=True, text=True)
     if proc.returncode != 0:
         return fail("census.py failed: %s" % proc.stderr)
-    census = json.loads(proc.stdout)
+    census = json.loads(proc.stdout, object_pairs_hook=_strict_object_pairs_273_0240)
     expected = {
         "0x5eeb220": ([], []),
         "0x5eeb3a0": ([], []),
