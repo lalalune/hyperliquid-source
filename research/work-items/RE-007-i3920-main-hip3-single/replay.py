@@ -228,8 +228,8 @@ class Image:
                 key = "jemalloc.pic.o" if member.endswith("(jemalloc.pic.o)") else Path(member).name
                 self.placements[key, sec] = (int(pc, 16), int(size, 16))
         paths = sorted((out / "deps").glob("alt_state_decode_bin-*.rcgu.o.rcgu.o"))
-        jem, = out.glob("build/tikv-jemalloc-sys-*/out/build/src/jemalloc.pic.o")
-        archive, = (out / "deps").glob("libtikv_jemalloc_sys-*.rlib")
+        jem, = sorted(out.glob("build/tikv-jemalloc-sys-*/out/build/src/jemalloc.pic.o"))
+        archive, = sorted((out / "deps").glob("libtikv_jemalloc_sys-*.rlib"))
         require(subprocess.check_output(["ar", "p", archive, jem.name]) == jem.read_bytes(), "native member")
         for path in [*paths, jem]:
             obj = ELFFile(io.BytesIO(path.read_bytes()))
