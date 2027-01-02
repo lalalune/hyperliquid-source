@@ -23,7 +23,8 @@ def parameters(data):
 
 def gate_word(word, p):
     """Unsigned arithmetic of the selected straight-line instruction span."""
-    assert 0 <= word <= U32
+    if not (0 <= word <= U32):
+        raise AssertionError()
     first = ((word * p['hour_multiplier']) >> p['hour_shift']) * p['hour_scale']
     minutes = (word * p['minute_multiplier']) >> p['minute_shift']
     reduced = ((minutes * p['reduce_multiplier']) >> p['reduce_shift']) * p['reduce_scale']
@@ -31,7 +32,8 @@ def gate_word(word, p):
 
 
 def calls(first_count, second_count, word, outer_byte, p):
-    assert 0 <= first_count <= U64 and 0 <= second_count <= U64 and 0 <= outer_byte < 256
+    if not (0 <= first_count <= U64 and 0 <= second_count <= U64 and 0 <= outer_byte < 256):
+        raise AssertionError()
     if outer_byte == 0:
         return []
     result = []
@@ -44,7 +46,8 @@ def calls(first_count, second_count, word, outer_byte, p):
 
 def spans(capacity, head, length):
     """The non-sentinel flat branch, with explicit coherent-ring premises."""
-    assert 0 < capacity < (1 << 63) and 0 <= head < 2 * capacity and 0 <= length <= capacity
+    if not (0 < capacity < (1 << 63) and 0 <= head < 2 * capacity and 0 <= length <= capacity):
+        raise AssertionError()
     if length == 0:
         return (0, 0), (0, 0)
     start = head - (capacity if head >= capacity else 0)
