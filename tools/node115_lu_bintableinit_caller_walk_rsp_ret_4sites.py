@@ -1184,8 +1184,8 @@ def main(argv=()):
     # Disjointness: range-only collector.  An unreadable or malformed
     # prior record counts as skipped instead of being silently
     # swallowed.
-    paths = set(glob.glob(os.path.join(
-        ROOT, "research", "work-items", "*", "records.json")))
+    paths = set(sorted(glob.glob(os.path.join(
+        ROOT, "research", "work-items", "*", "records.json"))))
     paths |= set(prior_corpus.paths(ROOT, "*/records.json"))
     priors, skipped = scan_priors(sorted(paths))
     priors = [p for p in priors if p != WINDOW]
@@ -1203,7 +1203,7 @@ def main(argv=()):
     # non-git temp copy it vacuously passed, and once merged it
     # always finds its own slug in the committed tree.)
     work_items = os.path.join(ROOT, "research", "work-items")
-    slug_dirs = ([name for name in os.listdir(work_items) if name == SLUG]
+    slug_dirs = ([name for name in sorted(os.listdir(work_items)) if name == SLUG]
                  if os.path.isdir(work_items) else [])
     check("slug packet present exactly once",
           slug_dirs == [SLUG] and os.path.isdir(PACKET_DIR))
