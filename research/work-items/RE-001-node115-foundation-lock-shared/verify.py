@@ -84,6 +84,7 @@ def incoming(im, decoder):
 def cleanup(decoder,a,target):
     field,slot = SHARED[a]
     ops = list(decoder.disasm_lite(target,a))
+    require(len(ops) >= 9, 'cleanup extent')
     reg = {0x29db050:'r13',0x29dd5e0:'r13',0x4f22400:'rbx'}.get(a,'rbp')
     first = ops[-9][0]-a
     require(ops[-9][2:] == ('mov',f'rax, qword ptr [{reg} + {field if field<10 else hex(field)}]') and
