@@ -19,7 +19,7 @@ class FoundationSmallMapJsonWave3Tests(unittest.TestCase):
         mf = PKT / "MANIFEST.sha256"
         self.assertTrue(mf.is_file())
         checked = 0
-        for line in mf.read_text().splitlines():
+        for line in mf.read_text(encoding='utf-8').splitlines():
             if not line.strip():
                 continue
             digest, rel = line.split(None, 1)
@@ -28,7 +28,7 @@ class FoundationSmallMapJsonWave3Tests(unittest.TestCase):
             self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), digest, rel)
             checked += 1
         self.assertGreaterEqual(checked, 11)
-        lock = (PKT / "Cargo.lock").read_text()
+        lock = (PKT / "Cargo.lock").read_text(encoding='utf-8')
         self.assertNotIn("registry+https", lock)
 
     def test_replay_matches_node115_and_shard(self) -> None:
@@ -41,7 +41,7 @@ class FoundationSmallMapJsonWave3Tests(unittest.TestCase):
         )
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
         self.assertIn("ambiguous 0", proc.stdout)
-        shard = json.loads(SHARD.read_text())
+        shard = json.loads(SHARD.read_text(encoding='utf-8'))
         ws = shard["windows"]
         self.assertGreaterEqual(len(ws), 40)
         self.assertGreaterEqual(sum(w["end"] - w["start"] for w in ws), 12000)
@@ -53,7 +53,7 @@ class FoundationSmallMapJsonWave3Tests(unittest.TestCase):
         base = importlib.util.module_from_spec(spec)
         assert spec.loader is not None
         spec.loader.exec_module(base)
-        rec = json.loads((PKT / "records.json").read_text())
+        rec = json.loads((PKT / "records.json").read_text(encoding='utf-8'))
         img = base.Image()
         sample = rec["records"][0]
         model = rec["models"][sample["model"]]
