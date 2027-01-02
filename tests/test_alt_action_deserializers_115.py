@@ -39,7 +39,7 @@ def exchange_lead_restore():
     owners = ROOT / 'research/work-items/RE-001-node115-function-owners'
     restore = runpy.run_path(str(owners / 'moved.py'))['restore']
     ids = {r['window_id'] for r in runpy.run_path(str(owners / 'exchange_moves.py'))['rows']()}
-    moved = (owners / 'moved-windows.tsv').read_text().splitlines()[1:]
+    moved = (owners / 'moved-windows.tsv').read_text(encoding='utf-8').splitlines()[1:]
     ids |= {r[1] for r in (line.split('\t') for line in moved)
             if r[1].startswith(packet.PREFIX) and int(r[0], 16) not in REVIEWED_OWNERS}
 
@@ -57,10 +57,10 @@ class ActionDeserializers(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.image = packet.Image(packet.NODE.read_bytes())
-        cls.document = json.loads((PACKET / 'comparison.json').read_text())
+        cls.document = json.loads((PACKET / 'comparison.json').read_text(encoding='utf-8'))
         cls.records = packet.unpack(cls.document)
         cls.data = (PACKET / 'bodies.bin').read_bytes()
-        shard = json.loads(packet.SHARD.read_text())['windows']
+        shard = json.loads(packet.SHARD.read_text(encoding='utf-8'))['windows']
         cls.windows = [w for w in shard if w["id"].startswith(packet.PREFIX)]
 
     def rejects(self, records, data, message):
@@ -137,7 +137,7 @@ class ActionDeserializers(unittest.TestCase):
 
     def test_enum_order_is_the_targets(self):
         for module, enums in VARIANTS.items():
-            source = (ROOT / f'src/node115-alt-trading-action-deserialize/src/{module}.rs').read_text()
+            source = (ROOT / f'src/node115-alt-trading-action-deserialize/src/{module}.rs').read_text(encoding='utf-8')
             for name, start in enums.items():
                 pattern = rf'^( *)((?:#\[[^\n]*\]\n *)+)pub enum {name} {{\n(.*?)\n\1}}'
                 indent, attributes, body = re.search(pattern, source, re.S | re.M).groups()
@@ -213,7 +213,7 @@ class ActionDeserializers(unittest.TestCase):
         self.assertGreater(len(other), 0)
         self.assertFalse(other & {w['start'] for w in self.windows})
         # The audit of the first record judged many of the same pairs of copies.
-        table = json.loads((ROOT / 'research/work-items/RE-005-node115-reuse-callee-audit/table.json').read_text())
+        table = json.loads((ROOT / 'research/work-items/RE-005-node115-reuse-callee-audit/table.json').read_text(encoding='utf-8'))
         first, shared = packet.canonicals(self.records), 0
         for row in table['rows']:
             start = int(row['start'], 16)
