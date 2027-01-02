@@ -6,7 +6,8 @@ sys.path.insert(0, str(d))
 import verify as v
 archive = (d / 'body.bin').read_bytes()
 n = v.Elf((v.ROOT / 'artifacts/node/115/hl-node').read_bytes(), False)
-assert v.digest((v.ROOT / 'artifacts/node/115/hl-node').read_bytes()) == v.SHA
+if not (v.digest((v.ROOT / 'artifacts/node/115/hl-node').read_bytes()) == v.SHA):
+    raise AssertionError()
 with tempfile.TemporaryDirectory(dir='work') as tmp:
     for key in ('one', 'two'):
         out = Path(tmp) / key
@@ -16,13 +17,16 @@ with tempfile.TemporaryDirectory(dir='work') as tmp:
         b = e.body(a)
         t = n.body(0x3d973d0)
         r = e.rows(a)
-        assert v.compare(b, t, r)['relocation_qualified']
-        assert v.compare(b, archive, r)['relocation_qualified']
+        if not (v.compare(b, t, r)['relocation_qualified']):
+            raise AssertionError()
+        if not (v.compare(b, archive, r)['relocation_qualified']):
+            raise AssertionError()
         print(key, hex(a), v.digest(e.table('.text')))
         if key == 'one':
             text = e.table('.text')
         else:
-            assert text == e.table('.text')
+            if not (text == e.table('.text')):
+                raise AssertionError()
         print(key, v.digest(b), v.compare(b, archive, r), flush=True)
         for row in r:
             o = row['offset']
