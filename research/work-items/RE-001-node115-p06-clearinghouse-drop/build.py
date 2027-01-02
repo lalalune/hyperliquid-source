@@ -52,7 +52,8 @@ def prepare(work, edits=True):
     if edits:
         p = dst / "l/src/oracle_hip3.rs"
         s = p.read_text()
-        assert s.count(OLD_HIP3) == 1 and s.count(usd.RUN) == 1
+        if not (s.count(OLD_HIP3) == 1 and s.count(usd.RUN) == 1):
+            raise AssertionError()
         s = s.replace(OLD_HIP3, NEW_HIP3) + FEE_TYPES
         p.write_text(s.replace(usd.RUN, usd.RUN + "".join(PINS)))
     return dst
