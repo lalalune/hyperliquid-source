@@ -19,7 +19,7 @@ class TestAgyAssetsBatch1Node115(unittest.TestCase):
     def test_manifest_sha256_complete_and_valid(self):
         manifest = WI / "MANIFEST.sha256"
         self.assertTrue(manifest.is_file())
-        lines = [l.strip() for l in manifest.read_text().splitlines() if l.strip()]
+        lines = [l.strip() for l in manifest.read_text(encoding='utf-8').splitlines() if l.strip()]
         seen = set()
         for line in lines:
             want, rel = line.split("  ", 1)
@@ -37,7 +37,7 @@ class TestAgyAssetsBatch1Node115(unittest.TestCase):
 
     def test_no_registry_dependencies(self):
         for cname in ("enum_drop", "deployer_filter", "fresh_px", "rmp_record"):
-            lock = (WI / "crates" / cname / "Cargo.lock").read_text()
+            lock = (WI / "crates" / cname / "Cargo.lock").read_text(encoding='utf-8')
             self.assertNotIn("registry+", lock, f"registry+ in {cname}/Cargo.lock")
 
     def test_offline_verification_and_negative_controls(self):
@@ -48,13 +48,13 @@ class TestAgyAssetsBatch1Node115(unittest.TestCase):
         self.assertEqual(sum(r["length"] for r in doc["records"]), 4396)
 
     def test_shard_registered_pinned_and_load_coverage(self):
-        shard = json.loads(SHARD.read_text())
+        shard = json.loads(SHARD.read_text(encoding='utf-8'))
         self.assertEqual(shard["schema_version"], 1)
         self.assertEqual(len(shard["windows"]), 3)
         for w in shard["windows"]:
             self.assertEqual(w["component"], "assets")
             self.assertNotIn("dependency", w)
-        bw = json.loads((ROOT / "research/byte-windows.json").read_text())
+        bw = json.loads((ROOT / "research/byte-windows.json").read_text(encoding='utf-8'))
         self.assertIn("research/byte-windows/agy-assets-batch1.json", bw["shards"])
         for rel in (
             "research/byte-windows/agy-assets-batch1.json",
@@ -82,7 +82,7 @@ class TestAgyAssetsBatch1Node115(unittest.TestCase):
         }
         work_dir = ROOT / "work"
         work_dir.mkdir(parents=True, exist_ok=True)
-        components = json.loads((ROOT / "research/components.json").read_text())["components"]
+        components = json.loads((ROOT / "research/components.json").read_text(encoding='utf-8'))["components"]
         with tempfile.NamedTemporaryFile(
             dir=work_dir, prefix="agy_assets_b1_", suffix=".json", mode="w", encoding="utf-8", delete=False
         ) as tf:
