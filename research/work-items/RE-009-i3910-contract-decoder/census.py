@@ -49,7 +49,7 @@ def xrefs():
 
 def symbol(folder, name, cold=False):
     hits = []
-    for p in folder.glob('*.rcgu.o'):
+    for p in sorted(folder.glob('*.rcgu.o')):
         with p.open('rb') as stream:
             elf = ELFFile(stream)
             for s in elf.get_section_by_name('.symtab').iter_symbols():
@@ -84,7 +84,7 @@ def data_check(folder, refs, code_refs):
     require(default == read(DEFAULT,16) == struct.pack('<QQ',0,3) and DEFAULT not in dyn, 'default')
     names = [refs[i][0] for i in (0x32,0x3d)]
     tables = []
-    for p in folder.glob('*.rcgu.o'):
+    for p in sorted(folder.glob('*.rcgu.o')):
         with p.open('rb') as stream:
             elf = ELFFile(stream)
             section = elf.get_section_by_name(names[1])
@@ -180,13 +180,13 @@ def place(folder, start, name):
 def cleanup(folder, code, refs):
     # A private ArcInner drop exists in two CGUs. Only inspect the caller's object.
     hits = []
-    for path in folder.glob('*.rcgu.o'):
+    for path in sorted(folder.glob('*.rcgu.o')):
         with path.open('rb') as f:
             if ELFFile(f).get_section_by_name('.text.'+code):
                 hits.append(path)
     obj = one(hits)
     local = folder.parent/'local'
-    require(one(local.glob('*.rcgu.o')).read_bytes()==obj.read_bytes(),'caller object')
+    require(one(sorted(local.glob('*.rcgu.o'))).read_bytes()==obj.read_bytes(),'caller object')
     name = refs[0x31d][0]
     require(name==refs[0x330][0] and name.startswith('.text.') and 'ArcInner' in name,'drop')
     ar, _, ab = compare(local,name[6:],ARC,180)
