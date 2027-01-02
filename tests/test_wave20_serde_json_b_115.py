@@ -172,7 +172,7 @@ class TestWave20SerdeJsonB115(unittest.TestCase):
         for key in lic:
             name, ver = key.split(' ', 1)
             self.assertIn(f'name = "{name}"\nversion = "{ver}"', lock, key)
-        for p in PACKET.rglob('*'):
+        for p in sorted(PACKET.rglob('*')):
             self.assertNotEqual(p.name, '__pycache__')
             if p.is_file() and p.suffix in ('.py', '.rs', '.toml', '.json', '.md', '.lock', '.sha256'):
                 # Only the target's own build root (/home/ubuntu/hl/, used by the Location gate) may appear.
