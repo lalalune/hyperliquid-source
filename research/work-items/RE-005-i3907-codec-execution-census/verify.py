@@ -121,7 +121,7 @@ def trace(script, out, *args):
 
 
 def pcs_of(prefix):
-    return {int(line, 16) for f in glob.glob(glob.escape(prefix) + ".*[0-9]") for line in open(f)}
+    return {int(line, 16) for f in sorted(glob.glob(glob.escape(prefix) + ".*[0-9]")) for line in open(f)}
 
 
 def main():
