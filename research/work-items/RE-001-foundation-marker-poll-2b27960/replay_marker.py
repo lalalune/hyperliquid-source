@@ -6,6 +6,13 @@ from pathlib import Path
 import struct
 import sys
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent
 BASE = Path('research/work-items')
 sys.path.insert(0, str(BASE / 'RE-001-foundation-shell-poll-2b1d460'))
@@ -182,7 +189,7 @@ def compare(t, target, frames, directory):
         first, calls = check(t, target, frames, funcs, defs, a, key)
         second, drops = check(t, target, frames, funcs, defs, end, calls[end])
         completion_keys.append(calls[end])
-        assert all(calls[addr] == symbol for addr, symbol in drops.items())
+        assert _strict_all(calls[addr] == symbol for addr, symbol in drops.items())
         for va, key in calls.items():
             if va == end:
                 continue
@@ -233,7 +240,7 @@ def main():
     print(c.SHA)
     cies, fs = eh_frame_records(t.raw)
     frames = {f['start']: f for f in fs if f['start'] in EDGES}
-    assert all(cies[f['cie']]['personality_slot'] == 0x64efa28 for f in frames.values())
+    assert _strict_all(cies[f['cie']]['personality_slot'] == 0x64efa28 for f in frames.values())
     negative(target, args.implicit)
     one, two = [compare(t, target, frames, directory) for directory in args.dirs]
     assert one == two
