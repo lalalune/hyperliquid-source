@@ -17,6 +17,16 @@ import subprocess
 import sys
 import tempfile
 
+def _strict_object_pairs_267_0104(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
+
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "tools"))
 from byte_progress import compare  # noqa: E402
@@ -324,7 +334,7 @@ def main(spec):
         if args.generate:
             (spec.packet / "bodies.bin").write_bytes(blob)
             (spec.packet / "records.json").write_text(json.dumps(doc, indent=1) + "\n")
-    saved, body = json.loads((spec.packet / "records.json").read_text()), (spec.packet / "bodies.bin").read_bytes()
+    saved, body = json.loads((spec.packet / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_267_0104), (spec.packet / "bodies.bin").read_bytes()
     if args.rebuild:
         require((doc, blob) == (saved, body), "rebuild differs from the record")
         print("rebuild: identical bodies and records")
