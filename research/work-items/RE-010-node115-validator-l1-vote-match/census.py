@@ -99,7 +99,7 @@ def build(deps):
     with tempfile.TemporaryDirectory(dir=ROOT / "work") as folder:
         Path(folder, "l1vote.rs").write_bytes((HERE / "l1vote.rs").read_bytes())
         subprocess.run(["rustc", "+1.95.0", *deps, "l1vote.rs", *prior.FLAGS], cwd=folder, check=True)
-        objects = [ELFFile(io.BytesIO(p.read_bytes())) for p in Path(folder).glob("probe.probe.*.rcgu.o")]
+        objects = [ELFFile(io.BytesIO(p.read_bytes())) for p in sorted(Path(folder).glob("probe.probe.*.rcgu.o"))]
         (obj, sym), = [(o, s) for o in objects for s in o.get_section_by_name(".symtab").iter_symbols()
                        if s["st_info"]["type"] == "STT_FUNC" and re.fullmatch(prior.SYMBOL, s.name)]
         return inspect_object(obj, sym)
