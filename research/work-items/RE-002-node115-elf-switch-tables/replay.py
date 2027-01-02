@@ -23,7 +23,7 @@ def extract(folder):
     from elftools.elf.elffile import ELFFile
     result = {}
     for cfg in ('single', 'paired'):
-        obj, = (folder / cfg).glob('switch.switch.*.o')
+        obj, = sorted((folder / cfg).glob('switch.switch.*.o'))
         raw = obj.read_bytes()
         elf = ELFFile(io.BytesIO(raw))
         symbols = elf.get_section_by_name('.symtab')
