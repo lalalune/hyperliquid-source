@@ -40,6 +40,8 @@ DIRECT = {INVALID: "invalid_millis", DISPLAY: "LimitedDisplay", MESSAGE: "anyhow
 
 def read_at(image, va, size):
     offset = image.offset(va)
+    if size < 0 or offset < 0 or offset + size > len(image.blob):
+        raise ValueError("read past end of blob")
     return image.blob[offset:offset + size]
 
 
