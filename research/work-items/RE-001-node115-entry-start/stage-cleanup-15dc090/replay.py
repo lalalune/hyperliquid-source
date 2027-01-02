@@ -16,7 +16,8 @@ prev = root.parent / "join-fallback-15e3180"
 log = io.StringIO()
 with contextlib.redirect_stdout(log):
     join = runpy.run_path(str(prev / "replay.py"))
-assert log.getvalue() == (prev / "offline.txt").read_text()
+if not (log.getvalue() == (prev / "offline.txt").read_text()):
+    raise AssertionError()
 spawn = join["ctx"]
 ctx = spawn["ctx"]
 print(ctx["digest"], "join replay", hashlib.sha256(log.getvalue().encode()).hexdigest())
@@ -31,7 +32,8 @@ def build(folder, name):
         subprocess.run(cmd, cwd=folder, check=True)
         data = obj.read_bytes()
         subprocess.run(cmd, cwd=folder, check=True)
-        assert obj.read_bytes() == data
+        if not (obj.read_bytes() == data):
+            raise AssertionError()
     print(cmd[:-2], "two builds", hashlib.sha256(data).hexdigest())
     return ELFFile(io.BytesIO(data))
 
@@ -39,35 +41,43 @@ def build(folder, name):
 def compare(elf, name, base, target, specs):
     raw = elf.get_section_by_name(name).data()
     print(name, hex(base), "raw", raw.hex(), "target", target.hex())
-    assert len(raw) == len(target)
+    if not (len(raw) == len(target)):
+        raise AssertionError()
     rel = elf.get_section_by_name(".rela" + name)
     symbols = elf.get_section(rel["sh_link"])
     placed = bytearray(raw)
     for r, (off, kind, symbol, dest) in zip(rel.iter_relocations(), specs, strict=True):
         sym = symbols.get_symbol(r["r_info_sym"])
         actual = sym.name or elf.get_section(sym["st_shndx"]).name
-        assert (actual, sym["st_value"], r["r_offset"], r["r_info_type"], r["r_addend"]) == (
-            symbol, 0, off, kind, -4)
-        assert kind in (4, 9)
+        if not ((actual, sym["st_value"], r["r_offset"], r["r_info_type"], r["r_addend"]) == (
+            symbol, 0, off, kind, -4)):
+            raise AssertionError()
+        if not (kind in (4, 9)):
+            raise AssertionError()
         print(off, kind, actual, -4, hex(dest))
         struct.pack_into("<i", placed, off, dest - 4 - base - off)
-    assert placed == target, [(i, x, y) for i, (x, y) in enumerate(zip(placed, target)) if x != y]
+    if not (placed == target):
+        raise AssertionError([(i, x, y) for i, (x, y) in enumerate(zip(placed, target)) if x != y])
     for i in range(len(target)):
         bad = bytearray(target)
         bad[i] ^= 1
-        assert bad != placed
+        if not (bad != placed):
+            raise AssertionError()
     print("raw matches", sum(x == y for x, y in zip(raw, target)), "placed", len(target),
           "masks 0, single-bit controls", len(target))
 
 
 def table(base, offset):
     start = ctx["elf"].get_section_by_name(".eh_frame")["sh_addr"]
-    assert re.search(rf"^{offset:08x} .* FDE .* pc={base:016x}\.\.", ctx["frames"], re.M)
+    if not (re.search(rf"^{offset:08x} .* FDE .* pc={base:016x}\.\.", ctx["frames"], re.M)):
+        raise AssertionError()
     field = start + offset + 17
-    assert window(field - 1, 1) == b"\x04"
+    if not (window(field - 1, 1) == b"\x04"):
+        raise AssertionError()
     addr = field + struct.unpack("<i", window(field, 4))[0]
     head = window(addr, 4)
-    assert head[:3] == bytes.fromhex("ffff01") and head[3] < 128
+    if not (head[:3] == bytes.fromhex("ffff01") and head[3] < 128):
+        raise AssertionError()
     data = window(addr, 4 + head[3])
     print("LSDA", hex(addr), data.hex())
     return data
@@ -80,7 +90,8 @@ print(line)
 ctx["show"](base, base + 169)
 target = window(base, 169)
 print("stage sha256", hashlib.sha256(target).hexdigest())
-assert table(0x146dd90, 0x39a374) == bytes.fromhex("ffff010c2c057d0043057f00486c0000")
+if not (table(0x146dd90, 0x39a374) == bytes.fromhex("ffff010c2c057d0043057f00486c0000")):
+    raise AssertionError()
 for site in [0x146de01, 0x146de36, 0x15dc101, 0x15e7674, 0x15e76a4]:
     edge(site, 0x64df4a0)
 slot(0x64df4a0, 0x635de30)
@@ -93,8 +104,10 @@ elf = build(root, "stage")
 lsda = table(base, 0x3b5430)
 compiled = elf.get_section_by_name(".gcc_except_table.dispose_stage").data()
 print("compiler LSDA with padding", compiled.hex())
-assert compiled == lsda + bytes(3)
-assert lsda == bytes.fromhex("ffff010d200593010043057d0048610000")
+if not (compiled == lsda + bytes(3)):
+    raise AssertionError()
+if not (lsda == bytes.fromhex("ffff010d200593010043057d0048610000")):
+    raise AssertionError()
 helpers = []
 for key, dest, label, site in [("one", 0x15e7650, "fde-twin", 0x15dc116),
                                ("zero", 0x15e7680, "foundation-scheduled", 0x15dc12c)]:
@@ -110,5 +123,6 @@ specs = [(115, 9, "release", 0x64df4a0), (135, 4, helpers[0], 0x15e7650),
          (165, 4, resume, 0x63f0a50)]
 compare(elf, ".text.dispose_stage", base, target, specs)
 for off, wrong in [(135, 0x15e7680), (157, 0x15e7650)]:
-    assert target[off:off+4] != struct.pack("<i", wrong - base - off - 4)
+    if not (target[off:off+4] != struct.pack("<i", wrong - base - off - 4)):
+        raise AssertionError()
 print("both swapped cleanup destinations rejected")
