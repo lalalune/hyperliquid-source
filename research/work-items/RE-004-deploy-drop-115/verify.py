@@ -118,6 +118,7 @@ def destinations(frames, rows, a, target):
     dests = {}
     for field in row["relocations"]:
         p, k, name = (field[key] for key in ("offset", "kind", "symbol"))
+        assert 0 <= p <= len(target) - 4, "relocation field extent"
         dest = a + p + 4 + struct.unpack_from("<i", target, p)[0]
         if a == OUTER and p in TABLES:
             table, n = TABLES[p]
