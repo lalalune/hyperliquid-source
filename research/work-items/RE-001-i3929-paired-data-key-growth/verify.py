@@ -121,6 +121,7 @@ with tempfile.TemporaryDirectory(dir="work") as folder:
                 funcs[k]=b,r
 from map_probe_symbols import portable_name
 def stable(symbol):
+    check("\x00" not in symbol, "symbol contains NUL")
     if re.fullmatch(r"anon\.[0-9a-f]{32}\.[0-9]+(?:\.llvm\.[0-9]+)?", symbol):
         return "anon." + symbol.split(".")[2]
     return portable_name(symbol)
