@@ -115,7 +115,7 @@ def objects(objdir, crate):
     for d in str(objdir).split(","):
         d, _, c = d.partition("@")
         out.extend(plain_objects(d, c or crate))
-        out.extend(sorted(Path(x) for x in base.glob.glob(f"{d}/{c or crate}-*.{c or crate}.*-cgu.*.rcgu.o")))
+        out.extend(sorted(Path(x) for x in sorted(base.glob.glob(f"{d}/{c or crate}-*.{c or crate}.*-cgu.*.rcgu.o"))))
     return out
 
 
