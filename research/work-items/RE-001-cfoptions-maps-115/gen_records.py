@@ -182,7 +182,8 @@ def main():
     map_order = {m[0]: i for i, m in enumerate(MAPS)}
     entries.sort(key=lambda e: (map_order[e["map"]], e["offset"],
                                 e["name"]))
-    assert len(entries) == 114, len(entries)
+    if not (len(entries) == 114):
+        raise AssertionError(len(entries))
 
     maps_rec = []
     for (mname, mglobal, blo, bhi, rcall) in MAPS:
