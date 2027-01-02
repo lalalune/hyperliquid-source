@@ -114,7 +114,7 @@ def case(path):
             roots[role] = [addends[at+i] for i in range(0, sym["st_size"], 8)]
         if sym["st_info"]["type"] == "STT_FUNC":
             syms[sym.name] = sym["st_value"]
-    obj = one(p for p in path.glob("linked.rpc_index.*.rcgu.o")
+    obj = one(p for p in sorted(path.glob("linked.rpc_index.*.rcgu.o"))
               if any(x.name.startswith(".rela.data.rel.ro.") and DATA.search(x.name)
                      for x in ELFFile(p.open("rb")).iter_sections()))
     elf = ELFFile(obj.open("rb"))
