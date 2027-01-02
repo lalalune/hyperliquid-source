@@ -100,7 +100,7 @@ def extract_symbol_and_relocs(obj_path: Path, sym_substr: str) -> tuple[str, byt
 
     def sname(o: int) -> str:
         end = strtab.find(b"\0", o)
-        return strtab[o:end].decode("utf-8", errors="replace")
+        return strtab[o:end].decode("utf-8")
 
     relas_by_sec: dict[int, list[tuple[int, int, int, int]]] = {}
     for s in secs:
