@@ -20,7 +20,7 @@ for name in sorted(deps | {'node115-base'}):
         (stage/folder).symlink_to(folder.absolute(), target_is_directory=True)
 (stage/discovery/'src').mkdir(parents=True)
 copyfile(discovery/'Cargo.toml', stage/discovery/'Cargo.toml')
-for path in (discovery/'src').glob('*.rs'):
+for path in sorted((discovery/'src').glob('*.rs')):
     copyfile(path, stage/path)
 with (stage/discovery/'src/lib.rs').open('a') as lib:
     lib.write("""
