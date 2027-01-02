@@ -8,6 +8,16 @@ import relmatch
 from relnode import Node
 from byte_progress import compare, load_registry
 
+def _strict_object_pairs_264_2334(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
+
 PREFIX = "node115-p03drop-"; REL = str(HERE.relative_to(ROOT)); SHARD = "research/byte-windows/dep-rust-core-p03-drops.json"
 sha = lambda b: hashlib.sha256(b).hexdigest()
 
@@ -34,7 +44,7 @@ def label(dem, fold):
     return head + "; drop sequence %s; callee bodies (dying_next, nested drops) checked only to start complete FDEs]" % fold[:200]
 
 def main(objdir, select):
-    sel = {int(k, 16): v for k, v in json.load(open(select)).items()}; keep = set(sel)
+    sel = {int(k, 16): v for k, v in json.load(open(select), object_pairs_hook=_strict_object_pairs_264_2334).items()}; keep = set(sel)
     best = relmatch.run(sorted(glob.glob(objdir + "/*.o")), every=True, own=PREFIX, log=lambda *a: None)
     node = Node(); folds = fold_lines()
     import sqlite3
@@ -79,7 +89,7 @@ if __name__ == "__main__":
                     "evidence": REL + "/windows.json", "relocations": {"path": REL + "/windows.json", "pointer": ["records", i, "relocations"]}})
     (ROOT / SHARD).write_text(json.dumps({"schema_version": 1, "windows": win}, separators=(",", ":")) + "\n")
     print("windows", len(recs), "bytes", doc["summary"]["bytes"], "raw-equal", doc["summary"]["raw_equal_bytes"], "bodies", len(bodies), "rejected", len(rejected))
-    reg = ROOT / "research/byte-windows.json"; r = json.loads(reg.read_text())
+    reg = ROOT / "research/byte-windows.json"; r = json.loads(reg.read_text(), object_pairs_hook=_strict_object_pairs_264_2334)
     if SHARD not in r["shards"]: r["shards"].append(SHARD)
     for f in ("windows.json", "bodies.bin"): r["evidence_sha256"][REL + "/" + f] = sha((HERE / f).read_bytes())
     reg.write_text(json.dumps(r, separators=(",", ":")) + chr(10))
