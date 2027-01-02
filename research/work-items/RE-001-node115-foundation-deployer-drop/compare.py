@@ -26,15 +26,19 @@ def callers(t):
     refs = {a: [] for a in CASES}
     for start in (0x3738f60, 0x373f550):
         seq = list(md.disasm_lite(t.read(start, t.fde[start]-start), start))
-        assert seq[-1][0] + seq[-1][1] == t.fde[start]
+        if not (seq[-1][0] + seq[-1][1] == t.fde[start]):
+            raise AssertionError()
         for pc, _, op, arg in seq:
             if op == 'call' and arg in (hex(VALUE), hex(ROW)):
                 refs[int(arg, 16)].append([hex(start), hex(pc)])
     for a, sites in CASES.items():
-        assert [int(p, 16) for _, p in refs[a]] == sites
+        if not ([int(p, 16) for _, p in refs[a]] == sites):
+            raise AssertionError()
         seq = list(md.disasm_lite(t.read(a, t.fde[a]-a), a))
-        assert seq[5][3] == ('rsi, qword ptr [rdi]' if a == VALUE else 'rsi, qword ptr [rdi + 0x18]')
-        assert [arg for _, _, op, arg in seq if op == 'shl'] == ['r14, 5', 'r14, 5']
+        if not (seq[5][3] == ('rsi, qword ptr [rdi]' if a == VALUE else 'rsi, qword ptr [rdi + 0x18]')):
+            raise AssertionError()
+        if not ([arg for _, _, op, arg in seq if op == 'shl'] == ['r14, 5', 'r14, 5']):
+            raise AssertionError()
         print(hex(a), refs[a], seq[5][3])
     return refs
 
@@ -42,12 +46,16 @@ def callers(t):
 def bindings(t, a, code, fields):
     for f, d in zip(fields, DESTS, strict=True):
         pos = f['offset']
-        assert (f['type'], f['addend']) == (9 if d == FREE else 4, -4)
-        assert a + pos + 4 + struct.unpack_from('<i', code, pos)[0] == d
+        if not ((f['type'], f['addend']) == (9 if d == FREE else 4, -4)):
+            raise AssertionError()
+        if not (a + pos + 4 + struct.unpack_from('<i', code, pos)[0] == d):
+            raise AssertionError()
         if d == FREE:
-            assert t.rel[d] == 0x635de30
+            if not (t.rel[d] == 0x635de30):
+                raise AssertionError()
         elif d != END:
-            assert d in t.fde
+            if not (d in t.fde):
+                raise AssertionError()
 
 
 def compare(t, frames, refs, directory):
@@ -62,30 +70,38 @@ def compare(t, frames, refs, directory):
         (obj, fn), = [(o, f) for o, f in functions if 'Named' in f[0] and len(f[1]) == len(code)]
         body, rel = fn[1:3]
         symbol, = census.demangle([fn[0]])
-        assert symbol.startswith('core::ptr::drop_in_place::<')
-        assert ('::<([u8; 20: usize],' in symbol) == (a == ROW)
+        if not (symbol.startswith('core::ptr::drop_in_place::<')):
+            raise AssertionError()
+        if not (('::<([u8; 20: usize],' in symbol) == (a == ROW)):
+            raise AssertionError()
         fields = census.rows_for(fn)
         names = census.demangle([s.name for _, _, s, _ in rel])
         for field, label, role in zip(fields, names, ['_rjem_sdallocx', 'VecDeque', '_rjem_sdallocx',
                                                     'IntoIter', '_rjem_sdallocx', '_Unwind_Resume'], strict=True):
-            assert role in label, label
+            if not (role in label):
+                raise AssertionError(label)
             field.pop('symbol')
             pos = field['offset']
-            assert body[pos:pos+4] == bytes(4)
+            if not (body[pos:pos+4] == bytes(4)):
+                raise AssertionError()
             changed = bytearray(code)
             changed[pos] ^= 1
-            assert census.byte_progress.compare(body, changed, fields)['relocation_qualified']
+            if not (census.byte_progress.compare(body, changed, fields)['relocation_qualified']):
+                raise AssertionError()
             try:
                 bindings(t, a, changed, fields)
             except AssertionError:
                 continue
             raise AssertionError('accepted changed displacement')
         bindings(t, a, code, fields)
-        assert not census.operand_check(t, obj, fn, a)[1]
+        if not (not census.operand_check(t, obj, fn, a)[1]):
+            raise AssertionError()
         metrics = census.byte_progress.compare(body, code, fields)
-        assert metrics['relocation_qualified']
+        if not (metrics['relocation_qualified']):
+            raise AssertionError()
         for changed in [t.read(a+1, len(code)), bytes([code[0]^1])+code[1:]]:
-            assert not census.byte_progress.compare(body, changed, fields)['relocation_qualified']
+            if not (not census.byte_progress.compare(body, changed, fields)['relocation_qualified']):
+                raise AssertionError()
         print(hex(a), len(code), metrics['raw_equal_bytes'], metrics['equal_non_relocation_bytes'], symbol)
         frame = frames[a]
         table = unwind(t, frame, obj, fn)
@@ -103,22 +119,26 @@ if __name__ == '__main__':
     parser.add_argument('dirs', nargs=2, type=Path)
     parser.add_argument('--write', action='store_true')
     args = parser.parse_args()
-    assert args.dirs[0].resolve() != args.dirs[1].resolve()
+    if not (args.dirs[0].resolve() != args.dirs[1].resolve()):
+        raise AssertionError()
     t = census.Target()
     print('node115', digest(t.raw))
-    assert rebuild.Target().plt_import(0x63f0a50) == '_Unwind_Resume'
+    if not (rebuild.Target().plt_import(0x63f0a50) == '_Unwind_Resume'):
+        raise AssertionError()
     refs = callers(t)
     _, records = eh_frame_records(t.raw)
     frames = {r['start']: r for r in records if r['start'] in CASES}
     first, second = [compare(t, frames, refs, path) for path in args.dirs]
-    assert first == second
+    if not (first == second):
+        raise AssertionError()
     pool, rows = first
     doc = dict(target_sha256=census.SHA, windows_total=len(rows), bytes_total=len(pool),
                raw_equal_bytes=sum(r['raw_equal_bytes'] for r in rows), windows=rows)
     for name, data in [('bodies.bin', pool), ('census.json', json.dumps(doc, indent=2).encode()+b'\n')]:
         if args.write:
             (HERE / name).write_bytes(data)
-        assert (HERE / name).read_bytes() == data
+        if not ((HERE / name).read_bytes() == data):
+            raise AssertionError()
         print(name, digest(data))
     census.HERE = HERE
     census.verify()
