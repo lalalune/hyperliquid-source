@@ -26,7 +26,7 @@ class UserRowFieldForms(unittest.TestCase):
     def setUpClass(cls):
         cls.v = load()
         cls.image = cls.v.p.load()
-        cls.records = json.loads((PKT / "records.json").read_text())
+        cls.records = json.loads((PKT / "records.json").read_text(encoding='utf-8'))
 
     def test_functions(self):
         for entry, end in self.v.CALLEES.items():
@@ -37,7 +37,7 @@ class UserRowFieldForms(unittest.TestCase):
         # target() raises when the reader and the model differ on any input.
         lines, wrong = self.v.target(self.v.Forms(self.image))
         self.assertEqual(wrong, [])
-        self.assertEqual("".join(line + "\n" for line in lines), (PKT / "vectors.tsv").read_text())
+        self.assertEqual("".join(line + "\n" for line in lines), (PKT / "vectors.tsv").read_text(encoding='utf-8'))
         self.assertEqual(len(lines), self.records["inputs"])
 
     def test_controls(self):
