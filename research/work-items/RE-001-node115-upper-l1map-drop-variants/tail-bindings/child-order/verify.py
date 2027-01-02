@@ -109,7 +109,7 @@ sec = {s["name"]: s for s in sections(elf)}
 def read(section, va, n):
     s = sec[section]
     delta = va - s["address"]
-    check(0 <= delta <= s["size"] - n, hex(va))
+    check(0 <= n and 0 <= delta <= s["size"] - n, hex(va))
     off = s["offset"] + delta
     return elf[off:off+n]
 
