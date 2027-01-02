@@ -19,5 +19,12 @@ u = k.u
 u.HERE, u.SHARD, u.PREFIX = HERE, 'research/byte-windows/foundation-dupkey-hint-order.json', 'node115-foundation-dupkey-hint-'
 u.base.objects = lambda out, crate: sorted(Path(out).glob(f'{crate}*.{crate}*.rcgu.o.rcgu.o'))
 
+def main(argv):
+    modes = {'--write': u.write, '--verify': u.verify, '--register': u.register}
+    if not argv or argv[0] not in modes:
+        raise SystemExit('usage: census.py --write OUT | --verify [OUT] | --register')
+    modes[argv[0]](*argv[1:])
+
+
 if __name__ == '__main__':
-    {'--write': u.write, '--verify': u.verify, '--register': u.register}[sys.argv[1]](*sys.argv[2:])
+    main(sys.argv[1:])
