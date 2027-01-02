@@ -33,13 +33,13 @@ class RiskBinaryInventory115Test(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         cls.rows = rows("inventory.tsv")
-        cls.summary = json.loads((PKT / "summary.json").read_text())
-        cls.measure = json.loads((PKT / "measure.json").read_text())
+        cls.summary = json.loads((PKT / "summary.json").read_text(encoding='utf-8'))
+        cls.measure = json.loads((PKT / "measure.json").read_text(encoding='utf-8'))
         cls.owned = [r for r in cls.rows if counted(r)]
 
     def test_manifest(self) -> None:
         listed = set()
-        for line in (PKT / "MANIFEST.sha256").read_text().splitlines():
+        for line in (PKT / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines():
             digest, rel = line.split(None, 1)
             listed.add(rel)
             self.assertEqual(hashlib.sha256((PKT / rel).read_bytes()).hexdigest(), digest, rel)
@@ -98,7 +98,7 @@ class RiskBinaryInventory115Test(unittest.TestCase):
             self.assertEqual((by[r["function"]]["rule"], by[r["function"]]["strength"]), ("R4", "probable"), r["function"])
 
     def test_open_fields_add_up(self) -> None:
-        fields, totals_ = rows("fields.tsv"), json.loads((PKT / "fields.json").read_text())
+        fields, totals_ = rows("fields.tsv"), json.loads((PKT / "fields.json").read_text(encoding='utf-8'))
         own = {r["start"] for r in self.owned}
         self.assertLessEqual({r["start"] for r in fields}, own)
         self.assertEqual(sum(r["state"] == "open" for r in fields), totals_.get("open", 0))
