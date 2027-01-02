@@ -67,7 +67,7 @@ import io
 from elftools.elf.elffile import ELFFile
 
 objects = [ELFFile(io.BytesIO(p.read_bytes())) for p in
-           Path(sys.argv[1]).glob('target/x86_64-unknown-linux-gnu/release/deps/alt*.alt*rcgu.o')]
+           sorted(Path(sys.argv[1]).glob('target/x86_64-unknown-linux-gnu/release/deps/alt*.alt*rcgu.o'))]
 
 
 def function(part):
