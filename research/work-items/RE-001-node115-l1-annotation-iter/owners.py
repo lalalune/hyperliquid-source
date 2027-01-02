@@ -24,18 +24,22 @@ def overlay(im,ends):
     prior,_,_ = guard.catalogue(im,ends)
     combined,_,_ = value.overlay(im,ends)
     walk.inv.BASE = SNAPSHOT
-    assert prior.items()<=combined.items()
+    if not (prior.items()<=combined.items()):
+        raise AssertionError()
     for a in combined.keys()-prior.keys():
-        assert a not in current,hex(a)
+        if not (a not in current):
+            raise AssertionError(hex(a))
         current[a] = combined[a]
     doc = json.loads((HERE/'windows.json').read_bytes())
-    assert doc['target']['sha256']==walk.own.SHA
+    if not (doc['target']['sha256']==walk.own.SHA):
+        raise AssertionError()
 
     def target(r,h):
         a,b = r['start'],r['end']
         i = im.offset(a)
         data = im.data[i:i+b-a]
-        assert b==ends[a] and walk.sha(data)==r[h] and a not in walk.HELD
+        if not (b==ends[a] and walk.sha(data)==r[h] and a not in walk.HELD):
+            raise AssertionError()
         return data
 
     for r in doc['calls']:
@@ -43,24 +47,32 @@ def overlay(im,ends):
             continue
         a = r['start']
         target(r,'sha256')
-        assert a in DISPATCH and a not in current and r['reach']==[0]*15+[58,0,0]
+        if not (a in DISPATCH and a not in current and r['reach']==[0]*15+[58,0,0]):
+            raise AssertionError()
         current[a] = 'exchange','open',False
-    assert DISPATCH<=current.keys()
+    if not (DISPATCH<=current.keys()):
+        raise AssertionError()
     for r in doc['records']:
         a = r['start']
         data = target(r,'target_body_sha256')
         raw = bytes.fromhex(r['body'])
-        assert data.hex()==r['target'] and walk.sha(raw)==r['source_body_sha256']
+        if not (data.hex()==r['target'] and walk.sha(raw)==r['source_body_sha256']):
+            raise AssertionError()
         if a in (0x3d57ac0,0x3d5bad0):
-            assert current[a][0]==r['owner'] and current[a][2]
+            if not (current[a][0]==r['owner'] and current[a][2]):
+                raise AssertionError()
             continue
-        assert a not in current
+        if not (a not in current):
+            raise AssertionError()
         if len(raw)!=len(data):
-            assert r['comparison']=='extent'
+            if not (r['comparison']=='extent'):
+                raise AssertionError()
             kind = 'extent'
         else:
-            assert a==0x3d5c180 and raw==(HERE/'bodies.bin').read_bytes()
-            assert value.compare(raw,data,r['relocations'])['relocation_qualified']
+            if not (a==0x3d5c180 and raw==(HERE/'bodies.bin').read_bytes()):
+                raise AssertionError()
+            if not (value.compare(raw,data,r['relocations'])['relocation_qualified']):
+                raise AssertionError()
             kind = 'reloc'
         current[a] = r['owner'],kind,a!=ROOT
     return current,digest,skipped
@@ -72,7 +84,8 @@ def save(name,rows):
         for i,line in enumerate(rows[1:],1):
             r = line.split('\t')
             a = int(r[1],16)
-            assert a not in seen
+            if not (a not in seen):
+                raise AssertionError()
             seen.add(a)
             if a in DISPATCH:
                 r[4] = 'deploy arm 15'
@@ -83,13 +96,16 @@ def save(name,rows):
             elif a in guard.callers:
                 r[4] = 'paired equity and guard'
             rows[i] = '\t'.join(r)
-        assert DISPATCH|{ROOT}<=seen
-        assert not seen.intersection({0x3d57ac0,0x3d5bad0,0x3d5c180,0x3d5ccf0,0x3d3ae00})
+        if not (DISPATCH|{ROOT}<=seen):
+            raise AssertionError()
+        if not (not seen.intersection({0x3d57ac0,0x3d5bad0,0x3d5c180,0x3d5ccf0,0x3d3ae00})):
+            raise AssertionError()
     data = ('\n'.join(rows)+'\n').encode()
     print(name,len(rows)-1,walk.sha(data))
     if '--write' in sys.argv:
         (HERE/name).write_bytes(data)
-    assert (HERE/name).read_bytes()==data
+    if not ((HERE/name).read_bytes()==data):
+        raise AssertionError()
 
 
 if __name__=='__main__':
