@@ -63,7 +63,9 @@ def unlinked(directory, symbols):
     output = {}
     for path in directory.glob("probe.probe.*.rcgu.o"):
         data = path.read_bytes()
-        parts = {s["name"]: data[s["offset"]:s["offset"]+s["size"]] for s in sections(data)}
+        _secs = sections(data)
+        require(len({s["name"] for s in _secs}) == len(_secs), "duplicate section name")
+        parts = {s["name"]: data[s["offset"]:s["offset"]+s["size"]] for s in _secs}
         for pc, symbol in symbols.items():
             sec = ".text." + symbol
             if sec not in parts:
