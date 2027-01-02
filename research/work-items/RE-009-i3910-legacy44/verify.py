@@ -83,7 +83,7 @@ def native_logs(admitted,work):
 
 
 def main():
-    p=ArgumentParser(description=__doc__)
+    p=ArgumentParser(description=__doc__, allow_abbrev=False)
     p.add_argument('--native',type=Path)
     args=p.parse_args()
     source_pins()
