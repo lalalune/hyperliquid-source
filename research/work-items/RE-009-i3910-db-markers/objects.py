@@ -63,7 +63,7 @@ class Objects:
 
     def __init__(self, stack, folder):
         self.funcs, self.defined = {}, {}
-        paths = sorted(p for p in folder.glob("*.rcgu.o") if any(token in p.name for token in
+        paths = sorted(p for p in sorted(folder.glob("*.rcgu.o")) if any(token in p.name for token in
                        (".libbase_crate.", ".libcheckpoint.", ".core-", "readers.readers.")))
         for path in paths:
             elf = ELFFile(stack.enter_context(path.open("rb")))
