@@ -47,7 +47,7 @@ def build(d):
  d.mkdir();lib=d/'libdrain_native.rlib'
  run(['rustc','+1.95.0','--crate-name','drain_native','--crate-type','rlib','--edition','2021','-C','opt-level=3','-C','overflow-checks=yes','-C','codegen-units=16','-C','embed-bitcode=yes',P/'candidate.rs','-o',lib])
  run(['ar','x',lib],cwd=d);out={}
- for f in d.glob('*.o'):out.update(functions(f))
+ for f in sorted(d.glob('*.o')):out.update(functions(f))
  return out
 
 def main():
