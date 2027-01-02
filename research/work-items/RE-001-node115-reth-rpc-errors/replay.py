@@ -76,7 +76,7 @@ def run(out):
     assert 0x5bdaa40 + struct.unpack("<i", read(0x5bdaa3c, 4))[0] == 0x64bee70
     subprocess.run(["bash", HERE / "build.sh", out], check=True)
     objs = [ELFFile(io.BytesIO(path.read_bytes())) for path in
-            (out / "obj").glob("refine.refine.*.rcgu.o")]
+            sorted((out / "obj").glob("refine.refine.*.rcgu.o"))]
     obj, = [o for o in objs if o.get_section_by_name(".text.convert")]
     syms = obj.get_section_by_name(".symtab")
     rows, data, blob = [], {}, b""
