@@ -47,7 +47,7 @@ SLOTS = {POOL: [COPY, 0x1dc6b60, 0x64e60b8, 0x23001a0, FREE, 0x26b5d10, PANIC,
 def build(deps, probe):
     args = RUST.split() + ["-L", f"dependency={deps}"]
     for name in ("serde", "serde_json", "alloy_primitives", "tikv_jemallocator"):
-        path, = deps.glob("lib" + name + "-*.rlib")
+        path, = sorted(deps.glob("lib" + name + "-*.rlib"))
         args += ["--extern", f"{name}={path}"]
     with tempfile.TemporaryDirectory(dir=ROOT / "work") as tmp:
         subprocess.run(BYTES_FLAGS.split() + [str(BYTES_SRC), "--out-dir", tmp], check=True)
@@ -55,7 +55,7 @@ def build(deps, probe):
         subprocess.run(args + LIB.split() + [probe], cwd=HERE, check=True)
         subprocess.run(args + BIN.split() + ["--extern", f"probe={tmp}/libprobe.rlib", "root.rs"],
                        cwd=HERE, check=True)
-        return {p.name: p.read_bytes() for p in Path(tmp).glob("root.probe.*.rcgu.o")}
+        return {p.name: p.read_bytes() for p in sorted(Path(tmp).glob("root.probe.*.rcgu.o"))}
 
 
 VISITORS = HERE.parent/"RE-001-node115-book-entry-visitors/census.py"
