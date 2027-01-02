@@ -45,7 +45,7 @@ def parse_obj(path: Path):
     strtab = d[st['offset']:st['offset'] + st['size']]
     for s in shs:
         end = strtab.index(b'\x00', s['name_off'])
-        s['name'] = strtab[s['name_off']:end].decode('utf-8', 'replace')
+        s['name'] = strtab[s['name_off']:end].decode('utf-8')
     relas = {}
     for s in shs:
         if s['type'] == 4:
