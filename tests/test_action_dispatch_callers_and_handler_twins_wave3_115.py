@@ -20,7 +20,7 @@ def _load_verifier():
 class TestActionDispatchCallersAndHandlerTwinsWave3(unittest.TestCase):
     def test_manifest_and_static_verification(self):
         manifest = PACKET / "MANIFEST.sha256"
-        for line in manifest.read_text().splitlines():
+        for line in manifest.read_text(encoding='utf-8').splitlines():
             if not line.strip():
                 continue
             expected, rel = line.split("  ", 1)
@@ -28,8 +28,8 @@ class TestActionDispatchCallersAndHandlerTwinsWave3(unittest.TestCase):
             self.assertEqual(actual, expected, rel)
         mod = _load_verifier()
         node = mod.d.read_target(mod.NODE.read_bytes())
-        saved = json.loads((PACKET / "records.json").read_text())
-        blob = bytes.fromhex((PACKET / "rebuilt.hex").read_text().strip())
+        saved = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))
+        blob = bytes.fromhex((PACKET / "rebuilt.hex").read_text(encoding='utf-8').strip())
         self.assertEqual(len(saved["records"]), 8)
         self.assertEqual(len(blob), 9108)
         self.assertEqual(saved["total_relocations"], 91)
@@ -42,7 +42,7 @@ class TestActionDispatchCallersAndHandlerTwinsWave3(unittest.TestCase):
     def test_fresh_deterministic_offline_rebuild(self):
         mod = _load_verifier()
         node = mod.d.read_target(mod.NODE.read_bytes())
-        saved = json.loads((PACKET / "records.json").read_text())
+        saved = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))
         built = mod.build_all()
         blob = bytearray()
         for spec, rec in zip(mod.SPECS, saved["records"], strict=True):
@@ -55,8 +55,8 @@ class TestActionDispatchCallersAndHandlerTwinsWave3(unittest.TestCase):
     def test_negative_corruption_and_rule_h_controls(self):
         mod = _load_verifier()
         node = mod.d.read_target(mod.NODE.read_bytes())
-        saved = json.loads((PACKET / "records.json").read_text())
-        blob = bytes.fromhex((PACKET / "rebuilt.hex").read_text().strip())
+        saved = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))
+        blob = bytes.fromhex((PACKET / "rebuilt.hex").read_text(encoding='utf-8').strip())
         spec = mod.SPECS[3]  # recording-wrapped-caller-55f4760
         rec = saved["records"][3]
         body = blob[rec["offset"]:rec["offset"] + rec["length"]]
