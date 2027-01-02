@@ -33,16 +33,22 @@ def fixture(parent, packet, columns):
     freeze = json.loads((packet / 'freeze.json').read_text())
     if columns == 4:
         raw = (parent / 'cases.tsv').read_bytes()
-        assert digest(raw) == freeze['fixtureSHA256']
+        if not (digest(raw) == freeze['fixtureSHA256']):
+            raise AssertionError()
     else:
         raw = gzip.decompress(bytes.fromhex((packet / 'cases.tsv.gz.hex').read_text()))
-        assert digest(raw) == freeze.get('fixture_sha256', freeze.get('sha256'))
-        assert digest((packet / 'oracle.py').read_bytes()) == freeze['oracle_sha256']
+        if not (digest(raw) == freeze.get('fixture_sha256', freeze.get('sha256'))):
+            raise AssertionError()
+        if not (digest((packet / 'oracle.py').read_bytes()) == freeze['oracle_sha256']):
+            raise AssertionError()
         oracle = runpy.run_path(str(packet / 'oracle.py'))
-        assert raw == (oracle['render']() if columns == 7 else oracle['freeze']()[0])
+        if not (raw == (oracle['render']() if columns == 7 else oracle['freeze']()[0])):
+            raise AssertionError()
     rows = [line.split(b'\t') for line in raw.splitlines()]
-    assert len(rows) == freeze.get('cases', freeze.get('case_count'))
-    assert all(len(row) == columns + 1 for row in rows)
+    if not (len(rows) == freeze.get('cases', freeze.get('case_count'))):
+        raise AssertionError()
+    if not (all(len(row) == columns + 1 for row in rows)):
+        raise AssertionError()
     inputs = b''.join(b'\t'.join(row[:-1]) + b'\n' for row in rows)
     expected = b''.join(row[-1] + b'\n' for row in rows)
     return inputs, expected
@@ -55,7 +61,8 @@ def compare(name, key, alias, probe, columns, packet, old, new):
     inputs, expected = fixture(parent, PACKETS / packet, columns)
     for profile in ['debug', 'release']:
         actual = subprocess.check_output([parent / 'target' / profile / probe], input=inputs)
-        assert actual == expected, (name, profile)
+        if not (actual == expected):
+            raise AssertionError((name, profile))
     dep, = Path('work/remap', key, 'release').glob('lib*.rlib')
     extern = ['--extern', f'node115_{alias}={dep}', '-L', f'dependency={dep.parent}']
     if columns == 7:
@@ -68,7 +75,8 @@ def compare(name, key, alias, probe, columns, packet, old, new):
         source = src / 'lib.rs'
         if change == 'control':
             code = source.read_text()
-            assert code.count(old) == 1
+            if not (code.count(old) == 1):
+                raise AssertionError()
             source = folder / 'control.rs'
             source.write_text(code.replace(old, new))
         library = folder / f'lib{crate}.rlib'
@@ -80,13 +88,15 @@ def compare(name, key, alias, probe, columns, packet, old, new):
         actual = subprocess.check_output([exe], input=inputs)
         (folder / 'stdout').write_bytes(actual)
         if change == 'original':
-            assert actual == expected, key
+            if not (actual == expected):
+                raise AssertionError(key)
             print(key, 'rows', len(actual.splitlines()), 'matched Cargo debug, release and locked child',
                   'output_sha256', digest(actual), flush=True)
         else:
             differences = [i for i, (x, y) in enumerate(zip(actual.splitlines(),
                            expected.splitlines(), strict=True)) if x != y]
-            assert differences
+            if not (differences):
+                raise AssertionError()
             print(key, 'control mismatches', len(differences), 'first_row_zero_based', differences[0])
 
 
@@ -101,7 +111,8 @@ def guards():
     functions = verify['functions'](obj.read_bytes())
     bodies, records = verify['make_records'](config, target, functions)
     doc, committed, controls = verify['check_committed'](config, target)
-    assert bodies == committed and controls == 6
+    if not (bodies == committed and controls == 6):
+        raise AssertionError()
     # Rust symbol hashes can vary. Require all relocation fields, destinations and alias groups.
     def comparable(rows):
         names = {}
@@ -109,7 +120,8 @@ def guards():
             for rel in record['relocations']:
                 rel['symbol'] = names.setdefault(rel['symbol'], len(names))
         return rows
-    assert comparable(records) == comparable(doc['records'])
+    if not (comparable(records) == comparable(doc['records'])):
+        raise AssertionError()
     print('opaque', digest(bodies), 'controls', controls, json.dumps(doc['summary'], sort_keys=True))
 
 
