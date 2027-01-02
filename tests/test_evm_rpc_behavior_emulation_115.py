@@ -14,7 +14,7 @@ class EvmRpcBehaviorEmulation115Test(unittest.TestCase):
         mf = PKT / "MANIFEST.sha256"
         self.assertTrue(mf.is_file())
         checked = 0
-        for line in mf.read_text().splitlines():
+        for line in mf.read_text(encoding='utf-8').splitlines():
             if not line.strip():
                 continue
             digest, rel = line.split(None, 1)
@@ -34,14 +34,14 @@ class EvmRpcBehaviorEmulation115Test(unittest.TestCase):
         )
         self.assertIn("OK: 153 emulated #115 evm-rpc vectors match", proc.stdout)
         self.assertIn("controls=8/8 rejected", proc.stdout)
-        rec = json.loads((PKT / "records.json").read_text())
+        rec = json.loads((PKT / "records.json").read_text(encoding='utf-8'))
         self.assertEqual(rec["total_vectors"], 153)
         self.assertEqual(len(rec["fdes_verified"]), 18)
         self.assertEqual(len(rec["mutation_controls"]), 8)
 
     def test_vectors_tsv_corruption_rejected(self) -> None:
-        tsv = (PKT / "vectors.tsv").read_text()
-        rec = json.loads((PKT / "records.json").read_text())
+        tsv = (PKT / "vectors.tsv").read_text(encoding='utf-8')
+        rec = json.loads((PKT / "records.json").read_text(encoding='utf-8'))
         self.assertEqual(hashlib.sha256(tsv.encode()).hexdigest(), rec["vectors_tsv_sha256"])
         tampered = tsv.replace("ok:100000000", "ok:100000001", 1)
         self.assertNotEqual(hashlib.sha256(tampered.encode()).hexdigest(), rec["vectors_tsv_sha256"])
