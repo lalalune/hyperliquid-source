@@ -37,6 +37,7 @@ def rip(i):
 
 
 def shape(code, offset, expected):
+    assert expected, 'empty shape'
     for text in expected:
         i = code[offset]
         assert f"{i.mnemonic} {i.op_str}" == text, hex(i.address)
