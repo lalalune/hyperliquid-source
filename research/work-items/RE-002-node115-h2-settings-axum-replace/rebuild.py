@@ -63,7 +63,7 @@ def build(directory):
     prepare(source)
     for unit in UNITS:
         features, app, library = unit.split('-')
-        for old in (target/'release/deps').glob('p13app-*.rcgu.o'):
+        for old in sorted((target/'release/deps').glob('p13app-*.rcgu.o')):
             old.unlink()
         env = dict(os.environ, RUSTFLAGS='-C save-temps -A warnings', CARGO_TARGET_DIR=str(target), CARGO_INCREMENTAL='0')
         subprocess.run(['cargo', '+1.95.0', 'build', '--release', '--locked', '--quiet', '--manifest-path', str(source/'Cargo.toml'),
@@ -74,7 +74,7 @@ def build(directory):
         kept.mkdir()
         for path in sorted((target/'release/deps').glob('p13app-*.rcgu.o')):
             path.rename(kept/path.name)
-        print('built', unit, len(list(kept.iterdir())), flush=True)
+        print('built', unit, len(list(sorted(kept.iterdir()))), flush=True)
     shutil.rmtree(target)
 
 
