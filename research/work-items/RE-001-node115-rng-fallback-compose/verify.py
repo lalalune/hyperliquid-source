@@ -37,7 +37,7 @@ def verify(target: Path) -> dict:
     native = json.loads(contract.stdout)
     if (
         native["target_sha256"] != PIN
-        or len(native["semantic_corruptions_rejected"]) != 13
+        or len(set(native["semantic_corruptions_rejected"])) != 13
     ):
         raise ValueError("prior target-bound refill contract did not verify")
 
