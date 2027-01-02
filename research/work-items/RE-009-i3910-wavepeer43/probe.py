@@ -9,7 +9,7 @@ from elftools.elf.elffile import ELFFile
 model = Path(sys.argv[1])
 result = {}
 for crate in ("hub", "localprobe"):
-    obj, = model.glob("test." + crate + ".*rcgu.o")
+    obj, = sorted(model.glob("test." + crate + ".*rcgu.o"))
     with obj.open("rb") as fp:
         e = ELFFile(fp)
         if e["e_type"] != "ET_REL" or e["e_machine"] != "EM_X86_64":
