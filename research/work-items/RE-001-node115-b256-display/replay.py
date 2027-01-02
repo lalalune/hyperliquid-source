@@ -26,7 +26,7 @@ def objects(out):
                     "--manifest-path", HERE / "Cargo.toml", "--target-dir", out,
                     "-p", "alloy-primitives", "-p", "const-hex"], check=True)
     deps = out / "release/deps"
-    lib, = deps.glob("liballoy_primitives-*.rlib")
+    lib, = sorted(deps.glob("liballoy_primitives-*.rlib"))
     built, shared = {}, {}
     for fmt, helper, n in [(REF, GENERAL, 16), (VALUE, SHORT, 1)]:
         dst = out / str(n)
@@ -38,7 +38,7 @@ def objects(out):
         if fmt == REF:
             cmd += ["--cfg", "by_ref"]
         subprocess.run(cmd + [HERE / "src/main.rs"], check=True)
-        for path in dst.glob("i5fmt.i5fmt.*.rcgu.o"):
+        for path in sorted(dst.glob("i5fmt.i5fmt.*.rcgu.o")):
             obj = ELFFile(io.BytesIO(path.read_bytes()))
             for sym in obj.get_section_by_name(".symtab").iter_symbols():
                 if sym.name.startswith("anon.") and sym["st_size"] == 16:
