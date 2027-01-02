@@ -11,6 +11,7 @@ b=Path('artifacts/node/115/hl-node').read_bytes()
 assert hashlib.sha256(b).hexdigest()=='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 s,h=unwind_index(b);_,f=eh_frame_records(b,s);idx={(x['start'],x['fde']) for x in h};t=next(x for x in s if x['name']=='.text')
 def read(a,n):
+ if isinstance(n,bool) or n<=0: raise ValueError('read length must be positive: %r'%(n,))
  assert t['address']<=a and a+n<=t['address']+t['size'];p=t['offset']+a-t['address'];return b[p:p+n]
 bodies={0x5a60a50:(0x5a61e38,'540390760e4360efd444c06270a6d20e97432861e5230991093cb886e5530f3f'),0x5860970:(0x5860a8a,'f3093f366b92b7da85c0478b3ac11d3544d4082ef9914234d0b29f551ed4520f')}
 m=Cs(CS_ARCH_X86,CS_MODE_64);m.detail=True;ins={}
