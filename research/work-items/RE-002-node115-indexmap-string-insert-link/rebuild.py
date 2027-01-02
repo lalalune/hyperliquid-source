@@ -45,10 +45,10 @@ def templates(p, args):
         require(counts(p, raw) == 2, "104-byte argument in both reserve paths")
     require(len(p.rows) == 2 and len(cores) == 3 and
             all(set(group["hits"]) == set(cores) for group in cores.values()), "two wrappers and three cores")
-    builds = {f.name.split(".")[0] for f in args.deps.glob("hl_w20_vd_bin-*.hl_w20_vd_lib-*.rcgu.o")
+    builds = {f.name.split(".")[0] for f in sorted(args.deps.glob("hl_w20_vd_bin-*.hl_w20_vd_lib-*.rcgu.o"))
               if V["CORE"] in f.read_bytes()}
     prefix, = builds
-    paths = sorted(f for f in args.deps.glob(prefix + ".*.rcgu.o")
+    paths = sorted(f for f in sorted(args.deps.glob(prefix + ".*.rcgu.o"))
                    if f.name.split(".")[1].startswith(("hl_w20_vd_lib", "core-", "alloc-")))
     p.symbols, _ = T["objects"](paths)
     variants, compiled = [], {}
