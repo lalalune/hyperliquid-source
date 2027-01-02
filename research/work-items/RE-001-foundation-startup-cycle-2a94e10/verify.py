@@ -37,17 +37,21 @@ def callers(t):
         ins = {i.address: i for i in decoder.disasm(code, parent)}
         for addr in sites:
             i = ins[addr]
-            assert i.bytes[0] == 0xe8 and resolve(addr, i.bytes, 1) == ROOT
+            if not (i.bytes[0] == 0xe8 and resolve(addr, i.bytes, 1) == ROOT):
+                raise AssertionError()
             print(hex(parent), hex(addr), i.bytes.hex(), i.mnemonic, i.op_str)
         if parent == 0x2ac2050:
-            assert ins[0x2ac2076].op_str == 'byte ptr [rbx + 0x10b8], 3'
-            assert ins[0x2ac207f].op_str == 'rdi, [rbx + 0xb8]'
+            if not (ins[0x2ac2076].op_str == 'byte ptr [rbx + 0x10b8], 3'):
+                raise AssertionError()
+            if not (ins[0x2ac207f].op_str == 'rdi, [rbx + 0xb8]'):
+                raise AssertionError()
 
 
 def select(directory):
     (obj, fn), = [(o, fn) for o in map(c.Obj, sorted(directory.glob('app.app.*rcgu.o')))
                   for fn in o.funcs if '5cycle' in fn[0] and 'drop_in_place' in fn[0]]
-    assert fn[4] == 0 and obj.bytes(fn[3]) == fn[1] and len(fn[1]) == END-ROOT
+    if not (fn[4] == 0 and obj.bytes(fn[3]) == fn[1] and len(fn[1]) == END-ROOT):
+        raise AssertionError()
     return obj, fn
 
 
@@ -61,19 +65,24 @@ def controls(t, code, body, rows):
             resolve(ROOT, candidate, row['offset']) == dst
             for row, (dst, _, _) in zip(rows, EDGES, strict=True))
 
-    assert bound(code)
-    assert not any(map(bound, [code[1:], code+b'\0', t.read(ROOT+1, len(code))]))
+    if not (bound(code)):
+        raise AssertionError()
+    if not (not any(map(bound, [code[1:], code+b'\0', t.read(ROOT+1, len(code))]))):
+        raise AssertionError()
     for i in range(len(code)):
         changed = bytearray(code)
         changed[i] ^= 1
-        assert not bound(bytes(changed))
+        if not (not bound(bytes(changed))):
+            raise AssertionError()
     for row, (dst, _, slot) in zip(rows, EDGES, strict=True):
         other = next(a for a, _, s in EDGES if a != dst and bool(s) == bool(slot))
         i = row['offset']
         alternative = code[:i] + struct.pack('<i', other-ROOT-i-4) + code[i+4:]
-        assert qualified(alternative) and not bound(alternative)
+        if not (qualified(alternative) and not bound(alternative)):
+            raise AssertionError()
     peers = [a for a in t.bylen[len(body)] if 0x28182e0 <= a < 0x372eed0]
-    assert [a for a in peers if qualified(t.read(a, len(body)))] == [ROOT]
+    if not ([a for a in peers if qualified(t.read(a, len(body)))] == [ROOT]):
+        raise AssertionError()
     print(len(peers), 'same-size lane FDEs, one match. Rejected 507 flips, 13 redirects, shift and both lengths')
 
 
@@ -83,22 +92,28 @@ def compare(t, frame, directory):
     rows = c.rows_for(fn)
     for row, (off, kind, s, add), (dst, token, address) in zip(rows, fn[2], EDGES, strict=True):
         name, = c.demangle([symbol(obj, s)])
-        assert token in name and add == -4 and resolve(ROOT, code, off) == dst
+        if not (token in name and add == -4 and resolve(ROOT, code, off) == dst):
+            raise AssertionError()
         if address is None:
-            assert kind == 4 and (dst in t.fde or name == '_Unwind_Resume')
+            if not (kind == 4 and (dst in t.fde or name == '_Unwind_Resume')):
+                raise AssertionError()
         else:
-            assert kind == 9 and t.rel[dst] == address
+            if not (kind == 9 and t.rel[dst] == address):
+                raise AssertionError()
         row['symbol'] = name
         print(off, kind, add, hex(dst), hex(address or 0), name)
     stats = c.byte_progress.compare(body, code, rows)
-    assert stats['relocation_qualified'] and stats['raw_equal_bytes'] == 465
+    if not (stats['relocation_qualified'] and stats['raw_equal_bytes'] == 465):
+        raise AssertionError()
     lsda = unwind(t, frame, obj, fn)
-    assert len(lsda) == 144
+    if not (len(lsda) == 144):
+        raise AssertionError()
     print(hex(ROOT), hex(frame['fde']), hex(frame['lsda']), '72 LSDA bytes')
     controls(t, code, body, rows)
     _, bad = select(directory/'larger')
     mismatch = c.byte_progress.compare(bad[1], code, c.rows_for(bad))
-    assert mismatch['non_relocation_difference_offsets'] == [236, 237, 329]
+    if not (mismatch['non_relocation_difference_offsets'] == [236, 237, 329]):
+        raise AssertionError()
     print('larger capture', digest(bad[1]), mismatch['non_relocation_difference_offsets'])
     record = dict(start=ROOT, end=END, offset=0, component='foundation', dependency='rust-core',
                   symbol='Startup cycle '+c.demangle([fn[0]])[0], body_sha256=digest(body),
@@ -115,20 +130,25 @@ def main():
     ap.add_argument('dirs', type=Path, nargs=2)
     ap.add_argument('--write', action='store_true')
     args = ap.parse_args()
-    assert args.dirs[0].resolve() != args.dirs[1].resolve()
+    if not (args.dirs[0].resolve() != args.dirs[1].resolve()):
+        raise AssertionError()
     t = c.Target()
     print(c.SHA)
     callers(t)
     cies, fs = eh_frame_records(t.raw)
     frame, = [f for f in fs if f['start'] == ROOT]
-    assert frame['end'] == t.fde[ROOT] == END
-    assert cies[frame['cie']]['personality_slot'] == 0x64efa28
+    if not (frame['end'] == t.fde[ROOT] == END):
+        raise AssertionError()
+    if not (cies[frame['cie']]['personality_slot'] == 0x64efa28):
+        raise AssertionError()
     first, second = [compare(t, frame, d) for d in args.dirs]
-    assert first == second
+    if not (first == second):
+        raise AssertionError()
     for name, data in zip(('bodies.bin', 'census.json'), first):
         if args.write:
             (HERE/name).write_bytes(data)
-        assert (HERE/name).read_bytes() == data
+        if not ((HERE/name).read_bytes() == data):
+            raise AssertionError()
         print(name, digest(data))
 
 
