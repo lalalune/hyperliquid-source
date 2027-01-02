@@ -19,7 +19,8 @@ out = Path("work/f27")
 out.mkdir(exist_ok=True, parents=True)
 with binary.open("rb") as f:
     digest = hashlib.file_digest(f, "sha256").hexdigest()
-assert digest == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+if not (digest == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"):
+    raise AssertionError()
 print("node115", digest, "lib.rs", sha(source.read_bytes()))
 print(platform.python_version(), "capstone", cs.__version__, "elftools", elftools.__version__)
 f = binary.open("rb")
@@ -40,13 +41,16 @@ def body(off, start, end):
     length, back, disp, size = struct.unpack("<IIiI", raw)
     cie = va + 4 - back
     # Both observed CIEs use DW_EH_PE_pcrel | sdata4 for initial_location.
-    assert read(cie + 8, 17).startswith((
+    if not (read(cie + 8, 17).startswith((
         bytes.fromhex("017a5200017810011b"),
-        bytes.fromhex("017a504c5200017810079b11244b051b1b")))
-    assert length >= 12 and va + 8 + disp == start and size == end - start
+        bytes.fromhex("017a504c5200017810079b11244b051b1b")))):
+        raise AssertionError()
+    if not (length >= 12 and va + 8 + disp == start and size == end - start):
+        raise AssertionError()
     data = read(start, size)
     ins = {i.address: i for i in md.disasm(data, start)}
-    assert sum(i.size for i in ins.values()) == size
+    if not (sum(i.size for i in ins.values()) == size):
+        raise AssertionError()
     print(f"FDE file {off:x} {raw.hex()} [{start:x},{end:x})", len(ins), sha(data))
     return ins
 
@@ -68,16 +72,21 @@ for caller, begin, site, after, borrow, carry in [
     dump(seq)
     for address, target in [(site, min(leaf)), (after, min(fold))]:
         call = caller[address]
-        assert call.mnemonic == "call" and call.operands[0].imm == target
-    assert seq[-4].op_str == "esi, esi" and seq[-4].mnemonic == "xor"
-    assert seq[-2].op_str == "rax, r13" and seq[-2].mnemonic == "add"
-    assert [i.operands[0].imm for i in seq if i.mnemonic == "jb"] == [borrow, carry]
+        if not (call.mnemonic == "call" and call.operands[0].imm == target):
+            raise AssertionError()
+    if not (seq[-4].op_str == "esi, esi" and seq[-4].mnemonic == "xor"):
+        raise AssertionError()
+    if not (seq[-2].op_str == "rax, r13" and seq[-2].mnemonic == "add"):
+        raise AssertionError()
+    if not ([i.operands[0].imm for i in seq if i.mnemonic == "jb"] == [borrow, carry]):
+        raise AssertionError()
     dump([caller[borrow], caller[carry]])
 
 for code in (leaf, fold):
     for i in code.values():
         if i.group(cs.CS_GRP_JUMP) and i.operands[0].type == cs.CS_OP_IMM:
-            assert i.operands[0].imm in code
+            if not (i.operands[0].imm in code):
+                raise AssertionError()
 dump(leaf.values())
 dump(fold.values())
 
@@ -90,12 +99,14 @@ tables = []
 for pc, expected in [(0x159aa09, (0x159aa1e, 0x159aa70, 0x159aa30, 0x159aa60)),
                      (0x159aab4, (0x159aacd, 0x159ab20, 0x159aae0, 0x159ab10))]:
     i = fold[pc]
-    assert i.mnemonic == "lea" and i.reg_name(i.operands[1].mem.base) == "rip"
+    if not (i.mnemonic == "lea" and i.reg_name(i.operands[1].mem.base) == "rip"):
+        raise AssertionError()
     base = pc + i.size + i.operands[1].mem.disp
     raw = read(base, 16)
     entries = decode(base, raw)
     print(f"table {base:x}", raw.hex(), *map(hex, entries))
-    assert entries == expected and all(a in fold for a in entries)
+    if not (entries == expected and all(a in fold for a in entries)):
+        raise AssertionError()
     tables.append(entries)
 f.close()
 
@@ -119,7 +130,8 @@ def model(lhs, rhs, head, count, slots, dispatch):
                 return "Err(ByteBorrow)"
             value = min(MAX, row[3] + delta + row[9])
         else:
-            assert arm in (0x159aa60, 0x159ab10)
+            if not (arm in (0x159aa60, 0x159ab10)):
+                raise AssertionError()
             value = row[2]
         total += value
         if total > MAX:
@@ -163,13 +175,16 @@ fn main() {
 ''')
 inputs = b"".join(struct.pack("<24Q", a, b, h, n, *r[0], *r[1]) for a, b, h, n, r in cases)
 actual = subprocess.check_output([runner], input=inputs).decode().splitlines()
-assert len(actual) == len(cases)
+if not (len(actual) == len(cases)):
+    raise AssertionError()
 changed = 0
 for case, got in zip(cases, actual):
     expected = model(*case, tables)
-    assert got == expected, (case, got, expected)
+    if not (got == expected):
+        raise AssertionError((case, got, expected))
     changed += got != model(*case, corrupt)
 print("Rust matches", len(actual), "input SHA256", sha(inputs))
 print(collections.Counter(v.split("(")[0] if v.startswith("Ok") else v for v in actual))
 print("mutant second table tag 0/1 swap mismatches", changed)
-assert changed > 0
+if not (changed > 0):
+    raise AssertionError()
