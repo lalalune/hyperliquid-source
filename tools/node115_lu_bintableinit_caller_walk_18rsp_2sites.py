@@ -1042,8 +1042,8 @@ def main(argv=()):
     # ---- disjointness ----------------------------------------------------
     priors = []
     skipped = []
-    own_tree = glob.glob(os.path.join(
-        ROOT, "research", "work-items", "*", "records.json"))
+    own_tree = sorted(glob.glob(os.path.join(
+        ROOT, "research", "work-items", "*", "records.json")))
     prior_trees = prior_corpus.paths(ROOT, os.path.join('*', 'records.json'))
     for path in own_tree + prior_trees:
         try:
