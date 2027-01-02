@@ -58,7 +58,11 @@ def layout(img, functions):
 def runs(rows, executed):
     """Maximal runs of executed instructions, as start-end offsets."""
     out = []
+    prev_end = None
     for at, end in rows:
+        if end <= at or (prev_end is not None and at < prev_end):
+            raise ValueError("instruction rows overlap or are out of order at %#x" % at)
+        prev_end = end
         if at in executed:
             if out and out[-1][1] == at:
                 out[-1][1] = end
