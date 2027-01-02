@@ -104,13 +104,13 @@ def mirror(v):
     if base.exists():
         shutil.rmtree(base)
     (base / 'research' / 'work-items').mkdir(parents=True)
-    for p in ROOT.iterdir():
+    for p in sorted(ROOT.iterdir()):
         if p.name not in ('research', '.git'):
             os.symlink(p, base / p.name)
-    for p in (ROOT / 'research').iterdir():
+    for p in sorted((ROOT / 'research').iterdir()):
         if p.name != 'work-items':
             os.symlink(p, base / 'research' / p.name)
-    for p in ITEMS.iterdir():
+    for p in sorted(ITEMS.iterdir()):
         if p.name != v['packet']:
             os.symlink(p, base / 'research' / 'work-items' / p.name)
     dst = base / 'research' / 'work-items' / v['packet']
@@ -126,7 +126,7 @@ def build_hook(v, out):
         for extra in (['--rebuild'], []):
             subprocess.run([sys.executable, '-B', str(PACKET / 'hook.py'), str(dump), str(dst / v['script'])] + extra,
                            cwd=dst, capture_output=True, text=True, timeout=1800)
-            if list(dump.glob('*.o')):
+            if list(sorted(dump.glob('*.o'))):
                 break
     finally:
         shutil.rmtree(base)
@@ -149,7 +149,7 @@ def build_inplace(v, out):
             subprocess.run([sys.executable, '-B', str(PACKET / 'hook.py'), str(dump),
                             str(ITEMS / v['packet'] / v['script'])] + extra,
                            cwd=cwd, capture_output=True, text=True, timeout=1800)
-            if list(dump.glob('*.o')):
+            if list(sorted(dump.glob('*.o'))):
                 break
     finally:
         path.write_bytes(orig)
@@ -166,7 +166,7 @@ def build_templates(v, out):
     shutil.copy(PACKET / v['source'], work / v['replace'])
     target = out / (v['name'] + '-target')
     runpy.run_path(str(work / 'rebuild.py'))['compile_templates'](target_dir=target)
-    objs = sorted(p for p in target.glob('*/deps/app*.o'))
+    objs = sorted(p for p in sorted(target.glob('*/deps/app*.o')))
     shutil.rmtree(work)
     return [(hashlib.sha256(p.read_bytes()).hexdigest()[:16], uc.Object(p.read_bytes())) for p in objs]
 
