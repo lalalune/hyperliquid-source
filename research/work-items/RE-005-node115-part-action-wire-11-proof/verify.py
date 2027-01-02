@@ -144,6 +144,8 @@ expected = {int(line.split()[0], 16): line.split(" ", 1)[1]
             for line in facts.strip().splitlines()}
 
 def validate(rows, table):
+    if not expected:
+        raise ValueError("validate requires at least one expected fact")
     assert table == b"0123456789abcdef"
     for a, want in expected.items():
         i = rows[a]
