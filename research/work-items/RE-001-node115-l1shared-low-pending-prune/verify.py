@@ -68,6 +68,7 @@ def assess(source, captured, va, fields, start=START, end=END, expected_fields=E
 
 
 def imported(elf, va, name):
+    require(bool(name), "empty import name")
     plt = name == "_Unwind_Resume"
     if plt:
         stub = elf.read(va, 6)
