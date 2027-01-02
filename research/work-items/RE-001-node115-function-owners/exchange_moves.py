@@ -74,14 +74,17 @@ def main():
     elf = ELFFile((ROOT / "artifacts/node/115/hl-node").open("rb"))
     want = {r["window_id"]: r for r in rows()}
     live = {w["id"]: w for w in bp.load_registry(ROOT, "research/byte-windows.json")["windows"] if w["id"] in want}
-    assert len(want) == 79 and set(live) == set(want), "rows or registry changed"
+    if not (len(want) == 79 and set(live) == set(want)):
+        raise AssertionError("rows or registry changed")
     total = 0
     for wid, r in sorted(want.items(), key=lambda kv: int(kv[1]["start_va"], 16)):
         start, size, typ = int(r["start_va"], 16), int(r["size"]), r["evidence"].split(" (")[0]
         w = live[wid]
-        assert (w["start"], w["end"] - w["start"]) == (start, size), wid
+        if not ((w["start"], w["end"] - w["start"]) == (start, size)):
+            raise AssertionError(wid)
         hit = evidence(elf, start, size, typ)
-        assert hit, "no derive string for " + wid
+        if not (hit):
+            raise AssertionError("no derive string for " + wid)
         total += size
         print(f"{r['start_va']} {size} {wid} type={typ} load={hit[0]:#x} via={hit[1]} slot={hit[2]:#x} "
               f"string={hit[3]:#x} '{hit[4]}' was={r['component']}/{r['dependency']} "
