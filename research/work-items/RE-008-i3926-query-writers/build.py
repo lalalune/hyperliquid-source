@@ -37,7 +37,7 @@ def specialize(p):
 def base_args(p, deps, extra, dest):
     """Expose both complete 142-byte reserve specializations in the link."""
     dest.mkdir()
-    itoa, = deps.glob("libitoa-*.rlib")
+    itoa, = sorted(deps.glob("libitoa-*.rlib"))
     args = tools.rustc(deps)
     args[args.index("-Crelocation-model=pie")] = "-Crelocation-model=pic"
     args[next(i for i, s in enumerate(args) if s.startswith("base="))] = f"itoa={itoa}"
