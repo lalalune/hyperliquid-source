@@ -92,7 +92,7 @@ CREATE_SPOTS = {
 
 
 def main() -> None:
-    prov = json.loads((ROOT / "provenance" / "artifacts.json").read_text())
+    prov = json.loads((ROOT / "provenance" / "artifacts.json").read_text(encoding="utf-8"))
     want = next(f["sha256"] for f in prov["files"]
                 if f["path"] == "artifacts/node/115/hl-node")
     assert want == DIGEST, "provenance digest changed"
@@ -105,11 +105,11 @@ def main() -> None:
     # The key literal, 18 chars, heap-backed (over the 15-char SSO limit).
     assert data[0x44657E:0x44657E + 18] == b"supports_direct_io"
 
-    host = (HERE / "fn-6028a60-mock-filesystem-ctor.objdump.txt").read_text()
-    init = (HERE / "fn-6029d10-static-initializer.objdump.txt").read_text()
-    invoker = (HERE / "fn-5fe58b0-mockfs-creator-invoke.objdump.txt").read_text()
-    dtor = (HERE / "fn-6028bb0-mockfs-dtor.objdump.txt").read_text()
-    create = (HERE / "fn-6028d80-mockenv-create.objdump.txt").read_text()
+    host = (HERE / "fn-6028a60-mock-filesystem-ctor.objdump.txt").read_text(encoding="utf-8")
+    init = (HERE / "fn-6029d10-static-initializer.objdump.txt").read_text(encoding="utf-8")
+    invoker = (HERE / "fn-5fe58b0-mockfs-creator-invoke.objdump.txt").read_text(encoding="utf-8")
+    dtor = (HERE / "fn-6028bb0-mockfs-dtor.objdump.txt").read_text(encoding="utf-8")
+    create = (HERE / "fn-6028d80-mockenv-create.objdump.txt").read_text(encoding="utf-8")
     for label, spot in HOST_SPOTS.items():
         assert spot in host, f"host excerpt missing: {label} ({spot})"
     for label, spot in INIT_SPOTS.items():
@@ -130,9 +130,9 @@ def main() -> None:
     assert init.count("call   5d400f0") == 3, "three pair constructions"
     assert init.count("call   5d405b0") == 3, "three map inserts"
 
-    callers = (HERE / "callers.tsv").read_text().splitlines()[1:]
+    callers = (HERE / "callers.tsv").read_text(encoding="utf-8").splitlines()[1:]
     assert len(callers) == 37, f"expected 37 caller rows, got {len(callers)}"
-    vtables = (HERE / "vtables.tsv").read_text().splitlines()[1:]
+    vtables = (HERE / "vtables.tsv").read_text(encoding="utf-8").splitlines()[1:]
     assert len(vtables) == 61, f"expected 61 vtable rows, got {len(vtables)}"
 
     records = {
@@ -410,7 +410,7 @@ def main() -> None:
             "Which code reads the group name at runtime (the map serializer 0x6097630 and apply loop 0x609c8c0 read only element+0x20/+0x28, per #4372).",
         ],
     }
-    (HERE / "records.json").write_text(json.dumps(records, indent=1) + "\n")
+    (HERE / "records.json").write_text(json.dumps(records, indent=1) + "\n", encoding="utf-8")
     print("wrote records.json")
 
 
