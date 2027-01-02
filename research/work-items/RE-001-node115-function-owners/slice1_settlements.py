@@ -226,7 +226,8 @@ def find_derive_load(x, md, start, size, typ):
 def verify_settlement(x, rules, t, spec):
     owner, basis, check_kind, arg, _ = spec
     fns = sorted(a for a, named in x.types.items() if t in named)
-    assert fns, f"{t}: no functions name type in #115"
+    if not (fns):
+        raise AssertionError(f"{t}: no functions name type in #115")
     exp_c, dec_c, dep_c = collections.Counter(), collections.Counter(), collections.Counter()
     for a in fns:
         w = rules.window.get(a)
@@ -240,24 +241,29 @@ def verify_settlement(x, rules, t, spec):
             dec_c[w["component"]] += 1
 
     if check_kind == "label_substr":
-        assert any(a in rules.window and arg in rules.window[a]["label"] for a in fns), f"{t}: {arg} not in window labels"
+        if not (any(a in rules.window and arg in rules.window[a]["label"] for a in fns)):
+            raise AssertionError(f"{t}: {arg} not in window labels")
     elif check_kind == "decoders_held_by":
         want = set(arg.split(","))
         got = nearest_type_holders(x, t)
-        assert got and got <= want, f"{t}: holders {got} not subset of {want}"
+        if not (got and got <= want):
+            raise AssertionError(f"{t}: holders {got} not subset of {want}")
     elif check_kind == "vtable_held_by":
         want = set(arg.split(","))
         for a in fns:
             got = vtable_holders(x, a, t)
-            assert got and got <= want, f"{t} {a:#x}: vtable holders {got} not subset of {want}"
+            if not (got and got <= want):
+                raise AssertionError(f"{t} {a:#x}: vtable holders {got} not subset of {want}")
     elif check_kind == "vtable_action_payload":
         for a in fns:
             got = vtable_holders(x, a, t)
-            assert got == {"DelayedAction", "MultiSigPayload"}, f"{t} {a:#x}: vtable holders {got} != ACTION"
+            if not (got == {"DelayedAction", "MultiSigPayload"}):
+                raise AssertionError(f"{t} {a:#x}: vtable holders {got} != ACTION")
     elif check_kind == "userstate_arity":
         d4 = [a for a in fns if any("with 4 elements" in s for s in x.texts[a])]
         d2 = [a for a in fns if any("with 2 elements" in s for s in x.texts[a])]
-        assert len(d4) == 8 and len(d2) == 8, f"UserState arity counts {len(d4)}, {len(d2)}"
+        if not (len(d4) == 8 and len(d2) == 8):
+            raise AssertionError(f"UserState arity counts {len(d4)}, {len(d2)}")
         for a, expect in [(d4, {"Vault"}), (d2, {"BolePool"})]:
             for fn in a:
                 got = set()
@@ -277,12 +283,15 @@ def verify_settlement(x, rules, t, spec):
                     front = nxt
                     if not front:
                         break
-                assert got == expect, f"UserState {fn:#x} holders={got} != {expect}"
+                if not (got == expect):
+                    raise AssertionError(f"UserState {fn:#x} holders={got} != {expect}")
     elif check_kind == "live_unanimous":
         rest = (set(exp_c) | set(dec_c)) - {"foundation"}
-        assert rest == {arg}, f"{t}: live non-foundation components {rest} != {{{arg}}}"
+        if not (rest == {arg}):
+            raise AssertionError(f"{t}: live non-foundation components {rest} != {{{arg}}}")
     elif check_kind == "component_pattern":
-        assert owners.path_owner(arg, x.components) == owner.split(":", 1)[1], f"{t}: components.json mismatch for {arg}"
+        if not (owners.path_owner(arg, x.components) == owner.split(":", 1)[1]):
+            raise AssertionError(f"{t}: components.json mismatch for {arg}")
     elif check_kind == "loc_holder":
         found_loc = False
         for a in fns:
@@ -303,7 +312,8 @@ def verify_settlement(x, rules, t, spec):
                 front = nxt
                 if not front:
                     break
-        assert found_loc, f"{t}: no caller with Location {arg}"
+        if not (found_loc):
+            raise AssertionError(f"{t}: no caller with Location {arg}")
     elif check_kind == "direct_caller_comp":
         comps = set()
         for a in fns:
@@ -313,9 +323,11 @@ def verify_settlement(x, rules, t, spec):
                 cw = rules.window.get(c)
                 if cw and not cw.get("dependency"):
                     comps.add(cw["component"])
-        assert arg in comps, f"{t}: expected direct caller in {arg}, got {comps}"
+        if not (arg in comps):
+            raise AssertionError(f"{t}: expected direct caller in {arg}, got {comps}")
     elif check_kind == "expecting_comp":
-        assert set(exp_c) == {arg}, f"{t}: expecting components {exp_c} != {{{arg}}}"
+        if not (set(exp_c) == {arg}):
+            raise AssertionError(f"{t}: expecting components {exp_c} != {{{arg}}}")
     else:
         raise AssertionError(f"Unknown check_kind {check_kind}")
 
@@ -339,7 +351,8 @@ def build(commit):
         if r["basis"] in ("split", "payload-part", "pattern", "layer", "none", "ambiguous")
     }
     missing = unsettled_old - set(SETTLEMENTS)
-    assert not missing, f"Unsettled types missing from SETTLEMENTS: {sorted(missing)}"
+    if not (not missing):
+        raise AssertionError(f"Unsettled types missing from SETTLEMENTS: {sorted(missing)}")
 
     type_rows = []
     settled_map = {t: dict(r) for t, r in old_types.items()}
@@ -420,7 +433,8 @@ def build(commit):
 
         if ds and not st and not ol:
             vlist = vts_by_drop.get(a, [])
-            assert vlist, f"drop_slot {a:#x} missing vtable"
+            if not (vlist):
+                raise AssertionError(f"drop_slot {a:#x} missing vtable")
             vstr = ",".join(f"{vp:#x}" for vp, _, _, _ in vlist[:6])
             drop_rows.append((
                 f"{a:#x}", f"{a + sz:#x}", sz, w["id"], w["component"],
