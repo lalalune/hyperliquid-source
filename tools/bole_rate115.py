@@ -746,6 +746,14 @@ class Machine:
             self.memory.write(self.address(operand), width, value)
 
     def condition(self, code):
+        if code in (0, 1, 12, 13, 14, 15) and self.of is None:
+            raise Halt("overflow flag read after an instruction that leaves OF undefined")
+        if code in (2, 3, 6, 7) and self.cf is None:
+            raise Halt("carry flag read after an instruction that leaves CF undefined")
+        if code in (4, 5, 6, 7, 14, 15) and self.zf is None:
+            raise Halt("zero flag read after an instruction that leaves ZF undefined")
+        if code in (8, 9, 12, 13, 14, 15) and self.sf is None:
+            raise Halt("sign flag read after an instruction that leaves SF undefined")
         if code in (10, 11) and self.pf is None:
             raise Halt("parity flag read after an instruction that leaves PF undefined")
         result = {
@@ -827,6 +835,10 @@ class Machine:
 
     def step(self, row):
         op = row.op
+        if op in ("div", "idiv"):
+            # CF/OF/SF/ZF/PF are all undefined after div/idiv;
+            # condition codes must not read stale values.
+            self.cf = self.of = self.sf = self.zf = self.pf = None
         if op in ("mul", "imul1", "imul2", "imul3", "div", "idiv"):
             self.pf = None  # PF is undefined after mul/imul/div; jp/jnp must not read a stale value
         width = row.width
