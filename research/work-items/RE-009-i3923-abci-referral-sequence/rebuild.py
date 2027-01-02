@@ -62,5 +62,5 @@ for mode,old,new in [
     dest = root/mode
     dest.mkdir(exist_ok=True)
     shutil.copyfile(app,dest/'main.rs')
-    for obj in (root/'target/release/deps').glob('app-*.rcgu.o'):
+    for obj in sorted((root/'target/release/deps').glob('app-*.rcgu.o')):
         shutil.copyfile(obj,dest/obj.name)
