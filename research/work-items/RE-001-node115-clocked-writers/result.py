@@ -28,7 +28,7 @@ def compare(root):
     ends=dict(load_fdes(img.data))
     assert ends[START]==START+691
     row,=[r for r in eh_frame_records(img.data)[1] if r['start']==START]
-    elf,sec,name=result((root/'result').glob('*.o'))
+    elf,sec,name=result(sorted((root/'result').glob('*.o')))
     raw=sec.data()
     target=read(img,START,691)
     assert len(raw)==len(target)
@@ -58,7 +58,7 @@ def compare(root):
         bad=bytearray(target)
         bad[i]^=1
         assert not check(bad)
-    negative=result((root/'target/release/deps').glob('hl-*.node-*.o'))[1].data()
+    negative=result(sorted((root/'target/release/deps').glob('hl-*.node-*.o')))[1].data()
     differences=[i for i,(x,y) in enumerate(zip(raw,negative,strict=True)) if x!=y and i not in mask]
     assert len(differences)==1
     sites=[]
