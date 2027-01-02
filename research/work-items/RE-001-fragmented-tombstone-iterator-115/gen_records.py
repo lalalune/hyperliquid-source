@@ -17,6 +17,13 @@ import struct
 import subprocess
 import sys
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 BIN = "work/hl-node-115.bin"
@@ -130,7 +137,7 @@ def resolve_slot_owner(data, segs, rel, slot_va):
         name = cstr_at_va(data, segs, name_va)
         if not name or len(name) < 3 or len(name) > 200:
             continue
-        if not all(32 <= ord(c) < 127 for c in name):
+        if not _strict_all(32 <= ord(c) < 127 for c in name):
             continue
         return base, name, k
     return None
