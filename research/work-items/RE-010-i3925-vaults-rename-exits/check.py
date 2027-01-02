@@ -34,7 +34,7 @@ def build(root):
         sym, = [s for s in syms.iter_symbols() if name in s.name and s['st_info']['type']=='STT_FUNC']
         q = sym['st_value']
         assert sym['st_size'] == fs[q]['end']-q == SIZES[a]
-        for obj in (path/'deps').glob('hl_i3925_b1_bin-*.rcgu.o'):
+        for obj in sorted((path/'deps').glob('hl_i3925_b1_bin-*.rcgu.o')):
             data = obj.read_bytes()
             if sym.name.encode() not in data:
                 continue
