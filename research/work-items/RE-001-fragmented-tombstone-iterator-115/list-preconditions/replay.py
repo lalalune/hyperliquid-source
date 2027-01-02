@@ -13,7 +13,8 @@ if not __debug__:
     raise RuntimeError("run with assertions enabled")
 image = Path("artifacts/node/115/hl-node").read_bytes()
 digest = sha256(image).hexdigest()
-assert digest == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+if not (digest == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"):
+    raise AssertionError()
 sections, idx = unwind_index(image)
 text, = [s for s in sections if s["name"] == ".text"]
 offset = text["offset"] - text["address"]
@@ -31,11 +32,14 @@ ranges = {
 inst = {}
 for start, (end, windows) in ranges.items():
     record = fdes[start]
-    assert record["end"] == end
-    assert (start, record["fde"]) in starts
+    if not (record["end"] == end):
+        raise AssertionError()
+    if not ((start, record["fde"]) in starts):
+        raise AssertionError()
     body = image[start+offset:end+offset]
     decoded = list(decoder.disasm(body, start))
-    assert sum(i.size for i in decoded) == end-start
+    if not (sum(i.size for i in decoded) == end-start):
+        raise AssertionError()
     print("FDE", hex(start), hex(end), sha256(body).hexdigest())
     for i in decoded:
         if any(lo <= i.address < hi for lo, hi in windows):
@@ -53,5 +57,6 @@ anchors = {
     0x5f32a94: "488b6b50", 0x5f32a9b: "7435",
 }
 for address, encoded in anchors.items():
-    assert inst[address].hex() == encoded
+    if not (inst[address].hex() == encoded):
+        raise AssertionError()
 print("anchors", len(anchors))
