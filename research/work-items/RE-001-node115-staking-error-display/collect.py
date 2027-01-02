@@ -100,6 +100,7 @@ def instructions(objdump):
 
 
 def classify(rows, targets, read):
+    require(targets, 'empty jump table')
     by_addr = {addr: index for index, (addr, _) in enumerate(rows)}
     arms = []
     for index, target in enumerate(targets):
