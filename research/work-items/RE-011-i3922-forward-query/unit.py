@@ -12,7 +12,7 @@ pins = {
 
 
 def source(crate, path):
-    archive = next(p for p in cache.glob('*/' + crate + '.crate')
+    archive = next(p for p in sorted(cache.glob('*/' + crate + '.crate'))
                    if hashlib.sha256(p.read_bytes()).hexdigest() == pins[crate])
     with tarfile.open(archive) as tar:
         return tar.extractfile(crate + '/src/' + path).read()
