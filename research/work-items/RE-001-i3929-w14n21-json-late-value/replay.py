@@ -156,7 +156,7 @@ def main():
     no_overlap(reg)
     # Independently inspect the same sibling interval schemas as the failed census.
     for pattern in ('*/records.json', '*/census.json'):
-        for path in (ROOT / 'research/work-items').glob(pattern):
+        for path in sorted((ROOT / 'research/work-items').glob(pattern)):
             if not (path.parent / 'MANIFEST.sha256').is_file():
                 continue
             value = json.loads(path.read_text())
