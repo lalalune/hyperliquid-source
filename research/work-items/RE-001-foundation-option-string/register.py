@@ -12,10 +12,13 @@ shard = ROOT / "research/byte-windows/fp-foundation.json"
 pretty = index.read_bytes().startswith(b"{\n")
 register(ROOT / PACKET)
 registry = json.loads(index.read_bytes())
-assert str(shard.relative_to(ROOT)) in registry["shards"]
+if not (str(shard.relative_to(ROOT)) in registry["shards"]):
+    raise AssertionError()
 rows = [r for r in registry["windows"] if r["id"].startswith(WINDOW_PREFIX)]
-assert [r["start"] for r in rows] == list(CASES)
-assert all(r["component"] == "foundation" for r in rows)
+if not ([r["start"] for r in rows] == list(CASES)):
+    raise AssertionError()
+if not (all(r["component"] == "foundation" for r in rows)):
+    raise AssertionError()
 doc = json.loads(shard.read_bytes())
 doc["windows"].extend(rows)
 registry["windows"] = [r for r in registry["windows"] if not r["id"].startswith(WINDOW_PREFIX)]
