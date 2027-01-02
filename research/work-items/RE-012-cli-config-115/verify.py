@@ -39,7 +39,7 @@ def regular(path, directory=False):
 def check_inventory(packet, expected):
     regular(packet, directory=True)
     actual = set()
-    for path in packet.rglob('*'):
+    for path in sorted(packet.rglob('*')):
         regular(path)
         actual.add(path.relative_to(packet).as_posix())
     c.require(actual == expected | {'MANIFEST.sha256'}, 'packet inventory differs')
@@ -118,7 +118,7 @@ def main():
         fresh = c.export(args.binary, args.native_output)
         c.require(fresh == report, 'fresh static records differ')
         native(fresh, args.native_output)
-        for path in args.native_output.iterdir():
+        for path in sorted(args.native_output.iterdir()):
             c.require(path.read_bytes() == (PACKET / path.name).read_bytes(), 'repeat bytes differ: ' + path.name)
     print(json.dumps({'status': 'pass', 'manifest_entries': count, 'primary_bytes': report['primary_bytes'],
         'complete_fdes': len(report['bodies']), 'native_exports': exports, 'archive': raw,
