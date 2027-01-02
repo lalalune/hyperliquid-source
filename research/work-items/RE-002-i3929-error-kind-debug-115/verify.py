@@ -101,6 +101,8 @@ def read_at(section):
     base, data = section
 
     def read(address, count):
+        if not isinstance(address, int) or not isinstance(count, int) or isinstance(count, bool):
+            raise ValueError("non-integer read")
         at = address - base
         if not 0 <= at <= at + count <= len(data):
             raise ValueError(hex(address))
