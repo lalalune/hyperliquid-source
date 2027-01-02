@@ -61,7 +61,7 @@ def make_temp_copy():
     shutil.copy(VERIFIER, tools)
     shutil.copy(PRIOR_CORPUS, tools)
     shutil.copy(TESTS_FILE, tests)
-    for name in os.listdir(PACKET):
+    for name in sorted(os.listdir(PACKET)):
         shutil.copy(os.path.join(PACKET, name), pkt)
     try:
         os.link(BINARY, os.path.join(art, "hl-node"))
