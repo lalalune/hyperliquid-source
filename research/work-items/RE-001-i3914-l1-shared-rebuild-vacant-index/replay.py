@@ -10,6 +10,13 @@ import sys
 import tempfile
 import capstone
 from capstone.x86 import X86_OP_IMM, X86_OP_MEM, X86_REG_RIP
+
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
 P = Path(__file__).resolve().parent
 R = P.parents[2]
 os.chdir(R)
@@ -49,7 +56,7 @@ def decode(image, start, end):
             'bytes':body.hex(),'branches':branches,'calls':calls},ins
 
 def validate(image, ext):
-    assert all(ext[a]==b for a,b in BOUNDS.items()), 'FDE bounds'
+    assert _strict_all(ext[a]==b for a,b in BOUNDS.items()), 'FDE bounds'
     row,_=decode(image,0x3f19f10,0x3f19f9d)
     assert row['calls']==[{'site':'0x3f19f44','target':'0x3706900'},
                           {'site':'0x3f19f78','target':'0x454caa0'}], 'callee binding'
