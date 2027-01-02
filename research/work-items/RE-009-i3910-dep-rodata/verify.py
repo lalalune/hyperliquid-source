@@ -275,7 +275,7 @@ def registry(delta):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(allow_abbrev=False, description=__doc__)
     parser.add_argument("--write", action="store_true")
     parser.add_argument("--registry", action="store_true")
     parser.add_argument("--additions", type=Path)
