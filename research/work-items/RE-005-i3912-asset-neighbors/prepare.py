@@ -8,7 +8,7 @@ BASE = HERE.parent / "RE-005-i3912-register-asset2-content" / "src"
 
 def profile(dest, kind):
     # The extra uses are roots for generation of shared serde methods. None is a wire claim.
-    src = {k.stem: k.read_text() for k in BASE.glob("*.rs")}
+    src = {k.stem: k.read_text() for k in sorted(BASE.glob("*.rs"))}
     src["deploy"] = src["deploy"].replace(
         "pub asset_request: RegisterAssetRequest2,", "pub asset_request: RegisterAssetRequest,"
     ).replace("request: RegisterAssetRequest2 }", "request: RegisterAssetRequest }")
