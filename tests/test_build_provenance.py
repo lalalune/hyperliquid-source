@@ -234,7 +234,7 @@ class DeriveTests(unittest.TestCase):
 class CapturedTargetTests(unittest.TestCase):
     def test_committed_records_reproduce_from_verified_targets(self):
         for release in TARGETS:
-            committed = json.loads((OUT / f'provenance-{release}.json').read_text())
+            committed = json.loads((OUT / f'provenance-{release}.json').read_text(encoding='utf-8'))
             self.assertEqual(committed, json.loads(json.dumps(record(release))), release)
 
     def test_node_94_and_115_toolchains_differ(self):
@@ -302,7 +302,7 @@ class RecordTests(unittest.TestCase):
         self.tmp.cleanup()
 
     def _write_manifest(self, text):
-        (self.root / 'provenance/artifacts.json').write_text(text)
+        (self.root / 'provenance/artifacts.json').write_text(text, encoding='utf-8')
 
     def _valid_item(self):
         data = (self.root / TARGETS['115']).read_bytes()
