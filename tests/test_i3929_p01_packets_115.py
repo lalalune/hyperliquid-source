@@ -18,7 +18,7 @@ class P01Packets(unittest.TestCase):
         spec.loader.exec_module(cls.match)
         cls.target = cls.match.Target()
         cls.packets = [p.parent for p in sorted(ITEMS.glob("RE-002-i3929-p01-*/packet.json"))]
-        registry = [ROOT / "research/byte-windows.json", *(ROOT / "research/byte-windows").glob("*.json")]
+        registry = [ROOT / "research/byte-windows.json", *sorted((ROOT / "research/byte-windows").glob("*.json"))]
         cls.windows = {w["id"]: w for p in registry for w in json.loads(p.read_text()).get("windows", [])}
 
     def test_packets_verify_and_are_registered(self):
