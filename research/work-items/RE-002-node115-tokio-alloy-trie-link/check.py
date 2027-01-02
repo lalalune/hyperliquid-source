@@ -10,7 +10,7 @@ from project import link
 
 
 def release_control(t, folder, out, row):
-    objs = vt.objects(folder.glob("*.o"), lambda x: 1 if ROLES["storage"] in x else None)
+    objs = vt.objects(sorted(folder.glob("*.o")), lambda x: 1 if ROLES["storage"] in x else None)
     (m, code), = objs
     assert vt.digest(code) == "3f065262126349cbb5ec4bc39ee0c5b8f49a8e6fd312c30a53a00edf228be873"
     assert vt.bare(m["relocations"]) == vt.bare(row["fields"])
