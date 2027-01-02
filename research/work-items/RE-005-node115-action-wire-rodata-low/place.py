@@ -9,6 +9,16 @@ H = Path(__file__).resolve().parent; R = H
 while not (R/'artifacts').is_dir() or not (R/'research').is_dir(): R = R.parent
 sys.path[:0] = [str(R/'research/work-items/RE-002-node115-data-objects')]
 import objects
+
+def _strict_object_pairs_264_2334(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
 ELF = open(R/'artifacts/node/115/hl-node', 'rb').read()
 shoff = struct.unpack_from('<Q', ELF, 40)[0]; es, n, sx = struct.unpack_from('<HHH', ELF, 58)
 SH = [struct.unpack_from('<IIQQQQIIQQ', ELF, shoff+i*es) for i in range(n)]
@@ -22,7 +32,7 @@ def rd(a, k):
     s, o = sec(a)
     return ELF[o:o+k] if s and sec(a+k-1)[0] == s else b''
 HITS = Path(os.environ.get('HITS', R/'work/aw-rodata-low-hits.json'))
-LIST = json.load(open(H/'wanted.json')); INFO = LIST['functions']; want = sorted(int(t, 16) for t in LIST['wanted'])
+LIST = json.load(open(H/'wanted.json'), object_pairs_hook=_strict_object_pairs_264_2334); INFO = LIST['functions']; want = sorted(int(t, 16) for t in LIST['wanted'])
 bysize = collections.defaultdict(list)
 for a, v in INFO.items(): bysize[v[0]].append(int(a, 16))
 width = lambda k: 8 if k == 1 else 4
@@ -38,7 +48,7 @@ def piece(obj, ro, inner):
 def cover(refs):
     return {t for r in refs if r['equal'] and r['plain'] for t in want if r['start'] <= t < r['start']+r['size']}
 def main(paths):
-    hits = json.load(open(HITS)) if HITS.exists() else {}
+    hits = json.load(open(HITS), object_pairs_hook=_strict_object_pairs_264_2334) if HITS.exists() else {}
     before = {t for v in hits.values() for m in v for t in cover(m['refs'])}
     step = os.environ.get('STEP', ''); unresolved = collections.Counter(); newpair = 0; near = {}
     pool = list(objects.load([Path(p) for p in paths])); defs = collections.defaultdict(list)
