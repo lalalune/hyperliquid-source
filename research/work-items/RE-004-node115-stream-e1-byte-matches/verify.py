@@ -143,6 +143,8 @@ def parse_elf_sections(blob: bytes) -> list[tuple[int, str, int, int, int, int, 
             struct.unpack_from("<IIQQQQII", blob, off)
         )
         end = blob.find(b"\0", shstr_off + sh_name)
+        if end < 0:
+            raise ValueError('unterminated section name')
         name = blob[shstr_off + sh_name : end].decode("latin1")
         out.append((i, name, sh_type, sh_addr, sh_offset, sh_size, sh_link, sh_info))
     return out
