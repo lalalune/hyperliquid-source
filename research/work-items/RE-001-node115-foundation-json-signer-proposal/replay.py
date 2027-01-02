@@ -7,6 +7,13 @@ import sys
 
 import capstone
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / 'RE-001-node115-foundation-json-time'))
 from replay import census, digest, eh_frame_records, rebuild, unwind
@@ -135,7 +142,7 @@ def compare(t, target, frames, directory):
             assert 'Vec<' in tail[7] and model in tail[7]
         checks = ((0x3d95770, 0x36dc730, 0x36cee50) if a == PROPOSALS else
                   (0x39094e0, 0x3935f50, 0x36ce640))
-        assert all(helpers[hex(x)]['qualified'] for x in checks)
+        assert _strict_all(helpers[hex(x)]['qualified'] for x in checks)
         if a == SIGN_MAP:
             assert helpers['0x421a240']['qualified'] and helpers['0x3f4c5c0']['qualified']
         print('cleanup', hex(EXPECTED[a][first]), hex(EXPECTED[a][wrong_index]))
