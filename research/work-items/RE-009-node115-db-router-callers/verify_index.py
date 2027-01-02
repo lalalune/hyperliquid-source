@@ -131,7 +131,7 @@ def rebuild(image, deps):
     for slot, target in [(0x64e0f98, 0x1546700), (0x64e0fa0, 0x1546000), (0x64df4c0, 0x1680cab)]:
         require(rel[slot] == target, "indirect destination")
     binary = deps.parent / "rpc-index"
-    stem, = [p.name for p in deps.glob("rpc_index-*") if p.samefile(binary)]
+    stem, = [p.name for p in sorted(deps.glob("rpc_index-*")) if p.samefile(binary)]
     live = set(line.split()[-1] for line in subprocess.check_output(
         ["nm", "--defined-only", binary], text=True).splitlines() if line.split())
     exports = {}
