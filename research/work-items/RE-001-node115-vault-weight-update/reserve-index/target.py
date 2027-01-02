@@ -21,14 +21,16 @@ class Indexed(t['Source']):
         sub.memory.statics[v.SLOT_BOUNDS] = v.MARK_BASE+v.SLOT_BOUNDS
 
     def reserve(self,m):
-        assert m.regs[b.RDI]==addr and m.regs[b.RSI]==t['key']
+        if not (m.regs[b.RDI]==addr and m.regs[b.RSI]==t['key']):
+            raise AssertionError()
         sub = self.index.machine
         sub.memory.heap = m.memory.heap
         self.index.log = []
         try:
             m.regs[b.RAX] = sub.run(lookup,{v.RDI:addr,v.RSI:t['key']})
         except v.Panicked:
-            assert self.index.log == [('bounds',3,3)]
+            if not (self.index.log == [('bounds',3,3)]):
+                raise AssertionError()
             raise b.Panicked('bounds')
 
     def fresh(self, case):
@@ -83,7 +85,8 @@ def capacity(source,i,start):
     key,source.table=fixture(i)
     case=b.Case('source','deque',[],[1],start=start,cap=1,head=0,mode=4,flag=0,capb=1)
     out=source.read(case,key,None)
-    assert out.endswith(' -')
+    if not (out.endswith(' -')):
+        raise AssertionError()
     keys,words,seeds,tags,buckets=source.table
     fields=[start,*key,*seeds,*tags,*buckets,len(keys)]
     for k,w in zip(keys,words):
