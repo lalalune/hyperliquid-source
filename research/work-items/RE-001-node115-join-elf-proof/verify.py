@@ -50,7 +50,9 @@ def frames(elf):
 
 
 def rule(entry, pc, offset):
-    row = [r for r in entry.get_decoded().table if r['pc'] <= pc][-1]
+    rows = [r for r in entry.get_decoded().table if r['pc'] <= pc]
+    require(rows, 'pc before first CFI row')
+    row = rows[-1]
     require((row['cfa'].reg, row['cfa'].offset, row[16].type, row[16].arg)
             == (7, offset, 'OFFSET', -8), 'CFA or return slot')
 
