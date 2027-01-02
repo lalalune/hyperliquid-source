@@ -28,7 +28,7 @@ def load(args):
     d = args.target_dir / "x86_64-unknown-linux-gnu/release/deps"
     for unit in ("1", "2", "core", "std"):
         crate, n = ("tracing_core", unit) if unit.isdigit() else (unit, "0")
-        f, = d.glob(f"traceprobe-*.{crate}-*-cgu.{n}.rcgu.o.rcgu.o")
+        f, = sorted(d.glob(f"traceprobe-*.{crate}-*-cgu.{n}.rcgu.o.rcgu.o"))
         e.objects[unit] = db.Object(f.read_bytes())
     report = json.loads(db.checked(SCRIPT.parent / "linked-comparison.json", TRACE))
     for row in report["records"]:
@@ -40,12 +40,12 @@ def load(args):
         fields = [(p, k, name or o.names[j], j, v, add) for p, k, (name, _, j, v), add in o.relocations(i)]
         e.inputs[va] = (unit, i, o.names[i], o.data(i), fields, "0.1.34")
     # Event::dispatch instantiates the distinct 448-byte get_default method using the same rlib.
-    d2, = args.event_dir.glob("eventprobe.tracing_core-*-cgu.2.rcgu.o.rcgu.o")
-    d0, = args.event_dir.glob("eventprobe.tracing_core-*-cgu.0.rcgu.o.rcgu.o")
+    d2, = sorted(args.event_dir.glob("eventprobe.tracing_core-*-cgu.2.rcgu.o.rcgu.o"))
+    d0, = sorted(args.event_dir.glob("eventprobe.tracing_core-*-cgu.0.rcgu.o.rcgu.o"))
     event, dispatch = db.Object(d0.read_bytes()), db.Object(d2.read_bytes())
     require("Event8dispatch" in event.names[5] and
             ".text."+event.relocations(5)[0][2][0] == dispatch.names[3], "Event::dispatch specialization")
-    require(unit_name(d2) == unit_name(next(d.glob("traceprobe-*.tracing_core-*-cgu.2.rcgu.o.rcgu.o"))),
+    require(unit_name(d2) == unit_name(next(sorted(d.glob("traceprobe-*.tracing_core-*-cgu.2.rcgu.o.rcgu.o")))),
             "same tracing-core unit")
     fields = []
     for (p, k, (name, _, j, v), add), alt in zip(dispatch.relocations(3), e.inputs[0x5d00300][4], strict=True):
