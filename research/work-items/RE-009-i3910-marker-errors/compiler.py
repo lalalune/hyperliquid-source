@@ -182,7 +182,7 @@ def verify(report):
 
 
 def main():
-    p = argparse.ArgumentParser()
+    p = argparse.ArgumentParser(allow_abbrev=False)
     p.add_argument("build", type=Path)
     p.add_argument("--record", action="store_true")
     args = p.parse_args()
