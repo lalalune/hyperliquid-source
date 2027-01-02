@@ -55,7 +55,8 @@ def compile_probe():
         subprocess.run(flags + ["-o", path], check=True)
         builds.append(path.read_bytes())
         print("object", digest(builds[-1]))
-    assert builds[0] == builds[1]
+    if not (builds[0] == builds[1]):
+        raise AssertionError()
     return ELFFile(BytesIO(builds[0]))
 
 
@@ -68,21 +69,27 @@ def unwind(obj, section, image, row):
              for r in reloc.iter_relocations() if r["r_info_type"] == 2 and r["r_addend"] == 0}
     pc, = [off for off, idx in links.items() if obj.get_section(idx).name == section.name]
     table = obj.get_section(links[pc + 9])
-    assert table.name == section.name.replace(".text.", ".gcc_except_table.")
+    if not (table.name == section.name.replace(".text.", ".gcc_except_table.")):
+        raise AssertionError()
     lsda = table.data()
-    assert image[row["lsda"]:row["lsda"] + len(lsda)] == lsda
+    if not (image[row["lsda"]:row["lsda"] + len(lsda)] == lsda):
+        raise AssertionError()
     base = row["fde"]
     length, = struct.unpack_from("<I", eh, pc - 8)
-    assert length == struct.unpack_from("<I", image, base)[0]
-    assert eh[pc+4:pc+9] == image[base+12:base+17]
+    if not (length == struct.unpack_from("<I", image, base)[0]):
+        raise AssertionError()
+    if not (eh[pc+4:pc+9] == image[base+12:base+17]):
+        raise AssertionError()
     cfi = eh[pc+13:pc-4+length]
-    assert cfi and cfi == image[base+21:base+4+length]
+    if not (cfi and cfi == image[base+21:base+4+length]):
+        raise AssertionError()
     print("FDE", hex(base), "CFI", cfi.hex(), "LSDA", hex(row["lsda"]), lsda.hex())
 
 
 def compare(obj, section, start, target):
     source = section.data()
-    assert len(source) == len(target)
+    if not (len(source) == len(target)):
+        raise AssertionError()
     rows, bindings, mask = [], [], set()
     rela = obj.get_section_by_name(".rela" + section.name)
     symbols = obj.get_section(rela["sh_link"])
@@ -90,16 +97,20 @@ def compare(obj, section, start, target):
         off, kind = r["r_offset"], r["r_info_type"]
         symbol = symbols.get_symbol(r["r_info_sym"]).name
         (dest, slot), = [v for k, v in BINDINGS.items() if k in symbol]
-        assert r["r_addend"] == -4 and source[off:off+4] == bytes(4)
+        if not (r["r_addend"] == -4 and source[off:off+4] == bytes(4)):
+            raise AssertionError()
         if slot is None:
-            assert kind == 4 and source[off-1] in (0xe8, 0xe9)
+            if not (kind == 4 and source[off-1] in (0xe8, 0xe9)):
+                raise AssertionError()
         else:
-            assert kind == 9 and source[off-2:off] == b"\xff\x15"
+            if not (kind == 9 and source[off-2:off] == b"\xff\x15"):
+                raise AssertionError()
         rows.append(dict(offset=off, kind=kind, width=4, addend=-4))
         bindings.append(dict(symbol=symbol, destination=dest, relative_addend=slot))
         mask.update(range(off, off+4))
         print(f"+{off:#x} kind={kind} {symbol} -> {dest:#x}", hex(slot) if slot else "direct")
-    assert len(mask) == 4*len(rows)
+    if not (len(mask) == 4*len(rows)):
+        raise AssertionError()
 
     def same(body):
         return (len(body) == len(source)
@@ -107,11 +118,13 @@ def compare(obj, section, start, target):
                 and all(start + r["offset"] + 4 + struct.unpack_from("<i", body, r["offset"])[0]
                         == b["destination"] for r, b in zip(rows, bindings)))
 
-    assert same(target) and not same(target[:-1]) and not same(target + b"\xcc")
+    if not (same(target) and not same(target[:-1]) and not same(target + b"\xcc")):
+        raise AssertionError()
     for i in range(len(target)):
         mutated = bytearray(target)
         mutated[i] ^= 1
-        assert not same(mutated)
+        if not (not same(mutated)):
+            raise AssertionError()
     raw = sum(a == b for a, b in zip(source, target))
     print("raw", raw, "/", len(source), "unmasked equal", len(source)-len(mask),
           "mutations rejected", len(target), "plus short and long")
@@ -121,7 +134,8 @@ def compare(obj, section, start, target):
 
 def replay():
     image = Path("artifacts/node/115/hl-node").read_bytes()
-    assert digest(image) == SHA
+    if not (digest(image) == SHA):
+        raise AssertionError()
     print("RE-001 #3906 node115", SHA)
     obj = compile_probe()
     elf = ELFFile(BytesIO(image))
@@ -134,25 +148,32 @@ def replay():
 
     for name in (".gcc_except_table", ".eh_frame"):
         sec = elf.get_section_by_name(name)
-        assert sec["sh_addr"] == sec["sh_offset"]
+        if not (sec["sh_addr"] == sec["sh_offset"]):
+            raise AssertionError()
     frames = {r["start"]: r for r in eh_frame_records(image)[1]}
     rel = elf.get_section_by_name(".rela.dyn")
     slots = {a: addend for a, info, addend in struct.iter_unpack("<QQq", rel.data()) if info == 8}
-    assert read(0x63f0a50, 6) == bytes.fromhex("ff2522d70f00")
+    if not (read(0x63f0a50, 6) == bytes.fromhex("ff2522d70f00")):
+        raise AssertionError()
     plt = elf.get_section_by_name(".rela.plt")
     imp, = [r for r in plt.iter_relocations() if r["r_offset"] == 0x64ee178]
-    assert elf.get_section(plt["sh_link"]).get_symbol(imp["r_info_sym"]).name == "_Unwind_Resume"
+    if not (elf.get_section(plt["sh_link"]).get_symbol(imp["r_info_sym"]).name == "_Unwind_Resume"):
+        raise AssertionError()
     for dest, final in BINDINGS.values():
         if final:
-            assert slots[dest] == final
-        assert (final or dest) in frames or dest == 0x63f0a50
+            if not (slots[dest] == final):
+                raise AssertionError()
+        if not ((final or dest) in frames or dest == 0x63f0a50):
+            raise AssertionError()
 
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
     md.detail = True
     records, blob = [], b""
     for stem, wrapper, vt, start, end, poll, size, name in CASES:
-        assert slots[vt] == start and slots[vt+24] == poll and poll in frames
-        assert struct.unpack("<QQ", read(vt+8, 16)) == (size, 8)
+        if not (slots[vt] == start and slots[vt+24] == poll and poll in frames):
+            raise AssertionError()
+        if not (struct.unpack("<QQ", read(vt+8, 16)) == (size, 8)):
+            raise AssertionError()
         refs = {}
         for ins in md.disasm(read(wrapper, frames[wrapper]["end"]-wrapper), wrapper):
             if ins.mnemonic == "lea" and ins.operands[1].mem.base == capstone.x86.X86_REG_RIP:
@@ -163,12 +184,14 @@ def replay():
         print(name.decode(), "vtable", hex(vt), refs[vt], "name", hex(literal), refs[literal],
               "direct drop", refs[start], "poll", hex(poll), "layout", size, 8)
         row = frames[start]
-        assert row["end"] == end and read(end, 1) == b"\xcc"
+        if not (row["end"] == end and read(end, 1) == b"\xcc"):
+            raise AssertionError()
         target = read(start, end-start)
         sym, = [s for s in obj.get_section_by_name(".symtab").iter_symbols()
                 if "drop_in_place" in s.name and f"launch..{stem}.." in s.name]
         section = obj.get_section(sym["st_shndx"])
-        assert sym["st_value"] == 0 and sym["st_size"] == section.data_size
+        if not (sym["st_value"] == 0 and sym["st_size"] == section.data_size):
+            raise AssertionError()
         print(hex(start), hex(end), "target", digest(target), "object body", digest(section.data()))
         unwind(obj, section, image, row)
         result = compare(obj, section, start, target)
@@ -202,15 +225,19 @@ def main():
     for r in rows:
         for w in registry["windows"]:
             if w["target"] == "node115" and w["start"] < r["end"] and w["end"] > r["start"]:
-                assert r == w, w["id"]
+                if not (r == w):
+                    raise AssertionError(w["id"])
     if "--register" in sys.argv:
         for path, data in outputs.items():
             path.write_bytes(data)
         upsert_windows(rows, shard=SHARD, evidence=pins)
     else:
-        assert all(path.read_bytes() == data for path, data in outputs.items())
-        assert all(registry["evidence_sha256"][k] == v for k, v in pins.items())
-        assert all(row in registry["windows"] for row in rows)
+        if not (all(path.read_bytes() == data for path, data in outputs.items())):
+            raise AssertionError()
+        if not (all(registry["evidence_sha256"][k] == v for k, v in pins.items())):
+            raise AssertionError()
+        if not (all(row in registry["windows"] for row in rows)):
+            raise AssertionError()
     print("verified", len(rows), "rust-core windows", len(blob), "bytes")
 
 
