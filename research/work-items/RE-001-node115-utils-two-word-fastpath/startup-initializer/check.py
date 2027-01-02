@@ -27,14 +27,14 @@ extents({a:a+331,0x16815e0:0x16817d7,0x1569f30:0x156a001,0x5c9a260:0x5c9a33c})
 md.detail = True
 def build(d):
     deps = (d/"deps").resolve()
-    alloc, = deps.glob("libtikv_jemallocator-*.rlib")
+    alloc, = sorted(deps.glob("libtikv_jemallocator-*.rlib"))
     with TemporaryDirectory() as tmp:
         t = Path(tmp)
         (t/"label.rs").write_text(probe)
         subprocess.run(["rustc","+1.95.0","-O","-Clto=thin","-Csave-temps","-Coverflow-checks=yes",
                         "--edition=2021","-L",f"dependency={deps}","--extern",
                         f"tikv_jemallocator={alloc}","label.rs"],cwd=t,check=True)
-        obj, = t.glob("label.label.*.rcgu.o")
+        obj, = sorted(t.glob("label.label.*.rcgu.o"))
         o = prior["NAME"]["Object"](obj.read_bytes())
         s, = [s for s in o.syms if s[4]==331 and "FnOnce9call_once" in s[0]]
         return o.symbol_bytes(s),lib["relocations"](o,s),s[0]
