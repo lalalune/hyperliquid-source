@@ -30,7 +30,7 @@ def compare(t, dirs):
         print('equal', p.name, digest(p.read_bytes()))
         objects.append(census.Obj(p))
     assert len(objects) == 10
-    _, wrong = vector([census.Obj(p) for p in control.glob(pattern)])
+    _, wrong = vector([census.Obj(p) for p in sorted(control.glob(pattern))])
     assert len(wrong[1]) == 194
     print('reversed', len(wrong[1]), digest(wrong[1]))
     obj, fn = vector(objects)
