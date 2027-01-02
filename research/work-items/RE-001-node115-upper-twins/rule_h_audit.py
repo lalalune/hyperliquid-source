@@ -21,7 +21,8 @@ import byte_progress  # noqa: E402
 TEXT_DELTA = 0x1000
 PC_RELATIVE = (2, 4, 9, 41, 42)  # PC32, PLT32, GOTPCREL, GOTPCRELX, REX_GOTPCRELX
 BIN = (ROOT / "artifacts/node/115/hl-node").read_bytes()
-assert hashlib.sha256(BIN).hexdigest() == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+if not (hashlib.sha256(BIN).hexdigest() == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"):
+    raise AssertionError()
 PACKETS = sorted(p.name for p in (ROOT / "research/work-items").glob("RE-001-node115-upper-twins*")
                  if (p / "comparison.json").exists())
 
@@ -43,14 +44,17 @@ def main():
         same, differ = [], []
         for r in recs:
             rows = r["relocations"]
-            assert all(x.get("kind", x.get("type")) in PC_RELATIVE for x in rows), (name, hex(r["start"]))
+            if not (all(x.get("kind", x.get("type")) in PC_RELATIVE for x in rows)):
+                raise AssertionError((name, hex(r["start"])))
             pairs = [(resolved(r["sibling_start"], x["offset"], x["addend"]),
                       resolved(r["start"], x["offset"], x["addend"])) for x in rows]
-            assert [[x["offset"], a, b] for x, (a, b) in zip(rows, pairs)] == r["site_values"], hex(r["start"])
+            if not ([[x["offset"], a, b] for x, (a, b) in zip(rows, pairs)] == r["site_values"]):
+                raise AssertionError(hex(r["start"]))
             ok = all(a == b for a, b in pairs)
             (same if ok else differ).append(r)
             if not ok:
-                assert (ev, r["start"]) not in registered, registered.get((ev, r["start"]))
+                if not ((ev, r["start"]) not in registered):
+                    raise AssertionError(registered.get((ev, r["start"])))
         reg_same = sum((ev, r["start"]) in registered for r in same)
         out["packets"][name] = dict(
             records=len(recs), same_destinations=len(same), same_bytes=sum(r["bytes"] for r in same),
