@@ -43,7 +43,7 @@ class LabelDisagreeAuditW2Test(unittest.TestCase):
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split("  ", 1)
             listed[name] = digest
-        actual = {p.name for p in PACKET.iterdir() if p.is_file() and p.name != "MANIFEST.sha256"}
+        actual = {p.name for p in sorted(PACKET.iterdir()) if p.is_file() and p.name != "MANIFEST.sha256"}
         self.assertEqual(set(listed), actual)
         for name, digest in listed.items():
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
