@@ -94,7 +94,7 @@ def bind(im,a,b,op,roots,sites):
         require(im.relative()[dest]==addr and marker in label and roots.setdefault(addr,label)==label,'GOT')
         item['resolved'] = addr
     elif dest in METHODS:
-        require(k==4 and roots[dest]==label,'local drop')
+        require(k==4 and roots.get(dest)==label,'local drop')
     elif dest in EXTERNAL:
         require(k==(2 if dest==0x15ced30 else 4) and EXTERNAL[dest] in label and
                 roots.setdefault(dest,label)==label,'helper')
