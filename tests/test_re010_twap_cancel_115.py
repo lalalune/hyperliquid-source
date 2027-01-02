@@ -486,7 +486,7 @@ class StaticEvidenceTests(unittest.TestCase):
             for name in paths:
                 with self.subTest(name=name):
                     self.assertEqual((first / name).read_bytes(), (second / name).read_bytes())
-            constants = json.loads((first / 'constants.json').read_text())
+            constants = json.loads((first / 'constants.json').read_text(encoding='utf-8'))
             self.assertEqual((constants['name'], constants['index'], constants['tag']),
                              ('twapCancel', 35, 0xa9))
             with (first / 'shift-dynamic-import.tsv').open(newline='') as handle:
@@ -565,7 +565,7 @@ import unittest as _ut
 def _load_demand():
     # Extract demand() by AST: importing the verifier may run it
     # against the materialised hl-node artifact.
-    src = (_Path(__file__).resolve().parents[1] / "tools" / "re010_twap_cancel_115.py").read_text()
+    src = (_Path(__file__).resolve().parents[1] / "tools" / "re010_twap_cancel_115.py").read_text(encoding='utf-8')
     tree = _ast.parse(src)
     nodes = [n for n in tree.body
              if isinstance(n, _ast.FunctionDef) and n.name in ['demand']]
