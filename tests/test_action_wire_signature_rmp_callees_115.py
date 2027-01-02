@@ -20,7 +20,7 @@ class SignatureWriters(unittest.TestCase):
 
     def test_distinct_sources_and_bindings(self):
         for kind, row in self.rows.items():
-            body = bytes.fromhex((HERE / (kind + ".hex")).read_text())
+            body = bytes.fromhex((HERE / (kind + ".hex")).read_text(encoding='utf-8'))
             other = "sequence" if kind == "collection" else "collection"
             with self.assertRaises(ValueError):
                 pairs.check_record(self.node.image, other, row, body)
