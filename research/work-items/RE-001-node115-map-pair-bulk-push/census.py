@@ -32,7 +32,8 @@ def build_delta(records, bodies_sha, census_sha):
     code, evidence = f'{PACKET}/bodies.bin', f'{PACKET}/census.json'
     rows = []
     for i, r in enumerate(records):
-        assert r['start'] == list(WINDOWS)[i] and r['comparison']['relocation_qualified']
+        if not (r['start'] == list(WINDOWS)[i] and r['comparison']['relocation_qualified']):
+            raise AssertionError()
         rows.append(dict(
             id=f'{WINDOW_PREFIX}{r["start"]:x}', component='foundation', dependency='rust-alloc', target='node115',
             label=f'alloc NodeRef::bulk_push, {WINDOWS[r["start"]][3]} ({r["start"]:#x})',
@@ -51,33 +52,40 @@ def main():
     node, records, bodies, controls, objects = Node(), [], b'', {}, {}
     for probe, modes in CONTROLS.items():
         build, again = Build(root / f'{probe}-a'), Build(root / f'{probe}-b')
-        assert build.hashes and build.hashes == again.hashes
+        if not (build.hashes and build.hashes == again.hashes):
+            raise AssertionError()
         objects[probe] = build.hashes
         print(probe, 'two clean builds, equal object hashes')
         name = build.find(NAME)
         code, rels = build.code(name)
         starts = [va for va, row in WINDOWS.items() if row[0] == probe]
-        assert twins(node, code, rels) == starts
+        if not (twins(node, code, rels) == starts):
+            raise AssertionError()
         for va in starts:
             _, site, caller, _ = WINDOWS[va]
             raw = node.read(site, 5)
-            assert raw[0] == 0xe8 and site + 5 + int.from_bytes(raw[1:], 'little', signed=True) == va
-            assert node.image.fdes[caller]['end'] > site
+            if not (raw[0] == 0xe8 and site + 5 + int.from_bytes(raw[1:], 'little', signed=True) == va):
+                raise AssertionError()
+            if not (node.image.fdes[caller]['end'] > site):
+                raise AssertionError()
             body, record = compare(node, build, name, va, HELPERS)
-            assert body == code
+            if not (body == code):
+                raise AssertionError()
             records.append(dict(record, source_offset=len(bodies), caller=caller, call_site=site))
             negative_controls(node, code, rels, va)
         bodies += code
         for mode in modes:
             other = Build(root / f'{probe}-{mode}')
             size = controls[f'{probe}-{mode}'] = len(other.code(other.find(NAME))[0])
-            assert size != len(code)
+            if not (size != len(code)):
+                raise AssertionError()
             print('control build', probe, mode, size, 'bytes, no match')
     doc = json.dumps(dict(target_sha256=TARGET, objects=objects, records=records, controls=controls), indent=1) + '\n'
     for path, data in ((HERE / 'bodies.bin', bodies), (HERE / 'census.json', doc.encode())):
         if '--write' in sys.argv:
             path.write_bytes(data)
-        assert path.read_bytes() == data, path.name
+        if not (path.read_bytes() == data):
+            raise AssertionError(path.name)
         print(path.name, sha(data))
 
 
