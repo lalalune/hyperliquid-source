@@ -147,6 +147,8 @@ def parse_excerpt(path):
             continue
         b = bytes.fromhex(m.group(2).replace(" ", ""))
         if m.group(3).strip() == "":
+            if out and int(m.group(1), 16) != out[-1][0] + len(out[-1][1]):
+                raise ValueError('continuation line does not follow previous instruction')
             if out:
                 prev_addr, prev_bytes = out[-1]
                 out[-1] = (prev_addr, prev_bytes + b)
