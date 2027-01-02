@@ -126,7 +126,7 @@ def build_bom(repo_root: Path) -> dict:
     root_license_sha256 = sha256_file(root_license)
 
     src_dir = repo_root / 'src'
-    src_subdirs = sorted(p.name for p in src_dir.iterdir() if p.is_dir())
+    src_subdirs = sorted(p.name for p in sorted(src_dir.iterdir()) if p.is_dir())
     cargo_top_dirs = sorted(
         d for d in src_subdirs if (src_dir / d / 'Cargo.toml').is_file()
     )
@@ -166,7 +166,7 @@ def build_bom(repo_root: Path) -> dict:
 
     # Every first-party Cargo.lock under src/ (not only hl-node's) must resolve offline.
     first_party_locks = sorted(
-        lock for lock in src_dir.rglob('Cargo.lock')
+        lock for lock in sorted(src_dir.rglob('Cargo.lock'))
         if 'vendor' not in lock.parts and 'target' not in lock.parts
     )
     first_party_lock_external_sources = []
@@ -216,10 +216,10 @@ def build_bom(repo_root: Path) -> dict:
 
         lic_files = sorted(
             f.name
-            for f in m.parent.iterdir()
+            for f in sorted(m.parent.iterdir())
             if f.is_file() and any(tok in f.name.lower() for tok in LICENSE_FILE_TOKENS)
         ) or sorted(  # REUSE layout: LICENSES/<SPDX id>.txt
-            f.relative_to(m.parent).as_posix() for f in m.parent.glob('LICENSES/*.txt')
+            f.relative_to(m.parent).as_posix() for f in sorted(m.parent.glob('LICENSES/*.txt'))
         )
 
         if is_vendored:
