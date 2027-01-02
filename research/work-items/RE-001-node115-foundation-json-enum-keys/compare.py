@@ -28,7 +28,8 @@ ROLES = ['peek_error', 'UnitVariantAccess', '::VariantAccess', None, 'panic_cons
 def location(t, obj, sym, dest):
     i, pos, _ = obj.referent(sym, 0)
     kind, path, add = obj.relocs[i][pos]
-    assert kind == 1 and add >= 0
+    if not (kind == 1 and add >= 0):
+        raise AssertionError()
     j, start, _ = obj.referent(path, add)
     suffix, actual, original, column = ((b'/src/read.rs', 597, 570, 9) if dest == READ
                                         else (b'/src/de.rs', 1882, 1882, 17))
@@ -37,8 +38,10 @@ def location(t, obj, sym, dest):
         (t.read(dest, 24), original, lambda n: t.read(t.rel[dest], n)),
     ]:
         ptr, size, row, col = struct.unpack('<QQII', record)
-        assert (ptr, row, col) == (0, line, column)
-        assert contents(size).endswith(suffix)
+        if not ((ptr, row, col) == (0, line, column)):
+            raise AssertionError()
+        if not (contents(size).endswith(suffix)):
+            raise AssertionError()
     print(hex(dest), suffix.decode(), 'compiled line', actual, 'target line', original, 'column', column)
 
 
@@ -81,64 +84,87 @@ def compare(t, frame, root):
     name, body, fields, _, _ = fn
     label, = census.demangle([name])
     code = t.read(start, t.fde[start]-start)
-    assert len(code) == len(body) == (292 if start == VOID else 653) and 'StrRead' in label
+    if not (len(code) == len(body) == (292 if start == VOID else 653) and 'StrRead' in label):
+        raise AssertionError()
     rels = census.rows_for(fn)
     names = census.demangle([s.name or obj.sections[s['st_shndx']].name.removeprefix('.text.') for _, _, s, _ in fields])
-    assert references(start, code, fields) == dests
-    assert not census.operand_check(t, obj, fn, start)[1]
+    if not (references(start, code, fields) == dests):
+        raise AssertionError()
+    if not (not census.operand_check(t, obj, fn, start)[1]):
+        raise AssertionError()
     metrics = census.byte_progress.compare(body, code, rels)
-    assert metrics['relocation_qualified']
+    if not (metrics['relocation_qualified']):
+        raise AssertionError()
     print(hex(start), label, len(code), metrics['raw_equal_bytes'], metrics['equal_non_relocation_bytes'])
     for field, (off, k, sym, add), dest, role, symbol in zip(
             rels, fields, dests, roles, names, strict=True):
         del field['symbol']
-        assert body[off:off+4] == bytes(4) and add == -4
+        if not (body[off:off+4] == bytes(4) and add == -4):
+            raise AssertionError()
         if role is None:
-            assert k == 2 and dest in (READ, DE)
+            if not (k == 2 and dest in (READ, DE)):
+                raise AssertionError()
             location(t, obj, sym, dest)
         else:
-            assert role in symbol, symbol
+            if not (role in symbol):
+                raise AssertionError(symbol)
             if dest in GOT:
-                assert k == 9 and t.rel[dest] == GOT[dest] in t.fde
+                if not (k == 9 and t.rel[dest] == GOT[dest] in t.fde):
+                    raise AssertionError()
             elif dest != 0x63f0a50:
-                assert k == 4 and dest in t.fde
+                if not (k == 4 and dest in t.fde):
+                    raise AssertionError()
                 candidates = [(o, f) for o, f in entries if f[0] == (sym.name or obj.sections[sym['st_shndx']].name.removeprefix('.text.'))]
                 print(hex(dest), 'target', t.fde[dest]-dest, 'compiled', sorted(len(f[1]) for _, f in candidates))
                 if start == SCALAR and dest in (0x42327b0, 0x3fd2750):
                     (_, helper), = candidates
-                    assert len(helper[1]) == t.fde[dest]-dest
+                    if not (len(helper[1]) == t.fde[dest]-dest):
+                        raise AssertionError()
                     extra = census.byte_progress.compare(helper[1], t.read(dest, len(helper[1])),
                                                          census.rows_for(helper))
-                    assert extra['relocation_qualified'] == (dest == 0x3fd2750)
+                    if not (extra['relocation_qualified'] == (dest == 0x3fd2750)):
+                        raise AssertionError()
                     if dest == 0x42327b0:
-                        assert extra['non_relocation_difference_offsets'] == [45]
-                        assert helper[1][44:48] == bytes.fromhex('488b7b08')
-                        assert t.read(dest+44, 4) == bytes.fromhex('488d7b08')
-                        assert t.read(dest+48, 5) == b'\xe8' + struct.pack('<i', 0x4232440-dest-53)
-                        assert 0x4232440 in t.fde
+                        if not (extra['non_relocation_difference_offsets'] == [45]):
+                            raise AssertionError()
+                        if not (helper[1][44:48] == bytes.fromhex('488b7b08')):
+                            raise AssertionError()
+                        if not (t.read(dest+44, 4) == bytes.fromhex('488d7b08')):
+                            raise AssertionError()
+                        if not (t.read(dest+48, 5) == b'\xe8' + struct.pack('<i', 0x4232440-dest-53)):
+                            raise AssertionError()
+                        if not (0x4232440 in t.fde):
+                            raise AssertionError()
                         print('error drop +44, compiled 488b7b08, target 488d7b08')
                     print('additional helper', hex(dest), extra['raw_equal_bytes'],
                           extra['non_relocation_difference_offsets'])
                 if dest in (0x3fb6840, 0x3f7e790, 0x3fb9070, 0x3f7bb00):
                     (helper, variant), = candidates
-                    assert ('NoVoter' if start == VOID else 'ReferenceOracleScalar') in symbol and len(variant[1]) == t.fde[dest]-dest
+                    if not (('NoVoter' if start == VOID else 'ReferenceOracleScalar') in symbol and len(variant[1]) == t.fde[dest]-dest):
+                        raise AssertionError()
                     target = t.read(dest, len(variant[1]))
                     stats = census.byte_progress.compare(variant[1], target, census.rows_for(variant))
-                    assert stats['relocation_qualified'] and not census.operand_check(t, helper, variant, dest)[1]
+                    if not (stats['relocation_qualified'] and not census.operand_check(t, helper, variant, dest)[1]):
+                        raise AssertionError()
                     print('variant', hex(dest), stats['raw_equal_bytes'], stats['equal_non_relocation_bytes'])
             else:
-                assert k == 4
+                if not (k == 4):
+                    raise AssertionError()
         changed = bytearray(code)
         changed[off] ^= 1
-        assert census.byte_progress.compare(body, changed, rels)['relocation_qualified']
-        assert references(start, changed, fields) != dests
+        if not (census.byte_progress.compare(body, changed, rels)['relocation_qualified']):
+            raise AssertionError()
+        if not (references(start, changed, fields) != dests):
+            raise AssertionError()
     for b in [t.read(start+1, len(body)), bytes([code[0]^1])+code[1:]]:
-        assert not census.byte_progress.compare(body, b, rels)['relocation_qualified']
+        if not (not census.byte_progress.compare(body, b, rels)['relocation_qualified']):
+            raise AssertionError()
     table = unwind(t, frame, obj, fn)
     print('LSDA', table, list(map(hex, dests)))
     if start == VOID:
         _, scalar = key(entries, 'ReferenceOracleScalar')
-        assert len(scalar[1]) == 656
+        if not (len(scalar[1]) == 656):
+            raise AssertionError()
         print('local scalar length miss 656 vs 653')
     row = dict(**frame, component='foundation', dependency='vendored-crates', offset=0,
                symbol=label, mangled=name, names=names, bindings=dests,
@@ -152,37 +178,45 @@ if __name__ == '__main__':
     parser.add_argument('dirs', nargs=6, type=Path)
     parser.add_argument('--write', action='store_true')
     args = parser.parse_args()
-    assert __debug__ and len({p.resolve() for p in args.dirs}) == 6
+    if not (__debug__ and len({p.resolve() for p in args.dirs}) == 6):
+        raise AssertionError()
     t = census.Target()
     print('node115', digest(t.raw))
-    assert rebuild.Target().plt_import(0x63f0a50) == '_Unwind_Resume'
+    if not (rebuild.Target().plt_import(0x63f0a50) == '_Unwind_Resume'):
+        raise AssertionError()
     frames = {f['start']: f for f in eh_frame_records(t.raw)[1] if f['start'] in SITES}
     pool, rows = b'', []
     for start, dirs in [(SCALAR, args.dirs[3:]), (VOID, args.dirs[:3])]:
         for caller, pc in SITES[start]:
-            assert caller <= pc <= t.fde[caller]-5
-            assert t.read(pc, 5) == b'\xe8' + struct.pack('<i', start-pc-5)
+            if not (caller <= pc <= t.fde[caller]-5):
+                raise AssertionError()
+            if not (t.read(pc, 5) == b'\xe8' + struct.pack('<i', start-pc-5)):
+                raise AssertionError()
             print(hex(caller), hex(pc), t.read(pc, 5).hex())
         first, second = [compare(t, frames[start], d) for d in dirs[:2]]
-        assert first == second
+        if not (first == second):
+            raise AssertionError()
         body, row = first
         row['offset'] = len(pool)
         rows.append(row)
         pool += body
     _, other = oracle(scalar_units(args.dirs[5]))
-    assert len(other[1]) == 638
+    if not (len(other[1]) == 638):
+        raise AssertionError()
     print('eight-unit scalar control', len(other[1]), digest(other[1]))
     control = functions(args.dirs[2])
     for typ, size in [('NoVoter', 285), ('ReferenceOracleScalar', 641)]:
         _, f = key(control, typ)
-        assert len(f[1]) == size
+        if not (len(f[1]) == size):
+            raise AssertionError()
         print('without retained drops', typ, size, digest(f[1]))
     doc = dict(target_sha256=census.SHA, windows_total=len(rows), bytes_total=len(pool),
                raw_equal_bytes=sum(r['raw_equal_bytes'] for r in rows), windows=rows)
     for name, data in [('bodies.bin', pool), ('census.json', json.dumps(doc, indent=2).encode()+b'\n')]:
         if args.write:
             (HERE / name).write_bytes(data)
-        assert (HERE / name).read_bytes() == data
+        if not ((HERE / name).read_bytes() == data):
+            raise AssertionError()
         print(name, digest(data))
     census.HERE = HERE
     census.verify()
