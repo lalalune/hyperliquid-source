@@ -9,7 +9,8 @@ SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 CLASSES = {"body", "derive", "decoder", "derive-unplaced", "action-type", "drop", "generic", "other", "open"}
 peer = runpy.run_path(str(ROOT / "research/work-items/RE-001-i3925-vaults-vault-rmp-serialize/verify.py"))
 data = peer["load_target"]()
-assert hashlib.sha256(data).hexdigest() == SHA
+if not (hashlib.sha256(data).hexdigest() == SHA):
+    raise AssertionError()
 extents = {r["start"]: r["end"] for r in peer["fde_extents"](data)[1] if r["section"] == ".text"}
 CS = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
 
@@ -110,19 +111,23 @@ def shifted(token):
 def main():
     rows = list(csv.DictReader((HERE / "ledger.tsv").open(), delimiter="\t"))
     starts = [int(r["start"], 16) for r in rows]
-    assert starts == sorted(set(starts))
+    if not (starts == sorted(set(starts))):
+        raise AssertionError()
     bad = [r["start"] for r in rows if not check(r)]
-    assert not bad, bad
+    if not (not bad):
+        raise AssertionError(bad)
     total, tokens = collections.defaultdict(lambda: [0, 0, 0, 0]), 0
     for r in rows:
         i = 0 if r["compared"] == "yes" else 2
         total[r["class"]][i] += 1
         total[r["class"]][i + 1] += int(r["bytes"])
-        assert not check(dict(r, end=hex(int(r["end"], 16) + 1)))
+        if not (not check(dict(r, end=hex(int(r["end"], 16) + 1)))):
+            raise AssertionError()
         if not r["evidence"].startswith("registry:"):
             for t in r["evidence"].split(";"):
                 tokens += 1
-                assert not holds(int(r["start"], 16), shifted(t)), (r["start"], t)
+                if not (not holds(int(r["start"], 16), shifted(t))):
+                    raise AssertionError((r["start"], t))
     print("node 115", SHA)
     print("rows", len(rows), "extents equal .eh_frame, cited facts re-derived", tokens)
     for k, v in sorted(total.items()):
