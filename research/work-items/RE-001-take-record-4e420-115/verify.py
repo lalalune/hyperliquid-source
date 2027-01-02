@@ -189,7 +189,7 @@ def check_relocations():
 
 
 def census_value(out, label):
-    match = re.search(label + r": (\[.*\])", out)
+    match = re.search(r"(?m)^" + re.escape(label) + r": (\[.*\])", out)
     if not match:
         fail("census label missing: %s" % label)
     return ast.literal_eval(match.group(1))
