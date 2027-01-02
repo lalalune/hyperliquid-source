@@ -17,6 +17,7 @@ def require(ok,message):
     if not ok: raise ValueError(message)
 
 def at(image,address,size):
+    require(0 <= size,'negative size')
     s=next(s for s in sections(image) if s['address']<=address and address+size<=s['address']+s['size'])
     offset=address-s['address']+s['offset']
     return image[offset:offset+size]
