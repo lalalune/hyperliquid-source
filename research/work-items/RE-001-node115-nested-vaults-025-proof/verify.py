@@ -57,6 +57,7 @@ def decode(start, body):
 
 def check(code, expected):
     for off, value in expected.items():
+        require(off >= 0, 'instruction offset')
         i = code[off]
         require(i.mnemonic + " " + i.op_str == value, f"{off:#x} expected {value}")
 
