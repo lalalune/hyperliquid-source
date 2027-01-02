@@ -81,6 +81,7 @@ class Machine(cpu.Machine):
         if kind != 0:
             return super().shift(kind, value, count, bits)
         assert bits == 64 and 1 < count < 64
+        value &= cpu.U64
         result = ((value << count) | (value >> (64-count))) & cpu.U64
         self.flags[0], self.flags[3] = bool(result & 1), None
         return result
