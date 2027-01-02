@@ -368,6 +368,54 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x5F == 0x13 and window[pos + 1] & 0x87 == 0x05 and window[pos + 2] & 0x78 == 0x48 and window[pos + 2] & 7 and window[pos + 3] == 0x50 and window[pos + 4] >> 6 == 3:
+        # AVX512DQ vrangeps (EVEX.66.0F3A
+        # .W0 50 /r ib, GNU as verified),
+        # masked register-source imm8,
+        # second source zmm16-31, dest and
+        # first source zmm0-15: dest in reg
+        # extended by inverted EVEX.R only
+        # (EVEX.R' set, no +16), first
+        # source in inverted EVEX.vvvv with
+        # V' set (no +16, carried in cc),
+        # second source in r/m low bits
+        # extended by inverted EVEX.X
+        # (clear, +16) and inverted EVEX.B
+        # (+8 when clear), m-mmmm=11
+        # (0F3A), pp=01, W=0, U=1,
+        # EVEX.512 (L'L=10), b=0, writemask
+        # aaa=k1-k7, z zeroing, mod==3,
+        # imm8 (size 7): dest float32 lane
+        # is the range restriction of the
+        # first/second source lanes chosen
+        # by imm8[1:0] (0 min, 1 max, 2
+        # absmin, 3 absmax) with sign from
+        # imm8[3:2] (0 first source, 1
+        # selected, 2 positive, 3 negative;
+        # imm8[7:4] ignored) where the
+        # mask bit is set; clear bit keeps
+        # the old dest lane (merging) or
+        # gives zero with {z}, 16 float32
+        # lanes. Second source 0-15, dest
+        # or first source above 15, memory,
+        # aaa=0, b set, L'L!=10,
+        # W/U/pp/mm/V'/opcode mismatch,
+        # legacy/REX fall through. cc packs
+        # aaa | z << 3 | src1 << 4 |
+        # imm8 << 8; width 4.
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        src1 = (~window[pos + 1] >> 3) & 0xF
+        aaa = window[pos + 2] & 7
+        z = window[pos + 2] >> 7
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        imm8 = window[pos]
+        pos += 1
+        cc = aaa | z << 3 | src1 << 4 | imm8 << 8
+        return finish("vrangeps", ("x", reg | evex_r), ("x", rm | evex_b | 16), 4, cc=cc)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -778,7 +826,7 @@ class Machine:
         self.real = frozenset()
         self.slots = {}
         self.regs = [0] * 16
-        self.xmm = [POISON | POISON << 64] * 16
+        self.xmm = [POISON | POISON << 64] * 32
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.steps = 0
@@ -872,7 +920,7 @@ class Machine:
             self.regs[reg] = POISON
         if not self.keep_rdx:
             self.regs[RDX] = POISON
-        self.xmm = [POISON | POISON << 64] * 16
+        self.xmm = [POISON | POISON << 64] * 32
 
     def run(self, entry, args, stack=()):
         self.regs = [POISON] * 16
@@ -1438,6 +1486,114 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vrangeps":
+            # AVX512DQ packed single range
+            # restriction (EVEX.66.0F3A.W0
+            # 50 /r ib), masked register-
+            # source imm8, second source
+            # zmm16-31, dest/first source
+            # zmm0-15 (cc packs aaa | z << 3 |
+            # src1 << 4 | imm8 << 8, width 4,
+            # b=0, EVEX.512). Per float32 lane
+            # with mask bit set: imm8[1:0]
+            # selects min (0), max (1), absmin
+            # (2) or absmax (3) of the two
+            # source lanes in signed order
+            # with -0 below +0 (abs ties pick
+            # the negative operand for absmin
+            # and the positive for absmax),
+            # then imm8[3:2] sets the sign (0
+            # first source, 1 selected, 2
+            # positive, 3 negative);
+            # imm8[7:4] ignored. An sNaN in
+            # either source returns that sNaN
+            # quieted (first source first)
+            # with no sign control; a lone
+            # qNaN selects the other operand
+            # and two qNaNs select the first
+            # source, sign control then
+            # applied. Subnormals and
+            # infinities compare by value and
+            # the selected bits pass through
+            # apart from the sign. Clear mask
+            # bit keeps the old dest lane
+            # (merging) or gives zero with
+            # {z}, 16 float32 lanes. Mask, old
+            # dest and both sources read
+            # before write (dest may alias
+            # first source), widen to 32,
+            # low128 synced.
+            if not hasattr(self, "k"):
+                self.k = [0] * 8
+            if not hasattr(self, "zmm"):
+                self.zmm = [0] * 32
+            if len(self.zmm) < 32:
+                self.zmm += [0] * (32 - len(self.zmm))
+            if len(self.xmm) < 32:
+                self.xmm += [0] * (32 - len(self.xmm))
+            def _full(idx):
+                return ((self.zmm[idx] & ~((1 << 128) - 1)) | (self.xmm[idx] & ((1 << 128) - 1))) & ((1 << 512) - 1)
+            def _is_nan(bits):
+                return bits & 0x7F800000 == 0x7F800000 and bits & 0x007FFFFF != 0
+            def _is_snan(bits):
+                return _is_nan(bits) and not bits & 0x00400000
+            def _range_bits(a, b, imm8):
+                if _is_snan(a):
+                    return a | 0x00400000
+                if _is_snan(b):
+                    return b | 0x00400000
+                if _is_nan(a) and _is_nan(b):
+                    sel = a
+                elif _is_nan(a):
+                    sel = b
+                elif _is_nan(b):
+                    sel = a
+                else:
+                    op_sel = imm8 & 3
+                    if op_sel < 2:
+                        def _key(bits):
+                            return bits ^ (0xFFFFFFFF if bits >> 31 else 0x80000000)
+                        if op_sel == 0:
+                            sel = a if _key(a) <= _key(b) else b
+                        else:
+                            sel = a if _key(a) >= _key(b) else b
+                    else:
+                        mag_a, mag_b = a & 0x7FFFFFFF, b & 0x7FFFFFFF
+                        if mag_a == mag_b:
+                            if op_sel == 2:
+                                sel = a if a >> 31 else b
+                            else:
+                                sel = b if a >> 31 else a
+                        elif op_sel == 2:
+                            sel = a if mag_a < mag_b else b
+                        else:
+                            sel = a if mag_a > mag_b else b
+                sign_sel = imm8 >> 2 & 3
+                if sign_sel == 0:
+                    sign = a >> 31
+                elif sign_sel == 1:
+                    sign = sel >> 31
+                elif sign_sel == 2:
+                    sign = 0
+                else:
+                    sign = 1
+                return (sel & 0x7FFFFFFF) | sign << 31
+            imm8 = row.cc >> 8 & 0xFF
+            src1 = _full(row.cc >> 4 & 15)
+            src2 = _full(row.b[1])
+            old = _full(row.a[1])
+            mask = self.k[row.cc & 7]
+            result = 0
+            for lane in range(16):
+                if mask >> lane & 1:
+                    lane_bits = _range_bits((src1 >> (32 * lane)) & 0xFFFFFFFF, (src2 >> (32 * lane)) & 0xFFFFFFFF, imm8)
+                elif row.cc >> 3 & 1:
+                    lane_bits = 0
+                else:
+                    lane_bits = (old >> (32 * lane)) & 0xFFFFFFFF
+                result |= lane_bits << (32 * lane)
+            self.zmm[row.a[1]] = result
+            self.xmm[row.a[1]] = result & ((1 << 128) - 1)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
