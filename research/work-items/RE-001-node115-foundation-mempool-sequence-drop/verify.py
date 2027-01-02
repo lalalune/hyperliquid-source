@@ -38,7 +38,11 @@ def digest(b):
 
 
 def symname(obj, sym):
-    return sym.name or obj.sections[sym["st_shndx"]].name.removeprefix(".text.")
+    if sym.name:
+        return sym.name
+    if not 0 <= sym["st_shndx"] < len(obj.sections):
+        raise ValueError("section index")
+    return obj.sections[sym["st_shndx"]].name.removeprefix(".text.")
 
 
 def compare(t, a, obj, fn):
