@@ -49,7 +49,11 @@ def sha(data):
 
 def demangle(names):
     out = subprocess.run(["c++filt", "-i"], input="\n".join(names), capture_output=True, text=True, check=True)
-    return [re.sub(r"\[[0-9a-f]{16}\]", "", n) for n in out.stdout.split("\n")[:len(names)]]
+    lines = out.stdout.split("\n")
+    if lines and lines[-1] == "":
+        lines.pop()
+    check(len(lines) == len(names), "c++filt returned %d lines for %d names" % (len(lines), len(names)))
+    return [re.sub(r"\[[0-9a-f]{16}\]", "", n) for n in lines]
 
 
 def build():
