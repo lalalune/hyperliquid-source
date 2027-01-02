@@ -12,7 +12,7 @@ with tempfile.TemporaryDirectory(prefix='isolation-',dir=scratch) as tmp:
     for label, dirname in [('a','short'),('b','a-substantially-longer-absolute-path')]:
         dest=Path(tmp)/dirname/'packet'
         dest.mkdir(parents=True)
-        for f in p.iterdir():
+        for f in sorted(p.iterdir()):
             if f.is_file(): shutil.copy2(f,dest/f.name)
         result=subprocess.run(['python3',str(dest/'replay.py')],cwd=dest,env=env,
                               text=True,capture_output=True)
