@@ -150,7 +150,7 @@ def replay(work):
         require((work / name).read_bytes() == (ORIGINAL / name).read_bytes(), "ThinLTO output " + name)
     source = (work / "bodies.bin").read_bytes()
     summary = json.loads((work / "comparison.json").read_bytes())
-    std = parent["Object"](next((work / "thin").glob("jem_held.std-*.rcgu.o")).read_bytes())
+    std = parent["Object"](next(sorted((work / "thin").glob("jem_held.std-*.rcgu.o"))).read_bytes())
     frames = {r["start"]: r["end"] for r in prev["fde_extents"](image)[1] if r["section"] == ".text"}
     fixed, witnesses = anchors(image, std, frames)
     locs = locations(image)
