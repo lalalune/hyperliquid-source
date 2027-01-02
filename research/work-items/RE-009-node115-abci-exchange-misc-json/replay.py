@@ -43,7 +43,7 @@ def build(root):
         # The harness only declares the prefixed jemalloc entry points, so the final link of the binary fails; the
         # objects of the ThinLTO back end, which are what is compared, are complete before it.
         log = subprocess.run(cmd, env=env, check=False, stderr=subprocess.PIPE, text=True).stderr
-        objects = glob.glob(f'{root}/{c["name"]}/release/deps/{PLAN["crate"]}_bin-*.rcgu.o.rcgu.o')
+        objects = sorted(glob.glob(f'{root}/{c["name"]}/release/deps/{PLAN["crate"]}_bin-*.rcgu.o.rcgu.o'))
         if not objects or 'error[' in log or ('error: ' in log and 'linking with' not in log):
             raise SystemExit(log[-4000:])
         print('built', c['name'], 'features', ' '.join(c['features']))
