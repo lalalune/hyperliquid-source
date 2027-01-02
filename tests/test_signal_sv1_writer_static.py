@@ -32,7 +32,7 @@ class SignalSv1WriterPacketTest(unittest.TestCase):
         self.assertEqual(
             self.records['artifact']['sha256'],
             'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301')
-        want = json.loads(RECORDS.read_text())
+        want = json.loads(RECORDS.read_text(encoding='utf-8'))
         self.assertEqual(self.records, want)
 
     def test_body_pins(self):
