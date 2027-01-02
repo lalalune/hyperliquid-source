@@ -53,7 +53,7 @@ for case, depth, table, f in [("one", 1, 0x648d4d8, 0x43507a0), ("two", 2, 0x648
     assert t.slots[table+24] == hex(f)
     print("method", hex(table), t.data[p:p+32].hex(), hex(f), hex(f+len(raw)), sha(raw))
     for level in (3, 2):
-        path, = (Path(directory)/f"{case}{level}").glob("probe.path.*.rcgu.o")
+        path, = sorted((Path(directory)/f"{case}{level}").glob("probe.path.*.rcgu.o"))
         o = u.Object(path.read_bytes())
         name, s = symbol(o, "Debug")
         helper, h = symbol(o, "LowerHex")
