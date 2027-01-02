@@ -154,7 +154,10 @@ def check_frames():
     text = subprocess.run(
         ["readelf", "--debug-dump=frames", str(BINARY)],
         capture_output=True, text=True, check=True).stdout
-    for line in (PACKET / "frames.txt").read_text().splitlines():
+    lines = (PACKET / "frames.txt").read_text().splitlines()
+    if not lines:
+        fail("frames.txt is empty")
+    for line in lines:
         match = re.search(r"pc=([0-9a-f]+\.\.[0-9a-f]+)", line)
         if not match:
             fail("frames.txt line without pc range: %s" % line)
