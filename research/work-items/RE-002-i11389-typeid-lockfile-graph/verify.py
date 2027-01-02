@@ -27,7 +27,10 @@ def closure(lines, unit):
 
 def bump(line):
     row = line.split("\t")
-    parts = row[2].split("."); parts[2] = str(int(parts[2]) + 1); row[2] = ".".join(parts)
+    parts = row[2].split(".")
+    if len(parts) != 3:
+        raise ValueError(f"expected three-part version, got {row[2]}")
+    parts[2] = str(int(parts[2]) + 1); row[2] = ".".join(parts)
     return "\t".join(row)
 
 
