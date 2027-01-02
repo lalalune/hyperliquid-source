@@ -46,7 +46,8 @@ def rebuild():
     data = V.load_target()
     entry = [f for f in funcs if SYMBOL_PART in f[0] and len(f[1]) == SIZE
              and CLAIMED[0] in V.masked_hits(data, f[1], f[2])]
-    assert len(entry) == 1, [(f[0], len(f[1])) for f in funcs if SYMBOL_PART in f[0]]
+    if not (len(entry) == 1):
+        raise AssertionError([(f[0], len(f[1])) for f in funcs if SYMBOL_PART in f[0]])
     return entry[0], funcs
 
 
@@ -107,11 +108,14 @@ def main():
     cbody = (HERE / "bodies.bin").read_bytes()
     crel = doc["records"][0]["relocations"]
     if args.rebuild:
-        assert cbody == body and crel == relocs and doc["records"][0]["symbol"] == sym, "rebuild differs"
+        if not (cbody == body and crel == relocs and doc["records"][0]["symbol"] == sym):
+            raise AssertionError("rebuild differs")
     hits = V.masked_hits(data, cbody, crel)
     print("masked occurrences in .text:", [hex(h) for h in hits])
-    assert [hex(h) for h in hits] == doc["masked_occurrences"], hits
-    assert [r["start"] for r in doc["records"]] == CLAIMED
+    if not ([hex(h) for h in hits] == doc["masked_occurrences"]):
+        raise AssertionError(hits)
+    if not ([r["start"] for r in doc["records"]] == CLAIMED):
+        raise AssertionError()
     claimed_dests = {}
     for rec in doc["records"]:
         for c in rec["callee_checks"]:
@@ -125,14 +129,19 @@ def main():
         print("unclaimed masked occurrence", hex(h), "call destinations:", calls)
     total, rel_b = 0, 0
     for rec in doc["records"]:
-        assert V.sha(cbody) == rec["body_sha256"] == rec["source_body_sha256"] and rec["relocations"] == crel
+        if not (V.sha(cbody) == rec["body_sha256"] == rec["source_body_sha256"] and rec["relocations"] == crel):
+            raise AssertionError()
         res, dests, rod, neg = V.check(data, rec["start"], cbody, crel)
-        assert [hex(d) for d in dests] == rec["target_relocation_destinations"]
-        assert neg == rec["negative_controls"] and rod == rec["rodata_literals_equal"]
+        if not ([hex(d) for d in dests] == rec["target_relocation_destinations"]):
+            raise AssertionError()
+        if not (neg == rec["negative_controls"] and rod == rec["rodata_literals_equal"]):
+            raise AssertionError()
         for c in rec["callee_checks"]:
-            assert fde_size(data, int(c["destination"], 16)) == c["target_fde_size"], c
+            if not (fde_size(data, int(c["destination"], 16)) == c["target_fde_size"]):
+                raise AssertionError(c)
         if args.rebuild:
-            assert rec["callee_checks"] == callee_checks(data, relocs, dests, funcs), "callee checks differ"
+            if not (rec["callee_checks"] == callee_checks(data, relocs, dests, funcs)):
+                raise AssertionError("callee checks differ")
         total += rec["size"]
         rel_b += res["relocation_bytes"]
         print(rec["start_va"], rec["size"], "B relocs", len(crel), "rodata literals equal", rod,
@@ -145,7 +154,8 @@ def main():
     groups = {}
     for rec in doc["records"]:
         groups.setdefault(tuple(rec["target_relocation_destinations"]), []).append(rec["start_va"])
-    assert sorted(map(len, groups.values())) == [3, 3], groups
+    if not (sorted(map(len, groups.values())) == [3, 3]):
+        raise AssertionError(groups)
     for g in groups.values():
         print("twin group (all 13 relocation destinations equal):", g)
     if args.rebuild:
