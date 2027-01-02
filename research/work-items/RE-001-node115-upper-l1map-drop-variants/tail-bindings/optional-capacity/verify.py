@@ -127,6 +127,7 @@ def inspect_body(key, body, fields):
 
 
 def decode(start):
+    assert 0 <= start < ends[start], start
     return list(decoder.disasm(elf[start+shift:ends[start]+shift], start))
 
 
