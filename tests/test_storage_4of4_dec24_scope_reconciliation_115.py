@@ -11,7 +11,7 @@ PACKET = ROOT / 'research/work-items/RE-009-node115-storage-4of4-dec24-scope-rec
 
 class ScopeReconciliation(unittest.TestCase):
     def test_manifest_covers_the_packet(self):
-        rows = [line.split('  ', 1) for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines()]
+        rows = [line.split('  ', 1) for line in (PACKET / 'MANIFEST.sha256').read_text(encoding='utf-8').splitlines()]
         for digest, name in rows:
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
         files = {str(p.relative_to(PACKET)) for p in PACKET.rglob('*') if p.is_file() and '__pycache__' not in p.parts}
