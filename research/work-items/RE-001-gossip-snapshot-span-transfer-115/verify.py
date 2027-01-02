@@ -34,7 +34,7 @@ def verify():
   else:raise ValueError('missed relocation corruption')
  import_rejected=[]
  for r in record['imports']:
-  b=bytearray(raw);b[int(r['rela_file_offset'],16)+8]^=1
+  off=int(r['rela_file_offset'],16)+8;c.require(0<=off<len(raw),'import offset outside image');b=bytearray(raw);b[off]^=1
   try:c.imports(c.Image(b))
   except ValueError:import_rejected.append(r['name'])
   else:raise ValueError('missed imported writer mutation')
