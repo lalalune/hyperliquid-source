@@ -28,7 +28,7 @@ CASES = {
 def read_frames(out,model):
     body = bytes.fromhex(model['body'])
     found = []
-    for path in (out/model['kind']/'objects').glob('*.o'):
+    for path in sorted((out/model['kind']/'objects').glob('*.o')):
         raw = path.read_bytes()
         if body not in raw:
             continue
