@@ -173,7 +173,7 @@ def debug_table(target, out, records):
     # vtable, then follow the x86-64 absolute relocation to the Debug shim.
     assertion, shim, number = records[:3]
     table, inner = assertion["links"]
-    obj, = (out / "release/deps").glob("live_probe-*.core-*.core.*.rcgu.o")
+    obj, = sorted((out / "release/deps").glob("live_probe-*.core-*.core.*.rcgu.o"))
     data = obj.read_bytes()
     secs = sections(data)
     section_name = table["source_symbol"]
