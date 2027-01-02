@@ -16,7 +16,7 @@ class DequeTests(unittest.TestCase):
     def setUpClass(cls):
         cls.image = proof.dispatch.Target(proof.dispatch.NODE.read_bytes())
         cls.objects = {v[0]: (HERE / v[0]).read_bytes() for v in proof.ROLES.values()}
-        cls.saved = json.loads((HERE / "records.json").read_text())
+        cls.saved = json.loads((HERE / "records.json").read_text(encoding='utf-8'))
         cls.obj = proof.uw.Object(cls.objects["fold.bin"])
         (_, cls.index, size), = proof.identify(cls.obj, proof.FOLD)
         cls.body = cls.obj.section(cls.index)
