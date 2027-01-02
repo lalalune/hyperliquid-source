@@ -24,7 +24,7 @@ class BufferedDexVotes(unittest.TestCase):
         finally:
             os.chdir(cwd)
             sys.path[:] = path
-        cls.document = json.loads((PACKET / 'comparison.json').read_text())
+        cls.document = json.loads((PACKET / 'comparison.json').read_text(encoding='utf-8'))
         cls.bodies = (PACKET / 'bodies.bin').read_bytes()
 
     def run_check(self, document, bodies):
@@ -34,7 +34,7 @@ class BufferedDexVotes(unittest.TestCase):
         return out.getvalue()
 
     def test_replay(self):
-        self.assertEqual(self.run_check(self.document, self.bodies), (PACKET / 'offline.log').read_text())
+        self.assertEqual(self.run_check(self.document, self.bodies), (PACKET / 'offline.log').read_text(encoding='utf-8'))
 
     def test_changed_body_is_rejected(self):
         changed = bytes([self.bodies[0] ^ 1]) + self.bodies[1:]
