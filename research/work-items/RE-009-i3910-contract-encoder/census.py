@@ -32,7 +32,7 @@ ORDER = {CODE:[0x4592490,0x41c6110,TABLE,0x4199e30,0x64df4a0,0x43cd0e0,0x44330b,
 
 def obj_data(folder, name):
     hits = []
-    for path in folder.glob('*.rcgu.o'):
+    for path in sorted(folder.glob('*.rcgu.o')):
         with path.open('rb') as f:
             elf = ELFFile(f)
             syms = elf.get_section_by_name('.symtab')
