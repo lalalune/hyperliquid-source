@@ -21,7 +21,8 @@ spec = importlib.util.spec_from_file_location('fork_replay', ROOT / 'tests/test_
 m = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(m)
 node = (ROOT / 'artifacts/node/115/hl-node').read_bytes()
-assert hashlib.sha256(node).hexdigest() == 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
+if not (hashlib.sha256(node).hexdigest() == 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'):
+    raise AssertionError()
 registry = load_registry(ROOT)
 frames = fde_extents(node)
 rows = list(csv.DictReader((m.PACKET / 'comparisons.tsv').open(), delimiter='\t'))
@@ -29,9 +30,12 @@ census = json.loads((ROOT / 'research/work-items/RE-010-alt-trading-state-json-t
 shard = json.loads((ROOT / 'research/byte-windows/alt-trading-state-json-w2.json').read_bytes())
 registered = {w['start'] for w in shard['windows']}
 missing = [w for w in census['windows'] if w['start'] not in registered]
-assert missing == json.loads((HERE / 'focused-census-records.json').read_text())
-assert len(missing) == 25
-assert sum(w['end']-w['start'] for w in missing) == 14802
+if not (missing == json.loads((HERE / 'focused-census-records.json').read_text())):
+    raise AssertionError()
+if not (len(missing) == 25):
+    raise AssertionError()
+if not (sum(w['end']-w['start'] for w in missing) == 14802):
+    raise AssertionError()
 
 
 def run(label, candidate, expect_success, altered_path=None, altered_bytes=None):
@@ -46,7 +50,8 @@ def run(label, candidate, expect_success, altered_path=None, altered_bytes=None)
          patch.object(Path, 'read_bytes', read):
         suite = unittest.TestSuite([m.ForkReaderReplay('test_compiler_sources_and_shared_owners')])
         result = unittest.TextTestRunner(stream=stream).run(suite)
-    assert result.wasSuccessful() == expect_success, label + '\n' + stream.getvalue()
+    if not (result.wasSuccessful() == expect_success):
+        raise AssertionError(label + '\n' + stream.getvalue())
     print(json.dumps({'control': label, 'accepted': result.wasSuccessful(),
                       'failures': len(result.failures), 'errors': len(result.errors)}), flush=True)
 
