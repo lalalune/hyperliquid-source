@@ -72,7 +72,7 @@ def main(first, second, write):
             ctx[30:35] == bytes.fromhex("807c242808") and ctx[37:42] == bytes.fromhex("807c242908"), "spec")
     print(hex(CALLER), hex(SITE), hex(SLOT), ctx.hex())
     hits = []
-    for p in first.glob("coin.coin.*.rcgu.o"):
+    for p in sorted(first.glob("coin.coin.*.rcgu.o")):
         o = u.Object(p.read_bytes())
         for names, sc, off, n in o.functions():
             if names[0].endswith("16first_token_name"):
