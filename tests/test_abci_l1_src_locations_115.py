@@ -14,25 +14,25 @@ import byte_progress  # noqa: E402
 
 class AbciL1SrcLocations115(unittest.TestCase):
     def test_manifest(self):
-        for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
+        for line in (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines():
             digest, name = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
 
     def test_records_against_target(self):
         locations.verify()
-        doc = json.loads((PACKET / "records.json").read_text())
+        doc = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))
         self.assertEqual(len(doc["records"]), 57)
         self.assertEqual(doc["probe_records"], 34)
         self.assertEqual(len({(r["file"], r["line"], r["column"]) for r in doc["records"]}), 34)
 
     def test_probe_source_places_calls(self):
-        doc = json.loads((PACKET / "records.json").read_text())
+        doc = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))
         for r in doc["records"]:
-            text = (PACKET / "probe-src" / r["file"]).read_text().splitlines()[r["line"] - 1]
+            text = (PACKET / "probe-src" / r["file"]).read_text(encoding='utf-8').splitlines()[r["line"] - 1]
             self.assertTrue(text[r["column"] - 1:].startswith(locations.CALL), r["address"])
 
     def test_data_windows(self):
-        components = json.loads((ROOT / "research/components.json").read_text())["components"]
+        components = json.loads((ROOT / "research/components.json").read_text(encoding='utf-8'))["components"]
         coverage = byte_progress.load_coverage(ROOT, "research/byte-windows.json", components)
         mine = [r for r in coverage["data_windows"] if r["id"].startswith("node115-abci-location-")]
         self.assertEqual(len(mine), 57)
