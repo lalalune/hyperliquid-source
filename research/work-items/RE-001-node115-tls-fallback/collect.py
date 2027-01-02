@@ -289,7 +289,7 @@ def lsda_rows(data,start,end):
     pos=2; type_base=None
     if data[1]==155:
         offset,pos=uleb(data,pos,len(data));type_base=pos+offset
-    if data[pos]!=1:raise ValueError('Unsupported call-site encoding')
+    if pos>=len(data) or data[pos]!=1:raise ValueError('Unsupported call-site encoding')
     size,pos=uleb(data,pos+1,len(data));table_end=pos+size
     if table_end>len(data) or type_base is not None and not table_end<=type_base<=len(data):
         raise ValueError('LSDA bounds')
