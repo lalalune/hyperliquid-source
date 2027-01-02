@@ -273,7 +273,7 @@ def changes(old, rows, alternate, save):
 def main():
     # context.py shares these helpers, including the same ELF readers.
     sys.modules.setdefault('replay', sys.modules[__name__])
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(allow_abbrev=False, description=__doc__)
     parser.add_argument('--link', type=Path, help='directory created by build.sh')
     parser.add_argument('--save', action='store_true', help='record a new link in this packet')
     args = parser.parse_args()
