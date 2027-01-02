@@ -22,7 +22,7 @@ class UnvalidatedTokenContent115(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.elf = ELF.read_bytes()
-        cls.doc = json.loads((PACKET / 'records.json').read_text())
+        cls.doc = json.loads((PACKET / 'records.json').read_text(encoding='utf-8'))
         cls.bodies = (PACKET / 'bodies.bin').read_bytes()
         shoff, = struct.unpack_from('<Q', cls.elf, 40)
         shnum, = struct.unpack_from('<H', cls.elf, 60)
