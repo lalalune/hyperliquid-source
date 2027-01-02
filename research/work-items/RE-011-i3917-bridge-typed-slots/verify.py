@@ -145,9 +145,9 @@ def measure(image, out):
     deps = 'target/x86_64-unknown-linux-gnu/release/deps'
     cache = out / 'cache' / deps / 'libarb_probe.so.objs'
     error = out / 'error' / deps / 'libbridge_error.so.objs'
-    sources = list(functions([*cache.glob('arb_probe.arb_probe*.o'), *cache.glob('arb_probe.base-*.o')]))
-    errors = list(functions(error.glob('bridge_error.bridge_error*.o')))
-    display = list(functions((out / 'display' / deps).glob('bridge_error-*.o')))
+    sources = list(functions([*sorted(cache.glob('arb_probe.arb_probe*.o')), *sorted(cache.glob('arb_probe.base-*.o'))]))
+    errors = list(functions(sorted(error.glob('bridge_error.bridge_error*.o'))))
+    display = list(functions(sorted((out / 'display' / deps).glob('bridge_error-*.o'))))
     rows = {LOOKUP: find(sources, 'lookup_cached_bridge_address'),
             REGISTRY: find(sources, 'contract_addresses'),
             MODE: find(sources, 'build_mode', 'argument_summary'),
