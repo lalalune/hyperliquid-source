@@ -111,6 +111,7 @@ def predict(body, va, fields, destinations):
     pos = 0
     for field, dest in zip(fields, destinations, strict=True):
         off = field['offset']
+        check(field.get('width', 4) == 4, 'field width')
         check(off >= pos and body[off:off+4] == bytes(4), 'nonzero relocation input')
         pieces.extend([body[pos:off], struct.pack('<i', dest + field['addend'] - (va + off))])
         pos = off + 4
