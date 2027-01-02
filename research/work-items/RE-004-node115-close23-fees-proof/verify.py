@@ -129,6 +129,8 @@ print(helper, search.hex(), "no RELA", "CFI rows", len(search_rows), *map(hex, c
 
 
 def nearest(a):
+    if not copies:
+        raise ValueError('no copies to match')
     return min(copies, key=lambda x: abs(a-x))
 
 
