@@ -86,7 +86,7 @@ class GeneratedFiles(unittest.TestCase):
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split("  ", 1)
             rows[name] = digest
-        files = sorted(p.name for p in PACKET.iterdir() if p.name != "MANIFEST.sha256")
+        files = sorted(p.name for p in sorted(PACKET.iterdir()) if p.name != "MANIFEST.sha256")
         self.assertEqual(sorted(rows), files)
         for name, digest in rows.items():
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
