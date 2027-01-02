@@ -121,7 +121,7 @@ def build():
     oracle.check_shared(img)
     evm = base.W2.load_mod("evm_link_base", base.W1.EVM_DIR / "verify.py")
     depdir, eq, indexmap = base.W1.ensure_deps(evm)
-    jem, = depdir.glob("libtikv_jemallocator-*.rlib")
+    jem, = sorted(depdir.glob("libtikv_jemallocator-*.rlib"))
     deps = depdir, eq, indexmap, jem, evm
     rust = subprocess.check_output(["rustc", "+1.95.0", "-Vv"], text=True)
     print(HERE.name, base.X.SHA256)
