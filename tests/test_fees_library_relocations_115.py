@@ -17,7 +17,7 @@ from replaced_rows import ReplacedRows  # noqa: E402
 
 
 def load(path):
-    return json.loads(path.read_text())
+    return json.loads(path.read_text(encoding='utf-8'))
 
 
 class LibraryRelocations(unittest.TestCase):
@@ -27,7 +27,7 @@ class LibraryRelocations(unittest.TestCase):
 
     def test_manifests(self):
         for packet in (FILLED,):
-            for line in (packet / "MANIFEST.sha256").read_text().splitlines():
+            for line in (packet / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines():
                 digest, name = line.split("  ")
                 self.assertEqual(hashlib.sha256((packet / name).read_bytes()).hexdigest(), digest, name)
 
