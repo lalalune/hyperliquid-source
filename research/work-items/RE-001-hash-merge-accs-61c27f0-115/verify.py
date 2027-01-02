@@ -156,6 +156,7 @@ def frame_ranges():
     for line in fresh.splitlines():
         match = re.search(r"pc=([0-9a-f]+)\.\.([0-9a-f]+)", line)
         if match:
+            check(int(match.group(1), 16) < int(match.group(2), 16), "reversed frame range")
             ranges.append((int(match.group(1), 16),
                            int(match.group(2), 16)))
     return ranges
