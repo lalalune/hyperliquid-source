@@ -173,6 +173,8 @@ class Node:
 def masked(body, rel):
     b = bytearray(body)
     for r in rel:
+        if not isinstance(r['offset'], int) or r['offset'] < 0 or r['offset'] + 4 > len(b):
+            raise ValueError("relocation offset outside body")
         b[r['offset']:r['offset'] + 4] = bytes(4)
     return bytes(b)
 
