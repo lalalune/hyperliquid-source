@@ -249,7 +249,7 @@ class TrackerEvidenceTests(unittest.TestCase):
             first = tracker.generate(self.image, base / 'first')
             second = tracker.generate(self.image, base / 'second')
             self.assertEqual(first, second)
-            self.assertEqual(sorted(first), sorted(p.name for p in (base / 'first').iterdir()))
+            self.assertEqual(sorted(first), sorted(p.name for p in sorted((base / 'first').iterdir())))
             for name in first:
                 self.assertEqual((base / 'first' / name).read_bytes(), (base / 'second' / name).read_bytes())
 
