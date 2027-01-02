@@ -353,7 +353,7 @@ def propose(path, prior, result):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--positive", type=Path, help="maps and selector objects")
     parser.add_argument("--negative", type=Path, help="local allocator control objects")
     parser.add_argument("--convert", type=Path, help="three-CGU converter objects")
