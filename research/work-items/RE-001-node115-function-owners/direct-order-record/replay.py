@@ -159,7 +159,7 @@ def compare(negative):
 
 assert compare(False) == (offsets, keys)
 a.objects = [a.ELFFile(a.io.BytesIO(p.read_bytes())) for p in
-             Path(sys.argv[2]).glob('target/x86_64-unknown-linux-gnu/release/deps/alt*.alt*rcgu.o')]
+             sorted(Path(sys.argv[2]).glob('target/x86_64-unknown-linux-gnu/release/deps/alt*.alt*rcgu.o'))]
 bad, altered = compare(True)
 assert bad == offsets[:3]+[104,96]+offsets[5:]
 assert altered == keys[:7]+['triggerPy']+keys[8:]
