@@ -189,7 +189,7 @@ def controls(node, body, rel, raw):
 def load_build(directory, name):
     funcs = read_build(directory, name)
     for group in ("rows.rows.", "core-", "alloc-"):
-        for obj in directory.glob(f"{name}.{group}*.rcgu.o"):
+        for obj in sorted(directory.glob(f"{name}.{group}*.rcgu.o")):
             for symbol, (body, rel) in elf.functions(obj.read_bytes()).items():
                 need(symbol not in funcs, "duplicate STT_FUNC")
                 funcs[symbol] = body, rel, obj
