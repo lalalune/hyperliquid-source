@@ -94,7 +94,7 @@ def load(args):
         binary = "rayonepoch"
         if name == "control":
             binary, name = "rayonguard", "rayon_core"
-        f, = d.glob(f"{binary}-*.{name}-*-cgu.{n}.rcgu.o.rcgu.o")
+        f, = sorted(d.glob(f"{binary}-*.{name}-*-cgu.{n}.rcgu.o.rcgu.o"))
         obj = e.objects[u] = db.Object(f.read_bytes())
         if binary == "rayonepoch":
             for s, _, i, v in obj.syms:
