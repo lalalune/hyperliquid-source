@@ -23,7 +23,7 @@ def compile_fresh(build, out):
     check(digest((build / "harness/Cargo.lock").read_bytes()) ==
           "46f3a0b453e2e1c3cfffc28d50585cb8a8a05bae8252c4e56529fe02e68291c3", "P01 lock")
     deps = build / "target/release/deps"
-    lib, = deps.glob("libtokio-*.rlib")
+    lib, = sorted(deps.glob("libtokio-*.rlib"))
     subprocess.run(["rustc", "+1.95.0", "--crate-type=lib", "--edition=2021", "-Copt-level=3",
                     "-Coverflow-checks=yes", "--emit=obj", "-Ccodegen-units=1", "--out-dir", out,
                     "-Ldependency=" + str(deps), "--extern", "tokio=" + str(lib), HERE / "nested.rs"], check=True)
