@@ -48,7 +48,7 @@ def caller(t, va):
 
 def definition(directory, sym, origin):
     hits = []
-    for path in directory.glob("probe.*rcgu.o"):
+    for path in sorted(directory.glob("probe.*rcgu.o")):
         buf = path.read_bytes()
         if sym.encode() not in buf:
             continue
