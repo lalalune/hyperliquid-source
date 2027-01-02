@@ -264,7 +264,7 @@ def run(path):
     im = base.ref.x.load_image(expected=DIGEST)
     fs = {r["start"]: r for r in base.eh_frame_records(im.blob, im.sections)[1]
           if r["start"] in DEST}
-    objects = [ELFFile(io.BytesIO(p.read_bytes())) for p in path.glob("probe.probe*.rcgu.o")]
+    objects = [ELFFile(io.BytesIO(p.read_bytes())) for p in sorted(path.glob("probe.probe*.rcgu.o"))]
     obj, = [o for o in objects if any("8rollover" in s.name for s in o.iter_sections())]
     names = [s.name[6:] for s in obj.iter_sections() if s.name.startswith(".text.")]
     outer, = [n for n in names if "8rollover" in n]
