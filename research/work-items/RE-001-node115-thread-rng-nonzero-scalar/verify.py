@@ -52,7 +52,9 @@ def h(value):
 def crate_path(path):
     """Keep a vendored rand_core path from its crate root (the node and cargo use different prefixes)."""
     require('/rand_core-0.6.4/' in path, 'rand_core 0.6.4 path: %s' % path)
-    return path[path.rindex('/rand_core-0.6.4/') + 1:]
+    kept = path[path.rindex('/rand_core-0.6.4/') + 1:]
+    require('..' not in kept.split('/') and not kept.endswith('/'), 'crate file path: %s' % path)
+    return kept
 
 
 # --- ELF relocatable objects (post-ThinLTO save-temps output) ------------------------------------
