@@ -77,7 +77,7 @@ class Capture(compare.Comparer):
 
 def digests():
     path = scan.CACHE / 'compare'
-    return {p.stem for p in path.glob('*.pickle')}
+    return {p.stem for p in sorted(path.glob('*.pickle'))}
 
 
 def capture(tag, paths, target):
