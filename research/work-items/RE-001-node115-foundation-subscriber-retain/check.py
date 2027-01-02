@@ -51,7 +51,8 @@ def compare_helpers(src, target, seen):
         a, b = src.body(pc), target.body(va)
         print("helper", hex(va), "source/target", len(a), len(b), arc.digest(a), arc.digest(b))
         if len(a) != len(b):
-            assert va not in (RING, NEXT)
+            if not (va not in (RING, NEXT)):
+                raise AssertionError()
             continue
         fields = sorted(x-pc for x in src.fields if pc <= x < pc+len(a))
         mask = {x+i for x in fields for i in range(4)}
@@ -61,16 +62,20 @@ def compare_helpers(src, target, seen):
         print("fields", fields, "outside differences", len(diff), diff[:5],
               "cfi without padding", c.rstrip(b"\0") == tc.rstrip(b"\0"), "lsda", l == tl)
         if va in (RING, NEXT):
-            assert not diff and (c, l) == (tc, tl)
+            if not (not diff and (c, l) == (tc, tl)):
+                raise AssertionError()
             expected = ({261: 0x64dfb50, 655: 0x4d37710} if va == NEXT else {
                 93: 0x64dfb50, 645: 0x64dfb50, 1163: 0x57d8c40, 1191: 0x57d8c40,
                 1198: 0x457ee0, 1205: 0x64b0d08, 1216: 0x64df730,
                 1230: 0x57d8c40, 1238: 0x63f0a50, 1244: 0x64df4c0})
-            assert fields == sorted(expected)
+            if not (fields == sorted(expected)):
+                raise AssertionError()
             for off, dest in expected.items():
-                assert arc.destination(b, va, off) == dest
+                if not (arc.destination(b, va, off) == dest):
+                    raise AssertionError()
                 value = arc.destination(a, pc, off)
-                assert seen.setdefault(dest, value) == value
+                if not (seen.setdefault(dest, value) == value):
+                    raise AssertionError()
                 print("control operand", off, src.fields[pc+off][1], hex(value), hex(dest))
 
 
@@ -78,22 +83,26 @@ def main():
     if not __debug__ or sys.argv[1:] not in ([], ["--register"]):
         raise SystemExit("Run check.py [--register] with assertions enabled")
     target = arc.Image(arc.prior.target_data())
-    assert arc.digest(target.data) == arc.SHA
+    if not (arc.digest(target.data) == arc.SHA):
+        raise AssertionError()
     print("RE-001 #3906 node #115", arc.SHA, "pyelftools", arc.elftools.__version__)
     print(subprocess.check_output(["rustc", "+1.95.0", "-V"], text=True).strip())
     for caller, pc, dest in ((0x4f28c80, 0x4f29497, 0x4fccd50), (0x4fccd50, 0x4fccf02, RETAIN)):
         b = target.body(caller)
         off = pc - caller
-        assert b[off] == 0xe8 and arc.destination(b, caller, off+1) == dest
+        if not (b[off] == 0xe8 and arc.destination(b, caller, off+1) == dest):
+            raise AssertionError()
         print("direct", hex(pc), b[off-22:off+5].hex(), hex(dest))
     subprocess.run(["bash", str(HERE / "build.sh")], check=True)
     src, repeat, scalar, wide = map(arc.Build, ("first", "repeat", "scalar", "wide"))
-    assert src.data == repeat.data
+    if not (src.data == repeat.data):
+        raise AssertionError()
     print("two equal linked images", arc.digest(src.data))
     for tag, lengths in (("6retain17", [1254]*3), ("SpecFromIter", [558, 576, 576])):
         variants = [img.body(locate(img, tag)) for img in (scalar, src, wide)]
         print(tag, "scalar, byte array, word array", list(map(len, variants)))
-        assert list(map(len, variants)) == lengths and variants[1] == variants[2]
+        if not (list(map(len, variants)) == lengths and variants[1] == variants[2]):
+            raise AssertionError()
     seen = {RETAIN: locate(src, "6retain17")}
     separate = {CLEAN: locate(src, "7release17")}
     print("separate allocation guard control")
@@ -106,19 +115,23 @@ def main():
                            (ROWS, 0x5b4cbda, "Vec initialized row destruction"),
                            (ROW, 0x5b0d6d5, "Vec unwind row drop, same destinations as 0x57d7ed0")):
         a, rec = index.scan(src, target, va, seen)
-        assert rec["end"] == end
+        if not (rec["end"] == end):
+            raise AssertionError()
         pc = seen[va]
         c, l = index.metadata(src, pc)
         tc, tl = index.metadata(target, va)
-        assert l == tl and c.rstrip(b"\0") == tc.rstrip(b"\0")
+        if not (l == tl and c.rstrip(b"\0") == tc.rstrip(b"\0")):
+            raise AssertionError()
         if va == ROW:
             twin = 0x57d7ed0
             b, other = target.body(va), target.body(twin)
             offsets = index.FIELDS[va]
             mask = {o+i for o in offsets for i in range(4)}
-            assert len(b) == len(other) and all(x == y or i in mask for i, (x,y) in enumerate(zip(b, other)))
+            if not (len(b) == len(other) and all(x == y or i in mask for i, (x,y) in enumerate(zip(b, other)))):
+                raise AssertionError()
             for off, (_, dest, _) in offsets.items():
-                assert arc.destination(other, twin, off) == dest
+                if not (arc.destination(other, twin, off) == dest):
+                    raise AssertionError()
             print("row twin", hex(twin), arc.digest(other), "all five destinations equal")
         rows.append(dict(id=f"node115-foundation-subscriber-retain-{va:x}",
                          label=label + ", bounded sender layout witness",
@@ -135,11 +148,15 @@ def main():
             rows[-1]["dependency"] = "rust-core"
         bodies.extend(a)
         records.append(rec)
-    assert seen[COLLECT] == locate(src, "SpecFromIter")
-    assert seen[CLEAN] != separate[CLEAN]
-    assert all(seen.get(k, v) == v for k,v in separate.items() if k != CLEAN)
+    if not (seen[COLLECT] == locate(src, "SpecFromIter")):
+        raise AssertionError()
+    if not (seen[CLEAN] != separate[CLEAN]):
+        raise AssertionError()
+    if not (all(seen.get(k, v) == v for k,v in separate.items() if k != CLEAN)):
+        raise AssertionError()
     compare_helpers(src, target, seen)
-    assert len(set(seen.values())) == len(seen)
+    if not (len(set(seen.values())) == len(seen)):
+        raise AssertionError()
     registry = arc.load()
     valid = [w for w in registry["windows"] if w["target"] == "node115"]
     result = dict(target_sha256=arc.SHA, windows=records)
@@ -147,14 +164,18 @@ def main():
     overlaps = [w for w in valid if any(w["start"] < r["end"] and w["end"] > r["start"] for r in rows)]
     pins = {str(k): arc.digest(v) for k, v in files.items()}
     if "--register" in sys.argv:
-        assert all(w in rows for w in overlaps), [w["id"] for w in overlaps]
+        if not (all(w in rows for w in overlaps)):
+            raise AssertionError([w["id"] for w in overlaps])
         for path, data in files.items():
             path.write_bytes(data)
         arc.upsert_windows(rows, shard=arc.SHARD, evidence=pins)
     else:
-        assert sorted(overlaps, key=lambda w: w["id"]) == sorted(rows, key=lambda w: w["id"])
-        assert all(path.read_bytes() == data for path, data in files.items())
-        assert all(registry["evidence_sha256"][k] == v for k, v in pins.items())
+        if not (sorted(overlaps, key=lambda w: w["id"]) == sorted(rows, key=lambda w: w["id"])):
+            raise AssertionError()
+        if not (all(path.read_bytes() == data for path, data in files.items())):
+            raise AssertionError()
+        if not (all(registry["evidence_sha256"][k] == v for k, v in pins.items())):
+            raise AssertionError()
     print("four FDEs", len(bodies), "raw", sum(r["raw_equal_bytes"] for r in records),
           "outside", sum(r["unmasked_equal_bytes"] for r in records))
 
