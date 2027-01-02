@@ -138,6 +138,8 @@ def compiler_table(out):
 
 
 def extract(out, needle):
+    if not needle:
+        raise ValueError("extract requires a non-empty needle")
     for path in sorted(out.glob('header.header*.o')):
         with path.open('rb') as file:
             obj = ELFFile(file)
