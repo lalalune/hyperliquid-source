@@ -22,6 +22,15 @@ import sys
 import tempfile
 from pathlib import Path
 
+def _strict_object_pairs_270_0238(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
 HERE = Path(__file__).resolve().parent
 
 
@@ -374,7 +383,7 @@ def generate() -> None:
 
 
 def verify(rebuild: bool = False, controls: bool = True, quiet: bool = False):
-    doc = json.loads((HERE / "evidence.json").read_text(encoding="utf-8"))
+    doc = json.loads((HERE / "evidence.json").read_text(encoding="utf-8"), object_pairs_hook=_strict_object_pairs_270_0238)
     sb = read_body_hex(HERE / "body.hex")
     if sha(sb) != doc["compiled"]["body_sha256"]:
         raise ValueError("body.hex decoded SHA-256 does not match evidence.json")
