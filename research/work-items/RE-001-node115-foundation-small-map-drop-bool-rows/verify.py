@@ -88,7 +88,8 @@ def build_census(objdirs):
         tb = t.read(a, len(body))
         rows = [dict(offset=o, width=4, kind=k, addend=ad) for o, k, _, ad in rel]
         res = byte_progress.compare(body, tb, rows)
-        assert res['relocation_qualified']
+        if not (res['relocation_qualified']):
+            raise AssertionError()
         windows.append(dict(start=a, end=t.fde[a], symbol=name, offset=where[body], length=len(body),
                             body_sha256=hashlib.sha256(body).hexdigest(), target_body_sha256=hashlib.sha256(tb).hexdigest(),
                             raw_equal_bytes=res['raw_equal_bytes'], callees_equal=good,
