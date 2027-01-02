@@ -11,6 +11,16 @@ or record named here. rebuilt.bin holds the objects as compiled. Static analysis
 """
 import argparse, importlib.util, json, os, sys
 
+def _strict_object_pairs_265_0004(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 spec = importlib.util.spec_from_file_location(
     "table_delete_match", os.path.join(HERE, "../RE-009-node115-db-table-delete/match.py"))
@@ -110,8 +120,8 @@ def select(build, data):
 def window_starts():
     out = {}
     for index in ("research/byte-windows.json", "research/data-windows.json"):
-        reg = json.load(open(os.path.join(base.ROOT, index)))
-        for doc in [reg] + [json.load(open(os.path.join(base.ROOT, p))) for p in reg["shards"]]:
+        reg = json.load(open(os.path.join(base.ROOT, index)), object_pairs_hook=_strict_object_pairs_265_0004)
+        for doc in [reg] + [json.load(open(os.path.join(base.ROOT, p)), object_pairs_hook=_strict_object_pairs_265_0004) for p in reg["shards"]]:
             for w in doc.get("windows", []):
                 if w.get("target") == "node115":
                     out[w["id"]] = w["start"]
@@ -190,10 +200,10 @@ def main():
         with open(OUT, "w") as f:
             json.dump({"target_sha256": base.sha(data), "records": records(found, data)}, f, indent=1)
             f.write("\n")
-    doc, blob = json.load(open(OUT)), open(BIN, "rb").read()
+    doc, blob = json.load(open(OUT), object_pairs_hook=_strict_object_pairs_265_0004), open(BIN, "rb").read()
     assert doc["target_sha256"] == base.sha(data)
     if found:
-        assert json.loads(json.dumps(records(found, data))) == doc["records"], "fresh build differs"
+        assert json.loads(json.dumps(records(found, data)), object_pairs_hook=_strict_object_pairs_265_0004) == doc["records"], "fresh build differs"
         assert b"".join(f[1] for f in found) == blob
     for r in doc["records"]:
         body = blob[r["source_offset"]:][:r["bytes"]]
