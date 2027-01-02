@@ -1,7 +1,17 @@
 """Print records.json controls, callers and relocation destinations, and the copy sizes of the x drop symbol in the control builds (run after rebuild.py --build, from the repository root)."""
 import json,subprocess,re
+
+def _strict_object_pairs_265_0004(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
 P='research/work-items/RE-008-node115-consensus-nested-future-drop-bytes/'
-d=json.load(open(P+'records.json'))
+d=json.load(open(P+'records.json'), object_pairs_hook=_strict_object_pairs_265_0004)
 for r in d['records']:
     print(hex(r['start']),hex(r['end']),r['source_symbol'])
     print(' fde',json.dumps(r['fde'])); print(' callers',[hex(c['pc']) for c in r['direct_callers']])
