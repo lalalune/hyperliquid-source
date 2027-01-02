@@ -10,7 +10,7 @@ import sys
 import capstone as cs
 
 here = Path(__file__).resolve().parent
-parser = argparse.ArgumentParser(description=__doc__)
+parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
 parser.add_argument('--root', type=Path, default=here.parents[2])
 parser.add_argument('--export', type=Path)
 args = parser.parse_args()
