@@ -52,7 +52,7 @@ def make_temp_copy(mutate=None):
     pkt = os.path.join(tmp, "research", "work-items",
                        "RE-001-node115-lu-opt-groups42-46-leaves")
     os.makedirs(pkt)
-    for f in os.listdir(PACKET):
+    for f in sorted(os.listdir(PACKET)):
         shutil.copy(os.path.join(PACKET, f), os.path.join(pkt, f))
     tools_dir = os.path.join(tmp, "tools")
     os.makedirs(tools_dir)
