@@ -8,7 +8,8 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "RE-001-node115-exact-copy-registration"))
 import search as s
 
-assert __debug__
+if not (__debug__):
+    raise AssertionError()
 TWIN = 0x4f34f60
 SITES = (0x16e71a0, 0x475ccd0, 0x4763890)
 WORK = Path("work/i11355a")
@@ -23,10 +24,13 @@ src = s.Sources()
 body = src.body(twin)
 rows = s.fields(im, TWIN, src.relocations(twin))
 refs = im.refs(TWIN)[1]
-assert len(rows) == len(refs) == 21
-assert all((r["offset"], r["width"], r["addend"], r["kind"]) ==
-           (o, 4, -4, 4 if k == "c" else 9) for r, (o, k, _, _) in zip(rows, refs))
-assert s.qualifies(body, im, TWIN, rows)[0]
+if not (len(rows) == len(refs) == 21):
+    raise AssertionError()
+if not (all((r["offset"], r["width"], r["addend"], r["kind"]) ==
+           (o, 4, -4, 4 if k == "c" else 9) for r, (o, k, _, _) in zip(rows, refs))):
+    raise AssertionError()
+if not (s.qualifies(body, im, TWIN, rows)[0]):
+    raise AssertionError()
 print("source", s.sha(body), "twin", hex(TWIN), "fields", len(rows))
 args = [str(v) for o, _, x, _ in refs for v in (o, x)]
 
@@ -37,23 +41,30 @@ def closure(a, b, seen):
         return
     seen.add((a, b))
     left, right = im.refs(a), im.refs(b)
-    assert left[2] and right[2] and left[0] == right[0]
+    if not (left[2] and right[2] and left[0] == right[0]):
+        raise AssertionError()
     print("fde", hex(a), hex(b), len(left[0]), "fields", len(left[1]))
     for (o, k, x, n), (p, j, y, m) in zip(left[1], right[1], strict=True):
-        assert (o, k, n) == (p, j, m)
+        if not ((o, k, n) == (p, j, m)):
+            raise AssertionError()
         if x == y:
             continue
         print(" edge", o, k, hex(x), hex(y))
         if k == "c":
             closure(x, y, seen)
             continue
-        assert x == 0x64b0ba0 and im.extent(x) == im.extent(y) == 24
+        if not (x == 0x64b0ba0 and im.extent(x) == im.extent(y) == 24):
+            raise AssertionError()
         for addr in (x, y):
-            assert [i for i in range(24) if addr+i in im.rel] == [0]
-        assert im.read(x+8, 16) == im.read(y+8, 16)
+            if not ([i for i in range(24) if addr+i in im.rel] == [0]):
+                raise AssertionError()
+        if not (im.read(x+8, 16) == im.read(y+8, 16)):
+            raise AssertionError()
         u, v = im.rel[x], im.rel[y]
-        assert im.extent(u) == im.extent(v) == 33
-        assert im.read(u, 33) == im.read(v, 33)
+        if not (im.extent(u) == im.extent(v) == 33):
+            raise AssertionError()
+        if not (im.read(u, 33) == im.read(v, 33)):
+            raise AssertionError()
         print(" string", hex(u), hex(v), im.read(v, 33))
 
 
@@ -66,7 +77,8 @@ def corrupt(site, addr):
     result = s.Compare(im).same(TWIN, site)
     im.raw[i] ^= 1
     im.refs.cache_clear()
-    assert result is not None
+    if not (result is not None):
+        raise AssertionError()
     print("reject", hex(addr), result[0], result[1])
 
 
@@ -74,17 +86,22 @@ im.raw = bytearray(im.raw)
 out = []
 for site in SITES:
     end = site + len(body)
-    assert im.frames[site] == end and im.frames[TWIN] == TWIN + len(body)
+    if not (im.frames[site] == end and im.frames[TWIN] == TWIN + len(body)):
+        raise AssertionError()
     ident = f"node115-xcopy-{site:x}"
     conflicts = [w["id"] for w in reg if w["start"] < end and w["end"] > site]
-    assert not conflicts or conflicts == [ident], conflicts
-    assert s.Compare(im).same(TWIN, site) is None
+    if not (not conflicts or conflicts == [ident]):
+        raise AssertionError(conflicts)
+    if not (s.Compare(im).same(TWIN, site) is None):
+        raise AssertionError()
     closure(TWIN, site, set())
     target = im.read(site, len(body))
     c = s.compare(body, target, rows)
-    assert c["relocation_qualified"] and c["equal_non_relocation_bytes"] == 285
+    if not (c["relocation_qualified"] and c["equal_non_relocation_bytes"] == 285):
+        raise AssertionError()
     linked = subprocess.check_output([exe, str(site), twin["source"]["path"], *args])
-    assert linked == target
+    if not (linked == target):
+        raise AssertionError()
     print(hex(site), s.sha(target), "raw", c["raw_equal_bytes"], "fixed 285/285 placed 369/369")
     for addr in (site, site+89, im.rel[0x640b878 if site == SITES[0] else 0x6496c78]+32):
         corrupt(site, addr)
@@ -101,4 +118,5 @@ for name, obj in [("candidates.json", dict(schema_version=1, windows=out)),
     data = json.dumps(obj, indent=2) + "\n"
     (WORK/name).write_text(data)
     if (HERE/name).exists():
-        assert (HERE/name).read_text() == data
+        if not ((HERE/name).read_text() == data):
+            raise AssertionError()
