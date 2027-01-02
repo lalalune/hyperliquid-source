@@ -28,33 +28,41 @@ def source_bodies(addrs):
     for name in ("rocksdb-snappy-source-link", "rocksdb-snappy-text-tail"):
         d = HERE.parent / ("RE-002-node115-" + name)
         report = json.loads((d / "linked-comparison.json").read_bytes())
-        assert report["target_sha256"] == NODE
+        if not (report["target_sha256"] == NODE):
+            raise AssertionError()
         raw = (d / "linked-code.bin").read_bytes()
         for r in report["records"]:
             a = r["start"]
             if a not in addrs:
                 continue
-            assert a not in result
+            if not (a not in result):
+                raise AssertionError()
             pos = r["offset"]
             code = raw[pos:pos+r["end"]-a]
-            assert sha256(code).hexdigest() == r["sha256"]
+            if not (sha256(code).hexdigest() == r["sha256"]):
+                raise AssertionError()
             result[a] = (r["builds"][0]["symbol"], code)
     d = HERE.parent / "RE-002-node115-vendor-census"
     census = json.loads((d / "census.json").read_bytes())
-    assert census["target"]["sha256"] == NODE
+    if not (census["target"]["sha256"] == NODE):
+        raise AssertionError()
     row, = (r for r in census["records"] if r["start"] == TOTAL)
-    assert row["raw_equal"] and not row["relocations"] and TOTAL not in result
+    if not (row["raw_equal"] and not row["relocations"] and TOTAL not in result):
+        raise AssertionError()
     pos = row["source_offset"]
     code = (d / "bodies.bin").read_bytes()[pos:pos+row["end"]-TOTAL]
-    assert sha256(code).hexdigest() == row["source_body_sha256"]
+    if not (sha256(code).hexdigest() == row["source_body_sha256"]):
+        raise AssertionError()
     result[TOTAL] = (row["symbol"], code)
-    assert set(result) == addrs
+    if not (set(result) == addrs):
+        raise AssertionError()
     return result
 
 
 def inspect_calls():
     im = load_image()
-    assert sha256(im.blob).hexdigest() == NODE
+    if not (sha256(im.blob).hexdigest() == NODE):
+        raise AssertionError()
     base, text = im.text_bytes()
     sites = {}
     counts = collections.Counter()
@@ -67,26 +75,33 @@ def inspect_calls():
             addr = base+i
             sites[addr] = (im.fde(addr)[0], dst)
             counts[dst] += 1
-    assert counts == {SCAN: 1, LIMIT: 11, GROUP: 4, TOTAL: 6}
+    if not (counts == {SCAN: 1, LIMIT: 11, GROUP: 4, TOTAL: 6}):
+        raise AssertionError()
     addrs = {a for a, _ in sites.values()} | set(counts)
     result = source_bodies(addrs)
     code = {}
     md = cs.Cs(cs.CS_ARCH_X86, cs.CS_MODE_64)
     for a, (symbol, raw) in sorted(result.items()):
         end = im.exact_fde(a)[1]
-        assert raw == text[a-base:end-base]
+        if not (raw == text[a-base:end-base]):
+            raise AssertionError()
         instructions = list(md.disasm(raw, a))
-        assert sum(x.size for x in instructions) == len(raw)
+        if not (sum(x.size for x in instructions) == len(raw)):
+            raise AssertionError()
         code.update((x.address, x.mnemonic + " " + x.op_str) for x in instructions)
         print(hex(a), hex(end), sha256(raw).hexdigest(), symbol)
     print(len(result), "existing FDEs", sum(len(raw) for _, raw in result.values()), "bytes")
     for addr, (caller, dst) in sites.items():
         op = "jmp" if addr == 0x5F6C316 else "call"
-        assert code[addr] == f"{op} {dst:#x}"
+        if not (code[addr] == f"{op} {dst:#x}"):
+            raise AssertionError()
         print(hex(caller), hex(addr), code[addr])
-    assert sites[0x5DED3C7] == (REFIT, SCAN)
-    assert sites[0x5D52C06] == (SCAN, LIMIT) and sites[0x5D52C15] == (SCAN, GROUP)
-    assert sites[0x5F6C316] == (GROUP, TOTAL)
+    if not (sites[0x5DED3C7] == (REFIT, SCAN)):
+        raise AssertionError()
+    if not (sites[0x5D52C06] == (SCAN, LIMIT) and sites[0x5D52C15] == (SCAN, GROUP)):
+        raise AssertionError()
+    if not (sites[0x5F6C316] == (GROUP, TOTAL)):
+        raise AssertionError()
     # Distinguish the two integer arguments from the saved register and stack slot.
     expected = {
         0x5DECC92: "mov dword ptr [rbp - 0x7c4], ecx",
@@ -116,12 +131,15 @@ def inspect_calls():
         0x5D52C1D: "jb 0x5d52c47",
     }
     for site, instruction in expected.items():
-        assert code[site] == instruction, (hex(site), code[site])
+        if not (code[site] == instruction):
+            raise AssertionError((hex(site), code[site]))
         print(hex(site), instruction)
-    assert code[0x5DECCCF].endswith("]") and code[0x5DECCCF].startswith("lea rax, [rip ")
+    if not (code[0x5DECCCF].endswith("]") and code[0x5DECCCF].startswith("lea rax, [rip ")):
+        raise AssertionError()
     literal = 0x5DECCD6 + struct.unpack_from("<i", text, 0x5DECCD2-base)[0]
     offset = im.offset(literal)
-    assert im.blob[offset:offset+37] == b"Target level exceeds number of levels"
+    if not (im.blob[offset:offset+37] == b"Target level exceeds number of levels"):
+        raise AssertionError()
     print("target-level diagnostic", hex(literal))
 
 
@@ -135,7 +153,8 @@ def check_access(prior):
             return None
 
     if prior:
-        assert sha256(prior.read_bytes()).hexdigest() == BEFORE
+        if not (sha256(prior.read_bytes()).hexdigest() == BEFORE):
+            raise AssertionError()
         original = runpy.run_path(str(prior))
     for stride, f in ((8, model.index_leaf), (24, model.group_sum)):
         old_wrong = 0
@@ -149,13 +168,15 @@ def check_access(prior):
                 arg = i + shift
                 delta = stride * i
                 expected = 100 + i if 0 <= delta < stride * size else None
-                assert observed(f, data, arg) == expected
+                if not (observed(f, data, arg) == expected):
+                    raise AssertionError()
                 if prior:
                     old_wrong += observed(original[f.__name__], data, arg) != expected
                 checked += 1
         print(f.__name__, checked, "bounded accesses verified")
         if prior:
-            assert old_wrong == 108
+            if not (old_wrong == 108):
+                raise AssertionError()
             print("prior disagreements", old_wrong)
 
     # Find the highest blocker, independently of the model's descending loop.
@@ -172,7 +193,8 @@ def check_access(prior):
                 groups.append({"pointers": [{"size_field": size}, None, {"size_field": 1}]})
                 stop = max((i for i in range(1, n) if states[i-1] == 3 or limits[i] < size),
                            default=0)
-                assert model.downward_scan(n, groups, limits) == stop+1
+                if not (model.downward_scan(n, groups, limits) == stop+1):
+                    raise AssertionError()
                 trials += 1
     print("scans verified", trials)
 
