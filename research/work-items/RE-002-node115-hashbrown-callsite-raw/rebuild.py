@@ -127,15 +127,15 @@ def build(args):
                     "--offline", "--locked", "--release", "--manifest-path", str(manifest.resolve())],
                    check=True, env=dict(os.environ, CARGO_TARGET_DIR=str(root), RUSTFLAGS="-C save-temps"))
     deps = root / target / "release/deps"
-    lib, = list(deps.glob("libtracing_core-*.rlib"))
+    lib, = list(sorted(deps.glob("libtracing_core-*.rlib")))
     output = root / "probe"
     output.mkdir()
     subprocess.run(["rustc", "+1.95.0", "--edition=2024", "-Copt-level=3", "-Coverflow-checks=yes",
                     "-Ccodegen-units=16", "-L", "dependency="+str(deps), "--out-dir", str(output),
                     "--crate-name", "node115_callsite", "-Clto=thin", "-Csave-temps",
                     "--extern", "tracing_core="+str(lib), "rows.rs"], cwd=PACKET, check=True)
-    capture = extract(list(output.glob("node115_callsite.node115_callsite.*.rcgu.o")) +
-                      list(output.glob("node115_callsite.tracing_core-*.rcgu.o")))
+    capture = extract(list(sorted(output.glob("node115_callsite.node115_callsite.*.rcgu.o"))) +
+                      list(sorted(output.glob("node115_callsite.tracing_core-*.rcgu.o"))))
     control = args.target / target / "release/deps"
     require(all(digest((control / p).read_bytes()) == pin for p, pin in CONTROL.items()), "control objects")
     other = extract([control / p for p in CONTROL])
