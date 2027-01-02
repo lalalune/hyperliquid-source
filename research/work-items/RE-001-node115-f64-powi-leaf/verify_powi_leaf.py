@@ -106,13 +106,16 @@ def main():
     authenticate(data)
 
     body = data[func_off(FUNC_VA):func_off(FUNC_END)]
-    assert len(body) == FUNC_LEN, len(body)
+    if not (len(body) == FUNC_LEN):
+        raise AssertionError(len(body))
     body_sha = hashlib.sha256(body).hexdigest()
-    assert body_sha == FUNC_SHA256, body_sha
+    if not (body_sha == FUNC_SHA256):
+        raise AssertionError(body_sha)
 
     seed_bytes = data[SEED_VA:SEED_VA + 8]
     seed = struct.unpack("<d", seed_bytes)[0]
-    assert seed == 1.0, seed
+    if not (seed == 1.0):
+        raise AssertionError(seed)
 
     # Positive path grid: small bases, exponents incl. 0 and boundaries.
     bases = [2.0, 0.5, -3.0, 1.5, 10.0, -1.0, 7.0]
