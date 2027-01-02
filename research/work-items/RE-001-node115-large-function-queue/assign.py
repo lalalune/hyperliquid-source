@@ -24,7 +24,8 @@ late.sort(key=lambda i:(i['owner'],-i['total'])); cur=None; co=None
 for i in late:
     if cur is None or i['owner']!=co or load[cur]+i['total']>cap*1.1: cur=min(load,key=load.get); co=i['owner']
     put(cur,i)
-assert sum(len(v) for v in out.values())==len(items)
+if not (sum(len(v) for v in out.values())==len(items)):
+    raise AssertionError()
 with open(sys.argv[2],'w') as f:
     f.write('lane\tsize\tcopies\ttotal_bytes\tshape\tstarts\towner_lead\trule\tevidence\n')
     for l in sorted(out):
