@@ -146,6 +146,8 @@ def encode(fields, value_set, u64=None, limbs=None):
         ls = list(ls)
         if limbs:
             for index, enc in limbs.items():
+                if not 0 <= index < len(ls):
+                    raise ValueError('limb index out of range: %r' % (index,))
                 ls[index] = enc
         for i, enc in enumerate(ls):
             out.append(("limb%d" % i, enc))
