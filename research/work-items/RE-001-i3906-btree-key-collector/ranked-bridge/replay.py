@@ -23,7 +23,7 @@ def build(test):
         (root / "row.rs").write_text(source)
         sp.run(command.split(), cwd=root, check=True)
         out = {}
-        for obj in (root / "target/release/deps").glob("row.row*.o"):
+        for obj in sorted((root / "target/release/deps").glob("row.row*.o")):
             out.update(m["extract"](obj, pattern))
         if test:
             log = sp.check_output("cargo +1.95.0 test --lib --offline --locked".split(), cwd=root, text=True)
