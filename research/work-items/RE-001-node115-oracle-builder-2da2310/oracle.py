@@ -5,6 +5,13 @@ from pathlib import Path
 import struct
 import sys
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / 'RE-001-node115-compact-builders-2da4e70'))
 from compact import BCMP, FIXED, FREE, RESUME, c, check_cie, edge, fde_extents, helper
@@ -160,7 +167,7 @@ def run(root):
             assert pairs and len({g[1] for u, g in pairs}) == 1
             for u, g in pairs:
                 assert linked(d, t.read(d, t.fde[d]-d), c.rows_for(g)) == [FREE]*len(g[2])
-                assert all(s.name == '_rjem_sdallocx' and k == 9 and a == -4 for _, k, s, a in g[2])
+                assert _strict_all(s.name == '_rjem_sdallocx' and k == 9 and a == -4 for _, k, s, a in g[2])
         else:
             pairs = post[child[0]]
             assert len(pairs) == 1
