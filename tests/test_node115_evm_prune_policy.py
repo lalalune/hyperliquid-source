@@ -57,8 +57,8 @@ class CheckpointPolicyTests(unittest.TestCase):
             self.assertEqual(report['selected_window_count'],49)
             self.assertEqual(report['selected_relocation_count'],28)
             self.assertEqual(report['selected_pool_count'],15)
-            self.assertEqual(len(list(out.iterdir())),19)
-            for path in out.iterdir():
+            self.assertEqual(len(list(sorted(out.iterdir()))),19)
+            for path in sorted(out.iterdir()):
                 self.assertEqual(path.read_bytes(),(PACKET/path.name).read_bytes(),path.name)
 
     def test_wrong_artifact_digest_is_rejected(self):
