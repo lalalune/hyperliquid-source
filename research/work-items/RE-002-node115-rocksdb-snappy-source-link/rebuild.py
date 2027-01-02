@@ -362,7 +362,7 @@ def add_helpers(args, helpers, plt, frames, text, base):
     }
     sources = {}
     for name, (folder, expected) in inputs.items():
-        path, = folder.glob("*-" + name)
+        path, = sorted(folder.glob("*-" + name))
         sources[name] = Object(checked(path, expected))
     libdir = subprocess.check_output(["rustc", "+1.95.0", "--print", "target-libdir"], text=True).strip()
     library = Path(libdir) / "libcompiler_builtins-27cfc16bdf3bb694.rlib"
