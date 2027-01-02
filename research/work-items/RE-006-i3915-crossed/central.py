@@ -13,7 +13,7 @@ from verify import HERE, SHA, Node, check, sha
 
 def extract(folder):
     hits = []
-    for path in folder.glob("prod.prod.*.o"):
+    for path in sorted(folder.glob("prod.prod.*.o")):
         obj = ELFFile(io.BytesIO(path.read_bytes()))
         if obj.get_section_by_name(".text.check"):
             hits.append(obj)
