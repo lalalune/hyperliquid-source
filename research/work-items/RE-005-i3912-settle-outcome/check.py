@@ -32,21 +32,28 @@ def collect(folder):
                  for r, (k, v) in fs[p][2] if k == "symbol" and TYPE in v and r["offset"] == pc+1-parent]
         (p, s), = paths
         obj, b, f = fs[s]
-        assert len(b) == size
+        if not (len(b) == size):
+            raise AssertionError()
         _, plain, original = control[s]
-        assert len(plain) == {870: 854, 534: 518}[size]
-        assert not any(k == "bytes" and bytes.fromhex(v) == b"SideMap" for _, (k, v) in original)
+        if not (len(plain) == {870: 854, 534: 518}[size]):
+            raise AssertionError()
+        if not (not any(k == "bytes" and bytes.fromhex(v) == b"SideMap" for _, (k, v) in original)):
+            raise AssertionError()
         selected[a] = (s, b, f), "literals"
         parent_obj, code, fields = fs[p]
         result = R.compare(code, image.body(parent), [q for q, _ in fields])
-        assert result["relocation_qualified"]
-        assert all(R.refers(image, parent, q["offset"], ref) is not False for q, ref in fields)
+        if not (result["relocation_qualified"]):
+            raise AssertionError()
+        if not (all(R.refers(image, parent, q["offset"], ref) is not False for q, ref in fields)):
+            raise AssertionError()
         unwind = []
         for addr, file, name, body in [(parent, parent_obj, p, code), (a, obj, s, b)]:
             (_, raw, _, cie, cfi, lsda), = [x for x in U.object_frames(OBJ.Object(file.read_bytes()), {len(body)})
                                             if x[0] == name]
-            assert raw == body and lsda is None
-            assert U.compare(frames.get(addr), frames.read, cie, cfi, lsda) == 0
+            if not (raw == body and lsda is None):
+                raise AssertionError()
+            if not (U.compare(frames.get(addr), frames.read, cie, cfi, lsda) == 0):
+                raise AssertionError()
             unwind.append([addr, cie.hex(), cfi.hex()])
         edges = []
         for field, (kind, name) in f:
@@ -80,71 +87,105 @@ def objects(folder):
 
 
 def check(doc, blob):
-    assert doc["target_sha256"] == R.SHA and len(blob) == 1404
-    assert len(doc["records"]) == 2
+    if not (doc["target_sha256"] == R.SHA and len(blob) == 1404):
+        raise AssertionError()
+    if not (len(doc["records"]) == 2):
+        raise AssertionError()
     frames = U.Frames(D.read_target(D.NODE.read_bytes()))
     key = b"settleOutcome"
-    assert image.at(0x2901f4c, 8) == key[:8] and image.at(0x2901f3d, 8) == key[5:]
-    assert image.at(image.operand(0x2902a60, 0x2902cb5-0x2902a60), 13) == key
+    if not (image.at(0x2901f4c, 8) == key[:8] and image.at(0x2901f3d, 8) == key[5:]):
+        raise AssertionError()
+    if not (image.at(image.operand(0x2902a60, 0x2902cb5-0x2902a60), 13) == key):
+        raise AssertionError()
     print(R.SHA, R.measure(image, doc["records"], blob))
     for row, detail, a in zip(doc["records"], doc["details"], CASES, strict=True):
         size, parent, pc = CASES[a]
-        assert image.at(pc, 1) == b"\xe8" and image.operand(parent, pc+1-parent) == a
-        assert parent < pc < image.ends[parent]-4
-        assert "..OutcomeDeployOperation$GT$9serialize" in detail["caller"]
-        assert row["start"] == a == detail["start"] and row["end"] == image.ends[a] == a + size
-        assert TYPE in row["symbol"] == R.short(detail["symbol"])
-        assert R.digest(image.body(a)) == detail["target"]
+        if not (image.at(pc, 1) == b"\xe8" and image.operand(parent, pc+1-parent) == a):
+            raise AssertionError()
+        if not (parent < pc < image.ends[parent]-4):
+            raise AssertionError()
+        if not ("..OutcomeDeployOperation$GT$9serialize" in detail["caller"]):
+            raise AssertionError()
+        if not (row["start"] == a == detail["start"] and row["end"] == image.ends[a] == a + size):
+            raise AssertionError()
+        if not (TYPE in row["symbol"] == R.short(detail["symbol"])):
+            raise AssertionError()
+        if not (R.digest(image.body(a)) == detail["target"]):
+            raise AssertionError()
         for (addr, cie, cfi), expected in zip(detail["unwind"], [parent, a], strict=True):
-            assert addr == expected
-            assert U.compare(frames.get(addr), frames.read, bytes.fromhex(cie), bytes.fromhex(cfi), None) == 0
+            if not (addr == expected):
+                raise AssertionError()
+            if not (U.compare(frames.get(addr), frames.read, bytes.fromhex(cie), bytes.fromhex(cfi), None) == 0):
+                raise AssertionError()
         off = row["source_offset"]
         code = blob[off:off+size]
-        assert R.digest(code) == row["source_body_sha256"]
+        if not (R.digest(code) == row["source_body_sha256"]):
+            raise AssertionError()
         fields = row["relocations"]
         result = R.compare(code, image.body(a), fields)
-        assert result == detail["result"]
+        if not (result == detail["result"]):
+            raise AssertionError()
         literals, labels = [], {}
         for field, (kind, val) in zip(fields, row["refers"], strict=True):
             pos = field["offset"]
-            assert field["addend"] == -4 and field["width"] == 4
+            if not (field["addend"] == -4 and field["width"] == 4):
+                raise AssertionError()
             if kind == "symbol":
-                assert field["kind"] == 4 and code[pos-1] == 0xe8
+                if not (field["kind"] == 4 and code[pos-1] == 0xe8):
+                    raise AssertionError()
                 labels[pos] = val
             else:
-                assert field["kind"] == 2 and kind == "bytes" and R.refers(image, a, pos, (kind, val))
-                assert not R.refers(image, a, pos, (kind, val[:-2] + "00"))
+                if not (field["kind"] == 2 and kind == "bytes" and R.refers(image, a, pos, (kind, val))):
+                    raise AssertionError()
+                if not (not R.refers(image, a, pos, (kind, val[:-2] + "00"))):
+                    raise AssertionError()
                 literals.append(bytes.fromhex(val))
-        assert [edge[0] for edge in detail["edges"]] == list(labels)
+        if not ([edge[0] for edge in detail["edges"]] == list(labels)):
+            raise AssertionError()
         for pos, dest, name, n, m, matched in detail["edges"]:
             dst = image.operand(a, pos)
-            assert name == labels[pos] and hex(dst) == dest and image.ends[dst] == dst + m
-            assert not matched or n == m
+            if not (name == labels[pos] and hex(dst) == dest and image.ends[dst] == dst + m):
+                raise AssertionError()
+            if not (not matched or n == m):
+                raise AssertionError()
         names = [b"nameAndDescription", b"sideNames", b"SideMap"]
         if size == 870:
-            assert literals == names
-            assert [e[1] for e in detail["edges"] if e[-1]] == ["0x231e050"] * 7
+            if not (literals == names):
+                raise AssertionError()
+            if not ([e[1] for e in detail["edges"] if e[-1]] == ["0x231e050"] * 7):
+                raise AssertionError()
             for word, left, right, n in [(b"outcome", 125, 118, 4),
                                          (b"settleFraction", 247, 232, 8),
                                          (b"details", 355, 348, 4)]:
-                assert code[left:left+n] == word[:n] and code[right:right+n] == word[-n:]
+                if not (code[left:left+n] == word[:n] and code[right:right+n] == word[-n:]):
+                    raise AssertionError()
         else:
-            assert literals == [b"outcome", b"settleFraction", b"details"] + names
-            assert [e[1] for e in detail["edges"] if e[-1]] == ["0x25e7670", "0x25e7940"]
-        assert detail["tuple_control"][0] == size - 16
-        assert len(fields) == (17 if size == 870 else 18) and result["relocation_qualified"]
-        assert result["equal_non_relocation_bytes"] == size - 4 * len(fields)
-        assert not U.same_text(code[:-1], bytes(size), image.body(a))
+            if not (literals == [b"outcome", b"settleFraction", b"details"] + names):
+                raise AssertionError()
+            if not ([e[1] for e in detail["edges"] if e[-1]] == ["0x25e7670", "0x25e7940"]):
+                raise AssertionError()
+        if not (detail["tuple_control"][0] == size - 16):
+            raise AssertionError()
+        if not (len(fields) == (17 if size == 870 else 18) and result["relocation_qualified"]):
+            raise AssertionError()
+        if not (result["equal_non_relocation_bytes"] == size - 4 * len(fields)):
+            raise AssertionError()
+        if not (not U.same_text(code[:-1], bytes(size), image.body(a))):
+            raise AssertionError()
         for idx in (0, min(labels)-1, size-1):
             bad = bytearray(code)
             bad[idx] ^= 1
-            assert not R.compare(bad, image.body(a), fields)["relocation_qualified"]
+            if not (not R.compare(bad, image.body(a), fields)["relocation_qualified"]):
+                raise AssertionError()
         for direct, caller in [(0x226c49b, 0x226c320), (0x226c4cb, 0x226c320),
                                (0x22715fb, 0x2271480), (0x227162b, 0x2271480)]:
-            assert caller < direct < image.ends[caller]-4
+            if not (caller < direct < image.ends[caller]-4):
+                raise AssertionError()
             dst = image.operand(caller, direct+1-caller)
-            assert image.at(direct, 1) == b"\xe8"
-            assert dst == (0x28ffab0 if direct == 0x22715fb else 0x28ff740)
+            if not (image.at(direct, 1) == b"\xe8"):
+                raise AssertionError()
+            if not (dst == (0x28ffab0 if direct == 0x22715fb else 0x28ff740)):
+                raise AssertionError()
         print("tuple control", detail["tuple_control"][0], hex(pc), "->", hex(a), "raw", result["raw_equal_bytes"], "fixed",
               result["equal_non_relocation_bytes"], "/", result["non_relocation_bytes"],
               "diff", result["non_relocation_difference_offsets"], "caller raw", detail["caller_raw"],
@@ -154,8 +195,10 @@ def check(doc, blob):
 
 def register(records):
     R.REL = HERE.relative_to(R.ROOT).as_posix()
-    assert HERE.parent == PACKETS.resolve()
-    assert R.register(image, records) == (2, 1404)
+    if not (HERE.parent == PACKETS.resolve()):
+        raise AssertionError()
+    if not (R.register(image, records) == (2, 1404)):
+        raise AssertionError()
     pins = json.loads(Path("research/byte-windows.json").read_text())["evidence_sha256"]
     for filename in ("comparison.json", "bodies.bin"):
         pins[R.REL + "/" + filename] = R.digest((HERE / filename).read_bytes())
@@ -176,7 +219,8 @@ if __name__ == "__main__":
         if args.write:
             meta.write_text(json.dumps(doc, indent=2) + "\n")
             data.write_bytes(blob)
-        assert json.loads(meta.read_text()) == doc and data.read_bytes() == blob
+        if not (json.loads(meta.read_text()) == doc and data.read_bytes() == blob):
+            raise AssertionError()
     else:
         doc = json.loads(meta.read_text())
         check(doc, data.read_bytes())
