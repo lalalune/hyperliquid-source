@@ -32,7 +32,7 @@ def load(root, binary):
         return next((s for s in (GUARD, RESERVE, INSERT, DROP) if s in name), None)
 
     deps = root / "release/deps"
-    name, = {p.name.split(".")[0] for p in deps.glob(binary + "-*.alloy_trie-*.o")}
+    name, = {p.name.split(".")[0] for p in sorted(deps.glob(binary + "-*.alloy_trie-*.o"))}
     files = sorted(deps.glob(name + ".*.o"))
     return vt.objects(files, select)
 
