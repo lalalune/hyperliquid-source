@@ -107,7 +107,7 @@ pub fn lookup(houses: &mut [House], pdi: usize) -> &mut House {
     }
 }
 ''')
-    jem, = deps[0].glob('libtikv_jemallocator-*.rlib')
+    jem, = sorted(deps[0].glob('libtikv_jemallocator-*.rlib'))
     flags = ['rustc','+1.95.0','--edition=2024','-Awarnings','-Copt-level=3',
              '-Coverflow-checks=yes',f'-Ccodegen-units={7 if split >= 2 else 16}','-Csave-temps','-Clto=thin',
              f'-Cllvm-args=-import-instr-limit={70 if split >= 2 else 57}','--emit=link']
