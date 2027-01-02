@@ -196,8 +196,8 @@ def run(root):
     rel,=[r for r in elf.get_section_by_name('.rela.dyn').iter_relocations() if r['r_offset']==0x64df508]
     assert rel['r_info_type']==6 and elf.get_section_by_name('.dynsym').get_symbol(rel['r_info_sym']).name=='memcpy'
     incoming=callers(img,ends)
-    objs=objects((root/'body').glob('*.o'))
-    ctrl=objects((root/'target/release/deps').glob('hl-*.base-*.o'))[ROT][1].data()
+    objs=objects(sorted((root/'body').glob('*.o')))
+    ctrl=objects(sorted((root/'target/release/deps').glob('hl-*.base-*.o')))[ROT][1].data()
     raw=objs[ROT][1].data()
     changes=[j for j,(x,y) in enumerate(zip(raw,ctrl,strict=True)) if x!=y]
     assert changes==[142,151,160,258,270,282,405,410]
