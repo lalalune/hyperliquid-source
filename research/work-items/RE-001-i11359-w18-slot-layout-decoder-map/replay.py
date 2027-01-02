@@ -8,6 +8,13 @@ import re
 import subprocess
 import sys
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 ROOT = Path.cwd()
 PACKET = Path(__file__).resolve().parent
 WORK = ROOT / 'research/work-items'
@@ -51,7 +58,7 @@ def check_rows(rows):
     assert [r['slot'] for r in rows] == list(range(59))
     assert len({r['field'] for r in rows}) == 59
     assert rows[0]['field'] == 'locus' and len(rows[0]['locus_inputs']) == 16
-    assert all(r['pointer_index'] == r['slot'] + 15 for r in rows[1:])
+    assert _strict_all(r['pointer_index'] == r['slot'] + 15 for r in rows[1:])
     for r in rows[1:]:
         assert int(r['box_field'],16) == r['checkpoint_compact_offset']
     assert [r['slot'] for r in rows if r['rust_compact_projection']] == COMPACT_SLOTS
