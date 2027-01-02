@@ -48,7 +48,10 @@ def load_fdes():
     for line in out.splitlines():
         m = re.search(r"FDE.*pc=([0-9a-f]+)\.\.([0-9a-f]+)", line)
         if m:
-            fdes[int(m.group(1), 16)] = int(m.group(2), 16)
+            start, end = int(m.group(1), 16), int(m.group(2), 16)
+            if start in fdes and fdes[start] != end:
+                raise RuntimeError(f"conflicting duplicate FDE at {start:#x}")
+            fdes[start] = end
     return fdes
 
 
