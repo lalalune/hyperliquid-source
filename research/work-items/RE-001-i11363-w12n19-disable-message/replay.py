@@ -29,7 +29,8 @@ def hits(data, needle):
         result.append(start); start+=1
 
 def equal(a,b):
-    assert a==b, 'comparison rejected'
+    if not (a==b):
+        raise AssertionError('comparison rejected')
 
 def reject(fn):
     try: fn()
@@ -183,7 +184,8 @@ def main():
                             if off<=dest<off+46:
                                 refs.append({'owner':owner.name,'offset':hex(rel['r_offset']),'type':2,'addend':rel['r_addend'],'symbol_value':sym['st_value'],'destination_offset':dest})
                 objects.append({'member':member,'section':sec.name,'section_size':sec['sh_size'],'flags':sec['sh_flags'],'entry_size':sec['sh_entsize'],'offset':off,'bytes':sec.data()[off:off+46].hex(),'relocations':refs})
-    assert objects
+    if not (objects):
+        raise AssertionError()
     selected=[x for x in objects if any('disable_dex' in r['owner'] for r in x['relocations'])]
     equal(len(selected),1)
     equal(bytes.fromhex(selected[0]['bytes']),payload)
@@ -212,7 +214,8 @@ def main():
                 equal(actual-lv,obj_ref['destination_offset'])
                 for delta in [-1,1]:controls+=reject(lambda:equal(actual+delta,dest))
                 refs.append({'site':hex(rel['r_offset']),'destination':hex(dest),'type':2,'addend':rel['r_addend'],'symbol':s.name})
-    assert refs
+    if not (refs):
+        raise AssertionError()
     # Proper suffix occurrence census, no inference from equal text alone.
     suffixes=[]
     for n in [16,13]:
