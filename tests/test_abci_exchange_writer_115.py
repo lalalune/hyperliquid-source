@@ -28,7 +28,7 @@ class ExchangeWriter115(unittest.TestCase):
     def setUpClass(cls):
         cls.image = verify.Image((ROOT / "artifacts/node/115/hl-node").read_bytes())
         cls.built = verify.Compiled(verify.build())
-        cls.record = json.loads((PACKET / "records.json").read_text())["records"][0]
+        cls.record = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))["records"][0]
         with (PACKET / "fields.tsv").open() as f:
             cls.order = list(csv.DictReader(f, delimiter="\t"))
 
