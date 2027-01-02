@@ -188,6 +188,8 @@ def load_segments(data):
 def va_to_off(segments, va):
     for vaddr, offset, filesz in segments:
         if vaddr <= va < vaddr + filesz:
+            if offset < 0:
+                fail("segment has negative file offset")
             return va - vaddr + offset
     fail("address %#x not in a file-backed segment" % va)
 
