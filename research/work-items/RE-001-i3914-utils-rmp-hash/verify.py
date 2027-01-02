@@ -415,19 +415,22 @@ def run_negative_controls(bin_data: bytes, bodies: bytes, records: list[dict]) -
     corrupted = bytearray(src0)
     corrupted[nonrel_idx] ^= 0xFF
     c1 = bp.compare(bytes(corrupted), target0, rels0)
-    assert not c1["relocation_qualified"] and nonrel_idx in c1["non_relocation_difference_offsets"]
+    if not (not c1["relocation_qualified"] and nonrel_idx in c1["non_relocation_difference_offsets"]):
+        raise AssertionError()
     passed += 1
 
     # Control 2: drop one relocation -> must fail relocation_qualified.
     c2 = bp.compare(src0, target0, rels0[1:])
-    assert not c2["relocation_qualified"]
+    if not (not c2["relocation_qualified"]):
+        raise AssertionError()
     passed += 1
 
     # Control 3: shift a relocation offset by +1 -> must fail relocation_qualified.
     shifted = copy.deepcopy(rels0)
     shifted[0]["offset"] += 1
     c3 = bp.compare(src0, target0, shifted)
-    assert not c3["relocation_qualified"]
+    if not (not c3["relocation_qualified"]):
+        raise AssertionError()
     passed += 1
 
     # Control 4: corrupt target extent by truncating 1 byte -> bp.compare must raise ValueError.
@@ -442,7 +445,8 @@ def run_negative_controls(bin_data: bytes, bodies: bytes, records: list[dict]) -
     t2_off = va_to_text_off(r2["start"])
     target2 = bin_data[t2_off : t2_off + r0["length"]]
     c5 = bp.compare(src0, target2, rels0)
-    assert not c5["relocation_qualified"]
+    if not (not c5["relocation_qualified"]):
+        raise AssertionError()
     passed += 1
 
     # Control 6: invalid Location struct check must raise AssertionError.
@@ -464,10 +468,13 @@ def verify_committed(bin_data: bytes, self_test: bool, rebuild: bool, target_dir
     fdes = load_fde_map()
     bodies = BODIES_PATH.read_bytes()
     doc = json.loads(RECORDS_PATH.read_text(encoding="utf-8"))
-    assert doc["bodies_sha256"] == sha256_hex(bodies), "bodies.bin digest mismatch"
-    assert doc["bodies_bytes"] == len(bodies), "bodies.bin length mismatch"
+    if not (doc["bodies_sha256"] == sha256_hex(bodies)):
+        raise AssertionError("bodies.bin digest mismatch")
+    if not (doc["bodies_bytes"] == len(bodies)):
+        raise AssertionError("bodies.bin length mismatch")
     records = doc["records"]
-    assert len(records) == len(SPECS) == 6
+    if not (len(records) == len(SPECS) == 6):
+        raise AssertionError()
 
     rebuilt_funcs = None
     if rebuild:
@@ -476,23 +483,32 @@ def verify_committed(bin_data: bytes, self_test: bool, rebuild: bool, target_dir
     seen_ranges = []
     for rec, spec in zip(records, SPECS):
         wid, _label, start_va, end_va, sym_tok, loc_va, sfile, line, col, anchor_va, anchor_hex = spec
-        assert rec["id"] == wid
-        assert rec["start"] == start_va and rec["end"] == end_va
-        assert fdes.get(start_va) == end_va, f"FDE extent mismatch for 0x{start_va:x}"
+        if not (rec["id"] == wid):
+            raise AssertionError()
+        if not (rec["start"] == start_va and rec["end"] == end_va):
+            raise AssertionError()
+        if not (fdes.get(start_va) == end_va):
+            raise AssertionError(f"FDE extent mismatch for 0x{start_va:x}")
         verify_location_struct(bin_data, loc_va, sfile, line, col)
         a_off = va_to_text_off(anchor_va)
-        assert bin_data[a_off : a_off + len(bytes.fromhex(anchor_hex))] == bytes.fromhex(anchor_hex)
+        if not (bin_data[a_off : a_off + len(bytes.fromhex(anchor_hex))] == bytes.fromhex(anchor_hex)):
+            raise AssertionError()
 
         t_off = va_to_text_off(start_va)
         target_bytes = bin_data[t_off : t_off + (end_va - start_va)]
-        assert sha256_hex(target_bytes) == rec["target_body_sha256"]
+        if not (sha256_hex(target_bytes) == rec["target_body_sha256"]):
+            raise AssertionError()
         src_bytes = bodies[rec["source_offset"] : rec["source_offset"] + rec["length"]]
-        assert sha256_hex(src_bytes) == rec["source_body_sha256"]
+        if not (sha256_hex(src_bytes) == rec["source_body_sha256"]):
+            raise AssertionError()
 
         comp = bp.compare(src_bytes, target_bytes, rec["relocations"])
-        assert comp["relocation_qualified"], f"Not relocation-qualified: {wid}"
-        assert comp["non_relocation_difference_offsets"] == []
-        assert comp == rec["comparison"], f"Stored comparison drift for {wid}"
+        if not (comp["relocation_qualified"]):
+            raise AssertionError(f"Not relocation-qualified: {wid}")
+        if not (comp["non_relocation_difference_offsets"] == []):
+            raise AssertionError()
+        if not (comp == rec["comparison"]):
+            raise AssertionError(f"Stored comparison drift for {wid}")
         seen_ranges.append((start_va, end_va))
 
         if rebuilt_funcs is not None:
@@ -501,11 +517,13 @@ def verify_committed(bin_data: bytes, self_test: bool, rebuild: bool, target_dir
                 if sym_tok in fname and rbody == src_bytes and rrels == rec["relocations"]:
                     found = True
                     break
-            assert found, f"Fresh --rebuild did not reproduce exact bytes+relocs for {wid}"
+            if not (found):
+                raise AssertionError(f"Fresh --rebuild did not reproduce exact bytes+relocs for {wid}")
 
     seen_ranges.sort()
     for (_, pe), (ns, _) in zip(seen_ranges, seen_ranges[1:]):
-        assert pe <= ns, "Internal overlap detected"
+        if not (pe <= ns):
+            raise AssertionError("Internal overlap detected")
 
     neg_str = ""
     if self_test:
@@ -545,10 +563,11 @@ def main() -> int:
         for rec, spec in zip(doc["records"], SPECS):
             sym_tok = spec[4]
             src_bytes = bodies[rec["source_offset"] : rec["source_offset"] + rec["length"]]
-            assert any(
+            if not (any(
                 sym_tok in fn and rb == src_bytes and rr == rec["relocations"]
                 for fn, rb, rr in funcs
-            ), f"Direct rebuild mismatch for {rec['id']}"
+            )):
+                raise AssertionError(f"Direct rebuild mismatch for {rec['id']}")
         verify_committed(bin_data, self_test=args.self_test, rebuild=False, target_dir=args.target_dir)
         print("PASS: direct rustc +1.95.0 ThinLTO rebuild reproduced all 6/6 FDEs byte-for-byte")
         return 0
