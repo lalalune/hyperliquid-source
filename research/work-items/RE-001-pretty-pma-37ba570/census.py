@@ -36,8 +36,10 @@ md.detail = True
 
 
 def function(obj, suffix):
+    if not suffix:
+        raise ValueError("suffix must be non-empty")
     sym, = [s for s in obj.get_section_by_name(".symtab").iter_symbols()
-            if s["st_info"]["type"] == "STT_FUNC" and s["st_size"] and suffix in s.name]
+            if s["st_info"]["type"] == "STT_FUNC" and s["st_size"] and s.name.endswith(suffix)]
     sec = obj.get_section(sym["st_shndx"])
     assert sym["st_value"] == 0 and sym["st_size"] == sec.data_size
     assert sec.name == ".text." + sym.name
