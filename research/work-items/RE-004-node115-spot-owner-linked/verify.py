@@ -55,6 +55,7 @@ def edges(node, model, objs, addresses, va, fields, bases):
         off = f["offset"]
         if dest not in objs:
             continue
+        check(va+off-1 in instructions, "edge instruction offset")
         ins = instructions[va+off-1]
         check(ins.mnemonic in ("call", "jmp") and Q["direct"](ins) == dest, "node edge")
         actual = addr+off+4+struct.unpack_from("<i", code, off)[0]
