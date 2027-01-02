@@ -234,6 +234,7 @@ class Image:
         rows={}
         for s in self.sections:
             if s['type']==4:
+                if s['size']%24 or s['offset']+s['size']>len(self.data): raise ValueError('Bad RELA section')
                 for slot,info,addend in struct.iter_unpack('<QQq',self.data[s['offset']:s['offset']+s['size']]):
                     rows.setdefault(slot,[]).append((info,addend))
         return rows
