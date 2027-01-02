@@ -162,7 +162,7 @@ def candidate(folder, im, method, size):
             if "TaggedSerializer" in s.name and s["st_size"] == size]
     assert sym["st_info"]["type"] == "STT_FUNC"
     section = ".text." + sym.name
-    obj, = [arms.ELFFile(arms.BytesIO(p.read_bytes())) for p in folder.glob("*.rcgu.o")
+    obj, = [arms.ELFFile(arms.BytesIO(p.read_bytes())) for p in sorted(folder.glob("*.rcgu.o"))
             if (section + "\0").encode() in p.read_bytes()]
     tab = obj.get_section_by_name(".rela" + section)
     symbols_table = obj.get_section(tab["sh_link"])
