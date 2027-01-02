@@ -13,8 +13,8 @@ PACKET = ROOT / 'research/work-items/RE-004-node115-stake-delta'
 
 class StakeDeltaTests(unittest.TestCase):
     def setUp(self):
-        self.record = json.loads((PACKET / 'records.json').read_text())
-        self.bodies = [(row, bytes.fromhex((PACKET / f"{row['start']:x}.hex").read_text()),
+        self.record = json.loads((PACKET / 'records.json').read_text(encoding='utf-8'))
+        self.bodies = [(row, bytes.fromhex((PACKET / f"{row['start']:x}.hex").read_text(encoding='utf-8')),
                         bytes.fromhex(row['target_hex'])) for row in self.record['functions']]
 
     def test_comparison_and_source_digests(self):
