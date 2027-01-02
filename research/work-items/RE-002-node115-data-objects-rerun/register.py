@@ -298,7 +298,7 @@ def main():
 def shards(records, blob):
     """One shard per owner; the index gets the shard names and the two evidence pins."""
     folder = ROOT / 'research/data-windows'
-    for path in folder.glob('*' + TAIL):
+    for path in sorted(folder.glob('*' + TAIL)):
         path.unlink()
     groups, rel = collections.defaultdict(list), HERE.relative_to(ROOT).as_posix()
     for i, r in enumerate(records):
