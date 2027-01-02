@@ -44,6 +44,8 @@ def sections(data: bytes):
 
 
 def read_va(data: bytes, secs, va: int, n: int) -> bytes:
+    if n < 0:
+        raise ValueError('negative read length')
     for addr, offset, size in secs:
         if addr <= va < addr + size:
             return data[offset + va - addr: offset + va - addr + n]
