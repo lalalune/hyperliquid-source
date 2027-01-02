@@ -19,8 +19,8 @@ class OidToKeyTests(unittest.TestCase):
         self.assertIn("controls rejected: 7", r.stdout)
 
     def test_shard_matches_records(self):
-        rec = json.loads((PACKET / "records.json").read_text())
-        (w,) = json.loads(SHARD.read_text())["windows"]
+        rec = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))
+        (w,) = json.loads(SHARD.read_text(encoding='utf-8'))["windows"]
         (m,) = rec["models"]
         self.assertEqual((w["start"], w["end"]), (int(m["address"], 16), int(m["end"], 16)))
         orig = w
@@ -32,7 +32,7 @@ class OidToKeyTests(unittest.TestCase):
         self.assertIn("oid_to_key", w["label"])
 
     def test_two_u64_writer_copies_are_bound(self):
-        rec = json.loads((PACKET / "records.json").read_text())
+        rec = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))
         targets = {r["target"] for r in rec["referents"]}
         self.assertTrue({"0x37be790", "0x4504e20", "0x4713ba0"} <= targets)
 
