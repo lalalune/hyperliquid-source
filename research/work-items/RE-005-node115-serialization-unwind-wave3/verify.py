@@ -200,6 +200,8 @@ def compile_codec_wave6():
 
 def origin_packet(w):
     ev = w["evidence"]
+    if not ev:
+        raise ValueError("origin_packet requires evidence")
     if "relocations-raw-equal" in ev and "prior_candidate" in w:
         ev = w["prior_candidate"]["evidence"]
     return Path(ev).parent.name
