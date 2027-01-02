@@ -311,24 +311,24 @@ def stage(tmp, l1_map, patch_rmp, patch_newtype=None):
         # (0x41c6110, 0x3d50270, 0x3d4f6d0), so the probe keeps them out of line as well.
         for path, name in INLINE_NEVER:
             f = tmp / "rmp" / path
-            text = f.read_text()
+            text = f.read_text(encoding="utf-8")
             old = "\npub fn " + name + "<"
             assert text.count(old) == 1, name
-            f.write_text(text.replace(old, "\n" + chr(35) + "[inline(never)]" + old))
+            f.write_text(text.replace(old, "\n" + chr(35) + "[inline(never)]" + old), encoding="utf-8")
     if patch_rmp:
         # The target also calls rmp-serde serialize_f64 out of line (0x4199450, from 0x420ccf0).
         f = tmp / "rmps/src/encode.rs"
-        text = f.read_text()
+        text = f.read_text(encoding="utf-8")
         k = text.index("    fn serialize_f64(")
-        f.write_text(text[:k] + "    " + chr(35) + "[inline(never)]" + chr(10) + text[k:])
+        f.write_text(text[:k] + "    " + chr(35) + "[inline(never)]" + chr(10) + text[k:], encoding="utf-8")
     if patch_newtype:
         # The target also calls rmp-serde serialize_newtype_variant out of line (0x41ab1d0).
         f = tmp / "rmps/src/encode.rs"
-        text = f.read_text()
+        text = f.read_text(encoding="utf-8")
         k = text.index("    fn serialize_newtype_variant<")
-        f.write_text(text[:k] + "    " + chr(35) + "[inline(never)]" + chr(10) + text[k:])
-    toml = (HERE / "probe/Cargo.toml.in").read_text().replace("@VEN" + "DOR@", str(vendor)).replace("@" + "RMP@", str(tmp / "rmp")).replace("@" + "RMPS@", str(tmp / "rmps"))
-    (tmp / "probe/Cargo.toml").write_text(toml)
+        f.write_text(text[:k] + "    " + chr(35) + "[inline(never)]" + chr(10) + text[k:], encoding="utf-8")
+    toml = (HERE / "probe/Cargo.toml.in").read_text(encoding="utf-8").replace("@VEN" + "DOR@", str(vendor)).replace("@" + "RMP@", str(tmp / "rmp")).replace("@" + "RMPS@", str(tmp / "rmps"))
+    (tmp / "probe/Cargo.toml").write_text(toml, encoding="utf-8")
     env = dict(os.environ, RUSTFLAGS="-C symbol-mangling-version=v0")
     cmd = ["cargo", "+1.95.0", "rustc", "--release", "--offline", "--locked", "--manifest-path",
            str(tmp / "probe/Cargo.toml"), "--target-dir", str(tmp / "tgt"), "--bin", "vtmain", "--", "-C", "save-temps"]
