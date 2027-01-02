@@ -51,7 +51,7 @@ def unique(values):
 
 def extract(variant):
     matches = []
-    for f in (work / variant).glob('driver.load.load.*rcgu.o'):
+    for f in sorted((work / variant).glob('driver.load.load.*rcgu.o')):
         with f.open('rb') as inp:
             e = ELFFile(inp)
             assert e['e_type'] == 'ET_REL' and e['e_machine'] == 'EM_X86_64'
