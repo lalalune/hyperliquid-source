@@ -27,7 +27,7 @@ DATA = {120: 0x46e98d, 121: 0x44009e, 122: 0x44b92a,
 
 def build(tmp):
     _, info = writer["compile_object"](tmp, Path(sys.argv[1]))
-    [obj] = tmp.glob("glue.core-*.rcgu.o")
+    [obj] = sorted(tmp.glob("glue.core-*.rcgu.o"))
     lld = Path(run("rustc", "--print", "sysroot").strip())/"lib/rustlib/x86_64-unknown-linux-gnu/bin/rust-lld"
     dump = run("objdump", "-dr", obj)
     symbols = run("readelf", "-Ws", obj).splitlines()
