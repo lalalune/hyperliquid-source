@@ -7,6 +7,13 @@ from pathlib import Path
 import struct
 import sys
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent
 ROOT = Path('research/work-items')
 SERVER = ROOT/'RE-001-node115-consensus-task-drop'
@@ -174,7 +181,7 @@ def graph(img,ends):
         lea = read(img,loc,7)
         assert lea[:3]==b'\x48\x8d\x3d' and dest(lea,loc,3)==0x6448238
         expected = [HEAD,BODY,STREAM,HANDLES,channel,0x2b788e0]
-        assert all(links[poll,d] for d in expected)
+        assert _strict_all(links[poll,d] for d in expected)
         assert not links[poll,SEND if channel==WORK else WORK]
         branches[hex(body)] = dict(incoming=incoming,root=links[POLL,builder]+links[builder,spawn],
             poll=poll,state=[pc,off],location=[loc,0x6448238,paths[0x6448238],605,18],
