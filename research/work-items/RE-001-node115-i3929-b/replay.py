@@ -9,14 +9,16 @@ def digest(b):
 
 def load(path, sha):
     data = (P.parent / path).read_bytes()
-    assert digest(data) == sha
+    if not (digest(data) == sha):
+        raise AssertionError()
     return json.loads(data)
 
 abi = load('RE-002-node115-noble-import-bindings/bindings.json',
            'b2b1638c86cacc09ded48950e0a9e2aa9d564fa3e7786a1e2fd797dbf45b46e7')
 libs = load('RE-001-i11363-w46-elf-verneed-rebuild/requirements.json',
             '2da89bc2ef7352cad80ec1614875039514f236fc19d9b81819410c922ab8bcd1')
-assert abi['target_sha256'] == SHA
+if not (abi['target_sha256'] == SHA):
+    raise AssertionError()
 rows = {r['index']: r for r in abi['bindings']}
 weak = iter(abi['unversioned_weak'])
 lines = ['init_count 168']
@@ -46,7 +48,8 @@ with tempfile.TemporaryDirectory(dir='work') as tmp:
     candidates = []
     expected = {}
     with open('artifacts/node/115/hl-node','rb') as f:
-        assert hashlib.file_digest(f,'sha256').hexdigest() == SHA
+        if not (hashlib.file_digest(f,'sha256').hexdigest() == SHA):
+            raise AssertionError()
         print('target',SHA)
         elf = ELFFile(f)
         for n in names:
@@ -55,7 +58,8 @@ with tempfile.TemporaryDirectory(dir='work') as tmp:
             ref = sec.data()[skip:]
             b = built[n]
             expected[n] = ref
-            assert b == ref, n
+            if not (b == ref):
+                raise AssertionError(n)
             va = sec['sh_addr'] + skip
             print('.'+n, hex(va), 'file', hex(sec['sh_offset']+skip),
                   'equal', len(b), 'sha256', digest(b))
@@ -81,16 +85,21 @@ with tempfile.TemporaryDirectory(dir='work') as tmp:
         ('rename', '__libc_start_main', '__libc_start_maim', {'dynstr'}),
     ]
     for label, before, after, affected in controls:
-        assert before in graph
+        if not (before in graph):
+            raise AssertionError()
         bad = build(graph.replace(before, after, 1))
         changed = {n for n in names if expected[n] != bad[n]}
-        assert changed == affected, (label,changed)
+        if not (changed == affected):
+            raise AssertionError((label,changed))
         print('rejected', label, *sorted(changed))
-    assert build(graph) == built
+    if not (build(graph) == built):
+        raise AssertionError()
     print('repeat build identical')
     packet = dict(schema_version=1, windows=[], data_windows=candidates,
                   targets={'node115':dict(path='artifacts/node/115/hl-node',sha256=SHA)},
                   evidence_sha256={root+'/loader.bin':digest(blob),
                                    root+'/offline.txt':digest((P/'offline.txt').read_bytes())})
-    assert (P/'loader.bin').read_bytes() == blob
-    assert json.loads((P/'candidates.json').read_text()) == packet
+    if not ((P/'loader.bin').read_bytes() == blob):
+        raise AssertionError()
+    if not (json.loads((P/'candidates.json').read_text()) == packet):
+        raise AssertionError()
