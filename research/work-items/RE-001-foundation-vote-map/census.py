@@ -115,14 +115,14 @@ def main(first, second):
     objects = []
     for i in range(6):
         def unit(root):
-            path, = Path(root).glob(f"map_rows_bin.map_rows.map_rows.*-cgu.{i}.rcgu.o.rcgu.o")
+            path, = sorted(Path(root).glob(f"map_rows_bin.map_rows.map_rows.*-cgu.{i}.rcgu.o.rcgu.o"))
             return path
         p, q = unit(first), unit(second)
         assert not p.samefile(q) and p.read_bytes() == q.read_bytes()
         print("equal objects", i, v.sha(p.read_bytes()))
         objects.append(v.state.Obj(p))
     # The external state crate instantiates vector growth.
-    p, q = [next(Path(root).glob("map_rows_bin.alt_state_decode-*.alt_state_decode.*-cgu.0.rcgu.o.rcgu.o"))
+    p, q = [next(sorted(Path(root).glob("map_rows_bin.alt_state_decode-*.alt_state_decode.*-cgu.0.rcgu.o.rcgu.o")))
             for root in (first, second)]
     assert not p.samefile(q) and p.read_bytes() == q.read_bytes()
     print("equal state objects", v.sha(p.read_bytes()))
