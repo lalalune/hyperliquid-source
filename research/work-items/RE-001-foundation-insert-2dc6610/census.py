@@ -11,6 +11,13 @@ import capstone
 import elftools
 from elftools.elf.elffile import ELFFile
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent.relative_to(Path.cwd())
 SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 START = 0x2dc6610
@@ -242,7 +249,7 @@ def main():
         print('  raw', count, 'fields', len(rel))
         if idx == 1:
             assert count == 140 and cap[23] != body[23]
-            assert all(not f['offset'] <= 23 < f['offset'] + 4 for f in rel)
+            assert _strict_all(not f['offset'] <= 23 < f['offset'] + 4 for f in rel)
             print('  rejected even at equal extent', cap[:32].hex(), body[:32].hex())
             continue
         expected = [] if idx == 4 else [
