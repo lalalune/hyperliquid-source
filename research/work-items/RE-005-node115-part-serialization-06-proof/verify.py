@@ -145,6 +145,8 @@ else:
     raise RuntimeError("corrupt vector source accepted")
 
 def encode(n):
+    if isinstance(n, bool) or not 0 <= n <= 0xffffffffffffffff:
+        raise ValueError("encode value out of u64 range: %r" % (n,))
     if n < 251:
         return bytes([n])
     width = 2 if n <= 65535 else 4 if n <= 0xffffffff else 8
