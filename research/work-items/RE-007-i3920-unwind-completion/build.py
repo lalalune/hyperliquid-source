@@ -71,7 +71,7 @@ def variant(it, base, dest):
                 "-Csave-temps", "-Clinker=true", f"-Ldependency={deps}"]
         for dep in manifest["dependencies"]:
             key = dep.replace("-", "_")
-            lib, = deps.glob(f"lib{key}-*.rlib")
+            lib, = sorted(deps.glob(f"lib{key}-*.rlib"))
             cmd += ["--extern", f"{key}={lib}"]
         src = base/"src"
         if it["variant"] == "bridge":
@@ -170,7 +170,7 @@ def recipe(name, dest, plan):
                "--crate-name", "reserve_gate", "--crate-type=bin", "-Clto=thin", "-Csave-temps",
                "-Clinker=true", f"-Ldependency={deps}", "-Ccodegen-units=2", "--out-dir", dest]
         for name in ("dexreg_ext", "tikv_jemallocator"):
-            rlib, = deps.glob(f"lib{name}-*.rlib")
+            rlib, = sorted(deps.glob(f"lib{name}-*.rlib"))
             cmd += ["--extern", f"{name}={rlib}"]
         run([*cmd, "-Csymbol-mangling-version=v0", gate/"probe/oracle.rs"])
     elif mode == "variant":
@@ -273,7 +273,7 @@ def recipe(name, dest, plan):
         deps = dest/"release/deps"
         args = [*RUST, "--edition=2024", "--crate-name", "caps", "-L", f"dependency={deps}"]
         for lib in ("support", "tikv_jemallocator"):
-            path, = deps.glob(f"lib{lib}-*.rlib")
+            path, = sorted(deps.glob(f"lib{lib}-*.rlib"))
             args += ["--extern", f"{lib}={path}"]
         run([*args, "-O", "-Coverflow-checks=yes", "-Clto=thin", "-Ccodegen-units=16",
              "-Csave-temps", "--emit=obj", "--out-dir", dest, "caps.rs"], cwd=base)
