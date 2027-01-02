@@ -142,7 +142,7 @@ def rebuilt_tables(obj, fsec):
         blocks = []
         for i, x in enumerate(rows):
             if x['offset'] != table + 4 * i or x['kind'] != PC32:
-                break
+                raise ValueError("rebuilt_tables jump table gap")
             blocks.append(x['value'] + x['addend'] - 4 * i)
         if blocks:
             out.append((r['offset'], blocks))
