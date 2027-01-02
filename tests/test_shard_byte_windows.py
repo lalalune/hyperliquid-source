@@ -29,7 +29,7 @@ class ShardByteWindows(unittest.TestCase):
         root = root or self.root
         (root / "research").mkdir(parents=True, exist_ok=True)
         registry = {"schema_version": 1, "windows": windows, **extra}
-        (root / "research/byte-windows.json").write_text(json.dumps(registry))
+        (root / "research/byte-windows.json").write_text(json.dumps(registry), encoding='utf-8')
         return registry
 
     def snapshot(self, root=None):
@@ -75,7 +75,7 @@ class ShardByteWindows(unittest.TestCase):
         self.write_registry(rows)
         shard_dir = self.root / "research/byte-windows"
         shard_dir.mkdir(parents=True)
-        (shard_dir / "fp-stale.json").write_text("{}")
+        (shard_dir / "fp-stale.json").write_text("{}", encoding='utf-8')
         summary = sbw.shard_registry(self.root, max_shard_bytes=700)
         self.assertEqual(len(summary["shards"]), 4)
         self.assertTrue(all(name.endswith(f"-0{i}.json")
@@ -89,7 +89,7 @@ class ShardByteWindows(unittest.TestCase):
         shard_dir = self.root / "research/byte-windows"
         shard_dir.mkdir(parents=True)
         stale = shard_dir / "fp-stale.json"
-        stale.write_text("{}")
+        stale.write_text("{}", encoding='utf-8')
         real_write = Path.write_text
 
         def fail_index(self_path, *args, **kwargs):
@@ -156,11 +156,11 @@ class ShardByteWindows(unittest.TestCase):
         shard_dir = self.root / "research/byte-windows"
         shard_dir.mkdir(parents=True)
         outside = self.base / "victim.json"
-        outside.write_text("ORIGINAL")
+        outside.write_text("ORIGINAL", encoding='utf-8')
         (shard_dir / "fp-core.json").symlink_to(outside)
         with self.assertRaises(ValueError):
             sbw.shard_registry(self.root)
-        self.assertEqual(outside.read_text(), "ORIGINAL")
+        self.assertEqual(outside.read_text(encoding='utf-8'), "ORIGINAL")
 
     def test_hardlinked_shard_target_refused_and_index_untouched(self):
         # A hardlink is not a symlink: writing the shard would
@@ -194,15 +194,15 @@ class ShardByteWindows(unittest.TestCase):
         self.write_registry([window("a")])
         elsewhere = self.base / "elsewhere"
         elsewhere.mkdir()
-        (elsewhere / "keep.json").write_text("{}")
+        (elsewhere / "keep.json").write_text("{}", encoding='utf-8')
         with self.assertRaises(ValueError):
             sbw.shard_registry(self.root, shard_dir_rel="../elsewhere")
-        self.assertEqual((elsewhere / "keep.json").read_text(), "{}")
+        self.assertEqual((elsewhere / "keep.json").read_text(encoding='utf-8'), "{}")
         self.assertFalse((elsewhere / "fp-core.json").exists())
 
     def test_shard_dir_over_index_refused_unchanged(self):
         self.write_registry([window("a")])
-        (self.root / "research/data-windows.json").write_text("{}")
+        (self.root / "research/data-windows.json").write_text("{}", encoding='utf-8')
         self.assert_refused_unchanged(shard_dir_rel="research")
         self.assert_refused_unchanged(shard_dir_rel=".")
 
@@ -220,7 +220,7 @@ class ShardByteWindows(unittest.TestCase):
         self.write_registry([], scope="node115")
         shard_dir = self.root / "research/byte-windows"
         shard_dir.mkdir(parents=True)
-        (shard_dir / "fp-stale.json").write_text("{}")
+        (shard_dir / "fp-stale.json").write_text("{}", encoding='utf-8')
         summary = sbw.shard_registry(self.root)
         self.assertEqual((summary["shard_count"], summary["total_windows"]), (0, 0))
         self.assertFalse((shard_dir / "fp-stale.json").exists())
