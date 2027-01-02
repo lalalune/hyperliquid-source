@@ -19,7 +19,10 @@ def verify():
         raise ValueError('Packet file whitelist mismatch')
     entries = {}
     for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines():
-        digest, name = line.split('  ', 1)
+        parts = line.split('  ', 1)
+        if len(parts) != 2 or not parts[0] or not parts[1]:
+            raise ValueError('malformed manifest entry')
+        digest, name = parts
         if name in entries or name not in HASHED:
             raise ValueError('Unexpected or duplicate manifest entry')
         entries[name] = digest
