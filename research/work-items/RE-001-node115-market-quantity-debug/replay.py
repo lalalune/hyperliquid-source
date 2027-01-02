@@ -46,8 +46,10 @@ def frames(obj, sec, fde, image):
 
     src = record(obj.get_section_by_name(".eh_frame").data(), off)
     dst = record(image, fde["fde"])
-    assert src[12:17] == dst[12:17] == struct.pack("<IB", len(sec.data()), 0)
-    assert src[17:].rstrip(b"\0") == dst[17:].rstrip(b"\0")
+    if not (src[12:17] == dst[12:17] == struct.pack("<IB", len(sec.data()), 0)):
+        raise AssertionError()
+    if not (src[17:].rstrip(b"\0") == dst[17:].rstrip(b"\0")):
+        raise AssertionError()
     return [src.hex(), dst.hex()]
 
 
@@ -77,7 +79,8 @@ def refs(obj, sec):
 
 def run(out):
     image = prior.NODE.read_bytes()
-    assert sha(image) == prior.SHA == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+    if not (sha(image) == prior.SHA == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"):
+        raise AssertionError()
     print("Linux AMD64 node #115", prior.SHA)
     elf = ELFFile(io.BytesIO(image))
     fdes = {f["start"]: f for f in fde_extents(image)[1]}
@@ -108,9 +111,11 @@ def run(out):
 
     def market_name(obj, record):
         sec = obj.get_section_by_name(record)
-        assert sec.data() == struct.pack("<QQ", 0, 4)
+        if not (sec.data() == struct.pack("<QQ", 0, 4)):
+            raise AssertionError()
         (r, sym), = refs(obj, sec)
-        assert r["r_offset"] == 0 and r["r_info_type"] == 1
+        if not (r["r_offset"] == 0 and r["r_info_type"] == 1):
+            raise AssertionError()
         i = r["r_addend"]
         return local(obj, sym)[i:i+4]
 
@@ -119,49 +124,61 @@ def run(out):
         if n not in (196, 199) or "Debug$GT$3fmt" not in name:
             continue
         sym, = obj.get_section_by_name(".symtab").get_symbol_by_name(name)
-        assert sym["st_info"]["type"] == "STT_FUNC" and not sym["st_value"]
+        if not (sym["st_info"]["type"] == "STT_FUNC" and not sym["st_value"]):
+            raise AssertionError()
         by_ref = n == 199
         fields = list(refs(obj, sec))
         qty = local(obj, fields[0][1])
         market = market_name(obj, fields[5][1])
         a, slot = CASES[qty, market, by_ref]
-        assert a not in selected
+        if not (a not in selected):
+            raise AssertionError()
         fat, chars = MARKETS[market]
-        assert links[fat] == chars and read(chars, 4) == market
-        assert read(fat, 16) == local(obj, fields[5][1])
+        if not (links[fat] == chars and read(chars, 4) == market):
+            raise AssertionError()
+        if not (read(fat, 16) == local(obj, fields[5][1])):
+            raise AssertionError()
         if slot:
-            assert read(slot-24, 24) == struct.pack("<QQQ", 0, 8, 8) and links[slot] == a
+            if not (read(slot-24, 24) == struct.pack("<QQQ", 0, 8, 8) and links[slot] == a):
+                raise AssertionError()
         if by_ref:
             parent, site = BOOK[a]
-            assert fdes[parent]["end"] == parent+448
+            if not (fdes[parent]["end"] == parent+448):
+                raise AssertionError()
             op, = [i for i in prior.insns(read(parent, 448), parent) if i.address == site]
-            assert op.mnemonic == "lea" and prior.target(op) == a
+            if not (op.mnemonic == "lea" and prior.target(op) == a):
+                raise AssertionError()
         selected[a] = name
         witnesses[a] = dict(method_slot=slot, book=BOOK.get(a), market=market.decode(),
                             market_address=chars, quantity=qty.decode(), reference=by_ref)
         is_px = qty == b"Px"
         bindings[a] = [0x5f4208 if is_px else 0x5f420b, 0x24a7c50, 0x26e3130 if is_px else 0x64e0a98,
                        0x433a2e, 0x64df6f0, fat, 0x43df9a, 0x64df6f0, 0x5f420a]
-    assert set(selected) == set(LABELS)
+    if not (set(selected) == set(LABELS)):
+        raise AssertionError()
     helpers = {}
     support = {}
     pads = {0x64dfa00: (0x167e9d0, "12pad_integral"), 0x64df720: (0x167fa70, "3pad")}
     for addr, size in [(0x24a7c50, 19), (0x26e3130, 254)]:
         (child, (co, cs, n)), = [(k, v) for k, v in defs.items() if v[2] == size and "Display$GT$3fmt" in k]
-        assert fdes[addr]["end"] == addr+size and len(cs.data()) == size
+        if not (fdes[addr]["end"] == addr+size and len(cs.data()) == size):
+            raise AssertionError()
         dests = [0x64df720] if size == 19 else [0x46ea12, 0x64dfa00]
         ops = []
         for (r, target), dest in zip(refs(co, cs), dests, strict=True):
             off, kind = r["r_offset"], r["r_info_type"]
-            assert r["r_addend"] == -4 and cs.data()[off:off+4] == bytes(4)
+            if not (r["r_addend"] == -4 and cs.data()[off:off+4] == bytes(4)):
+                raise AssertionError()
             op = dict(offset=off, width=4, kind=kind, addend=-4, symbol=target, destination=dest)
             if dest in pads:
                 va, suffix = pads[dest]
-                assert kind == 9 and target.endswith(suffix) and links[dest] == va and va in fdes
+                if not (kind == 9 and target.endswith(suffix) and links[dest] == va and va in fdes):
+                    raise AssertionError()
                 op["relative_addend"] = va
             else:
                 pairs = "".join(f"{i:02d}" for i in range(100)).encode()
-                assert kind == 2 and read(dest, 200) == pairs == local(co, target)
+                if not (kind == 2 and read(dest, 200) == pairs == local(co, target)):
+                    raise AssertionError()
                 op["digits_sha256"] = sha(pairs)
             ops.append(op)
         result = check(addr, cs.data(), ops, b"", read(addr, size), b"")
@@ -175,29 +192,38 @@ def run(out):
         obj, sec, n = defs[name]
         raw = sec.data()
         fde = fdes[a]
-        assert fde["section"] == ".text" and not fde["lsda"] and fde["end"] == ledger[a] == a+n
-        assert not obj.get_section_by_name(".gcc_except_table." + name)
-        assert len(raw) == n
+        if not (fde["section"] == ".text" and not fde["lsda"] and fde["end"] == ledger[a] == a+n):
+            raise AssertionError()
+        if not (not obj.get_section_by_name(".gcc_except_table." + name)):
+            raise AssertionError()
+        if not (len(raw) == n):
+            raise AssertionError()
         dests = bindings[a]
         fields = []
         for (r, sym), dest in zip(refs(obj, sec), dests, strict=True):
             kind = r["r_info_type"]
-            assert r["r_addend"] == -4 and raw[r["r_offset"]:r["r_offset"]+4] == bytes(4)
+            if not (r["r_addend"] == -4 and raw[r["r_offset"]:r["r_offset"]+4] == bytes(4)):
+                raise AssertionError()
             field = dict(offset=r["r_offset"], width=4, kind=kind, addend=-4, symbol=sym, destination=dest)
             if dest in LITERALS:
                 data = local(obj, sym)
-                assert kind == 2 and data == LITERALS[dest] == read(dest, len(data))
+                if not (kind == 2 and data == LITERALS[dest] == read(dest, len(data))):
+                    raise AssertionError()
             elif dest == 0x64e0a98:
-                assert kind == 9 and "impy" in sym and "Display" in sym and links[dest] == 0x1689420
+                if not (kind == 9 and "impy" in sym and "Display" in sym and links[dest] == 0x1689420):
+                    raise AssertionError()
                 field["relative_addend"] = links[dest]
             elif dest == 0x64df6f0:
-                assert kind == 9 and "core3fmt5write" in sym and links[dest] == 0x1680500
+                if not (kind == 9 and "core3fmt5write" in sym and links[dest] == 0x1680500):
+                    raise AssertionError()
                 field["relative_addend"] = links[dest]
             elif dest in (0x64374d8, 0x64374e8):
-                assert kind == 2 and market_name(obj, sym) == read(links[dest], 4)
+                if not (kind == 2 and market_name(obj, sym) == read(links[dest], 4)):
+                    raise AssertionError()
                 field["relative_addend"] = links[dest]
             else:
-                assert kind == 2 and sym.removeprefix(".text.") == helpers[dest]
+                if not (kind == 2 and sym.removeprefix(".text.") == helpers[dest]):
+                    raise AssertionError()
             fields.append(field)
         native = read(a, n)
         metrics = check(a, raw, fields, b"", native, b"")
@@ -210,7 +236,8 @@ def run(out):
             try:
                 check(a, raw, fields, b"", bad, b"")
             except AssertionError as e:
-                assert str(e) in ("extent", "instruction", "destination")
+                if not (str(e) in ("extent", "instruction", "destination")):
+                    raise AssertionError()
             else:
                 raise AssertionError("accepted mutation")
         print(hex(a), hex(a+n), sha(raw), metrics, "rejected", n+1)
@@ -220,14 +247,16 @@ def run(out):
         blob += raw
     for i in [0, 2, 4, 6]:
         left, right = rows[i:i+2]
-        assert left["symbol"] != right["symbol"] and left["source_body_sha256"] == right["source_body_sha256"]
+        if not (left["symbol"] != right["symbol"] and left["source_body_sha256"] == right["source_body_sha256"]):
+            raise AssertionError()
         for row, other in [(left, right), (right, left)]:
             a, off = row["start"], row["source_offset"]
             n = row["end"]-a
             try:
                 check(a, blob[off:off+n], other["relocations"], b"", read(a, n), b"")
             except AssertionError as e:
-                assert str(e) == "destination"
+                if not (str(e) == "destination"):
+                    raise AssertionError()
             else:
                 raise AssertionError("accepted swapped market")
     print("eight exchanged market assignments rejected")
@@ -236,14 +265,16 @@ def run(out):
 
 def main():
     mode, out = sys.argv[1:]
-    assert mode in ("--record", "--register", "--check")
+    if not (mode in ("--record", "--register", "--check")):
+        raise AssertionError()
     raw, doc = run(Path(out))
     record = (json.dumps(doc, indent=2)+"\n").encode()
     if mode == "--record":
         BIN.write_bytes(raw)
         DOC.write_bytes(record)
         return
-    assert BIN.read_bytes() == raw and DOC.read_bytes() == record
+    if not (BIN.read_bytes() == raw and DOC.read_bytes() == record):
+        raise AssertionError()
     pins = {str(DOC): sha(record), str(BIN): sha(raw)}
     reg = load()
     windows = []
@@ -258,12 +289,14 @@ def main():
                  boundary_basis="Complete #115 FDE, formatter xrefs, child and vtable edges, equal-size compiler symbol",
                  relocations=dict(path=str(DOC), pointer=["records", i, "relocations"]))
         hits = [v for v in reg["windows"] if v["target"] == "node115" and v["start"] < end and a < v["end"]]
-        assert hits == [w] or (mode == "--register" and not hits)
+        if not (hits == [w] or (mode == "--register" and not hits)):
+            raise AssertionError()
         windows.append(w)
     if mode == "--register":
         upsert_windows(windows, shard="research/byte-windows/fp-assets.json", evidence=pins)
     else:
-        assert pins.items() <= reg["evidence_sha256"].items()
+        if not (pins.items() <= reg["evidence_sha256"].items()):
+            raise AssertionError()
 
 
 if __name__ == "__main__":
