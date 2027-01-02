@@ -49,50 +49,64 @@ def anchors(im):
     # The independent caller at 0x3915d30 supplies both GOT operands.
     outside = references(im, 0x3915d30)
     fixed = {"save": outside[39], "release": outside[221]}
-    assert fixed == {"save": (9, 0x64e61d0), "release": (9, 0x64df4a0)}
-    assert [im.relative()[v] for _, v in fixed.values()] == [0x38c2e00, 0x635de30]
+    if not (fixed == {"save": (9, 0x64e61d0), "release": (9, 0x64df4a0)}):
+        raise AssertionError()
+    if not ([im.relative()[v] for _, v in fixed.values()] == [0x38c2e00, 0x635de30]):
+        raise AssertionError()
     hashes = {hex(0x3915d30): sha(body(im, 0x3915d30))}
     groups = []
     for pair, length, offsets in ANCHORS:
         table = dict(fixed)
         for a in pair:
             raw = body(im, a)
-            assert len(raw) == length
+            if not (len(raw) == length):
+                raise AssertionError()
             hashes[hex(a)] = sha(raw)
             sites = references(im, a)
             for role, pc in zip(ROLES, offsets, strict=True):
-                assert table.setdefault(role, sites[pc]) == sites[pc]
+                if not (table.setdefault(role, sites[pc]) == sites[pc]):
+                    raise AssertionError()
             if length == 901:
-                assert sites[354] == table["release"]
-        assert table["tls"] == (22, -0x1130)
-        assert im.location(table["site"][1], im.relative()) == ("base/src/u.rs", 531, 9)
+                if not (sites[354] == table["release"]):
+                    raise AssertionError()
+        if not (table["tls"] == (22, -0x1130)):
+            raise AssertionError()
+        if not (im.location(table["site"][1], im.relative()) == ("base/src/u.rs", 531, 9)):
+            raise AssertionError()
         groups.append(table)
     return groups, hashes
 
 
 def captures(im):
     doc = json.loads((PREVIOUS / "comparison.json").read_bytes())
-    assert doc["target_sha256"] == TARGET
+    if not (doc["target_sha256"] == TARGET):
+        raise AssertionError()
     survey = {r["start"]: r for r in doc["survey"]}
     parents = {}
     for r in doc["records"]:
         a = r["start"]
         code = body(im, a)
-        assert sha(code) == r["target_body_sha256"]
+        if not (sha(code) == r["target_body_sha256"]):
+            raise AssertionError()
         destinations = []
         for field in r["plan"]:
             if field["role"] == "work":
                 p = field["offset"]
                 dest = a+p+4+struct.unpack_from("<i", code, p)[0]
-                assert code[p-1] == 0xe8 and dest == field["observed"]
+                if not (code[p-1] == 0xe8 and dest == field["observed"]):
+                    raise AssertionError()
                 destinations.append(dest)
         first, second = destinations
-        assert first == second
+        if not (first == second):
+            raise AssertionError()
         if first in survey:
-            assert first not in parents and len(body(im, first)) in FAMILIES
+            if not (first not in parents and len(body(im, first)) in FAMILIES):
+                raise AssertionError()
             parents[first] = a
-    assert len(parents) == 7
-    assert set(parents).isdisjoint({a for pair, _, _ in ANCHORS for a in pair} | {0x3915d30})
+    if not (len(parents) == 7):
+        raise AssertionError()
+    if not (set(parents).isdisjoint({a for pair, _, _ in ANCHORS for a in pair} | {0x3915d30})):
+        raise AssertionError()
     return parents
 
 
@@ -103,12 +117,14 @@ def compiler(directory):
         (name, obj, sec), = [row for row in functions if f"outer_{family}17h" in row[0]
                              and row[0].startswith("_ZN8blocking")]
         raw = obj.data[sec]
-        assert len(raw) == n
+        if not (len(raw) == n):
+            raise AssertionError()
         roles = ["save"] + OLD["sequence"](n == 686)
         roles.insert(-2, "release")
         plan = []
         for role, (pos, kind, add, (label, _, _)) in zip(roles, obj.operands(sec), strict=True):
-            assert add == -4 and raw[pos:pos+4] == bytes(4)
+            if not (add == -4 and raw[pos:pos+4] == bytes(4)):
+                raise AssertionError()
             marker = {"save": "4save4save", "scheduler": "14with_scheduler", "work": f"write_{family}",
                       "release": "_rjem_sdallocx", "unwind": "_Unwind_Resume",
                       "display": "fmt..Display", "tls": "7context7CONTEXT",
@@ -117,9 +133,11 @@ def compiler(directory):
                       "runtime_drop": "exit_runtime..Reset", "worker_drop": "block_in_place..Reset",
                       "access_error": "panic_access_error", "cleanup": "panic_in_cleanup"}.get(role)
             if marker:
-                assert marker in label
+                if not (marker in label):
+                    raise AssertionError()
             else:
-                assert kind == 2
+                if not (kind == 2):
+                    raise AssertionError()
             mask = dict(offset=pos, kind=kind, addend=add)
             if kind == 22:
                 mask["relaxation"] = "gottpoff-ie-le"
@@ -135,19 +153,23 @@ def link(raw, a, fields, group):
         m = f["mask"]
         p, k = m["offset"], m["kind"]
         if f["role"] in ("work", "scheduler"):
-            assert k == 4
+            if not (k == 4):
+                raise AssertionError()
             pending.append(m)
             continue
         kind, dest = group[f["role"]]
-        assert kind == k
+        if not (kind == k):
+            raise AssertionError()
         if k == 22:
             rex, op, mod = code[p-3:p]
-            assert rex in (0x48, 0x4c) and op == 0x8b and mod & 0xc7 == 5
+            if not (rex in (0x48, 0x4c) and op == 0x8b and mod & 0xc7 == 5):
+                raise AssertionError()
             code[p-3:p] = bytes((0x49 if rex == 0x4c else 0x48, 0xc7, 0xc0 | ((mod >> 3) & 7)))
         else:
             dest -= a+p+4
         struct.pack_into("<i", code, p, dest)
-    assert len(pending) == 3
+    if not (len(pending) == 3):
+        raise AssertionError()
     return code, pending
 
 
@@ -159,7 +181,8 @@ def run(im, directory):
     for a, parent in sorted(parents.items()):
         n = im.exact_fde(a)[1]-a
         region = min(range(2), key=lambda j: min(abs(a-v) for v in ANCHORS[j][0]))
-        assert min(abs(a-v) for v in ANCHORS[region][0]) < 0x80000
+        if not (min(abs(a-v) for v in ANCHORS[region][0]) < 0x80000):
+            raise AssertionError()
         for tag, functions in builds.items():
             raw, fields = functions[n]
             placed, pending = link(raw, a, fields, groups[region])
@@ -171,15 +194,18 @@ def run(im, directory):
         native = body(im, a)
         original = compare(raw, native, [f["mask"] for f in fields])
         result = compare(placed, native, pending)
-        assert result["relocation_qualified"] == original["relocation_qualified"]
+        if not (result["relocation_qualified"] == original["relocation_qualified"]):
+            raise AssertionError()
         if not result["relocation_qualified"]:
             offsets = {629: [36, 37], 639: [31, 32], 686: [38, 39]}[len(raw)]
-            assert original["non_relocation_difference_offsets"] == result["non_relocation_difference_offsets"] == offsets
+            if not (original["non_relocation_difference_offsets"] == result["non_relocation_difference_offsets"] == offsets):
+                raise AssertionError()
             rejected.append(dict(start=a, profile=tag, raw_hex=raw.hex(), linked_hex=placed.hex(),
                                  original=original, comparison=result))
             continue
         swap = compare(swapped, native, pending)
-        assert not swap["relocation_qualified"] and not result["raw_equal"]
+        if not (not swap["relocation_qualified"] and not result["raw_equal"]):
+            raise AssertionError()
         checked = []
         for f in fields:
             m = f["mask"]
@@ -191,15 +217,18 @@ def run(im, directory):
             if m in pending:
                 rec["extent"] = im.exact_fde(seen)[1]-seen
             else:
-                assert groups[region][f["role"]][1] == seen
+                if not (groups[region][f["role"]][1] == seen):
+                    raise AssertionError()
                 changed = bytearray(placed)
                 struct.pack_into("<i", changed, pos, struct.unpack_from("<i", placed, pos)[0]+8)
                 control = compare(changed, native, pending)
-                assert not control["relocation_qualified"]
+                if not (not control["relocation_qualified"]):
+                    raise AssertionError()
                 rec["shifted_differences"] = control["non_relocation_difference_offsets"]
             checked.append(rec)
         calls = [f for f in checked if f["role"] == "work"]
-        assert len(calls) == 2 and calls[0]["observed"] == calls[1]["observed"]
+        if not (len(calls) == 2 and calls[0]["observed"] == calls[1]["observed"]):
+            raise AssertionError()
         records.append(dict(id=f"node115-fp-nested-blocking-{a:x}", start=a, end=a+len(raw),
                             family=FAMILIES[len(raw)], parent=parent, profile=tag, region=region,
                             unlinked_sha256=sha(raw), source_offset=len(blob), source_body_sha256=sha(placed),
@@ -210,8 +239,10 @@ def run(im, directory):
         totals.update(bytes=len(raw), raw=original["raw_equal_bytes"], placed=result["raw_equal_bytes"],
                       resolved=len(fields)-len(pending), open=len(pending))
         print(hex(parent), "->", hex(a), tag, FAMILIES[len(raw)], result["raw_equal_bytes"], "/", len(raw))
-    assert len(records) == len(rejected) == len(parents)
-    assert {r["start"] for r in records} == {r["start"] for r in rejected} == set(parents)
+    if not (len(records) == len(rejected) == len(parents)):
+        raise AssertionError()
+    if not ({r["start"] for r in records} == {r["start"] for r in rejected} == set(parents)):
+        raise AssertionError()
     print(dict(totals))
     return dict(target_sha256=TARGET, records=records, rejected=rejected, totals=totals,
                 groups=groups, witnesses=hashes), blob, unlinked
@@ -225,7 +256,8 @@ if __name__ == "__main__":
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     image = load_image()
-    assert sha(image.blob) == TARGET
+    if not (sha(image.blob) == TARGET):
+        raise AssertionError()
     report, blob, unlinked = run(image, args.directory)
     for file, data in [("comparison.json", (json.dumps(report, sort_keys=True, separators=(",", ":"))+"\n").encode()),
                        ("placed.bin", bytes(blob)), ("unlinked.bin", bytes(unlinked))]:
@@ -234,4 +266,5 @@ if __name__ == "__main__":
             args.output.mkdir(exist_ok=True, parents=True)
             (args.output / file).write_bytes(data)
         else:
-            assert (HERE / file).read_bytes() == data
+            if not ((HERE / file).read_bytes() == data):
+                raise AssertionError()
