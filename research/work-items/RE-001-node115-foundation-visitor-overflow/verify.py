@@ -52,6 +52,8 @@ def compare(t, w):
     else:
         assert s["encoding"] == "binary"
     off = s.get("offset", 0)
+    if off < 0:
+        raise ValueError('source offset')
     body = body[off:off+end-a]
     assert digest(native) == w["target_body_sha256"]
     assert digest(body) == s["body_sha256"] and len(body) == len(native)
