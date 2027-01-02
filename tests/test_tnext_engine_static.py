@@ -15,7 +15,7 @@ class NativeEvidenceTests(unittest.TestCase):
     def setUpClass(cls):
         cls.data=(ROOT/'artifacts/node/115/hl-node').read_bytes()
     def test_actual_anchor_records(self):
-        self.assertEqual(collector.anchors(self.data),json.loads((PACKET/'records.json').read_text())['facts'])
+        self.assertEqual(collector.anchors(self.data),json.loads((PACKET/'records.json').read_text(encoding='utf-8'))['facts'])
     def test_every_native_instruction_group_corruption_rejected(self):
         mutated=bytearray(self.data)
         for address,raw in collector.CONFIG['anchors'].items():
@@ -44,7 +44,7 @@ class NativeEvidenceTests(unittest.TestCase):
     def test_complete_exports_and_records_regenerate(self):
         with tempfile.TemporaryDirectory() as directory:
             out=Path(directory)
-            self.assertEqual(collector.collect(self.data,out),json.loads((PACKET/'records.json').read_text()))
+            self.assertEqual(collector.collect(self.data,out),json.loads((PACKET/'records.json').read_text(encoding='utf-8')))
             for n in ['frames.txt','relocations.txt','records.json',*[x.name for x in PACKET.glob('*.objdump.txt')]]:
                 self.assertEqual((out/n).read_bytes(),(PACKET/n).read_bytes(),n)
 
