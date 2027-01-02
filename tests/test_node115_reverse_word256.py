@@ -84,7 +84,7 @@ class BindTests(unittest.TestCase):
             shutil.copy(bind.PACKET / 'verify.py', out / 'verify.py')
             with self.assertRaisesRegex(ValueError, 'digest mismatch'):
                 bind.generate(b'not node 115', out)
-            self.assertEqual(sorted(p.name for p in out.iterdir()), ['verify.py'])
+            self.assertEqual(sorted(p.name for p in sorted(out.iterdir())), ['verify.py'])
 
     def test_mutated_instruction_and_branch(self):
         for index in (0, 11, 13, len(self.body) - 2):
