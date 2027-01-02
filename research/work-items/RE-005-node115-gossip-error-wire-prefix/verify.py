@@ -10,6 +10,7 @@ P=Path('research/work-items/RE-005-node115-gossip-error-wire-prefix')
 b=Path('artifacts/node/115/hl-node').read_bytes();assert hashlib.sha256(b).hexdigest()=='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 s,h=unwind_index(b);_,f=eh_frame_records(b,s);idx={(x['start'],x['fde']) for x in h}
 def read(a,n):
+ if isinstance(n,bool) or isinstance(a,bool): raise ValueError('read address/length must be int, not bool')
  x=next(x for x in s if x['address']<=a and a+n<=x['address']+x['size'] and x['name'] in ('.text','.rodata'));p=x['offset']+a-x['address'];return b[p:p+n]
 bodies={0x5aaa810:(0x5aaab63,'633be2bbbf1d5becc33995371c57122cbd53bf145f85a68060ce96a1125a1c55'),0x5aaac40:(0x5aaaf54,'191fe271fe2bcd6b1ef64d28f14ade5b45047f3a2245a042315b90671fe44cb1'),0x5821f30:(0x58220d6,'3e3cf35ed57b1ecfb2ee1c2dd8919cf4104c1f871d896d9788e3186cffe74df3'),0x58220e0:(0x5822157,'d0b011312bb5eed943bba34c34ae2cf1278dd86e78a7e10d62f7234eaa961ff5'),0x5822f70:(0x58230b7,'ffa7aeeb0210976913a11f652573b640f1d5238e57d56ad1a376f7dff9634ba5')}
 m=Cs(CS_ARCH_X86,CS_MODE_64);m.detail=True;ins={}
