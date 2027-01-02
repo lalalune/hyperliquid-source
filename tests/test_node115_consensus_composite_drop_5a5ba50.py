@@ -114,7 +114,7 @@ class CompositeDrop5A5BA50(unittest.TestCase):
             self.assertEqual(hashlib.sha256((PACKET / relative).read_bytes()).hexdigest(), digest)
         actual = {
             str(p.relative_to(PACKET))
-            for p in PACKET.rglob("*")
+            for p in sorted(PACKET.rglob("*"))
             if p.is_file() and p.name != "MANIFEST.sha256" and "__pycache__" not in p.parts
         }
         self.assertEqual(listed, actual)
