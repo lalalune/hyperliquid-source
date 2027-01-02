@@ -244,7 +244,7 @@ def live(reg,proposed,archive):
 
 
 def main():
-    ap=argparse.ArgumentParser(description=__doc__)
+    ap=argparse.ArgumentParser(allow_abbrev=False, description=__doc__)
     ap.add_argument("--write",action="store_true")
     ap.add_argument("--additions",type=Path)
     ap.add_argument("--build",type=Path,action="append",default=[])
