@@ -17,46 +17,61 @@ END = 0x596caf5
 if not __debug__:
     raise SystemExit("assertions required")
 with NODE.open("rb") as f:
-    assert hashlib.file_digest(f, "sha256").hexdigest() == SHA
+    if not (hashlib.file_digest(f, "sha256").hexdigest() == SHA):
+        raise AssertionError()
 
     def read(off, n):
         f.seek(off)
         b = f.read(n)
-        assert len(b) == n
+        if not (len(b) == n):
+            raise AssertionError()
         return b
 
     # GNU readelf -wf, section .eh_frame at VA=file 0xca6ed8.
     rec = 0xca6ed8 + 0x6eaf54
     size, back, rel, length = struct.unpack("<IIiI", read(rec, 16))
     cie = rec + 4 - back
-    assert (size, cie) == (80, 0xca6ed8 + 0x39672c)
-    assert read(cie + 8, 6) == b"\x01zPLR\0" and read(cie + 24, 1) == b"\x1b"
-    assert (rec + 8 + rel, length) == (START, END - START)
+    if not ((size, cie) == (80, 0xca6ed8 + 0x39672c)):
+        raise AssertionError()
+    if not (read(cie + 8, 6) == b"\x01zPLR\0" and read(cie + 24, 1) == b"\x1b"):
+        raise AssertionError()
+    if not ((rec + 8 + rel, length) == (START, END - START)):
+        raise AssertionError()
     body = read(START - 4096, length)
     caller = read(0x4bffc10 - 4096, 0x4c00429 - 0x4bffc10)
-    assert read(0x45a0ec, 4) == b"User"
-    assert read(0x9385ec, 13) == b"duplicate key"
+    if not (read(0x45a0ec, 4) == b"User"):
+        raise AssertionError()
+    if not (read(0x9385ec, 13) == b"duplicate key"):
+        raise AssertionError()
 
 md = cs.Cs(cs.CS_ARCH_X86, cs.CS_MODE_64)
 md.detail = True
-assert any(i.address == 0x4bffd45 and i.mnemonic == "call" and
-           i.operands[0].imm == START for i in md.disasm(caller, 0x4bffc10))
+if not (any(i.address == 0x4bffd45 and i.mnemonic == "call" and
+           i.operands[0].imm == START for i in md.disasm(caller, 0x4bffc10))):
+    raise AssertionError()
 ins = {i.address: i for i in md.disasm(body, START)}
-assert sum(i.size for i in ins.values()) == length
+if not (sum(i.size for i in ins.values()) == length):
+    raise AssertionError()
 print(HERE.name, SHA, "capstone", cs.__version__)
 print("0x4bffd45 ->", hex(START), hex(END), length, hashlib.sha256(body).hexdigest())
 for pc, dest in [(0x596c7a8, 0x479cce0), (0x596c82f, 0x4973dc0),
                  (0x596c960, 0x4dbdc20), (0x596cab6, 0x4891b10)]:
-    assert ins[pc].mnemonic == "call" and ins[pc].operands[0].imm == dest
+    if not (ins[pc].mnemonic == "call" and ins[pc].operands[0].imm == dest):
+        raise AssertionError()
 for pc, dest in [(0x596c7a1, 0x45a0ec), (0x596caaa, 0x9385ec)]:
     i = ins[pc]
-    assert i.mnemonic == "lea" and pc + i.size + i.operands[1].mem.disp == dest
-assert ins[0x596c7ad].op_str == "byte ptr [rsp + 0x48], 9"
-assert ins[0x596c834].op_str == "ebp, dword ptr [rsp + 0x6c]"
-assert ins[0x596c838].op_str == ins[0x596c906].op_str == "ebp, ebp"
+    if not (i.mnemonic == "lea" and pc + i.size + i.operands[1].mem.disp == dest):
+        raise AssertionError()
+if not (ins[0x596c7ad].op_str == "byte ptr [rsp + 0x48], 9"):
+    raise AssertionError()
+if not (ins[0x596c834].op_str == "ebp, dword ptr [rsp + 0x6c]"):
+    raise AssertionError()
+if not (ins[0x596c838].op_str == ins[0x596c906].op_str == "ebp, ebp"):
+    raise AssertionError()
 for pc, branch in [(0x596c7bb, "jne"), (0x596c83a, "je"), (0x596c908, "je"),
                    (0x596c91a, "jne")]:
-    assert ins[pc].mnemonic == branch
+    if not (ins[pc].mnemonic == branch):
+        raise AssertionError()
 
 # Follow the actual branch targets from the key return through the last
 # payload store. Track data moves only. Addresses are relative to rsp,
@@ -78,18 +93,22 @@ def trace(path):
         return aliases.get(name, name.rstrip("bd") if name.startswith("r1") else name)
 
     def memory(op):
-        assert op.type == X86_OP_MEM
+        if not (op.type == X86_OP_MEM):
+            raise AssertionError()
         m = op.mem
         base = i.reg_name(m.base)
         if base == "rax":
-            assert i.reg_name(m.index) == "rcx" and m.scale == 8
+            if not (i.reg_name(m.index) == "rcx" and m.scale == 8):
+                raise AssertionError()
             return row, m.disp
-        assert not m.index
+        if not (not m.index):
+            raise AssertionError()
         if base == "rdx":
             return stack, 0xe2 + m.disp
         if base == "rbx":
             return result, m.disp
-        assert base == "rsp"
+        if not (base == "rsp"):
+            raise AssertionError()
         return stack, m.disp
 
     pc = 0x596c7ad
@@ -107,7 +126,8 @@ def trace(path):
                 pc = i.operands[0].imm
             continue
         if i.mnemonic == "call":
-            assert i.address in (0x596c82f, 0x596c928)
+            if not (i.address in (0x596c82f, 0x596c928)):
+                raise AssertionError()
             for r in ("rax", "rcx", "rdx", "xmm0", "xmm1"):
                 regs.pop(r, None)
             if i.address == 0x596c82f:
@@ -115,9 +135,11 @@ def trace(path):
             continue
         if i.mnemonic in ("cmp", "test", "xor", "lea"):
             if i.address == 0x596c844:
-                assert i.op_str == "rdx, [rsp + 0xe2]"
+                if not (i.op_str == "rdx, [rsp + 0xe2]"):
+                    raise AssertionError()
             continue
-        assert i.mnemonic in ("mov", "movzx", "movsd", "movss", "movlps", "movups", "movaps")
+        if not (i.mnemonic in ("mov", "movzx", "movsd", "movss", "movlps", "movups", "movaps")):
+            raise AssertionError()
         dst, src = i.operands
         if src.type == X86_OP_REG:
             data = regs[reg(src)][:dst.size]
@@ -128,7 +150,8 @@ def trace(path):
             regs[reg(dst)] = data.ljust(dst.size, b'\0')
         else:
             buf, off = memory(dst)
-            assert len(data) == dst.size
+            if not (len(data) == dst.size):
+                raise AssertionError()
             buf[off:off + dst.size] = data
     raise AssertionError(path)
 
@@ -136,8 +159,10 @@ def trace(path):
 paths = {p: trace(p) for p in ("push", "grow", "key-error", "value-error")}
 for name, data in paths.items():
     print(name, data.hex())
-assert paths["push"] == paths["grow"]
-assert paths["push"][20:24] == bytes([201, 202, 203, 204])
+if not (paths["push"] == paths["grow"]):
+    raise AssertionError()
+if not (paths["push"][20:24] == bytes([201, 202, 203, 204])):
+    raise AssertionError()
 want = paths["push"][:20] + bytes(4) + paths["push"][24:] + paths["key-error"] + paths["value-error"]
 rust = ["rustup", "run", "1.95.0", "rustc"]
 copy = shutil.which("gobjcopy") or "objcopy"
@@ -150,12 +175,14 @@ with tempfile.TemporaryDirectory() as tmp:
     subprocess.run([copy, "-O", "binary", "-j", ".witness", "projection.o", "origins"],
                    cwd=tmp, check=True)
     got = (Path(tmp) / "origins").read_bytes()
-assert got == want
+if not (got == want):
+    raise AssertionError()
 print("Rust origin agreement 68 mapped row bytes + 4 unspecified + 32 + 32 error bytes")
 for name, a, b in [("key permutation", 1, 7), ("value starts early", 22, 24),
                    ("wrong error source", 72, 104)]:
     bad = bytearray(got)
     bad[a], bad[b] = bad[b], bad[a]
     diff = [j for j in range(len(want)) if bad[j] != want[j]]
-    assert diff == [a, b]
+    if not (diff == [a, b]):
+        raise AssertionError()
     print("rejected", name, diff)
