@@ -53,6 +53,7 @@ def inputs(directory):
                 require((offset,k,add,ptr) == (pos,1,0,0), 'method pointer')
                 key = bucket['code_symbol'](build,label,sec)
                 require('l1_map18L1Map' in key and '16from_unique_rows' in key, 'method')
+                require(found[1] not in roots, "duplicate layout root")
                 roots[found[1]] = key
     require(len(roots) == 34, 'layout count')
     return objects, roots
