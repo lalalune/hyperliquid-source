@@ -9,6 +9,8 @@ NAMES = ('README.md', 'records.json', 'verify.py')
 
 def verify(directory=HERE):
     directory = Path(directory)
+    if {p.name for p in directory.iterdir()} != set(NAMES) | {'MANIFEST.sha256'}:
+        raise ValueError('packet file set changed')
     lines = (directory / 'MANIFEST.sha256').read_text(encoding='ascii').splitlines()
     if len(lines) != len(NAMES):
         raise ValueError('manifest length mismatch')
