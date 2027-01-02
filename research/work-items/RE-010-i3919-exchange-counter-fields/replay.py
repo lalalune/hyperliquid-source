@@ -48,7 +48,7 @@ def writer_operands(i):
 
 def writer(directory, image, variant='record'):
     funcs = {}
-    for path in directory.glob(variant + '/borrow.borrow*.rcgu.o'):
+    for path in sorted(directory.glob(variant + '/borrow.borrow*.rcgu.o')):
         obj = census.Obj(path)
         for fn in obj.funcs:
             funcs[fn[0]] = (path, obj, fn)
@@ -105,7 +105,7 @@ def read(directory):
     sinks.PATTERNS['BorrowedClock'] = PATTERN
     stamp = sinks.extract(directory, 'BorrowedClock')
     funcs = {}
-    for path in directory.glob(PATTERN):
+    for path in sorted(directory.glob(PATTERN)):
         obj = census.Obj(path)
         for fn in obj.funcs:
             funcs[fn[0]] = (path, obj, fn)
