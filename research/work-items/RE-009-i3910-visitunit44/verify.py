@@ -249,7 +249,7 @@ def propose(report, prior):
 
 
 def main():
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument('--save', action='store_true')
     parser.add_argument('--registry', type=Path)
     parser.add_argument('--propose', type=Path)
