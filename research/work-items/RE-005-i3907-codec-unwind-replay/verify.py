@@ -63,6 +63,8 @@ def parse_section(raw):
     def no_type(*args):
         raise ValueError("unexpected typeinfo reference")
     result = elf.parse_lsda(raw, 0, len(raw), no_type)
+    if len(result["raw"]) > len(raw):
+        raise ValueError("LSDA raw overruns its section")
     rest = raw[len(result["raw"]):]
     require(len(rest) <= 3 and not any(rest), "nonzero or excessive LSDA padding")
     return result
