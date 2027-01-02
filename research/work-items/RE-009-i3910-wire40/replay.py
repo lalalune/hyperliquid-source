@@ -153,7 +153,7 @@ def compare_all(t, model, symbols, pools, bodies, predictions, flow):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--export", type=Path, help="output directory instead of frozen comparisons")
     parser.add_argument("--proposals", type=Path, help="private sidecar retaining the exact prior rows")
     args = parser.parse_args()
