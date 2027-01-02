@@ -406,7 +406,7 @@ def rebuild(name, target_root=None):
     kept = t / 'objects'
     def clean():
         shutil.rmtree(kept, ignore_errors=True)
-        for x in glob.glob(str(t / TRIPLE / f'release/deps/{stem}-*')):
+        for x in sorted(glob.glob(str(t / TRIPLE / f'release/deps/{stem}-*'))):
             os.remove(x)
     clean()
     env = dict(os.environ, CARGO_INCREMENTAL='0', KEEP_OBJ=str(kept))
