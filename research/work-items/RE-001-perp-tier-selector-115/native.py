@@ -153,11 +153,11 @@ def stimuli():
    logical=[50,(1<<31)-1,1<<31,(1<<32)-1];ring=ring_storage(capacity,head,logical,cpu.U64)
    for key in [49,50,51,(1<<31)-2,(1<<31)-1,1<<31,(1<<31)+1,(1<<32)-2,(1<<32)-1]:rows.append([key,capacity,0,17,-1,0,[],ring])
  for key in [50,51,(1<<32)-1]:rows.append([key,1<<63,0,17,-1,0,[],None])
- return [json.loads(s) for s in dict.fromkeys(json.dumps(r,separators=(',',':')) for r in rows)]
+ return [json.loads(s) for s in dict.fromkeys(json.dumps(r,separators=(',',':'), sort_keys=True) for r in rows)]
 def corpus(im):
  inputs=[];expected=[];seen=set();calls=set();call_rows=0
  for row in stimuli():
-  result,trace,edges=evaluate(im,row);inputs.append(json.dumps(row,separators=(',',':'))+'\n');expected.append(json.dumps(result,separators=(',',':'))+'\n');seen|=trace;calls.update(edges);call_rows+=bool(edges)
+  result,trace,edges=evaluate(im,row);inputs.append(json.dumps(row,separators=(',',':'), sort_keys=True)+'\n');expected.append(json.dumps(result,separators=(',',':'), sort_keys=True)+'\n');seen|=trace;calls.update(edges);call_rows+=bool(edges)
  return ''.join(inputs).encode(),''.join(expected).encode(),seen,calls,call_rows
 if __name__=='__main__':
  im=Image()
