@@ -11,6 +11,16 @@ import hashlib, json, sys
 from collections import defaultdict
 from pathlib import Path
 import numpy as np
+
+def _strict_object_pairs_267_0104(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / 'tools'))
 from fde_extents import fde_extents
@@ -46,9 +56,9 @@ def call_index(raw):
 
 def registry():
     comp = {}
-    ws = json.loads((ROOT / 'research/byte-windows.json').read_text()).get('windows', [])
+    ws = json.loads((ROOT / 'research/byte-windows.json').read_text(), object_pairs_hook=_strict_object_pairs_267_0104).get('windows', [])
     for p in sorted((ROOT / 'research/byte-windows').glob('*.json')):
-        d = json.loads(p.read_text())
+        d = json.loads(p.read_text(), object_pairs_hook=_strict_object_pairs_267_0104)
         ws += d if isinstance(d, list) else d.get('windows', [])
     for w in ws:
         s = w.get('start')
