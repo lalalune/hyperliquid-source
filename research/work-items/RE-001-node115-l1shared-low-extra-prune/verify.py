@@ -84,8 +84,11 @@ def imported(elf, va, name):
 
 def symbols(elf):
     names = elf.table(".strtab")
-    return [(names[n:names.index(0, n)].decode(), a, size)
-            for n, _, _, _, a, size in struct.iter_unpack("<IBBHQQ", elf.table(".symtab"))]
+    out = []
+    for n, _, _, _, a, size in struct.iter_unpack("<IBBHQQ", elf.table(".symtab")):
+        require(0 <= n < len(names) and b"\0" in names[n:], "symbol name offset")
+        out.append((names[n:names.index(0, n)].decode(), a, size))
+    return out
 
 
 def diagnostic(elf, target, pd, td, size, target_size):
