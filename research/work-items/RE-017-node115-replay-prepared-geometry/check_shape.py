@@ -5,6 +5,14 @@ from dataclasses import asdict, dataclass
 import json
 from pathlib import Path
 
+def _strict_object_pairs_268_0134(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
 
 @dataclass(frozen=True)
 class GroupMismatch:
@@ -62,7 +70,7 @@ def main():
     parser.add_argument("prepared_counts", type=Path, help="JSON array of observed lengths in bundle order")
     args = parser.parse_args()
     try:
-        counts = json.loads(args.prepared_counts.read_text(encoding="utf-8"))
+        counts = json.loads(args.prepared_counts.read_text(encoding="utf-8"), object_pairs_hook=_strict_object_pairs_268_0134)
         result = compare_prepared_shape(args.archive_line.read_bytes(), counts)
     except (OSError, ValueError) as error:
         parser.exit(1, f"{error}\n")
