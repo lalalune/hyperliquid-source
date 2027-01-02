@@ -40,7 +40,7 @@ R.path = path
 
 def units(root):
     n = collections.defaultdict(set)
-    for p in Path(root, "release/deps").glob("dep_units-*-cgu.*.rcgu.o"):
+    for p in sorted(Path(root, "release/deps").glob("dep_units-*-cgu.*.rcgu.o")):
         m = re.search(r"\.(\w+)\.[0-9a-f]+-cgu\.(\d+)\.", p.name)
         if m and m[1] in R.WINDOWS:
             n[m[1]].add(int(m[2]))
