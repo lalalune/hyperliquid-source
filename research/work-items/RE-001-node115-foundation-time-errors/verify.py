@@ -23,6 +23,8 @@ TABLES = {0x63f9a38: (24, [0x14c5690, 0x15e7b00, 0x15e7b40, 0x63f9a18, 0x14c5840
 
 
 def slots(image, build, section, address, offsets, expected):
+    if len(set(offsets)) != len(offsets) or any(o < 0 for o in offsets):
+        raise ValueError('slot offsets')
     edges = {}
     for (pos, kind, addend, (label, sec, _)), offset, target in zip(
             build.operands(section), offsets, expected, strict=True):
