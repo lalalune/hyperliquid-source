@@ -39,7 +39,7 @@ def build():
             "-Ldependency=" + str((OUT / "release/deps").relative_to(ROOT)),
             "-Ldependency=" + str(deps.relative_to(ROOT))]
     for lib in ("serde", "rmp_serde"):
-        path, = deps.glob("lib" + lib + "-*.rlib")
+        path, = sorted(deps.glob("lib" + lib + "-*.rlib"))
         args.extend(["--extern", f"{lib}={path.relative_to(ROOT)}"])
     a, b = OUT / "first.o", OUT / "second.o"
     for dest in (a, b):
