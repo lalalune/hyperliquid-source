@@ -27,21 +27,25 @@ md.detail = True
 def decode(image, start, end):
     body = image.read(start,end-start)
     ins = list(md.disasm(body,start))
-    assert sum(i.size for i in ins)==len(body)
+    if not (sum(i.size for i in ins)==len(body)):
+        raise AssertionError()
     boundaries = {i.address for i in ins}
     branches=[]; calls=[]
     for i in ins:
         if i.group(capstone.CS_GRP_JUMP):
-            assert i.operands[0].type==X86_OP_IMM
+            if not (i.operands[0].type==X86_OP_IMM):
+                raise AssertionError()
             dest=i.operands[0].imm
-            assert dest in boundaries
+            if not (dest in boundaries):
+                raise AssertionError()
             branches.append([hex(i.address),hex(dest)])
         if i.mnemonic=='call':
             o=i.operands[0]
             if o.type==X86_OP_IMM:
                 calls.append({'site':hex(i.address),'target':hex(o.imm)})
             else:
-                assert o.type==X86_OP_MEM and o.mem.base==X86_REG_RIP
+                if not (o.type==X86_OP_MEM and o.mem.base==X86_REG_RIP):
+                    raise AssertionError()
                 slot=i.address+i.size+o.mem.disp
                 calls.append({'site':hex(i.address),'slot':hex(slot),
                               'target':hex(image.relative[slot]) if slot in image.relative else 'imported'})
@@ -49,17 +53,20 @@ def decode(image, start, end):
             'bytes':body.hex(),'branches':branches,'calls':calls},ins
 
 def validate(image, ext):
-    assert all(ext[a]==b for a,b in BOUNDS.items()), 'FDE bounds'
+    if not (all(ext[a]==b for a,b in BOUNDS.items())):
+        raise AssertionError('FDE bounds')
     row,_=decode(image,0x3f19f10,0x3f19f9d)
-    assert row['calls']==[{'site':'0x3f19f44','target':'0x3706900'},
-                          {'site':'0x3f19f78','target':'0x454caa0'}], 'callee binding'
+    if not (row['calls']==[{'site':'0x3f19f44','target':'0x3706900'},
+                          {'site':'0x3f19f78','target':'0x454caa0'}]):
+        raise AssertionError('callee binding')
     # The duplicate-rejected caller supplies index from its saved word and
     # consumes the returned occupied position through the value accessor.
     ins=list(md.disasm(image.read(0x3c48fdf,0x21),0x3c48fdf))
-    assert [(i.mnemonic,i.op_str) for i in ins[:6]]==[
+    if not ([(i.mnemonic,i.op_str) for i in ins[:6]]==[
         ('lea','rsi, [rsp + 0xa8]'),('lea','rdi, [rsp + 0x60]'),
         ('mov','rdx, qword ptr [rsp + 8]'),('call','0x3f19f10'),
-        ('lea','rdi, [rsp + 0x60]'),('call','0x3f1a750')], 'caller arguments'
+        ('lea','rdi, [rsp + 0x60]'),('call','0x3f1a750')]):
+        raise AssertionError('caller arguments')
     return row
 
 image=m.Image((R/'artifacts/node/115/hl-node').read_bytes())
@@ -85,12 +92,15 @@ for name in ['a','b']:
         for symbol,body,rels in m.functions(path):
             if m.demangle(symbol)=='vacant_index::insert':
                 candidates.append({'bytes':body.hex(),'sha256':m.sha(body),'size':len(body),'relocations':rels})
-    assert len(candidates)==1
+    if not (len(candidates)==1):
+        raise AssertionError()
     builds.append(candidates[0])
-assert builds[0]==builds[1], 'fresh builds differ'
+if not (builds[0]==builds[1]):
+    raise AssertionError('fresh builds differ')
 source=builds[0]
 source['status']='extent-mismatch' if source['size']!=141 else 'unqualified'
-assert source['status']=='extent-mismatch', 'review changed compiler result'
+if not (source['status']=='extent-mismatch'):
+    raise AssertionError('review changed compiler result')
 controls=[]
 def reject(label, callback):
     try: callback()
@@ -116,8 +126,10 @@ if '--record' in sys.argv:
     (P/'records.json').write_text(json.dumps(record,indent=2)+'\n')
     (P/'observations.asm').write_text('\n'.join(lines)+'\n')
 else:
-    assert record==json.loads((P/'records.json').read_text()), 'record changed'
-    assert '\n'.join(lines)+'\n'==(P/'observations.asm').read_text()
+    if not (record==json.loads((P/'records.json').read_text())):
+        raise AssertionError('record changed')
+    if not ('\n'.join(lines)+'\n'==(P/'observations.asm').read_text()):
+        raise AssertionError()
 for release in [False,True]:
     cmd=['cargo','+1.95.0','test','--manifest-path','src/node115-token-id/Cargo.toml',
          '--offline','--locked','-j2','--target-dir',str(W/'cargo')]
