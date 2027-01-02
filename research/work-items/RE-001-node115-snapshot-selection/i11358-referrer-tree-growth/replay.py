@@ -9,10 +9,13 @@ ins, show, frame = (lib[k] for k in ('ins','show','frame'))
 print(lib['digest'], lib['cs'].__version__)
 frame(0x1104d90)
 frame(0x10a9ed0)
-assert lib['destination'](ins[0x23b5ae5]) == 0x1cde9f0
-assert lib['slots'][0x64df480] == 0x6355830
+if not (lib['destination'](ins[0x23b5ae5]) == 0x1cde9f0):
+    raise AssertionError()
+if not (lib['slots'][0x64df480] == 0x6355830):
+    raise AssertionError()
 for va in (0x1cdef0c,0x1cdef61,0x1cdef95):
-    assert lib["destination"](ins[va]) == 0x6355830
+    if not (lib["destination"](ins[va]) == 0x6355830):
+        raise AssertionError()
     print(hex(va), "via 64df480 -> 6355830")
 BASE, SP = 0x20000000, 0x1000
 
@@ -47,7 +50,8 @@ class Tree:
         self.put(BASE+SP+40, BASE+16)
 
     def allocate(self, size):
-        assert size in (848,944)
+        if not (size in (848,944)):
+            raise AssertionError()
         ptr = BASE+len(self.mem)
         self.nodes[ptr] = size
         self.mem.extend(bytes(1024))
@@ -58,11 +62,13 @@ class Tree:
 
     def put(self, ptr, x, size=8):
         p = ptr-BASE
-        assert 0 <= p <= len(self.mem)-size
+        if not (0 <= p <= len(self.mem)-size):
+            raise AssertionError()
         self.mem[p:p+size] = x.to_bytes(size, 'little')
 
     def call(self, slot, reg):
-        assert slot == 0x64df480
+        if not (slot == 0x64df480):
+            raise AssertionError()
         reg['rax'] = self.allocate(reg['rdi'])
 
     def flow(self, pc, stop, reg, program):
@@ -102,7 +108,8 @@ class Tree:
             elif op == 'imul':
                 v = read(args[1])*read(args[2])
             elif op == 'xor':
-                assert a == args[1]
+                if not (a == args[1]):
+                    raise AssertionError()
                 v, z, lt = 0, True, False
             else:
                 x = read(a)
@@ -132,15 +139,20 @@ class Tree:
         leaves = []
 
         def visit(p, h, parent, index, last):
-            assert p not in visited and self.nodes[p] == (944 if h else 848)
+            if not (p not in visited and self.nodes[p] == (944 if h else 848)):
+                raise AssertionError()
             visited.add(p)
-            assert self.get(p) == parent and (not parent or self.get(p+844,2) == index)
+            if not (self.get(p) == parent and (not parent or self.get(p+844,2) == index)):
+                raise AssertionError()
             length = self.get(p+846,2)
-            assert length <= 11
+            if not (length <= 11):
+                raise AssertionError()
             if repaired:
-                assert length >= (5 if parent else 1)
+                if not (length >= (5 if parent else 1)):
+                    raise AssertionError()
             elif not last:
-                assert length == 11
+                if not (length == 11):
+                    raise AssertionError()
             if not h:
                 leaves.append(p)
             for j in range(length+1):
@@ -150,8 +162,10 @@ class Tree:
                     rows.append((self.get(p+624+20*j,20), self.get(p+8+56*j,56)))
 
         visit(self.get(BASE), self.get(BASE+8),0,0,True)
-        assert visited == self.nodes.keys() and leaves[-1] == self.cursor
-        assert self.get(BASE+16) == count and rows == [row(i) for i in range(count)]
+        if not (visited == self.nodes.keys() and leaves[-1] == self.cursor):
+            raise AssertionError()
+        if not (self.get(BASE+16) == count and rows == [row(i) for i in range(count)]):
+            raise AssertionError()
         print(count, self.get(BASE+8), len(visited), len(leaves), self.get(self.cursor+846,2))
 
 
@@ -165,7 +179,8 @@ def reject(verify, mutations):
         raw = bytearray(ins[a].bytes)
         raw[pos] ^= delta
         i, = lib['md'].disasm(raw,a)
-        assert i.size == ins[a].size
+        if not (i.size == ins[a].size):
+            raise AssertionError()
         try:
             verify(code | {a:decode(i)})
         except (AssertionError,KeyError):
