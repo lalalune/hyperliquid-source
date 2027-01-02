@@ -419,13 +419,13 @@ def main():
         roots = prior_roots.split(":")
     else:
         roots = [os.path.join(ROOT, "research", "work-items")]
-        roots += glob.glob(os.path.join(os.path.expanduser("~"), "workspace",
-                                        "hl-wt-calls*", "research", "work-items"))
+        roots += sorted(glob.glob(os.path.join(os.path.expanduser("~"), "workspace",
+                                        "hl-wt-calls*", "research", "work-items")))
     priors = []
     ndirs = 0
     seen_dirs = set()
     for root in roots:
-        for d in glob.glob(os.path.join(root, "*")):
+        for d in sorted(glob.glob(os.path.join(root, "*"))):
             slug = os.path.basename(d)
             if slug == SLUG or slug in seen_dirs:
                 continue
