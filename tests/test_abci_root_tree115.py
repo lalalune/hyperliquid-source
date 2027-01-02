@@ -387,7 +387,7 @@ class RootTreeEvidenceTests(unittest.TestCase):
                     a, b = (first / name).read_bytes(), (second / name).read_bytes()
                     self.assertEqual(a, b)
                     self.assertEqual(hashlib.sha256(a).digest(), hashlib.sha256(b).digest())
-            summary = json.loads((first / 'summary.json').read_text())
+            summary = json.loads((first / 'summary.json').read_text(encoding='utf-8'))
             self.assertEqual(summary['target_sha256'], tree.TARGET_SHA)
 
 
