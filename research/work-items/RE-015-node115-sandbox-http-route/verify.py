@@ -11,6 +11,15 @@ ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT / 'tools'))
 from elf_index import sections
 
+def _strict_object_pairs_270_0238(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
 NODE = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 
 
@@ -62,7 +71,7 @@ def observe():
     table, = [s for s in loaded if s['name']=='.rela.dyn']
     slots = {p: d for p, kind, d in struct.iter_unpack('<QQq', read(table['address'], table['size'])) if kind == 8}
     formatter = slots[operand(0x154b246,'488b05')]
-    record, = [w for w in json.loads((ROOT/'research/byte-windows.json').read_bytes())['windows']
+    record, = [w for w in json.loads((ROOT/'research/byte-windows.json').read_bytes(), object_pairs_hook=_strict_object_pairs_270_0238)['windows']
                if w['start'] == formatter]
     check('Ipv4Addr' in record['label'] and 'Display' in record['label'], 'Wrong formatter binding')
     check(hashlib.sha256(read(formatter, record['end'] - formatter)).hexdigest() == record['target_body_sha256'],
@@ -80,5 +89,5 @@ if __name__ == '__main__':
     if p.parse_args().show:
         print(json.dumps(result, indent=2, sort_keys=True))
     else:
-        check(result == json.loads((HERE/'result.json').read_bytes()), 'Evidence drift')
+        check(result == json.loads((HERE/'result.json').read_bytes(), object_pairs_hook=_strict_object_pairs_270_0238), 'Evidence drift')
         print('Two HTTP consumers, four chain selections and the IPv4 formatter verified.')
