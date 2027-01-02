@@ -21,7 +21,7 @@ def dependencies(root):
     libs = root / "release/deps"
     args = ["-L", f"dependency={libs}"]
     for name in ("serde", "serde_json", "tikv_jemallocator"):
-        lib, = libs.glob(f"lib{name}-*.rlib")
+        lib, = sorted(libs.glob(f"lib{name}-*.rlib"))
         args.extend(["--extern", f"{name}={lib}"])
     return args
 
