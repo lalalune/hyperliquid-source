@@ -163,6 +163,7 @@ def parse_excerpt(text):
             continue
         m = CONT_RE.match(line)
         if m and ins:
+            assert int(m.group(1), 16) == ins[-1][0] + len(ins[-1][1]), 'noncontiguous continuation'
             raw = m.group(2).replace(" ", "")
             ins[-1][1] += bytes.fromhex(raw)
             continue
