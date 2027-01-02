@@ -333,7 +333,11 @@ def check_relocations(img):
     for slot, target in RELATIVE.items():
         if rel.get(slot) != target:
             raise X.EvidenceError("GOT slot %#x -> %#x, expected %#x" % (slot, rel.get(slot, 0), target))
-    kinds = {slot: kind for slot, kind, _, _ in img.relocations()}
+    kinds = {}
+    for slot, kind, _, _ in img.relocations():
+        if slot in kinds:
+            raise X.EvidenceError("duplicate relocation slot %#x" % slot)
+        kinds[slot] = kind
     if kinds.get(MEMCPY_SLOT) != 6:
         raise X.EvidenceError("memcpy slot is not GLOB_DAT")
     if img.location(UNDERFLOW_LOCATION, rel) != ("z_forks/bincode-fork/src/de/decoder.rs", 93, 13):
