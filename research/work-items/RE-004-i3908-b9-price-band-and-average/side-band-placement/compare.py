@@ -106,7 +106,7 @@ def compare(folder, batch, start, stop, resolve, once_path=None):
     results = []
     for run in (1, 2):
         deps = Path(f"work/i3908/pair{run}/x86_64-unknown-linux-gnu/release/deps")
-        obj, = [p for p in deps.glob(f"hl_i3908_{batch}_bin-*.o")
+        obj, = [p for p in sorted(deps.glob(f"hl_i3908_{batch}_bin-*.o"))
                 if b".rela.text."+prefix.encode() in p.read_bytes()]
         sym = prefix + obj.read_bytes().split(b".rela.text."+prefix.encode(), 1)[1].split(b"\0")[0].decode()
         print("build", run, elf.sha(obj.read_bytes()), sym)
