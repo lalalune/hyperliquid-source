@@ -64,7 +64,7 @@ def caller(im, va):
 
 def constants(path, names):
     result = {}
-    for file in path.parent.glob('alt_action_harness-*.o'):
+    for file in sorted(path.parent.glob('alt_action_harness-*.o')):
         if file.read_bytes()[:4] != b'\x7fELF':
             continue
         with file.open('rb') as h:
