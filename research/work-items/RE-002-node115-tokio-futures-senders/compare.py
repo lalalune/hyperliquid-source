@@ -83,7 +83,7 @@ def classify(symbol):
 def inspect(root):
     release = root/"release"
     exe = vt.Image(release/"hl_h2_probe")
-    paths = [p for p in (release/"deps").glob("hl_h2_probe-*.rcgu.o")
+    paths = [p for p in sorted((release/"deps").glob("hl_h2_probe-*.rcgu.o"))
              if b"9drop_slow17" in p.read_bytes()]
     objects = vt.objects(paths, classify)
     by_name = {obj["symbol"]: (obj, code) for obj, code in objects if obj["family"] == "Arc"}
