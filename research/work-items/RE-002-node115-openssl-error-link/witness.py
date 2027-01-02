@@ -26,7 +26,7 @@ def extract(path, symbol):
 
 def witness(folder):
     def unit(number):
-        path, = folder.glob(f"thinlto_sv1-*.thinlto_sv1.*-cgu.{number:02d}.rcgu.o")
+        path, = sorted(folder.glob(f"thinlto_sv1-*.thinlto_sv1.*-cgu.{number:02d}.rcgu.o"))
         return path
     fmt = extract(unit(11), FIRST)
     table = extract(unit(6), fmt["relocations"][1][2])
