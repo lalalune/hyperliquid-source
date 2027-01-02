@@ -142,7 +142,7 @@ def candidate(folder, im):
     sym, = [s for s in symbols(im, "serialize_struct_variant")
             if "TaggedSerializer" in s.name and s["st_size"] == 648]
     section = ".text." + sym.name
-    obj, = [arms.ELFFile(arms.BytesIO(p.read_bytes())) for p in folder.glob("*.rcgu.o")
+    obj, = [arms.ELFFile(arms.BytesIO(p.read_bytes())) for p in sorted(folder.glob("*.rcgu.o"))
             if (section + "\0").encode() in p.read_bytes()]
     tab = obj.get_section_by_name(".rela" + section)
     symbols_table = obj.get_section(tab["sh_link"])
