@@ -67,6 +67,7 @@ def read_va(data, secs, address, size):
                and address + size <= s['address'] + s['size']]
     require(len(matches) == 1, 'ambiguous or absent file mapping')
     offset = matches[0]['offset'] + address - matches[0]['address']
+    require(0 <= offset and offset + size <= len(data), 'section offset outside image')
     return offset, bytes(data[offset:offset + size])
 
 
