@@ -18,12 +18,17 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 def check_location(raw, pointer, path, expected):
-    assert len(raw) == 24
+    if not (len(raw) == 24):
+        raise AssertionError()
     zero, length, line, column = struct.unpack('<QQII', raw)
-    assert zero == 0
-    assert (pointer, length, line, column) == tuple(expected)
-    assert path == b'/home/ubuntu/hl/code_Mainnet/z_vendor/log4rs/src/lib.rs'
-    assert len(path) == length
+    if not (zero == 0):
+        raise AssertionError()
+    if not ((pointer, length, line, column) == tuple(expected)):
+        raise AssertionError()
+    if not (path == b'/home/ubuntu/hl/code_Mainnet/z_vendor/log4rs/src/lib.rs'):
+        raise AssertionError()
+    if not (len(path) == length):
+        raise AssertionError()
 
 def rejected(fn):
     try:
@@ -35,7 +40,8 @@ def rejected(fn):
 def main():
     records = json.loads((PACKET / 'records.json').read_text())
     data = Path('artifacts/node/115/hl-node').read_bytes()
-    assert digest(data) == DIGEST == records['target_sha256']
+    if not (digest(data) == DIGEST == records['target_sha256']):
+        raise AssertionError()
     elf = ELFFile(io.BytesIO(data))
     loads = [s for s in elf.iter_segments() if s['p_type'] == 'PT_LOAD']
     def read(va, length):
@@ -52,7 +58,8 @@ def main():
     fdes = {}
     for fde in elf.get_dwarf_info().EH_CFI_entries():
         if isinstance(fde, FDE) and fde['initial_location'] in wanted:
-            assert fde['initial_location'] not in fdes
+            if not (fde['initial_location'] not in fdes):
+                raise AssertionError()
             fdes[fde['initial_location']] = fde['address_range']
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
     md.detail = True
@@ -60,36 +67,51 @@ def main():
     print('Python static parser; pyelftools', elftools.__version__, 'capstone', capstone.__version__)
     for row in records['sites']:
         start, length = row['start'], row['length']
-        assert fdes[start] == length
+        if not (fdes[start] == length):
+            raise AssertionError()
         body = read(start, length)
-        assert digest(body) == row['body_sha256']
+        if not (digest(body) == row['body_sha256']):
+            raise AssertionError()
         insns = list(md.disasm(body, start))
-        assert sum(i.size for i in insns) == length
+        if not (sum(i.size for i in insns) == length):
+            raise AssertionError()
         by_addr = {i.address: i for i in insns}
         loc = row['location_va']
         ip = row['xref_va']
         lea = by_addr[ip]
-        assert lea.mnemonic == 'lea' and lea.reg_name(lea.operands[0].reg) == 'rdx'
-        assert lea.reg_name(lea.operands[1].mem.base) == 'rip'
-        assert ip + lea.size + lea.operands[1].mem.disp == loc
-        assert read(ip, 7).hex() == row['xref_hex']
+        if not (lea.mnemonic == 'lea' and lea.reg_name(lea.operands[0].reg) == 'rdx'):
+            raise AssertionError()
+        if not (lea.reg_name(lea.operands[1].mem.base) == 'rip'):
+            raise AssertionError()
+        if not (ip + lea.size + lea.operands[1].mem.disp == loc):
+            raise AssertionError()
+        if not (read(ip, 7).hex() == row['xref_hex']):
+            raise AssertionError()
         expected = [row['path_va'], row['path_length'], row['line'], row['column']]
         path = read(relocs[loc], row['path_length'])
         raw = read(loc, 24)
-        assert raw.hex() == row['location_hex']
+        if not (raw.hex() == row['location_hex']):
+            raise AssertionError()
         check_location(raw, relocs[loc], path, expected)
         # Exact instruction chain passes the Location as the third panic argument.
-        assert read(ip + 7, 5) == bytes.fromhex('be16000000')
+        if not (read(ip + 7, 5) == bytes.fromhex('be16000000')):
+            raise AssertionError()
         call = by_addr[ip + 12]
-        assert call.mnemonic == 'call' and call.operands[0].type == capstone.x86.X86_OP_MEM
+        if not (call.mnemonic == 'call' and call.operands[0].type == capstone.x86.X86_OP_MEM):
+            raise AssertionError()
         got = call.address + call.size + call.operands[0].mem.disp
-        assert got == row['panic_got'] and relocs[got] == row['panic_destination']
-        assert read(call.address + call.size, 2) == bytes.fromhex('0f0b')
+        if not (got == row['panic_got'] and relocs[got] == row['panic_destination']):
+            raise AssertionError()
+        if not (read(call.address + call.size, 2) == bytes.fromhex('0f0b')):
+            raise AssertionError()
         msg = by_addr[ip - 7]
-        assert msg.mnemonic == 'lea' and msg.reg_name(msg.operands[0].reg) == 'rdi'
+        if not (msg.mnemonic == 'lea' and msg.reg_name(msg.operands[0].reg) == 'rdi'):
+            raise AssertionError()
         msg_va = msg.address + msg.size + msg.operands[1].mem.disp
-        assert msg_va == row['message_va']
-        assert read(msg_va, 22).decode() == row['message']
+        if not (msg_va == row['message_va']):
+            raise AssertionError()
+        if not (read(msg_va, 22).decode() == row['message']):
+            raise AssertionError()
         rejected(lambda: check_location(raw, relocs[loc] + 1, path, expected))
         rejected(lambda: check_location(raw, relocs[loc], path[:-1], expected))
         for field in (8, 16, 20):
@@ -108,7 +130,8 @@ def main():
     print('No captured code executed. No source reconstruction, version, feature or fork-exclusion claim.')
 
 def assert_hash(data, expected):
-    assert digest(data) == expected
+    if not (digest(data) == expected):
+        raise AssertionError()
 
 if __name__ == '__main__':
     main()
