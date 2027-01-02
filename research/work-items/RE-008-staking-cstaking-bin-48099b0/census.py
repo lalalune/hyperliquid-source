@@ -58,7 +58,7 @@ def check_data(root, name, binary, elf):
         check(sym['st_value'] == 0, 'data offset')
         return obj.get_section(sym['st_shndx'])
 
-    objects = [ELFFile(io.BytesIO(path.read_bytes())) for path in root.glob('lib.probe.*.rcgu.o')]
+    objects = [ELFFile(io.BytesIO(path.read_bytes())) for path in sorted(root.glob('lib.probe.*.rcgu.o'))]
     obj, = [o for o in objects if o.get_section_by_name('.text.'+name)]
     syms = obj.get_section_by_name('.symtab')
     refs = {r['r_offset']: syms.get_symbol(r['r_info_sym'])
