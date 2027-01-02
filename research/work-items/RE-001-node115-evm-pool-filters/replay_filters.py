@@ -4,6 +4,13 @@ from pathlib import Path
 import struct
 import sys
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent
 ROOT = Path.cwd()
 LOOKUP = ROOT / "research/work-items/RE-001-node115-evm-pool-lookup"
@@ -273,7 +280,7 @@ def main():
         assert parent["result"] == "extent mismatch" and parent["length"] == n
         fn = funcs[INSERT][1]
         names = [s.name for x,k,s,d in fn[2]]
-        assert all(funcs[a][1][0] in names for a in ((RETAIN, DEDUP) if label == "default" else (SORT, DEDUP, KEEP)))
+        assert _strict_all(funcs[a][1][0] in names for a in ((RETAIN, DEDUP) if label == "default" else (SORT, DEDUP, KEEP)))
         parent.update(build=label, source=fn[1].hex(), fields=base.rows_for(fn))
         parents.append(parent)
     data = constants(t,first,"first")
