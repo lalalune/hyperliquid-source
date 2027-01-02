@@ -203,7 +203,7 @@ class EvidenceRun(Base):
             self.assertEqual(measure["negative_controls"], measure["negative_detected"])
             self.assertGreaterEqual(measure["cases"], 10000)
             self.assertGreaterEqual(measure["negative_controls"], 30)
-            names = sorted(p.name for p in pathlib.Path(one).iterdir())
+            names = sorted(p.name for p in sorted(pathlib.Path(one).iterdir()))
             self.assertEqual(names, ["cases.tsv", "controls.tsv", "functions.tsv", "groups.tsv", "measure.json",
                                      "tables.tsv"])
             controls = (pathlib.Path(one) / "controls.tsv").read_text().splitlines()[1:]
