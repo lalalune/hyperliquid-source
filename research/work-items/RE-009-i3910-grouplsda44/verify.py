@@ -157,7 +157,7 @@ def score():
 
 
 if __name__=="__main__":
-    ap=ArgumentParser()
+    ap=ArgumentParser(allow_abbrev=False)
     ap.add_argument("--write",action="store_true")
     args=ap.parse_args()
     report=score()
