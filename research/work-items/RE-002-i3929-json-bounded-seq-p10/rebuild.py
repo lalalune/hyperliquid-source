@@ -113,7 +113,7 @@ def check(image, objects, name, start):
 def build(directory, reuse):
     if reuse:
         return Objects(directory / TRIPLE / 'release/deps')
-    require(not directory.exists() or not any(directory.iterdir()), f'{directory} must be new or empty')
+    require(not directory.exists() or not any(sorted(directory.iterdir())), f'{directory} must be new or empty')
     env = dict(os.environ, CARGO_TARGET_DIR=str(directory.resolve()),
                RUSTFLAGS=f'-C save-temps -C symbol-mangling-version=v0 --remap-path-prefix={ROOT}=/src')
     subprocess.run(['cargo', '+1.95.0', 'build', '--release', '--offline', '--locked', '--target', TRIPLE, '--manifest-path',
