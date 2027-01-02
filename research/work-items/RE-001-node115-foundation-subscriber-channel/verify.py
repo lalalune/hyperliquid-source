@@ -5,6 +5,13 @@ import struct
 import subprocess
 import sys
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent.relative_to(Path.cwd())
 sys.path.insert(0, "research/work-items/RE-001-node115-foundation-lock-finalizers")
 import compare as arc
@@ -83,7 +90,7 @@ def controls(src, target, pc):
         x, y = src.body(q), target.body(va)
         assert len(x) == len(y) and sorted(k-q for k in src.fields if q <= k < q+len(x)) == fields
         mask = {i+j for i in fields for j in range(4)}
-        assert all(v == y[i] for i, v in enumerate(x) if i not in mask)
+        assert _strict_all(v == y[i] for i, v in enumerate(x) if i not in mask)
         print("control", hex(va), len(x), "raw", sum(v == w for v, w in zip(x, y)), "outside", len(x)-len(mask))
         for i in fields:
             kind, name, sym, add = src.fields[q+i]
@@ -115,7 +122,7 @@ def replay():
     pc = locate(src)
     assert pc == locate(repeat) and src.body(pc) == repeat.body(pc)
     assert arc.unwind(src, pc) == arc.unwind(repeat, pc)
-    assert all(src.fields[pc+i] == repeat.fields[pc+i] for i in FIELDS)
+    assert _strict_all(src.fields[pc+i] == repeat.fields[pc+i] for i in FIELDS)
     elf = arc.ELFFile(arc.BytesIO((arc.OUT / "defaults").read_bytes()))
     size, = [s["st_size"] for s in elf.get_section_by_name(".symtab").iter_symbols()
              if "drop_in_place$LT$tokio..sync..mpsc..chan..Chan" in s.name]
@@ -157,8 +164,8 @@ def main():
         arc.upsert_windows([row], shard=arc.SHARD, evidence=pins)
     else:
         assert overlaps == [row]
-        assert all(path.read_bytes() == data for path, data in files.items())
-        assert all(registry["evidence_sha256"][key] == val for key, val in pins.items())
+        assert _strict_all(path.read_bytes() == data for path, data in files.items())
+        assert _strict_all(registry["evidence_sha256"][key] == val for key, val in pins.items())
     print("verified one rust-core window", len(body), "bytes")
 
 
