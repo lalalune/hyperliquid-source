@@ -25,12 +25,12 @@ spec.loader.exec_module(census)
 class MoreNames(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.records = json.loads((BUILT / "records.json").read_text())["records"]
-        cls.result = json.loads((FILLED / "comparison.json").read_text())
+        cls.records = json.loads((BUILT / "records.json").read_text(encoding='utf-8'))["records"]
+        cls.result = json.loads((FILLED / "comparison.json").read_text(encoding='utf-8'))
 
     def test_manifests(self):
         for packet in (BUILT, FILLED):
-            for line in (packet / "MANIFEST.sha256").read_text().splitlines():
+            for line in (packet / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines():
                 digest, name = line.split("  ")
                 self.assertEqual(hashlib.sha256((packet / name).read_bytes()).hexdigest(), digest, name)
 
@@ -38,7 +38,7 @@ class MoreNames(unittest.TestCase):
         for name in ("census.py",):
             out = subprocess.run([sys.executable, "-B", str(BUILT / name), "--check"], cwd=ROOT, capture_output=True, text=True)
             self.assertEqual(out.returncode, 0, out.stderr)
-            self.assertIn(out.stdout.strip().splitlines()[-1], (BUILT / "offline.log").read_text())
+            self.assertIn(out.stdout.strip().splitlines()[-1], (BUILT / "offline.log").read_text(encoding='utf-8'))
 
     def test_the_former_names_are_refused(self):
         image, seen = engine.Image(), set()
