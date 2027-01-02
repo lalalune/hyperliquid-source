@@ -14,7 +14,7 @@ class VaultsBehaviorGates115Test(unittest.TestCase):
         mf = PKT / "MANIFEST.sha256"
         self.assertTrue(mf.is_file())
         checked = 0
-        for line in mf.read_text().splitlines():
+        for line in mf.read_text(encoding='utf-8').splitlines():
             if not line.strip():
                 continue
             digest, rel = line.split(None, 1)
@@ -35,7 +35,7 @@ class VaultsBehaviorGates115Test(unittest.TestCase):
         self.assertIn("withdraw_gate:", proc.stdout)
         self.assertIn("deposit_move_core:", proc.stdout)
         self.assertIn("vault_modify:", proc.stdout)
-        rec = json.loads((PKT / "verification.json").read_text())
+        rec = json.loads((PKT / "verification.json").read_text(encoding='utf-8'))
         self.assertEqual(
             rec["target_sha256"],
             "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
