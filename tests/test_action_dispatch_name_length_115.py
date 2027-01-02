@@ -15,17 +15,17 @@ class NameLength(unittest.TestCase):
         verify.main([])
 
     def test_committed_copy(self):
-        record = json.loads((HERE / "records.json").read_text())
+        record = json.loads((HERE / "records.json").read_text(encoding='utf-8'))
         self.assertEqual(len(record["copies"]), 1)
-        code = bytes.fromhex((HERE / "5342d80.hex").read_text())
+        code = bytes.fromhex((HERE / "5342d80.hex").read_text(encoding='utf-8'))
         self.assertEqual(code, verify.target(0x5342d80))
         self.assertEqual(len(code), 173)
         self.assertEqual(record["main_rs_sha256"], verify.d.digest((HERE / "main.rs").read_bytes()))
 
     def test_wrong_slot_fails(self):
-        record = json.loads((HERE / "records.json").read_text())
+        record = json.loads((HERE / "records.json").read_text(encoding='utf-8'))
         rel = record["rebuilt"]["relocations"]
-        code = bytes.fromhex((HERE / "5342d80.hex").read_text())
+        code = bytes.fromhex((HERE / "5342d80.hex").read_text(encoding='utf-8'))
         off = rel[0]["offset"]
         blank = code[:off] + bytes(4) + code[off + 4:]
         self.assertEqual(verify.place(blank, rel, 0x5342d80, 0x64e6a38), code)
