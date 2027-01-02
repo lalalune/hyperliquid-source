@@ -21,7 +21,11 @@ def main():
         if result.returncode:
             print("FAILED:", " ".join(args))
             return 1
-    for line in (HERE / "MANIFEST.sha256").read_text().splitlines():
+    lines = [line for line in (HERE / "MANIFEST.sha256").read_text().splitlines() if line.strip()]
+    if not lines:
+        print("FAILED: empty MANIFEST.sha256")
+        return 1
+    for line in lines:
         digest, name = line.split(maxsplit=1)
         if hashlib.sha256((HERE / name).read_bytes()).hexdigest() != digest:
             print("MANIFEST mismatch:", name)
