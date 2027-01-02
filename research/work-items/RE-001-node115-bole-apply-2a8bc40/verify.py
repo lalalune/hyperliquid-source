@@ -173,7 +173,10 @@ def run_tests():
 
 
 def fields(rel):
-    return [dict(offset=o, kind=k, addend=a) for o, k, a, _ in rel]
+    rows = list(rel)
+    for o, k, a, _ in rows:
+        need(isinstance(o, int) and not isinstance(o, bool) and o >= 0 and isinstance(k, int) and not isinstance(k, bool) and k >= 0, "relocation field offset/kind")
+    return [dict(offset=o, kind=k, addend=a) for o, k, a, _ in rows]
 
 
 def main():
