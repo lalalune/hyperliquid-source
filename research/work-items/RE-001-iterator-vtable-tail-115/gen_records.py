@@ -161,7 +161,7 @@ def main():
     assert actual == DIGEST, f"binary digest mismatch: {actual}"
     # vtable census rows from census.py output (tail_table.tsv)
     rows = []
-    for line in open(HERE / "tail_table.tsv").read().splitlines()[1:]:
+    for line in open(HERE / "tail_table.tsv", encoding="utf-8").read().splitlines()[1:]:
         cls, slot, addr = line.split("\t")
         rows.append({"class": cls, "slot": int(slot),
                      "address": addr,
@@ -172,7 +172,7 @@ def main():
     # dispatch census summary from callers.tsv
     kept = {}
     total = 0
-    for line in open(HERE / "callers.tsv").read().splitlines()[1:]:
+    for line in open(HERE / "callers.tsv", encoding="utf-8").read().splitlines()[1:]:
         slot = int(line.split("\t")[0])
         kept[slot] = kept.get(slot, 0) + 1
         total += 1
@@ -309,14 +309,14 @@ def main():
              "the observed byte semantics are recorded."),
         ],
     }
-    with open(HERE / "records.json", "w") as f:
+    with open(HERE / "records.json", "w", encoding="utf-8") as f:
         json.dump(records, f, indent=2)
         f.write("\n")
     # vtables.tsv: the 21 vtables, tail slots only
-    with open(HERE / "vtables.tsv", "w") as f:
+    with open(HERE / "vtables.tsv", "w", encoding="utf-8") as f:
         f.write("class\tstored_ptr\tslot\tname\taddress\n")
         ptrs = {}
-        for line in open(HERE / "vtables_all.txt"):
+        for line in open(HERE / "vtables_all.txt", encoding="utf-8"):
             m = re.match(
                 r"=== vtable stored_ptr (0x[0-9a-f]+) typeinfo=(\S+)", line)
             if m:
