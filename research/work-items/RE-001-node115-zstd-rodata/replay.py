@@ -140,7 +140,7 @@ def main():
         for name, data in z.rebuild(objects).items():
             require((PRIOR / name).read_bytes() == data, name + " drift")
         result = analyze(objects)
-    report = (json.dumps(result, indent=2) + "\n").encode()
+    report = (json.dumps(result, indent=2, sort_keys=True) + "\n").encode()
     body = result["source_sha256"]
     row = dict(id="node115-zstd-rodata-980c84", target="node115", component="foundation",
                dependency="native-libraries", label="Zstandard static tables and switch offsets",
@@ -155,11 +155,11 @@ def main():
     if args.register:
         (ROOT / REPORT).write_bytes(report)
         (ROOT / SHARD).parent.mkdir(exist_ok=True)
-        (ROOT / SHARD).write_text(json.dumps(shard, indent=2) + "\n")
+        (ROOT / SHARD).write_text(json.dumps(shard, indent=2, sort_keys=True) + "\n")
         index["evidence_sha256"].update({SOURCE:body, REPORT:digest(report)})
         if SHARD not in index.setdefault("shards", []):
             index["shards"].append(SHARD)
-        (ROOT / INDEX).write_text(json.dumps(index, indent=2) + "\n")
+        (ROOT / INDEX).write_text(json.dumps(index, indent=2, sort_keys=True) + "\n")
     require((ROOT / REPORT).read_bytes() == report and bp.load_registry(ROOT, SHARD) == shard
             and SHARD in index["shards"], "registered evidence drift")
     components = json.loads((ROOT / "research/components.json").read_bytes())["components"]
