@@ -115,7 +115,8 @@ class Code:
                     if not held and c not in p:
                         new.add((a, p + (c,)))
             front = new
-        assert not front, front
+        if not (not front):
+            raise AssertionError(front)
         return out
 
 
@@ -136,10 +137,12 @@ def text_ties(c, kind):
                         for b in (a, *(D.calls(t, a) if t.fdes[a] - a < 200 and a != reader else ())):
                             texts.update({hex(b): s for s in c.expected(b).values()})
                     enums = sorted({s for s in texts.values() if s.startswith("enum ")})
-                    assert enums == [want.decode()], (kind, hex(reader), enums)
+                    if not (enums == [want.decode()]):
+                        raise AssertionError((kind, hex(reader), enums))
                     rows.append(dict(expecting=hex(f), vtable=hex(table), visit_u8=hex(v), through=[hex(x) for x in via], reader=hex(reader),
                                      holder=holder, elements=dict(sorted(texts.items(), key=lambda kv: int(kv[0], 16)))))
-    assert rows, kind
+    if not (rows):
+        raise AssertionError(kind)
     return rows
 
 
@@ -156,22 +159,27 @@ def compute(t, copies):
     for k, rows in ties.items():
         for r in rows:
             held[r["holder"]].add(k)
-    assert all(len(v) == 1 for v in held.values()), held
+    if not (all(len(v) == 1 for v in held.values())):
+        raise AssertionError(held)
     up = c.climb([int(x["start"], 16) for x in copies])
     lists, rows = collections.defaultdict(set), []
     for x in copies:
         a = int(x["start"], 16)
-        assert len(x["variants"]) == 1, x["start"]
+        if not (len(x["variants"]) == 1):
+            raise AssertionError(x["start"])
         readers = sorted(up[a], key=lambda r: (r[1], r[2], r[0]))
-        assert readers, x["start"]
+        if not (readers):
+            raise AssertionError(x["start"])
         kinds = {k for _, _, h in readers for k in held.get(h, ())}
-        assert len(kinds) <= 1, (x["start"], kinds)
+        if not (len(kinds) <= 1):
+            raise AssertionError((x["start"], kinds))
         lists[tuple(x["variants"][0])] |= kinds
         rows.append(dict(start=x["start"], end=x["end"], bytes=x["bytes"], names=x["variants"][0], type=None,
                          basis="holder struct" if kinds else "shared name visitor", field_visitors=[hex(v) for v in visitors(t, names, a)],
                          target_body_sha256=x["target_body_sha256"],
                          readers=[dict(through=[hex(v) for v in via], reader=hex(r), holder=h) for via, r, h in readers]))
-    assert all(len(v) == 1 for v in lists.values()) and len({next(iter(v)) for v in lists.values()}) == len(lists), lists
+    if not (all(len(v) == 1 for v in lists.values()) and len({next(iter(v)) for v in lists.values()}) == len(lists)):
+        raise AssertionError(lists)
     direct = collections.defaultdict(list)  # name visitor -> decoders tied by their struct that call it
     for r in rows:
         for v in r["field_visitors"] if r["basis"] == "holder struct" else ():
@@ -180,13 +188,15 @@ def compute(t, copies):
         r["type"] = next(iter(lists[tuple(r["names"])]))
         if r["basis"] != "holder struct":  # the same derived name visitor as a decoder that is tied by its struct
             r["shared"] = {v: direct[v] for v in r["field_visitors"] if v in direct}
-            assert r["shared"], r["start"]
+            if not (r["shared"]):
+                raise AssertionError(r["start"])
     # no reader of a holder struct reaches a second list
     seen = collections.defaultdict(set)
     for r in rows:
         for q in r["readers"]:
             seen[q["reader"]].add(tuple(r["names"]))
-    assert all(len(v) == 1 for v in seen.values())
+    if not (all(len(v) == 1 for v in seen.values())):
+        raise AssertionError()
     return ties, rows
 
 
@@ -198,8 +208,10 @@ def main():
     copies = [d for d in base["decoders"] if not d["type"]]
     t = M.Target()
     for x in copies:
-        assert t.fdes[int(x["start"], 16)] == int(x["end"], 16)
-        assert hashlib.sha256(t.read(int(x["start"], 16), x["bytes"])).hexdigest() == x["target_body_sha256"]
+        if not (t.fdes[int(x["start"], 16)] == int(x["end"], 16)):
+            raise AssertionError()
+        if not (hashlib.sha256(t.read(int(x["start"], 16), x["bytes"])).hexdigest() == x["target_body_sha256"]):
+            raise AssertionError()
     ties, rows = compute(t, copies)
     doc = dict(schema_version=1, target=M.TARGET, target_sha256=M.TARGET_SHA256, ties=ties, decoders=rows)
     text, path = json.dumps(doc, indent=1) + "\n", HERE / "records.json"
