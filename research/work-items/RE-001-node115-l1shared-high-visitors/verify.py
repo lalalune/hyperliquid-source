@@ -48,7 +48,10 @@ def validate(source, body, text, literal, field):
 
 def unlinked(data, name, text):
     secs = sections(data)
-    by_name = {s["name"]: s for s in secs}
+    by_name = {}
+    for s in secs:
+        require(s["name"] not in by_name, "duplicate section " + s["name"])
+        by_name[s["name"]] = s
 
     def read(sec):
         return data[sec["offset"]:sec["offset"] + sec["size"]]
