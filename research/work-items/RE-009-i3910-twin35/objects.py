@@ -23,7 +23,7 @@ def singleton(rows, detail):
 
 
 def capture(directory, tag):
-    files = sorted(f for f in directory.glob("*.o") if any(
+    files = sorted(f for f in sorted(directory.glob("*.o")) if any(
         pat in f.name for pat in ("probe.probe.", ".restore_words.", ".anyhow.", ".shlex.")))
     c = Compiler(files)
 
