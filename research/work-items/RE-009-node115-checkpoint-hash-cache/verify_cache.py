@@ -150,7 +150,7 @@ def trace(im):
 def sources(directory):
     deps = directory/"release/deps"
     binary = deps.parent/"checkpoint-hash-cache"
-    stem, = [p.name for p in deps.glob("checkpoint_hash_cache-*") if p.samefile(binary)]
+    stem, = [p.name for p in sorted(deps.glob("checkpoint_hash_cache-*")) if p.samefile(binary)]
     live = {line.split()[-1] for line in subprocess.check_output(
         ["nm", "--defined-only", binary], text=True).splitlines() if line.split()}
     functions = {}
