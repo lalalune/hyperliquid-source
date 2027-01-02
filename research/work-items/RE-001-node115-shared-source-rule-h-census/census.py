@@ -58,6 +58,8 @@ def destinations(w):
         kind = x.get("kind", x.get("type"))
         if kind not in PC_RELATIVE:
             continue
+        if x["offset"] in out:
+            raise ValueError(f"duplicate relocation offset {x['offset']}")
         P = w["start"] + x["offset"]
         out[x["offset"]] = P + rd32(P)  # the addend is a property of the instruction, equal for equal source bytes
     return out
