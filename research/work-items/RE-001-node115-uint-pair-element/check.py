@@ -64,7 +64,7 @@ def run(out):
                   if not r["same_neighbour_attribution_inference"]}
     subprocess.run(["bash", HERE / "build.sh", out], check=True)
     defs = {}
-    for path in (out / "element").glob("seq.seq.*.rcgu.o"):
+    for path in sorted((out / "element").glob("seq.seq.*.rcgu.o")):
         obj = ELFFile(io.BytesIO(path.read_bytes()))
         for sym in obj.get_section_by_name(".symtab").iter_symbols():
             if sym["st_size"] and sym.name:
