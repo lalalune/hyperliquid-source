@@ -36,7 +36,7 @@ def build(d):
     subprocess.run(RUST + ['--crate-type=cdylib', '-O', '-Coverflow-checks=yes',
                            '-Ccodegen-units=6', '-Csave-temps', '--out-dir', d], check=True)
     found = {}
-    for path in Path(d).glob('events.events.*.rcgu.o'):
+    for path in sorted(Path(d).glob('events.events.*.rcgu.o')):
         elf = ELFFile(path.open('rb'))
         table = elf.get_section_by_name('.symtab')
         for s in table.iter_symbols():
