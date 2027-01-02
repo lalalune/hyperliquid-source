@@ -207,7 +207,7 @@ def compare(node, case, f):
 
 def rebuild():
     t = Path(os.environ.get('PROFILED_TARGET', ROOT / 'work/profiled-locks-target'))
-    for x in glob.glob(str(t / 'release/deps/profiled_locks*')):
+    for x in sorted(glob.glob(str(t / 'release/deps/profiled_locks*'))):
         os.remove(x)
     subprocess.run(['cargo', '+1.95.0', 'rustc', '--release', '--offline', '--locked', '--manifest-path',
                     str(HERE / 'harness/Cargo.toml'), '--target-dir', str(t), '-j4', '--', '-Csave-temps',
