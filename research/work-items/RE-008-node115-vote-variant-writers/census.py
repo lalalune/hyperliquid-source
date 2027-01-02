@@ -42,7 +42,7 @@ def word(data, at):
 
 def frames(base, wanted):
     result = {}
-    for path in base.glob("out/x86_64-unknown-linux-gnu/release/deps/alt_action_harness-*.rcgu.o"):
+    for path in sorted(base.glob("out/x86_64-unknown-linux-gnu/release/deps/alt_action_harness-*.rcgu.o")):
         raw = path.read_bytes()
         if not raw.startswith(b"\x7fELF") or b"25serialize_newtype_variant" not in raw:
             continue
