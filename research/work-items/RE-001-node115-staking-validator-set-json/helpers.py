@@ -32,7 +32,8 @@ def build(t, suffix):
                 continue
             if hex(b) in children:
                 # All repeated references must lead back to the same object symbol.
-                assert children[hex(b)]['symbol'] == referent(obj,s)
+                if not (children[hex(b)]['symbol'] == referent(obj,s)):
+                    raise AssertionError()
                 children[hex(b)]['offsets'].append(off)
                 continue
             size = t.fde[b]-b
@@ -55,8 +56,10 @@ def build(t, suffix):
                 row['moves'] = []
                 for i in (0x43,0x1f4):
                     source, captured = g[1][i:i+8], dst[i:i+8]
-                    assert source.hex() == 'b8000000004889df'
-                    assert captured.hex() == '4889dfb800000000'
+                    if not (source.hex() == 'b8000000004889df'):
+                        raise AssertionError()
+                    if not (captured.hex() == '4889dfb800000000'):
+                        raise AssertionError()
                     row['moves'].append([i,source.hex(),captured.hex()])
             masks = base.rows_for(g)
             result = base.byte_progress.compare(g[1],dst,masks)
@@ -67,9 +70,11 @@ def build(t, suffix):
                        raw=result['raw_equal_bytes'],unmasked=result['non_relocation_bytes'],
                        raw_differences=result['raw_difference_offsets'],
                        differences=result['non_relocation_difference_offsets'])
-        assert len(children)==14 and sum(len(r['offsets']) for r in children.values()) in (20,21)
+        if not (len(children)==14 and sum(len(r['offsets']) for r in children.values()) in (20,21)):
+            raise AssertionError()
         counts = Counter(r['status'] for r in children.values())
-        assert counts == dict(reloc=11,extent=1,different=1,external=1)
+        if not (counts == dict(reloc=11,extent=1,different=1,external=1)):
+            raise AssertionError()
         print(hex(a),counts,flush=True)
         results[hex(a)] = children
     return results
@@ -78,19 +83,24 @@ def build(t, suffix):
 if __name__ == '__main__':
     target = base.Target()
     results = build(target,'')
-    assert results == build(target,'b')
+    if not (results == build(target,'b')):
+        raise AssertionError()
     # Cross-check the two external destinations against the dynamic symbol table.
-    assert target.read(0x63f0a50,2)==b'\xff\x25'
-    assert resolve(target,0x63f0a52)==0x64ee178
+    if not (target.read(0x63f0a50,2)==b'\xff\x25'):
+        raise AssertionError()
+    if not (resolve(target,0x63f0a52)==0x64ee178):
+        raise AssertionError()
     lines = subprocess.check_output(['readelf','-Wr','artifacts/node/115/hl-node'],text=True)
     external = {}
     for slot, kind, name in [(0x64dfb50,'GLOB_DAT','memcmp@GLIBC_2.2.5'),
                              (0x64ee178,'JUMP_SLOT','_Unwind_Resume@GCC_3.0')]:
         (row,) = [r.split() for r in lines.splitlines() if r.startswith(f'{slot:016x} ')]
-        assert row[2]=='R_X86_64_'+kind and row[4:]==[name,'+','0']
+        if not (row[2]=='R_X86_64_'+kind and row[4:]==[name,'+','0']):
+            raise AssertionError()
         external[hex(slot)] = row
     blob = json.dumps(dict(target_sha256=base.SHA,children=results,external=external),indent=1,sort_keys=True)+'\n'
     path = HERE/'helpers.json'
     if '--write' in sys.argv:
         path.write_text(blob)
-    assert path.read_text()==blob
+    if not (path.read_text()==blob):
+        raise AssertionError()
