@@ -29,7 +29,7 @@ decoder.detail = True
 
 
 def check(ok, detail):
-    if not ok:
+    if type(ok) is not bool or not ok:
         raise ValueError(detail)
 
 
