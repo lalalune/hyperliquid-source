@@ -21,6 +21,8 @@ decoder.detail = True
 
 
 def require(ok, reason):
+    if not isinstance(reason, str) or not reason.strip():
+        raise ValueError("require label must be non-empty")
     if not ok:
         raise ValueError(reason)
 
