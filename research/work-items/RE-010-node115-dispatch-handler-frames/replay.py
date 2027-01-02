@@ -148,12 +148,12 @@ def measure(t):
     rows = list(selectors(t))
     cache = build.ROOT / 'work/action-dispatch-unwind/objs'
     for packet, (fragment, starts) in OBJECTS.items():
-        rows.extend(objects(t, (cache / packet).glob('*.o'), packet, fragment, starts))
-    rows.extend(objects(t, (build.ROOT / 'work/l1-direct-link/first').glob('probe.*.rcgu.o'),
+        rows.extend(objects(t, sorted((cache / packet).glob('*.o')), packet, fragment, starts))
+    rows.extend(objects(t, sorted((build.ROOT / 'work/l1-direct-link/first').glob('probe.*.rcgu.o')),
                         build.DIRECT.name, '5probe6linked17h', (0x2cfe960,)))
     rows.extend(objects(t, [WORK / 'delegate.o'], 'RE-008-staking-token-delegate', 'token_delegate', (0x55f3d50,)))
     for start, fragment in [(0x4d8e0a0, 'diag..FActionSuccess'), (0x59227c0, 'diag..FSignedActionResult')]:
-        rows.extend(objects(t, (WORK / 'lines').glob('hl.node.*.o'), build.LINES.name, fragment, (start,)))
+        rows.extend(objects(t, sorted((WORK / 'lines').glob('hl.node.*.o')), build.LINES.name, fragment, (start,)))
     rows.extend(linked(t))
     return dict(target_sha256=u.SHA256, rows=sorted(rows, key=lambda r: r['start']))
 
