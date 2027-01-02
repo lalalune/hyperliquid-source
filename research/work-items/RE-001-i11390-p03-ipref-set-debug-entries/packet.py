@@ -244,7 +244,7 @@ def strip(name):
 
 
 def write(pkt, objdir):
-    t, build, plan = Target(), Build(objdir), json.loads((pkt / "plan.json").read_text())
+    t, build, plan = Target(), Build(objdir), json.loads((pkt / "plan.json").read_text(encoding="utf-8"))
     pool, windows, where, ok = bytearray(), [], dict(), True
     for item in plan["windows"]:
         a, best = pick(t, build, item)
@@ -280,13 +280,13 @@ def write(pkt, objdir):
     (pkt / "bodies.bin").write_bytes(pool)
     doc = dict(target_sha256=SHA, windows_total=len(windows), bytes_total=sum(w["end"] - w["start"] for w in windows),
                raw_equal_bytes=sum(w["raw_equal_bytes"] for w in windows), windows=windows)
-    (pkt / "census.json").write_text(json.dumps(doc, separators=(",", ":")) + "\n")
+    (pkt / "census.json").write_text(json.dumps(doc, separators=(",", ":")) + "\n", encoding="utf-8")
     print("windows", doc["windows_total"], "bytes", doc["bytes_total"], "raw-equal", doc["raw_equal_bytes"])
 
 
 def verify(pkt, objdir=None):
-    t, doc = Target(), json.loads((pkt / "census.json").read_text())
-    pool, plan = (pkt / "bodies.bin").read_bytes(), json.loads((pkt / "plan.json").read_text())
+    t, doc = Target(), json.loads((pkt / "census.json").read_text(encoding="utf-8"))
+    pool, plan = (pkt / "bodies.bin").read_bytes(), json.loads((pkt / "plan.json").read_text(encoding="utf-8"))
     assert [w["start"] for w in doc["windows"]] == [int(i["start"], 16) for i in plan["windows"]]
     raw = controls = 0
     for w in doc["windows"]:
@@ -322,12 +322,12 @@ def verify(pkt, objdir=None):
 
 
 def register(pkt):
-    plan, doc = json.loads((pkt / "plan.json").read_text()), json.loads((pkt / "census.json").read_text())
+    plan, doc = json.loads((pkt / "plan.json").read_text(encoding="utf-8")), json.loads((pkt / "census.json").read_text(encoding="utf-8"))
     rel, shard = pkt.relative_to(ROOT).as_posix(), ROOT / plan["shard"]
     index_path = ROOT / "research/byte-windows.json"
-    index = json.loads(index_path.read_text())
+    index = json.loads(index_path.read_text(encoding="utf-8"))
     dump = lambda p, v: p.write_text(json.dumps(v, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8")
-    cur = json.loads(shard.read_text()) if shard.is_file() else dict(schema_version=1, windows=[])
+    cur = json.loads(shard.read_text(encoding="utf-8")) if shard.is_file() else dict(schema_version=1, windows=[])
     cur["windows"] = [w for w in cur["windows"] if w["evidence"] != rel + "/census.json"]
     taken = sorted((w["start"], w["end"]) for w in byte_progress.load_registry(ROOT)["windows"] if w["evidence"] != rel + "/census.json")
     starts = [a for a, _ in taken]
