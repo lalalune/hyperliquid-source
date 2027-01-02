@@ -91,7 +91,8 @@ def write(objdir):
             pool += body
         relocations = [{"offset": o, "type": k, "addend": x} for o, k, _, x in fn[2]]
         result = census.byte_progress.compare(body, target, relocations)
-        assert result["relocation_qualified"]
+        if not (result["relocation_qualified"]):
+            raise AssertionError()
         windows.append({"start": a, "end": t.fde[a], "component": "foundation", "dependency": None, "symbol": name[:400],
                         "offset": where[body], "body_sha256": sha(body), "target_body_sha256": sha(target),
                         "raw_equal_bytes": result["raw_equal_bytes"], "operands": dict(sorted(counts.items())),
@@ -141,7 +142,8 @@ def verify(objdir=None):
     d = census.verify(objdir)
     size_of = sizes(objdir) if objdir else None
     for w in d["windows"]:
-        assert VISITOR.match(w["symbol"]), hex(w["start"])
+        if not (VISITOR.match(w["symbol"])):
+            raise AssertionError(hex(w["start"]))
     if objdir:
         print("rebuild reproduces", len(d["windows"]), "windows;", len(size_of), "compiled functions")
     show(d)
