@@ -163,13 +163,13 @@ def ordered_base(net, out, prepare_dirs=None):
     """Recompile the locked base crate with the ordered UTC gate in the scratch tree."""
     src = Path('src/node115-base/src').resolve()
     deps = net/'release/deps'
-    fingerprint, = (deps.parent/'.fingerprint').glob('node115-base-*/lib-node115_base.json')
+    fingerprint, = sorted((deps.parent/'.fingerprint').glob('node115-base-*/lib-node115_base.json'))
     args = ['rustc', '+1.95.0', '--edition=2024', '--crate-name', 'node115_base',
             '--crate-type=rlib', '-Copt-level=3', '-Ccodegen-units=16', '-Coverflow-checks=yes',
             '-Clinker-plugin-lto', '-L', 'dependency='+str(deps), '--out-dir', str(out)]
     args += ['--remap-path-prefix', str(out)+'=base-3911']
     for _, name, _, _ in json.loads(fingerprint.read_bytes())['deps']:
-        lib, = deps.glob('lib'+name+'-*.rlib')
+        lib, = sorted(deps.glob('lib'+name+'-*.rlib'))
         args += ['--extern', name+'='+str(lib)]
     for f in src.iterdir():
         if prepare_dirs and f.name == 'record_writer.rs':
@@ -233,7 +233,7 @@ def build(label, net, *, prepare_dirs=None, driver_flags=(), **options):
     libs = {'location': out/'liblocation.rlib', 'report_rows': out/'libreport_rows.rlib'}
     for name in ('node115_base', 'chrono', 'serde', 'serde_json', 'itoa', 'tikv_jemallocator'):
         directory = alloc if name == 'tikv_jemallocator' else deps
-        libs[name], = directory.glob('lib'+name+'-*.rlib')
+        libs[name], = sorted(directory.glob('lib'+name+'-*.rlib'))
     units_to_link = []
     location_deps = ['node115_base', 'chrono']
     if report:
@@ -283,7 +283,7 @@ if __name__ == '__main__':
     args = ['rustc', '+1.95.0', '--edition=2024', '--test', '-Copt-level=3',
             '-Coverflow-checks=yes', '-L', 'dependency='+str(deps)]
     for name in ('node115_base', 'chrono'):
-        lib, = deps.glob('lib'+name+'-*.rlib')
+        lib, = sorted(deps.glob('lib'+name+'-*.rlib'))
         args += ['--extern', name+'='+str(lib)]
     subprocess.run(args+[str(harness), '-o', str(out/'ordered_tests')], check=True)
     subprocess.run([str(out/'ordered_tests'), '--test-threads=1'], check=True)
