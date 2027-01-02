@@ -48,6 +48,7 @@ class Image:
         self.mapped = [s for s in self.sections if s["type"] != 8 and s["address"]]
 
     def get(self, address, size):
+        require(size >= 0, "Image.get size must be non-negative")
         for s in self.mapped:
             if s["address"] <= address and address + size <= s["address"] + s["size"]:
                 offset = s["offset"] + address - s["address"]
