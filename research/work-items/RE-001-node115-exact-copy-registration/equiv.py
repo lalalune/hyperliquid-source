@@ -31,7 +31,8 @@ MAX_OBJECT = 4096
 class Image:
     def __init__(self):
         self.raw = NODE.read_bytes()
-        assert hashlib.sha256(self.raw).hexdigest() == SHA
+        if not (hashlib.sha256(self.raw).hexdigest() == SHA):
+            raise AssertionError()
         self.sec = [s for s in sections(self.raw) if s['address']]
         self.frames = {f['start']: f['end'] for f in fde_extents(self.raw)[1] if f['section'] == '.text'}
         self.md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
