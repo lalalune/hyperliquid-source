@@ -8,7 +8,7 @@ import trace as image
 
 if not __debug__:
     raise SystemExit("Assertions required")
-arg = argparse.ArgumentParser()
+arg = argparse.ArgumentParser(allow_abbrev=False)
 arg.add_argument("--root",type=Path,default=Path("."))
 args=arg.parse_args()
 here=Path(__file__).resolve().parent
