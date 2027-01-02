@@ -6,6 +6,13 @@ import json
 import sys
 import runpy
 from types import SimpleNamespace
+
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
 census = SimpleNamespace(**runpy.run_path(str(Path(__file__).with_name("census.py"))))
 
 HERE = census.HERE
@@ -84,7 +91,7 @@ for va, r in windows.items():
 for va in (0x2b7f5b0, 0x54423c0, 0x3d2a000):
     assert va not in windows and va in roles and "caller" in roles[va]
     members[va] = "abci", "root-caller", "open", "-", "-", "-", "parents+census"
-assert all(r["start"] in members for r in delta["windows"])
+assert _strict_all(r["start"] in members for r in delta["windows"])
 print("added", len(members.keys()-prior.keys()), "removed", len(prior.keys()-members.keys()))
 owners = {}
 for va in roles:
