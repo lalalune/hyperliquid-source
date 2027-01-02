@@ -13,7 +13,7 @@ SHARD = ROOT / "research" / "byte-windows" / "agy-risk-position-b1.json"
 class AgyRiskPositionB1Test(unittest.TestCase):
     def test_manifest_sha256(self):
         manifest = PACKET / "MANIFEST.sha256"
-        lines = [l.strip() for l in manifest.read_text().splitlines() if l.strip()]
+        lines = [l.strip() for l in manifest.read_text(encoding='utf-8').splitlines() if l.strip()]
         self.assertGreaterEqual(len(lines), 10)
         for line in lines:
             expected, rel = line.split(None, 1)
@@ -36,7 +36,7 @@ class AgyRiskPositionB1Test(unittest.TestCase):
         sys.path.insert(0, str(ROOT / "tools"))
         import byte_progress as bp
 
-        bw_raw = (ROOT / "research" / "byte-windows.json").read_text()
+        bw_raw = (ROOT / "research" / "byte-windows.json").read_text(encoding='utf-8')
         self.assertEqual(len(bw_raw.splitlines()), 1, "research/byte-windows.json must stay compact single-line")
         bw = json.loads(bw_raw)
         self.assertIn("research/byte-windows/agy-risk-position-b1.json", bw["shards"])
@@ -50,7 +50,7 @@ class AgyRiskPositionB1Test(unittest.TestCase):
                 hashlib.sha256((ROOT / rel).read_bytes()).hexdigest(),
             )
         reg = bp.load_registry(ROOT)
-        shard_ids = {w["id"] for w in json.loads(SHARD.read_text())["windows"]}
+        shard_ids = {w["id"] for w in json.loads(SHARD.read_text(encoding='utf-8'))["windows"]}
         self.assertEqual(len(shard_ids), 3)
         found = [w for w in reg["windows"] if w["id"] in shard_ids]
         self.assertEqual(len(found), 3)
