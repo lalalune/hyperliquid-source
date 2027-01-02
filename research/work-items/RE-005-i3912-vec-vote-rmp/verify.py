@@ -42,6 +42,9 @@ def encode(value):
 
 
 def slots(body, s, rel):
+    for r in rel:
+        if isinstance(r["offset"], bool):
+            raise ValueError('relocation offset must be int, not bool: %r' % (r,))
     return [s + r["offset"] + 4 + struct.unpack_from("<i", body, r["offset"])[0] for r in rel]
 
 
