@@ -5,6 +5,13 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from drops import c, compare, timer, PLT
 
@@ -86,7 +93,7 @@ def check(directory):
             if other != triple:
                 for i in range(3):
                     assert not valid(raw, actual[:i]+[other[i]]+actual[i+1:])
-        assert all(not valid(raw[:i]+bytes([q^1])+raw[i+1:], actual) for i,q in enumerate(raw))
+        assert _strict_all(not valid(raw[:i]+bytes([q^1])+raw[i+1:], actual) for i,q in enumerate(raw))
         bodies.update(zip(triple, symbols, strict=True))
         print(hex(a), *(hex(v) for v in triple))
 
@@ -139,7 +146,7 @@ def check(directory):
             return len(body) == n and all(body[j]==b[j] for j in fixed) and all(
                 c.dest(body,a,m["offset"])==m["node"] for m in fields)
         assert matches(t) and not matches(t[:-1]) and not matches(t+b"\0")
-        assert all(not matches(t[:i]+bytes([q^1])+t[i+1:]) for i,q in enumerate(t))
+        assert _strict_all(not matches(t[:i]+bytes([q^1])+t[i+1:]) for i,q in enumerate(t))
         u = c.unwind(img, o, section, frames[a])
         if a == LEAF:
             src = bytes.fromhex(u["source_hex"])
