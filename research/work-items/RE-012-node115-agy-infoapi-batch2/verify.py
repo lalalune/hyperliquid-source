@@ -234,7 +234,7 @@ def compare(node, case, f):
 
 def rebuild():
     t = Path(os.environ.get("INFOAPI_B2_TARGET", ROOT / "work/agy-infoapi-b2-target"))
-    for x in glob.glob(str(t / "release/deps/profiled_reads*")):
+    for x in sorted(glob.glob(str(t / "release/deps/profiled_reads*"))):
         os.remove(x)
     subprocess.run(
         [
