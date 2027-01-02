@@ -26,7 +26,8 @@ CS.detail = True
 def extract(root):
     objects = sorted((root/"target/release/deps").glob("app-*.sig-*.rcgu.o"))
     fn, = h.functions(objects, "GossipPriorityParams")
-    assert "9serialize" in fn.name and len(fn.body) == 518
+    if not ("9serialize" in fn.name and len(fn.body) == 518):
+        raise AssertionError()
     frames = []
     for path in objects:
         obj = unwind.Object(path.read_bytes())
@@ -41,34 +42,49 @@ def extract(root):
 def inspect(node, image, root):
     fn, frame, helper = extract(root)
     hits = [r["start"] for r in h.census(node, fn)]
-    assert hits == [*ROWS, 0x547b120]
+    if not (hits == [*ROWS, 0x547b120]):
+        raise AssertionError()
     with (ITEMS/"RE-001-node115-fde-residual-ledger-s3/residual.tsv").open() as src:
         scope = {r[0]: r[1:] for r in csv.reader(src, delimiter="\t") if not r[-1]}
     records = []
     for a, (parent, keys, entry, reserve, loc, decimal) in ROWS.items():
         raw = node.read(a, 518)
         target = image.frame(a)
-        assert scope[hex(a)][:3] == [hex(a+518), "518", ""]
-        assert target["range"] == 518 and target["lsda"] is None
-        assert unwind.cause(frame, target) == "equal"
-        assert unwind.cause(dict(frame, range=517), target) == "range"
+        if not (scope[hex(a)][:3] == [hex(a+518), "518", ""]):
+            raise AssertionError()
+        if not (target["range"] == 518 and target["lsda"] is None):
+            raise AssertionError()
+        if not (unwind.cause(frame, target) == "equal"):
+            raise AssertionError()
+        if not (unwind.cause(dict(frame, range=517), target) == "range"):
+            raise AssertionError()
         r = h.match(node, a, fn)
-        assert r["consistent"] and r["bindings"][0]["literal"] == b"gm".hex()
-        assert node.read(keys, 6) == b"gpagpc"
+        if not (r["consistent"] and r["bindings"][0]["literal"] == b"gm".hex()):
+            raise AssertionError()
+        if not (node.read(keys, 6) == b"gpagpc"):
+            raise AssertionError()
         caller = node.read(parent, image.frame(parent)["range"])
         ops = {i.address-parent: i for i in CS.disasm(caller, parent)}
         for offset, key in ((0x58, keys), (0x7f, keys+3)):
             op = ops[offset]
-            assert op.mnemonic == "lea" and op.address+op.size+op.disp == key
-            assert ops[offset+10].op_str == "edx, 3"
-        assert ops[0x9d].op_str == "rdi, [rbx + 0xa0]"
-        assert ops[0xd5].mnemonic == "call" and ops[0xd5].op_str == hex(a)
-        assert image.frame(entry)["range"] == 258
+            if not (op.mnemonic == "lea" and op.address+op.size+op.disp == key):
+                raise AssertionError()
+            if not (ops[offset+10].op_str == "edx, 3"):
+                raise AssertionError()
+        if not (ops[0x9d].op_str == "rdi, [rbx + 0xa0]"):
+            raise AssertionError()
+        if not (ops[0xd5].mnemonic == "call" and ops[0xd5].op_str == hex(a)):
+            raise AssertionError()
+        if not (image.frame(entry)["range"] == 258):
+            raise AssertionError()
         nested = node.read(entry, 258)
-        assert nested[0x1c:0x1f] == bytes.fromhex("488b3b")
+        if not (nested[0x1c:0x1f] == bytes.fromhex("488b3b")):
+            raise AssertionError()
         call, = CS.disasm(nested[0x50:0x55], entry+0x50)
-        assert call.mnemonic == "call" and call.op_str == hex(decimal)
-        assert image.frame(decimal)["range"] == 322 and len(helper.body) != 258
+        if not (call.mnemonic == "call" and call.op_str == hex(decimal)):
+            raise AssertionError()
+        if not (image.frame(decimal)["range"] == 322 and len(helper.body) != 258):
+            raise AssertionError()
         r.update(source_offset=0, parent=parent, parent_size=len(caller), caller_hex=caller[0x58:0xda].hex(),
                  call_site=parent+0xd5, keys=keys, entry_hex=nested[:0x55].hex(),
                  decimal=decimal, target_hex=raw.hex(), fde=target["fde"],
@@ -79,32 +95,41 @@ def inspect(node, image, root):
         mask = set()
         for rel, b, dest in zip(fn.fields, r["bindings"], refs, strict=True):
             pos = rel["offset"]
-            assert rel["addend"] == -4 and placed[pos:pos+4] == bytes(4)
-            assert int(b.get("slot", b["node"]), 16) == dest
+            if not (rel["addend"] == -4 and placed[pos:pos+4] == bytes(4)):
+                raise AssertionError()
+            if not (int(b.get("slot", b["node"]), 16) == dest):
+                raise AssertionError()
             placed[pos:pos+4] = struct.pack("<i", dest-a-pos-4)
             mask.update(range(pos, pos+4))
-        assert placed == raw and len(mask) == 44
-        assert r["bindings"][2]["node"] == "memcpy"
+        if not (placed == raw and len(mask) == 44):
+            raise AssertionError()
+        if not (r["bindings"][2]["node"] == "memcpy"):
+            raise AssertionError()
         for slot, expected in [(0x64df520, 0x1681da0), (0x64df848, 0x1681e40)]:
-            assert node.pointers[slot] == expected
+            if not (node.pointers[slot] == expected):
+                raise AssertionError()
         r["locations"] = []
         for va, line in [(loc, 2022), (loc-24, 2032)]:
             _, n, l, col = struct.unpack("<QQII", node.read(va, 24))
             path = node.pointers[va]
-            assert (l, col) == (line, 9) and node.read(path, n).endswith(b"serde_json/src/ser.rs")
+            if not ((l, col) == (line, 9) and node.read(path, n).endswith(b"serde_json/src/ser.rs")):
+                raise AssertionError()
             r["locations"].append(dict(address=va, path_va=path, length=n, line=l, column=col))
         for i in range(518):
             bad = bytearray(raw)
             bad[i] ^= 1
-            assert h.byte_progress.compare(fn.body, bad, fn.relocations)["relocation_qualified"] == (i in mask)
-            assert bad != placed
+            if not (h.byte_progress.compare(fn.body, bad, fn.relocations)["relocation_qualified"] == (i in mask)):
+                raise AssertionError()
+            if not (bad != placed):
+                raise AssertionError()
         records.append(r)
     return fn.body, dict(target_sha256=h.SHA256, records=records, census=hits,
                          probe_entry_size=len(helper.body), probe_entry_sha256=h.sha(helper.body))
 
 
 def register(doc, files):
-    assert HERE.parent == ITEMS
+    if not (HERE.parent == ITEMS):
+        raise AssertionError()
     src, ev = map(str, files)
     existing = load()["windows"]
     windows = []
@@ -113,7 +138,8 @@ def register(doc, files):
         key = f"node115-gossip-priority-gm-{a:x}"
         for w in existing:
             if w["target"] == "node115" and w["start"] < r["end"] and w["end"] > a:
-                assert w["id"] == key
+                if not (w["id"] == key):
+                    raise AssertionError()
         label = "PriorityRateTracker gpc pretty JSON writer of gm"
         if i:
             label += " [same compiled body as 0x2baef20, different bindings]"
@@ -130,18 +156,22 @@ def register(doc, files):
 
 
 if __name__ == "__main__":
-    assert __debug__ and sys.argv[3:] in ([], ["--write"], ["--register"])
+    if not (__debug__ and sys.argv[3:] in ([], ["--write"], ["--register"])):
+        raise AssertionError()
     node = h.Node()
     image = unwind.Image(node.data, unwind.TARGET_NAMES)
     left, right = map(Path, sys.argv[1:3])
-    assert left.resolve() != right.resolve()
+    if not (left.resolve() != right.resolve()):
+        raise AssertionError()
     blob, doc = inspect(node, image, left)
-    assert (blob, doc) == inspect(node, image, right)
+    if not ((blob, doc) == inspect(node, image, right)):
+        raise AssertionError()
     files = {HERE/"bodies.bin": blob, HERE/"comparison.json": h.dump(doc)}
     for path, data in files.items():
         if sys.argv[3:] == ["--write"]:
             path.write_bytes(data)
-        assert path.read_bytes() == data
+        if not (path.read_bytes() == data):
+            raise AssertionError()
         print(h.sha(data), path.name)
     print("Linux x86-64 #115", h.SHA256)
     for r in doc["records"]:
