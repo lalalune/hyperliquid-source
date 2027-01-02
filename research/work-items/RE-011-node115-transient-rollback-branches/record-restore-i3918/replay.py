@@ -95,7 +95,7 @@ for build in range(2):
         print("rejected shifted pointer, control and counter corruptions")
         if build == 0:
             deps = folder/"release/deps"
-            lib, = deps.glob("libnode115_transient_rollback_physical*.rlib")
+            lib, = sorted(deps.glob("libnode115_transient_rollback_physical*.rlib"))
             model = folder/"libmodel.rlib"
             r.run("rustc", "--edition=2024", "--crate-name=model", "--crate-type=rlib",
                   "-O", r.S.parent/"lib.rs", "-o", model)
