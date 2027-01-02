@@ -28,6 +28,7 @@ def require(ok, reason):
 def decode(data, start):
     rows = list(MD.disasm(data, start))
     require(sum(i.size for i in rows) == len(data), "decode gap")
+    require(len({i.address for i in rows}) == len(rows), "duplicate instruction address")
     return {i.address: i for i in rows}
 
 
