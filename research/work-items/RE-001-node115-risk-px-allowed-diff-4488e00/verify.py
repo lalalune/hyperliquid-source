@@ -341,6 +341,8 @@ def extract_rlib_members(rlib_path: Path):
         size = int(hdr[48:58].decode("latin1").strip())
         pos += 60
         body = data[pos : pos + size]
+        if len(body) != size:
+            raise ValueError("truncated ar member")
         pos += size + (size & 1)
         if raw_name == "//":
             strtab = body
