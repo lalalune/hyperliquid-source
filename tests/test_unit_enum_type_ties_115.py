@@ -25,8 +25,8 @@ class UnitEnumTypeTies115(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.t = V.M.Target()
-        cls.doc = json.loads((PACKET / "records.json").read_text())
-        base = json.loads((V.BASE / "records.json").read_text())
+        cls.doc = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))
+        base = json.loads((V.BASE / "records.json").read_text(encoding='utf-8'))
         cls.copies = [d for d in base["decoders"] if not d["type"]]
 
     def test_records_reproduce(self):
@@ -70,7 +70,7 @@ class UnitEnumTypeTies115(unittest.TestCase):
             V.text_ties(V.Code(t), "BoleOperation")
 
     def test_manifest(self):
-        listed = dict(reversed(line.split("  ")) for line in (PACKET / "MANIFEST.sha256").read_text().splitlines())
+        listed = dict(reversed(line.split("  ")) for line in (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines())
         self.assertEqual(set(listed), {p.name for p in PACKET.iterdir() if p.is_file()} - {"MANIFEST.sha256"})
         for name, digest in listed.items():
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
