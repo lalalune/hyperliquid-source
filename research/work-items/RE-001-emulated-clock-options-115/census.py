@@ -232,47 +232,55 @@ def main() -> None:
     leas = scan_lea_refs(data, list(EXPECTED_LEA_FULL)
                          + list(EXPECTED_LEA_IN_PACKET))
     for tgt, want in EXPECTED_LEA_FULL.items():
-        assert leas[tgt] == want, f"lea {tgt:#x}: {leas[tgt]} != {want}"
+        if not (leas[tgt] == want):
+            raise AssertionError(f"lea {tgt:#x}: {leas[tgt]} != {want}")
     for tgt, want in EXPECTED_LEA_IN_PACKET.items():
-        assert all(s in leas[tgt] for s in want), (
-            f"lea {tgt:#x}: in-packet sites {want} missing from {leas[tgt]}")
+        if not (all(s in leas[tgt] for s in want)):
+            raise AssertionError(f"lea {tgt:#x}: in-packet sites {want} missing from {leas[tgt]}")
 
     # 2. E8 censuses.
     for tgt in EXPECTED_E8_NONE:
         got = scan_e8_callers(data, tgt)
-        assert got == [], f"E8 callers of {tgt:#x}: {got}"
+        if not (got == []):
+            raise AssertionError(f"E8 callers of {tgt:#x}: {got}")
     for tgt, want in EXPECTED_E8_CALLERS.items():
         got = scan_e8_callers(data, tgt)
-        assert got == want, f"E8 callers of {tgt:#x}: {got} != {want}"
+        if not (got == want):
+            raise AssertionError(f"E8 callers of {tgt:#x}: {got} != {want}")
     for tgt, want in EXPECTED_E8_IN_PACKET.items():
         got = scan_e8_callers(data, tgt)
-        assert all(s in got for s in want), (
-            f"E8 {tgt:#x}: in-packet sites {want} missing from {got}")
+        if not (all(s in got for s in want)):
+            raise AssertionError(f"E8 {tgt:#x}: in-packet sites {want} missing from {got}")
 
     # 3. E9 jump stub -> initializer.
     jumps = scan_e9_jumps(data, INITIALIZER)
-    assert jumps == [INIT_STUB_JMP], f"E9 jumps to initializer: {jumps}"
+    if not (jumps == [INIT_STUB_JMP]):
+        raise AssertionError(f"E9 jumps to initializer: {jumps}")
     # The stub is installed in .init_array (RELATIVE reloc addend).
     init_rela = [a for (o, (_, _, a)) in
                  ((k, v) for k, v in relocs.items())
                  if 0x63F36C8 <= o < 0x63F36C8 + 0x540]
-    assert INIT_STUB in init_rela, ".init_array lacks the init stub"
+    if not (INIT_STUB in init_rela):
+        raise AssertionError(".init_array lacks the init stub")
 
     # 4. Emulated vtable slots 19/20/23/24.
     for slot, want in EXPECTED_VTABLE_SLOTS.items():
         got = vtable_slot(data, secs, relocs, EMULATED_VTABLE, slot)
-        assert got == want, f"vtable slot {slot}: {got:#x} != {want:#x}"
+        if not (got == want):
+            raise AssertionError(f"vtable slot {slot}: {got:#x} != {want:#x}")
 
     # 5. Manager typeinfo names.
     for mgr, (ti, want_name) in MANAGER_TYPEINFOS.items():
         got = typeinfo_name(data, secs, relocs, ti)
-        assert got == want_name, f"manager {mgr:#x} typeinfo: {got}"
+        if not (got == want_name):
+            raise AssertionError(f"manager {mgr:#x} typeinfo: {got}")
 
     # 6. FDEs.
     _, frames = eh_frame_records(data)
     fdes = {(f["start"], f["end"]) for f in frames}
     for s, e in PINNED_FDES:
-        assert (s, e) in fdes, f"FDE {s:#x}..{e:#x} not found"
+        if not ((s, e) in fdes):
+            raise AssertionError(f"FDE {s:#x}..{e:#x} not found")
 
     # Regenerate tables.
     import bisect as _bisect
