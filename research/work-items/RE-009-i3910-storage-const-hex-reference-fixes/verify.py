@@ -641,7 +641,7 @@ def write_manifest() -> None:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(allow_abbrev=False)
     ap.add_argument("--generate", action="store_true")
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--double-build", action="store_true")
