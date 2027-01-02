@@ -33,7 +33,7 @@ class LockScopeReferences(unittest.TestCase):
         cls.node = (ROOT / "artifacts/node/115/hl-node").read_bytes()
         cls.report = json.loads((ROOT / PACKET / "comparison.json").read_bytes())
         cls.orig = json.loads((ROOT / INITIAL / "records.json").read_bytes())
-        cls.raw = bytes.fromhex((ROOT / INITIAL / "rebuilt.hex").read_text())
+        cls.raw = bytes.fromhex((ROOT / INITIAL / "rebuilt.hex").read_text(encoding='utf-8'))
         cls.originals = {r["start"]: r for r in cls.orig["records"]}
         cls.compiled = json.loads((ROOT / PACKET / "compiler.json").read_bytes())
         cls.labels = {r["sha256"]: r["labels"] for r in cls.compiled["concrete"]["scopes"]}
@@ -163,7 +163,7 @@ class LockScopeReferences(unittest.TestCase):
     def test_rejected_owned_captures(self):
         failed = (ROOT / PACKET / "rejected.bin").read_bytes()
         owned = INITIAL.parent / "RE-001-node115-foundation-lock-owned" / "rebuilt.hex"
-        rebuilt = bytes.fromhex((ROOT / owned).read_text())
+        rebuilt = bytes.fromhex((ROOT / owned).read_text(encoding='utf-8'))
         self.assertEqual(len(failed), 12*2493)
         self.assertEqual(self.report["rejected"].keys(), self.orig["negative"].keys())
         for va, r in self.report["rejected"].items():
