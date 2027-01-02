@@ -99,7 +99,7 @@ def frame(data, pos):
 
 def unwind(im, out, fn, info):
     hits = []
-    for file in out.glob('driver.model.*.o'):
+    for file in sorted(out.glob('driver.model.*.o')):
         with file.open('rb') as stream:
             elf = ELFFile(stream)
             for sym in elf.get_section_by_name('.symtab').get_symbol_by_name(fn[1]) or []:
