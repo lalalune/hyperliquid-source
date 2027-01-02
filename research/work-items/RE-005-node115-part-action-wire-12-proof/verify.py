@@ -41,6 +41,8 @@ md.detail = True
 
 
 def read(section, va, size):
+    if isinstance(size, bool) or size <= 0:
+        raise ValueError("read size must be positive: %r" % (size,))
     sec = node.get_section_by_name(section)
     start = va - sec["sh_addr"]
     assert 0 <= start <= sec["sh_size"] - size
