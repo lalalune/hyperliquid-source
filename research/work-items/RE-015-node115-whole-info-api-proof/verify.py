@@ -12,6 +12,15 @@ import capstone
 import elftools
 from elftools.elf.elffile import ELFFile
 
+def _strict_object_pairs_270_0238(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 BATCH = HERE.with_name("RE-015-node115-info-api-identity-batch-11")
@@ -38,7 +47,7 @@ decoder.detail = True
 
 
 def rebuild():
-    doc = json.loads((BATCH / "records.json").read_text())
+    doc = json.loads((BATCH / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_270_0238)
     check(doc["sources"] == {p: sha((BATCH / p).read_bytes()) for p in b["SOURCES"]}, "sources")
     env = dict(os.environ, CARGO_TARGET_DIR=str(BUILD), CARGO_BUILD_JOBS="2",
                RUSTFLAGS="--cap-lints=allow")
@@ -132,7 +141,7 @@ def reconcile(drops, polls):
         owned = {int(r["start"], 16): r for r in csv.DictReader(f, delimiter="\t")
                  if r["ownership_class"] == "info_api_owned"}
     check(all(frames[a]["end"] == int(r["end"], 16) for a, r in owned.items()), "map bounds")
-    windows = json.loads((ROOT / "research/catalogue/byte-coverage.json").read_text())["windows"]
+    windows = json.loads((ROOT / "research/catalogue/byte-coverage.json").read_text(), object_pairs_hook=_strict_object_pairs_270_0238)["windows"]
     covered = {w["start"]: w for w in windows if w["target"] == "node115"
                and w["start"] in frames and w["end"] == frames[w["start"]]["end"]}
     api = {a for a, w in covered.items() if w["component"] == "info-api"}
@@ -149,7 +158,7 @@ def reconcile(drops, polls):
 def consumers(node):
     # Require the previously compared handler and poll bodies, including their relocations.
     for batch, path in [(vars(prior), prior.HERE), (b, BATCH)]:
-        doc = json.loads((path / "records.json").read_text())
+        doc = json.loads((path / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_270_0238)
         batch["check"](doc, (path / "bodies.bin").read_bytes(), node)
     call, = decoder.disasm(node.read(0x2E412FD, 5), 0x2E412FD)
     check(prior.START <= call.address < prior.END and call.mnemonic == "call" and
