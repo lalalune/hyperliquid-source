@@ -18,8 +18,8 @@ class Wave16(unittest.TestCase):
         self.assertGreaterEqual(run.stdout.count('rejected: '), 6)
 
     def test_shard_lists_exactly_the_recorded_functions(self):
-        records = json.loads((PACKET / 'records.json').read_text())['records']
-        windows = json.loads(SHARD.read_text())['windows']
+        records = json.loads((PACKET / 'records.json').read_text(encoding='utf-8'))['records']
+        windows = json.loads(SHARD.read_text(encoding='utf-8'))['windows']
         self.assertEqual([(w['start'], w['end'], w['target_body_sha256']) for w in windows],
                          [(r['start'], r['end'], r['target_body_sha256']) for r in records])
 
