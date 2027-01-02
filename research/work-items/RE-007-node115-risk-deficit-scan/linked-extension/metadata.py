@@ -13,7 +13,7 @@ def sha(b):
 
 
 def record(exe):
-    fp, = exe.parent.glob(".fingerprint/*/bin-recon.json")
+    fp, = sorted(exe.parent.glob(".fingerprint/*/bin-recon.json"))
     meta = json.loads(fp.read_text())
     cargo = {k: meta[k] for k in ("rustc", "target", "profile", "path", "rustflags", "config")}
     cargo["deps"] = {name: n for _, name, _, n in meta["deps"]}
