@@ -142,6 +142,8 @@ check(0x58229f4, "mov qword ptr [rdi], 8")
 
 
 def length(n):
+    if isinstance(n, bool) or not 0 <= n <= 0xffffffffffffffff:
+        raise ValueError("length out of u64 range: %r" % (n,))
     if n < small:
         return bytes([n])
     marker, width = forms[0 if n < medium else 2 if n >> shift else 1]
