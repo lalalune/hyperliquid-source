@@ -21,7 +21,7 @@ class VaultIsolated(unittest.TestCase):
         spec.loader.exec_module(cls.packet)
         cls.image = cls.packet.trading.x.load_image()
         cls.cases = {case[0]: case for case in cls.packet.scenarios.all_scenarios()}
-        cls.vectors = cls.packet.VECTORS.read_text()
+        cls.vectors = cls.packet.VECTORS.read_text(encoding='utf-8')
 
     def replay(self, name, *args, **options):
         _, lines = self.packet.run(self.image, self.cases[name], *args, **options)
@@ -45,7 +45,7 @@ class VaultIsolated(unittest.TestCase):
                 self.fail(hex(at))
 
     def test_manifest(self):
-        for row in (PKT / "MANIFEST.sha256").read_text().splitlines():
+        for row in (PKT / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines():
             digest, name = row.split("  ")
             self.assertEqual(hashlib.sha256((PKT / name).read_bytes()).hexdigest(), digest, name)
 
