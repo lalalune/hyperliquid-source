@@ -17,6 +17,14 @@ from byte_progress import digest, load_registry, require
 from elf_index import sections
 from fde_extents import eh_frame_records
 
+def _strict_object_pairs_269_0204(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
 SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 HARNESS = HERE.parent / "RE-015-i3909-cgu-reloc-placements/harness"
 LO, HI = 0x1772F80, 0x1778AD7
@@ -40,7 +48,7 @@ def build(version, tmp):
 def placements(row):
     """Reuse previously resolved symbols, never derive addresses from measured bytes."""
     va = row["start"]
-    report = json.loads((ROOT / row["evidence"]).read_bytes())
+    report = json.loads((ROOT / row["evidence"]).read_bytes(), object_pairs_hook=_strict_object_pairs_269_0204)
     require(report["target_sha256"] == SHA, "foreign binding report")
     if va == 0x1778770:
         item = report["io_by_value"][str(va)]
