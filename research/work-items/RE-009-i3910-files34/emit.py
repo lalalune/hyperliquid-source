@@ -160,7 +160,7 @@ def emit(root, profile):
     else:
         binary = root/"release"/profile
         deps = binary.parent/"deps"
-        stem = only((f.name for f in deps.glob(profile.replace("-","_")+"-????????????????")
+        stem = only((f.name for f in sorted(deps.glob(profile.replace("-","_")+"-????????????????"))
                      if f.samefile(binary)), "linked program name")
         blobs = []
         for file in sorted(deps.glob(stem+".*.o")):
