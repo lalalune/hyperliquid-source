@@ -75,16 +75,20 @@ def transfer(t, pc, r, program, stop):
 
 
 def intake(rows, capacity, program=code):
-    assert len(rows) <= capacity <= 200
+    if not (len(rows) <= capacity <= 200):
+        raise AssertionError()
     t = g['Tree']()
-    assert base+len(t.mem) == data
+    if not (base+len(t.mem) == data):
+        raise AssertionError()
     t.mem.extend(bytes(capacity*80))
     for i,row in enumerate(rows):
-        assert len(row) == 80
+        if not (len(row) == 80):
+            raise AssertionError()
         t.put(data+80*i,int.from_bytes(row,'little'),80)
     r = dict(rsp=caller,r12=len(rows),r14=capacity,r15=data)
     transfer(t,0x23b5a9c,r,program,{0x23b5ae5})
-    assert (r['rdi'],r['rsi'],r['rdx']) == (caller+40,caller+56,caller+32)
+    if not ((r['rdi'],r['rsi'],r['rdx']) == (caller+40,caller+56,caller+32)):
+        raise AssertionError()
     t.put(r['rdi'],t.cursor)
     r['rsp'] = sp
     pc = 0x1cdea01
@@ -92,13 +96,16 @@ def intake(rows, capacity, program=code):
     for _ in range(len(rows)+1):
         pc = transfer(t,pc,r,program,{0x1cdee2d,0x1cdf1c2})
         if pc == 0x1cdf1c2:
-            assert r['rdi'] == sp+320 and t.get(sp+264) == empty
-            assert t.get(caller+32) == len(out)
+            if not (r['rdi'] == sp+320 and t.get(sp+264) == empty):
+                raise AssertionError()
+            if not (t.get(caller+32) == len(out)):
+                raise AssertionError()
             stored = []
 
             def visit(node, height):
                 length = t.get(node+846,2)
-                assert length <= 11
+                if not (length <= 11):
+                    raise AssertionError()
                 for j in range(length+1):
                     if height:
                         visit(t.get(node+848+8*j),height-1)
@@ -107,7 +114,8 @@ def intake(rows, capacity, program=code):
                                       t.get(node+8+56*j,56).to_bytes(56,'little'))
 
             visit(t.get(caller+40),t.get(caller+48))
-            assert stored == out
+            if not (stored == out):
+                raise AssertionError()
             return out,tuple(t.get(r['rdi']+i) for i in range(0,32,8))
         out.append(t.get(sp+352,20).to_bytes(20,'little')+
                    r['rsi'].to_bytes(8,'little')+t.get(sp+192,48).to_bytes(48,'little'))
@@ -130,21 +138,26 @@ def check(program, verbose=False):
         cases.append(([row(i,i,0) for i in range(n)],list(range(n))))
     for j,(rows,keep) in enumerate(cases):
         out,it = intake(rows,200,program)
-        assert out == [rows[i][:20]+rows[i][24:] for i in keep]
-        assert it == (data,data+80*len(rows),200,data+80*len(rows))
+        if not (out == [rows[i][:20]+rows[i][24:] for i in keep]):
+            raise AssertionError()
+        if not (it == (data,data+80*len(rows),200,data+80*len(rows))):
+            raise AssertionError()
         if verbose:
             print(j,len(rows),keep,it[1]-data)
     for i in range(6):
         rows = [row(n,n,end if i == n else high) for n in range(6)]
         out,it = intake(rows,8,program)
-        assert out == [x[:20]+x[24:] for x in rows[:i]]
-        assert it == (data,data+80*(i+1),8,data+480)
+        if not (out == [x[:20]+x[24:] for x in rows[:i]]):
+            raise AssertionError()
+        if not (it == (data,data+80*(i+1),8,data+480)):
+            raise AssertionError()
         if verbose:
             print('synthetic end',i,len(out),it[1]-data)
 
 
 if __name__ == '__main__':
-    assert g['lib']['destination'](ins[0x1cdf1c2]) == 0x282b7e0
+    if not (g['lib']['destination'](ins[0x1cdf1c2]) == 0x282b7e0):
+        raise AssertionError()
     show(0x23b5a52,0x23b5aea)
     show(0x1cdea01,0x1cdea1b)
     show(0x1cdeadf,0x1cdee2d)
