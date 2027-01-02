@@ -103,6 +103,7 @@ def classify(rows, targets, read):
     by_addr = {addr: index for index, (addr, _) in enumerate(rows)}
     arms = []
     for index, target in enumerate(targets):
+        require(target in by_addr, 'arm target outside listing')
         cursor = by_addr[target]
         window = []
         for addr, text in rows[cursor:]:
