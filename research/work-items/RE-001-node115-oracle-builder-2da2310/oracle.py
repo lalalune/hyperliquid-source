@@ -78,7 +78,7 @@ def nested(t, root, post, owner, fn, dst, targets, frames):
         d = t.rel[address] if address == 0x64e59e0 else address
         if d == 0x36fb850:
             assert sym.name not in post
-            [path] = (root / 'link').glob('retain.alt_state_decode-*.rcgu.o')
+            [path] = sorted((root / 'link').glob('retain.alt_state_decode-*.rcgu.o'))
             unit = c.Obj(path)
             [child] = [g for g in unit.funcs if g[0] == sym.name]
             assert 'FromIterator' in c.demangle([child[0]])[0]
