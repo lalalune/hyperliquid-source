@@ -438,6 +438,12 @@ class Machine:
         return res
 
     def cond(self, code, va):
+        if code in (2, 3, 6, 7) and self.cf is None:
+            fail(f"carry flag read after an instruction that leaves CF undefined at {va:#x}")
+        if code in (4, 5, 6, 7) and self.zf is None:
+            fail(f"zero flag read after an instruction that leaves ZF undefined at {va:#x}")
+        if code in (8, 9) and self.sf is None:
+            fail(f"sign flag read after an instruction that leaves SF undefined at {va:#x}")
         if code in (0, 1):
             if self.of is None:
                 fail(f"overflow flag read without a defining instruction at {va:#x}")
@@ -637,6 +643,9 @@ class Machine:
                     fail(f"divide overflow at {va:#x}")
                 self.set_reg(0, size, q, f)
                 self.set_reg(2, size, r, f)
+                # CF/OF/SF/ZF/PF are all undefined after div;
+                # condition codes must not read stale values.
+                self.cf = self.of = self.sf = self.zf = self.pf = None
             else:
                 fail(f"unsupported f7 form at {va:#x}")
         elif op == 0xff:
