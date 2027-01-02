@@ -36,7 +36,8 @@ def objects(directory):
 def decode(t, start):
     b = t.read(start, t.fde[start]-start)
     ins = list(MD.disasm(b, start))
-    assert sum(i.size for i in ins) == len(b)
+    if not (sum(i.size for i in ins) == len(b)):
+        raise AssertionError()
     return ins
 
 
@@ -45,40 +46,52 @@ def compare(root, t, frames, sites):
     windows = []
     pool = b''
     for a, (name, put, label, text, refs) in EVENTS.items():
-        assert sites[a] == [[hex(owner), hex(call)] for owner, _, call in refs]
-        assert t.read(label, len(text)) == text
+        if not (sites[a] == [[hex(owner), hex(call)] for owner, _, call in refs]):
+            raise AssertionError()
+        if not (t.read(label, len(text)) == text):
+            raise AssertionError()
         for owner, load, call in refs:
             seq = {i.address: i for i in decode(t, owner) if load <= i.address <= call}
             first = seq[load]
-            assert first.mnemonic == 'lea' and 'rip' in first.op_str
-            assert load+first.size+struct.unpack('<i', first.bytes[-4:])[0] == label
-            assert any(i.mnemonic == 'mov' and i.op_str.endswith(', '+hex(len(text)))
-                       for i in seq.values())
-            assert seq[call].mnemonic == 'call' and seq[call].op_str == hex(a)
+            if not (first.mnemonic == 'lea' and 'rip' in first.op_str):
+                raise AssertionError()
+            if not (load+first.size+struct.unpack('<i', first.bytes[-4:])[0] == label):
+                raise AssertionError()
+            if not (any(i.mnemonic == 'mov' and i.op_str.endswith(', '+hex(len(text)))
+                       for i in seq.values())):
+                raise AssertionError()
+            if not (seq[call].mnemonic == 'call' and seq[call].op_str == hex(a)):
+                raise AssertionError()
             print(hex(owner), hex(load), text, t.read(load, call+5-load).hex())
         child = decode(t, put)
         calls = [int(i.op_str, 16) for i in child if i.mnemonic == 'call'
                  and i.op_str.startswith('0x')]
-        assert calls[:7] == [0x2506050, 0x25bf330, 0x26a71c0, 0x2774670,
-                             0x25f9bf0, 0x25bf330, 0x14c37f0]
+        if not (calls[:7] == [0x2506050, 0x25bf330, 0x26a71c0, 0x2774670,
+                             0x25f9bf0, 0x25bf330, 0x14c37f0]):
+            raise AssertionError()
         literals = [i.address+i.size+struct.unpack('<i', i.bytes[-4:])[0] for i in child
                     if i.mnemonic == 'lea' and 'rip' in i.op_str]
-        assert literals == ([0x459fd8, 0x5f144d] if name == 'abci_fail' else [])
-        assert t.read(0x459fd8, 4) == b'true' and t.read(0x5f144d, 5) == b'false'
+        if not (literals == ([0x459fd8, 0x5f144d] if name == 'abci_fail' else [])):
+            raise AssertionError()
+        if not (t.read(0x459fd8, 4) == b'true' and t.read(0x5f144d, 5) == b'false'):
+            raise AssertionError()
         print(hex(put), list(map(hex, calls)), list(map(hex, literals)))
 
         [(obj, fn)] = [(o, f) for o, f in models if f[0] == name]
         source = fn[1]
-        assert len(source) == 640 and t.fde[a] == frames[a]['end'] == a+640
+        if not (len(source) == 640 and t.fde[a] == frames[a]['end'] == a+640):
+            raise AssertionError()
         b = t.read(a, len(source))
         fields = c.rows_for(fn)
         dests = [0x64e0990, 0x64e0f80, 0x64df4a0, 0x64e0020, 0x2df6940,
                  put, 0x64e0f88, 0x14c3950, 0x1533e80, 0x14c4d00, 0x64df4a0,
                  0x64df4a0, 0x63f0a50]
         diff = c.byte_progress.compare(source, b, fields)
-        assert diff['relocation_qualified'] and linked(a, b, fields) == dests
+        if not (diff['relocation_qualified'] and linked(a, b, fields) == dests):
+            raise AssertionError()
         counts, errors, _ = c.operand_check(t, obj, fn, a)
-        assert not errors
+        if not (not errors):
+            raise AssertionError()
         print(name, hex(a), sha(source), sha(b), diff)
         print(b.hex())
         eh = unwind(t, obj, fn, frames[a])
@@ -87,9 +100,11 @@ def compare(root, t, frames, sites):
         placed = bytearray(source)
         misses = {}
         for dest, stem, field, (x, k, sym, add) in zip(dests, STEMS, fields, fn[2], strict=True):
-            assert add == -4 and k == (9 if dest in SLOTS else 4)
+            if not (add == -4 and k == (9 if dest in SLOTS else 4)):
+                raise AssertionError()
             symbol = sym.name or obj.sections[sym['st_shndx']].name.removeprefix('.text.')
-            assert stem in symbol and source[x:x+4] == bytes(4)
+            if not (stem in symbol and source[x:x+4] == bytes(4)):
+                raise AssertionError()
             # Keep the full local symbol for object lookup. Only its
             # build-specific LLVM suffix is omitted from the report.
             display = symbol.split('.llvm.', 1)[0]
@@ -97,13 +112,16 @@ def compare(root, t, frames, sites):
             print(x, k, add, display, hex(dest))
             struct.pack_into('<i', placed, x, dest+add-(a+x))
             if dest in SLOTS:
-                assert t.rel[dest] == SLOTS[dest]
+                if not (t.rel[dest] == SLOTS[dest]):
+                    raise AssertionError()
                 field['pointee'] = hex(SLOTS[dest])
             elif dest != 0x63f0a50:
                 results = [helper(t, unit, g, dest) for unit, g in models if g[0] == symbol]
-                assert results and all(r['status'] == 'length' for r in results)
+                if not (results and all(r['status'] == 'length' for r in results)):
+                    raise AssertionError()
                 misses[hex(dest)] = results
-        assert placed == b
+        if not (placed == b):
+            raise AssertionError()
         print(misses)
 
         def accept(start, body):
@@ -111,15 +129,19 @@ def compare(root, t, frames, sites):
                     and linked(start, body, fields) == dests)
 
         for shift in (-1, 1):
-            assert not accept(a+shift, t.read(a+shift, len(b)))
+            if not (not accept(a+shift, t.read(a+shift, len(b)))):
+                raise AssertionError()
         for i in range(len(b)):
             corrupt = bytearray(b)
             corrupt[i] ^= 1
-            assert not accept(a, corrupt)
+            if not (not accept(a, corrupt)):
+                raise AssertionError()
         hits = [x for x in t.bylen[640] if c.byte_progress.compare(
             source, t.read(x, 640), fields)['relocation_qualified']]
-        assert set(EVENTS) <= set(hits)
-        assert [x for x in hits if accept(x, t.read(x, 640))] == [a]
+        if not (set(EVENTS) <= set(hits)):
+            raise AssertionError()
+        if not ([x for x in hits if accept(x, t.read(x, 640))] == [a]):
+            raise AssertionError()
         print('rejected 640 flips and both shifts, equal lengths', len(t.bylen[640]),
               'qualified before binding', [hex(x) for x in hits])
         windows.append(dict(start=a, end=a+640, rust_symbol=name, comparison=diff,
@@ -129,7 +151,8 @@ def compare(root, t, frames, sites):
                             raw_equal_bytes=diff['raw_equal_bytes'], unwind=eh, relocations=fields,
                             body_sha256=sha(source), target_body_sha256=sha(b)))
         pool += source
-    assert pool[:640] == pool[640:]
+    if not (pool[:640] == pool[640:]):
+        raise AssertionError()
     doc = dict(target_sha256=c.SHA, crate='probe', windows_total=2, bytes_total=len(pool),
                raw_equal_bytes=sum(w['raw_equal_bytes'] for w in windows),
                unique_bodies=1, windows=windows)
@@ -141,21 +164,25 @@ if __name__ == '__main__':
     parser.add_argument('root', type=Path)
     parser.add_argument('--write', action='store_true')
     args = parser.parse_args()
-    assert __debug__
+    if not (__debug__):
+        raise AssertionError()
     t = c.Target()
     print('node115', c.SHA)
     imports(t)
     frames = {r['start']: r for r in fde_extents.eh_frame_records(t.raw)[1]}
     sites = callers(t, set(EVENTS))
     result = compare(args.root/'first', t, frames, sites)
-    assert result == compare(args.root/'second', t, frames, sites)
+    if not (result == compare(args.root/'second', t, frames, sites)):
+        raise AssertionError()
     for name, *_ in EVENTS.values():
         [b] = [f[1] for o, f in objects(args.root/'control') if f[0] == name]
         print('borrowed', name, len(b), sha(b))
-        assert len(b) == 587
+        if not (len(b) == 587):
+            raise AssertionError()
     for file, data in result.items():
         print(file, sha(data))
         if args.write:
             (HERE/file).write_bytes(data)
         else:
-            assert (HERE/file).read_bytes() == data
+            if not ((HERE/file).read_bytes() == data):
+                raise AssertionError()
