@@ -270,7 +270,7 @@ def reproduce_data(session, manifest):
         command = session.python_command("generate-" + label, "reference/generate_corpus.py",
             manual + ["--qualification", qualification / "result.json", "--output", generated])
         session.require_exit(command, 0)
-        if {p.name for p in generated.iterdir()} != CORPUS_NAMES | {"manifest.json"}:
+        if {p.name for p in sorted(generated.iterdir())} != CORPUS_NAMES | {"manifest.json"}:
             raise ValueError("regenerated file set differs")
         for name in sorted(CORPUS_NAMES | {"manifest.json"}):
             if (generated / name).read_bytes() != (session.data / name).read_bytes():
