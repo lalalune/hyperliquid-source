@@ -145,7 +145,7 @@ with tempfile.TemporaryDirectory(dir="work") as folder:
                     "--manifest-path", str(p / "Cargo.toml"), "--offline", "--locked", "--release",
                     "--quiet", "--", "--emit=obj", "-Csave-temps"], check=True, env=dict(os.environ,
                     CARGO_INCREMENTAL="0", CARGO_TARGET_DIR=str((p / "target").resolve())))
-    objects = list((p/"target"/triple/"release/deps").glob("stake_writer-*.o"))
+    objects = list(sorted((p/"target"/triple/"release/deps").glob("stake_writer-*.o")))
     objects = [o for o in objects if o.read_bytes()[:4] == b"\x7fELF"]
     (obj, name, (body, fields)), = [(o, k, v) for o in objects for k, v in extract(o, "^write_row$").items()]
     pool = dict(literal_sections(obj))
