@@ -6,7 +6,7 @@ import ownership as O
 img,fd,rows=O.graph(4); ext=dict(fd); loc=img.locations()
 W={}
 import glob
-for p in ["research/byte-windows.json"]+glob.glob("research/byte-windows/*.json"):
+for p in ["research/byte-windows.json"]+sorted(glob.glob("research/byte-windows/*.json")):
     for w in json.load(open(p)).get("windows",[]):
         if w["target"]=="node115": W[w["start"]]=(w["component"],w.get("dependency"),w["label"][:70])
 D={r[0]:r for r in rows}
