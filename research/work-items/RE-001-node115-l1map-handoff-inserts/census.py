@@ -232,13 +232,15 @@ def build(out, cfg, control=False):
     result = {}
     for path in sorted(out.glob('driver.rows.*.rcgu.o')):
         obj = ELFFile(io.BytesIO(path.read_bytes()))
-        assert obj['e_type'] == 'ET_REL' and obj['e_machine'] == 'EM_X86_64'
+        if not (obj['e_type'] == 'ET_REL' and obj['e_machine'] == 'EM_X86_64'):
+            raise AssertionError()
         for sym in obj.get_section_by_name('.symtab').iter_symbols():
             if not isinstance(sym['st_shndx'], int) or not sym['st_size']:
                 continue
             sec = obj.get_section(sym['st_shndx'])
             if sym['st_info']['type'] == 'STT_FUNC':
-                assert sym['st_value'] == 0 and sec.data_size == sym['st_size']
+                if not (sym['st_value'] == 0 and sec.data_size == sym['st_size']):
+                    raise AssertionError()
             result.setdefault(sym.name, []).append((obj, sym, sec))
     return result
 
@@ -251,21 +253,26 @@ def compare(objects, frames, read, decoder, text, addr):
     callee, count, extent, first = 0x3905a40, 4, 938, 23
     names = [n.removeprefix('.text.') for n, d in zip(record['symbols'], record['destinations'], strict=True)
              if d == callee]
-    assert len(names) == count and len(set(names)) == 1
+    if not (len(names) == count and len(set(names)) == 1):
+        raise AssertionError()
     symbol = names[0]
     obj, sym, sec = objects[symbol][0]
-    assert len(objects[symbol]) == 1 and 'IntoIter' in symbol
+    if not (len(objects[symbol]) == 1 and 'IntoIter' in symbol):
+        raise AssertionError()
     frame = frames[callee]
     size = frame['end'] - frame['start']
     target = read(frame['start'], size)
     body = sec.data()
-    assert size == len(body) == extent
+    if not (size == len(body) == extent):
+        raise AssertionError()
     mask = set()
     for r in obj.get_section_by_name('.rela'+sec.name).iter_relocations():
-        assert r['r_info_type'] in (2, 4, 9) and r['r_addend'] == -4
+        if not (r['r_info_type'] in (2, 4, 9) and r['r_addend'] == -4):
+            raise AssertionError()
         mask.update(range(r['r_offset'], r['r_offset'] + 4))
     diff = [i for i in range(size) if i not in mask and target[i] != body[i]]
-    assert diff[0] == first
+    if not (diff[0] == first):
+        raise AssertionError()
     print('unmatched', hex(callee), len(diff), 'non-field differences, first at', diff[0])
     record['iterator_gap'] = dict(frame=frame, symbol=sym.name, target_sha256=sha(target),
                                        source_sha256=sha(body), nonfield_differences=diff)
@@ -278,7 +285,8 @@ def main():
     sys.path.insert(0, 'tools')
     from fde_extents import eh_frame_records
     image = Path('artifacts/node/115/hl-node').read_bytes()
-    assert sha(image) == SHA
+    if not (sha(image) == SHA):
+        raise AssertionError()
     print('RE-001 #3906 Linux x86-64 node #115', SHA, sys.version.split()[0],
           'capstone', capstone.__version__, 'pyelftools', elftools.__version__)
     run(['rustc', '+1.95.0', '-Vv'])
@@ -294,17 +302,23 @@ def main():
            for r in elf.get_section_by_name(sec).iter_relocations()}
     for slot, addr in SLOTS.items():
         r = dyn[slot]
-        assert r['r_info_type'] == 8 and not r['r_info_sym'] and r['r_addend'] == addr
+        if not (r['r_info_type'] == 8 and not r['r_info_sym'] and r['r_addend'] == addr):
+            raise AssertionError()
         print('RELATIVE', hex(slot), hex(addr))
     for slot, name in [(MEMCMP, 'memcmp'), (0x64df508, 'memcpy'), (0x64df568, 'memmove')]:
         r = dyn[slot]
-        assert r['r_info_type'] == 6 and r['r_addend'] == 0
-        assert elf.get_section_by_name('.dynsym').get_symbol(r['r_info_sym']).name == name
+        if not (r['r_info_type'] == 6 and r['r_addend'] == 0):
+            raise AssertionError()
+        if not (elf.get_section_by_name('.dynsym').get_symbol(r['r_info_sym']).name == name):
+            raise AssertionError()
     stub = read(RESUME, 6)
-    assert stub[:2] == b'\xff\x25' and rel(stub, 2, RESUME)+4 == 0x64ee178
+    if not (stub[:2] == b'\xff\x25' and rel(stub, 2, RESUME)+4 == 0x64ee178):
+        raise AssertionError()
     r = dyn[0x64ee178]
-    assert r['r_info_type'] == 7 and r['r_addend'] == 0
-    assert elf.get_section_by_name('.dynsym').get_symbol(r['r_info_sym']).name == '_Unwind_Resume'
+    if not (r['r_info_type'] == 7 and r['r_addend'] == 0):
+        raise AssertionError()
+    if not (elf.get_section_by_name('.dynsym').get_symbol(r['r_info_sym']).name == '_Unwind_Resume'):
+        raise AssertionError()
     decoder = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
 
     for path in [HERE / 'rows.rs', HERE / 'diagnostic.rs', HERE / 'entry.rs', BASE / 'entry.rs', BASE / 'driver.rs', BASE / 'census.py', c.PRIOR, c.nested.PRIOR]:
@@ -314,26 +328,33 @@ def main():
         with tempfile.TemporaryDirectory(dir='work') as tmp:
             first, second = [compare(build(Path(tmp) / part, cfg), frames, read, decoder, text, a)
                              for part in ('first', 'second')]
-            assert first == second
+            if not (first == second):
+                raise AssertionError()
             control = build(Path(tmp) / 'control', cfg, True)
             bad, = [v[0][2].data() for k, v in control.items() if c.is_root(k, a)]
             print('direct construction control', cfg, len(bad), sha(bad))
-            assert len(bad) == rejected
-            assert not c.prior.equal(a, read(a, len(first[0])), bad, first[1]['relocations'], first[1]['destinations'])
-            assert bad != first[0]
+            if not (len(bad) == rejected):
+                raise AssertionError()
+            if not (not c.prior.equal(a, read(a, len(first[0])), bad, first[1]['relocations'], first[1]['destinations'])):
+                raise AssertionError()
+            if not (bad != first[0]):
+                raise AssertionError()
         code, row = first
         row['source_offset'] = len(blob)
         blob += code
         rows.append(row)
         print('two builds agree', cfg, row['raw_equal'], '/', len(code), 'raw')
-    assert set(MATCHES) == {r['start'] for row in rows for r in [row, *row['helpers']]
-                            if r['status'] == 'relocation-qualified'}
-    assert set(GAPS) == {r["start"] for row in rows for r in row["helpers"] if r["status"] == "unmatched"}
+    if not (set(MATCHES) == {r['start'] for row in rows for r in [row, *row['helpers']]
+                            if r['status'] == 'relocation-qualified'}):
+        raise AssertionError()
+    if not (set(GAPS) == {r["start"] for row in rows for r in row["helpers"] if r["status"] == "unmatched"}):
+        raise AssertionError()
     doc = json.dumps(dict(target_sha256=SHA, records=rows), indent=2)+'\n'
     for name, data in [('census.json', doc.encode()), ('bodies.bin', blob)]:
         if '--write' in sys.argv:
             (HERE / name).write_bytes(data)
-        assert data == (HERE / name).read_bytes()
+        if not (data == (HERE / name).read_bytes()):
+            raise AssertionError()
         print(name, sha(data))
 
 
