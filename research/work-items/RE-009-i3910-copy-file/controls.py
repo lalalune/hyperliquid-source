@@ -125,7 +125,7 @@ for n in names:
     mn = open(W + "/app/src/main.rs").read()
     mn = mn.replace("b(copy_file(", "b(base::copy::copy_file(") if n in MODS else mn.replace("b(base::copy::copy_file(", "b(copy_file(")
     open(W + "/app/src/main.rs", "w").write(mn)
-    for o in glob.glob(os.path.join(SCRATCH, "release/deps/*.o")):
+    for o in sorted(glob.glob(os.path.join(SCRATCH, "release/deps/*.o"))):
         os.remove(o)
     r = subprocess.run("cd %s && RUSTFLAGS='-C save-temps' CARGO_TARGET_DIR=%s cargo +1.95.0 build --offline --release -q 2>&1 | grep -E '^error' | head" % (W, SCRATCH), shell=True, capture_output=True, text=True)
     res = []
