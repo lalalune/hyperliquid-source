@@ -89,7 +89,7 @@ def graph(src, dst, fields, seeds):
 
 def compare(t, imports, frame, directory):
     candidates = []
-    for path in (directory / 'x86_64-unknown-linux-gnu/release/deps').glob('vote_maps_probe-*.vote_maps-*.rcgu.o'):
+    for path in sorted((directory / 'x86_64-unknown-linux-gnu/release/deps').glob('vote_maps_probe-*.vote_maps-*.rcgu.o')):
         obj = census.Obj(path)
         for fn in obj.funcs:
             if 'from_unique_rows' in fn[0] and 'VoteGlobalAction' in fn[0]:
