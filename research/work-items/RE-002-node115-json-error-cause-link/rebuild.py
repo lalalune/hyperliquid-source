@@ -59,7 +59,7 @@ def generate(base, directory, image):
                         "-C", "overflow-checks=yes", "-C", "codegen-units=1",
                         "--extern", "serde_json="+str(library), "-L", "dependency="+str(directory),
                         "-L", "dependency="+str(host), "--out-dir", tmp, "probe.rs"], cwd=HERE, check=True)
-        file, = Path(tmp).glob("json_error_table.json_error_table.*-cgu.0.rcgu.o")
+        file, = sorted(Path(tmp).glob("json_error_table.json_error_table.*-cgu.0.rcgu.o"))
         obj = file.read_bytes()
     table = prior["NAME"]["Object"](obj)
     units = {"table": table}
