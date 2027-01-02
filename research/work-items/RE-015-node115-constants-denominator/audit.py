@@ -25,6 +25,16 @@ from pathlib import Path
 from capstone import Cs, CS_ARCH_X86, CS_MODE_64
 from capstone.x86 import X86_OP_IMM, X86_OP_MEM, X86_REG_RIP
 
+def _strict_object_pairs_267_0104(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -205,7 +215,7 @@ def live_pins(img):
 def compared(img, w):
     from byte_progress import compare
     src, ref = w["source"], w.get("relocations")
-    rows = json.loads((ROOT / ref["path"]).read_text()) if ref else []
+    rows = json.loads((ROOT / ref["path"]).read_text(), object_pairs_hook=_strict_object_pairs_267_0104) if ref else []
     for key in ref["pointer"] if ref else ():
         rows = rows[key]
     at, size = src.get("offset", 0), w["end"] - w["start"]
@@ -230,7 +240,7 @@ _COV = None
 def coverage_index():
     global _COV
     if _COV is None:
-        d = json.loads((ROOT / "research/catalogue/byte-coverage.json").read_text())
+        d = json.loads((ROOT / "research/catalogue/byte-coverage.json").read_text(), object_pairs_hook=_strict_object_pairs_267_0104)
         _COV = {w["id"]: w for w in d["windows"] if w.get("component") == "constants"}
     return _COV
 
@@ -267,7 +277,7 @@ def compute(img, pins, comps, text_rows=None):
     }
     # 2. CGU completeness: the 40 node FDEs of the CGU span plus Chain::fmt.
     cgu_fdes = [f for f in img.fdes if CGU[0] <= f[0] < CGU[1]]
-    gate = json.loads((ROOT / "research/work-items/RE-015-node115-constants-gate-closure/records.json").read_text())
+    gate = json.loads((ROOT / "research/work-items/RE-015-node115-constants-gate-closure/records.json").read_text(), object_pairs_hook=_strict_object_pairs_267_0104)
     inv = {(int(f["start"], 16), int(f["end"], 16)) for f in gate["cgu_inventory"]} | {CHAIN_FMT}
     cgu_all = set(cgu_fdes) | {CHAIN_FMT}
     out["cgu"] = {
@@ -279,7 +289,7 @@ def compute(img, pins, comps, text_rows=None):
         "foundation_lane_components": {hex(s): comps.get(hex(s)) for s, e in sorted(FOUNDATION_LANE)},
     }
     # 3. own-anchor census (binary-derived, pinned) against the window set and the disposals.
-    cen = json.loads((ROOT / "research/work-items/RE-001-node115-constants-scope-census/census.json").read_text())
+    cen = json.loads((ROOT / "research/work-items/RE-001-node115-constants-scope-census/census.json").read_text(), object_pairs_hook=_strict_object_pairs_267_0104)
     own_rows = [r for r in cen["rows"] if any(not a.startswith("static-config") for a in r["anchors"])]
     own_ext = {(int(r["start"], 16), int(r["end"], 16)) for r in own_rows}
     disposed_ext = {s: next((r for r in cen["rows"] if int(r["start"], 16) == s), None) for s in DISPOSED}
@@ -303,7 +313,7 @@ def compute(img, pins, comps, text_rows=None):
         "unaccounted": sorted(hex(a) for a in hit - starts if a not in DISPOSED and not comps.get(hex(a))),
     }
     # 3c. decoders that reach a Chain or AwsName field visitor through the library's enum adapters. They hold no name themselves.
-    found = json.loads(DECODERS.read_text())
+    found = json.loads(DECODERS.read_text(), object_pairs_hook=_strict_object_pairs_267_0104)
     above = {int(d["start"], 16) for d in found["decoders"] if d["type"]} | {int(a, 16) for a in found["closure"]["others_above"]}
     out["decoder_census"] = {
         "decoders": len(above), "in_window_set": len(above & starts), "library_generics": sorted(map(hex, above & LIBRARY_ABOVE)),
@@ -378,7 +388,7 @@ def main():
         compute(img, pins, comps)
         (HERE / "windows.json").write_text(json.dumps({"note": "registry windows with component constants, pinned at --write time; component_snapshot holds only the extents the audit consulted",
                                                          "windows": pins, "component_snapshot": dict(sorted(comps.used.items()))}, indent=0) + "\n")
-    store = json.loads((HERE / "windows.json").read_text())
+    store = json.loads((HERE / "windows.json").read_text(), object_pairs_hook=_strict_object_pairs_267_0104)
     out = compute(img, store["windows"], store["component_snapshot"])
     blob = (json.dumps(out, indent=1) + "\n").encode()
     if "--write" in sys.argv:
