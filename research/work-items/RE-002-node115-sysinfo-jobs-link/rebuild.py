@@ -43,7 +43,7 @@ def load(args):
         return [x for x in lock["package"] if "source" in x]
     require(packages(HERE, LOCK) == packages(BRIDGE, prior.LOCK), "same complete dependency graph")
     d = args.target_dir/"x86_64-unknown-linux-gnu/release/deps"
-    path, = d.glob("systemjobs.sysinfo-*-cgu.11.rcgu.o.rcgu.o")
+    path, = sorted(d.glob("systemjobs.sysinfo-*-cgu.11.rcgu.o.rcgu.o"))
     obj = e.objects[A] = db.Object(path.read_bytes())
     cursor = FIRST
     for i in SECTIONS:
