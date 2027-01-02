@@ -14,22 +14,29 @@ START, SEARCH, MEMCMP = 0x2d9a900, 0x24c6070, 0x64dfb50
 
 
 def frame(t, obj, f, info):
-    assert info['lsda'] is None
+    if not (info['lsda'] is None):
+        raise AssertionError()
     [(i, pos)] = [(i, x) for i, sec in enumerate(obj.sections) if sec.name == '.eh_frame'
                   for x, (k, sym, add) in obj.relocs[i].items()
                   if k == 2 and sym['st_shndx'] == f[3] and add == f[4]]
     data = obj.bytes(i)
     base = pos - 8
     cie = pos - 4 - struct.unpack_from('<I', data, pos-4)[0]
-    assert data[cie:cie+24] == t.read(info['cie'], 24)
+    if not (data[cie:cie+24] == t.read(info['cie'], 24)):
+        raise AssertionError()
     addr = info['fde']
     n, back, delta = struct.unpack('<IIi', t.read(addr, 12))
-    assert addr+4-back == info['cie'] and addr+8+delta == info['start']
+    if not (addr+4-back == info['cie'] and addr+8+delta == info['start']):
+        raise AssertionError()
     m = struct.unpack_from('<I', data, base)[0]
-    assert m-n in (0, 4)
-    assert data[base+12:base+4+n] == t.read(addr+12, n-8)
-    assert data[base+4+n:base+4+m] == bytes(m-n)
-    assert data[pos+4:pos+9] == struct.pack('<IB', len(f[1]), 0)
+    if not (m-n in (0, 4)):
+        raise AssertionError()
+    if not (data[base+12:base+4+n] == t.read(addr+12, n-8)):
+        raise AssertionError()
+    if not (data[base+4+n:base+4+m] == bytes(m-n)):
+        raise AssertionError()
+    if not (data[pos+4:pos+9] == struct.pack('<IB', len(f[1]), 0)):
+        raise AssertionError()
     print('FDE', hex(addr), 'extra source nops', m-n, 'CFI', t.read(addr+17, n-13).hex())
     return dict(info, cfi_hex=t.read(addr+17, n-13).hex(), extra_source_nops=m-n)
 
@@ -40,42 +47,56 @@ def run(root):
     elf = c.ELFFile(io.BytesIO(t.raw))
     section = elf.get_section_by_name('.rela.dyn')
     [slot] = [r for r in section.iter_relocations() if r['r_offset'] == MEMCMP]
-    assert (slot['r_info_type'], slot['r_addend']) == (6, 0)
-    assert elf.get_section(section['sh_link']).get_symbol(slot['r_info_sym']).name == 'memcmp'
+    if not ((slot['r_info_type'], slot['r_addend']) == (6, 0)):
+        raise AssertionError()
+    if not (elf.get_section(section['sh_link']).get_symbol(slot['r_info_sym']).name == 'memcmp'):
+        raise AssertionError()
     frames = {r['start']: r for r in fde_extents.eh_frame_records(t.raw)[1]}
-    assert frames[0x28cd7a0]['end'] > 0x28d5e01
+    if not (frames[0x28cd7a0]['end'] > 0x28d5e01):
+        raise AssertionError()
     table = lea(t, 0x28cd7cf)
-    assert table == 0x5fc024
-    assert table + struct.unpack('<i', t.read(table+43*4, 4))[0] == 0x28cde90
+    if not (table == 0x5fc024):
+        raise AssertionError()
+    if not (table + struct.unpack('<i', t.read(table+43*4, 4))[0] == 0x28cde90):
+        raise AssertionError()
     edge(t, 0x28cd7a0, 0x28cdeb1, START)
     edge(t, 0x28cd7a0, 0x28cdecd, 0x243e180)
-    assert t.read(0x28cdeb6, 4).hex() == '84c00f85'
-    assert 0x28cdebe + struct.unpack('<i', t.read(0x28cdeba, 4))[0] == 0x28d5e01
+    if not (t.read(0x28cdeb6, 4).hex() == '84c00f85'):
+        raise AssertionError()
+    if not (0x28cdebe + struct.unpack('<i', t.read(0x28cdeba, 4))[0] == 0x28d5e01):
+        raise AssertionError()
     for a, n in [(0x28cd7b1, 46), (0x28cde90, 71), (START, 226)]:
         print(hex(a), t.read(a, n).hex())
     models = []
     for path in sorted(root.glob('membership.*.rcgu.o')):
-        assert path.with_suffix('.thin-lto-after-pm.bc').stat().st_size
+        if not (path.with_suffix('.thin-lto-after-pm.bc').stat().st_size):
+            raise AssertionError()
         obj = c.Obj(path)
         models.extend((obj, fn) for fn in obj.funcs)
     [(unit, main)] = [(o, f) for o, f in models if c.demangle([f[0]])[0] == 'membership::contains']
     [(child, search)] = [(o, f) for o, f in models if f[0] == main[2][1][2].name]
-    assert 'binary_search_by' in search[0]
+    if not ('binary_search_by' in search[0]):
+        raise AssertionError()
     results = {}
     for a, obj, f, size, targets in [
         (SEARCH, child, search, 455, [MEMCMP]*5), (START, unit, main, 226, [MEMCMP, SEARCH])
     ]:
-        assert a+len(f[1]) == a+size == frames[a]['end'] == t.fde[a]
+        if not (a+len(f[1]) == a+size == frames[a]['end'] == t.fde[a]):
+            raise AssertionError()
         name = c.demangle([f[0]])[0]
         body, fields = t.read(a, size), c.rows_for(f)
         diff = c.byte_progress.compare(f[1], body, fields)
-        assert diff['relocation_qualified'] and linked(a, body, fields) == targets
+        if not (diff['relocation_qualified'] and linked(a, body, fields) == targets):
+            raise AssertionError()
         counts, bad, _ = c.operand_check(t, obj, f, a)
-        assert not bad
+        if not (not bad):
+            raise AssertionError()
         print(hex(a), hex(a+size), name, sha(f[1]), sha(body), diff)
         for dest, r, (x, kind, sym, add) in zip(targets, fields, f[2], strict=True):
-            assert kind == (9 if dest == MEMCMP else 4) and add == -4
-            assert sym.name == ('memcmp' if dest == MEMCMP else search[0])
+            if not (kind == (9 if dest == MEMCMP else 4) and add == -4):
+                raise AssertionError()
+            if not (sym.name == ('memcmp' if dest == MEMCMP else search[0])):
+                raise AssertionError()
             print(x, kind, add, dest-a-x-4, hex(dest))
             r.update(destination=hex(dest), symbol=c.demangle([sym.name])[0])
         eh = frame(t, obj, f, frames[a])
@@ -95,10 +116,12 @@ if __name__ == '__main__':
     parser.add_argument('root', type=Path)
     parser.add_argument('--write', action='store_true')
     args = parser.parse_args()
-    assert __debug__
+    if not (__debug__):
+        raise AssertionError()
     for file, data in run(args.root).items():
         print(file, sha(data))
         if args.write:
             (HERE/file).write_bytes(data)
         else:
-            assert (HERE/file).read_bytes() == data
+            if not ((HERE/file).read_bytes() == data):
+                raise AssertionError()
