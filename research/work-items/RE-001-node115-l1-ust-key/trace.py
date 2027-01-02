@@ -6,6 +6,13 @@ import struct
 import importlib.util
 import capstone
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent
 BASE = Path('research/work-items')
 PACKET = 'research/work-items/RE-001-node115-l1-ust-key'
@@ -87,7 +94,7 @@ def paired(left,right):
         assert len(row['fields'])==12 and read(dest(fmt,14),3)==name
         tables = [x[1] for x in row['destinations'] if x[0] in (249,301,350,268,305,354)]
         assert len(tables)==3 and tables[0]!=tables[1]==tables[2]
-        assert all(read(t,24)==struct.pack('<QQQ',0,0,1) and image.relative[t+24]==fmt for t in tables)
+        assert _strict_all(read(t,24)==struct.pack('<QQQ',0,0,1) and image.relative[t+24]==fmt for t in tables)
         report.append(dict(number=row,formatter=form,reader=reader[0],reader_size=len(reader[1]),
                            reader_sha256=sha(reader[1]),tables=tables))
         print(name.decode(),hex(a),len(model[1]),row['raw_equal'],*map(hex,tables),hex(fmt),hex(dest(fmt,14)))
