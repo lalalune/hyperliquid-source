@@ -5,6 +5,15 @@ Only compiled objects are read; nothing is executed.
 """
 import glob, os, re, shutil, subprocess, sys
 from pathlib import Path
+
+
+def _rmtree_strict(path):
+    """rmtree that tolerates a missing path but surfaces real deletion errors."""
+    try:
+        shutil.rmtree(path)
+    except FileNotFoundError:
+        pass
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 VARIANTS = {
@@ -14,7 +23,7 @@ VARIANTS = {
 out = Path(sys.argv[1])
 for name, edits in VARIANTS.items():
     d = out / name
-    shutil.rmtree(d, ignore_errors=True)
+    _rmtree_strict(d)
     shutil.copytree(HERE / 'harness', d / 'h')
     toml = d / 'h/artifacts/Cargo.toml'  # vendored crates are named relative to the packet; point them at this checkout
     toml.write_text(toml.read_text().replace('../../../../../', str(ROOT) + '/'))
