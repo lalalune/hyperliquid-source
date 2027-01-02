@@ -133,7 +133,7 @@ def verify(root, out, registry):
     sys.stdout.flush()
     run('compare.py','--write',out)
     run('assignment.py','--write')
-    run('unwind.py',one((root/'joined/keep').glob('*cgu.02*.o')))
+    run('unwind.py',one(sorted((root/'joined/keep').glob('*cgu.02*.o'))))
     for name in ('calls.tsv','raw.bin','group.bin','placed.bin','unwind.bin','anchored.bin'):
         got = (out/name).read_bytes()
         check(got==(PACKET/name).read_bytes(),'changed '+name)
