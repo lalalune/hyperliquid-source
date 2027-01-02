@@ -43,6 +43,7 @@ def units(directory):
         obj.bss = {s["name"]: s["size"] for s in sections(raw) if s["type"] == 8}
         for n, sec, _ in obj.symbols:
             if sec and n in obj.functions:
+                require(n not in funcs, "duplicate symbol")
                 funcs[n] = (obj, sec)
     return funcs
 
