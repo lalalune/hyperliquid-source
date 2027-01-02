@@ -470,6 +470,8 @@ def keyset(seed, n):
 
 def date(y, ordinal):
     """chrono's packed NaiveDate: year, ordinal and the year flags, taken from the harness's own packing."""
+    if not 1 <= ordinal <= 366:
+        raise ValueError("ordinal out of range: %r" % (ordinal,))
     base = W.packed_date_from_ymd(y, 1, 1)
     return (base & ~(511 << 4) | ordinal << 4) & 0xFFFFFFFF
 
