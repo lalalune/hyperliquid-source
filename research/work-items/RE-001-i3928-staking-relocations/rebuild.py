@@ -287,7 +287,7 @@ def parse_target(root: Path) -> tuple[bytes, dict[str, dict], dict[int, int], di
             sym_idx = ri >> 32
             st_name = struct.unpack_from("<I", blob, dynsym["offset"] + sym_idx * 24)[0]
             end = blob.find(b"\x00", dynstr["offset"] + st_name)
-            name = blob[dynstr["offset"] + st_name : end].decode("ascii", "replace")
+            name = blob[dynstr["offset"] + st_name : end].decode("ascii")
             glob_dat.setdefault(name, []).append(ro)
     return blob, secs, rela, glob_dat
 
