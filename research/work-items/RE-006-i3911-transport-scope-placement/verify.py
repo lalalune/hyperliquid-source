@@ -147,6 +147,9 @@ LOCAL = {"NodeIp", "Ip", "serializer", "finish", "variants", "decode"}
 def select(shapes):
     """Input is just (start, size, [(offset, kind, addend), ...]) for every compiled slice.
     No destination, measured displacement, source bytes or plan entry is used."""
+    starts = [start for start, _, _ in shapes]
+    if len(set(starts)) != len(starts):
+        raise ValueError('duplicate shape start')
     anchors = sorted(start for start, size, _ in shapes if size in SERIALIZERS)
     gaps = sorted(((b-a, a, b) for a,b in zip(anchors, anchors[1:])), reverse=True)
     cuts = [b for _,a,b in gaps[:2]]
