@@ -90,7 +90,7 @@ def extract(out):
 def check_literals(build, records):
     # Verify the contents behind the anonymous PC32 references in the same objects.
     seen = set()
-    for path in build.glob('release/deps/l1map_pair_seq*.rcgu.o'):
+    for path in sorted(build.glob('release/deps/l1map_pair_seq*.rcgu.o')):
         data = path.read_bytes()
         if not data.startswith(b'\x7fELF'):
             continue
