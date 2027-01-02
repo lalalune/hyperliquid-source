@@ -22,8 +22,8 @@ class Action11BranchLayoutTest(unittest.TestCase):
         cls.mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(cls.mod)
         cls.img = X.load_image()
-        cls.doc = json.loads((PACKET / "records.json").read_text())
-        cls.blob = bytes.fromhex((PACKET / "rebuilt.hex").read_text())
+        cls.doc = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))
+        cls.blob = bytes.fromhex((PACKET / "rebuilt.hex").read_text(encoding='utf-8'))
 
     def body(self, rec):
         return self.blob[rec["source_offset"]:rec["source_offset"] + rec["source_length"]]
@@ -34,13 +34,13 @@ class Action11BranchLayoutTest(unittest.TestCase):
                                        body, rec["relocations"] if rels is None else rels)
 
     def test_manifest_and_fresh_rebuild(self):
-        for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
+        for line in (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines():
             digest, name = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
         blob, doc, lines = self.mod.build_all(self.img)
         self.assertEqual(blob, self.blob)
         self.mod.verify_report((PACKET / "records.json").read_bytes(), doc)
-        self.assertEqual("\n".join(lines) + "\n", (PACKET / "offline.log").read_text())
+        self.assertEqual("\n".join(lines) + "\n", (PACKET / "offline.log").read_text(encoding='utf-8'))
 
     def test_module_change_cannot_hide_a_partial(self):
         archived = (PACKET / "records.json").read_bytes()
@@ -96,7 +96,7 @@ class Action11BranchLayoutTest(unittest.TestCase):
             self.check(rec, self.body(rec), rels=missing)
 
     def test_cfg_ties_and_not_registered(self):
-        cfg = json.loads((PACKET / "cfg-evidence.json").read_text())
+        cfg = json.loads((PACKET / "cfg-evidence.json").read_text(encoding='utf-8'))
         rows = cfg["source_post_placement"]
         self.assertEqual([r["block"] for r in rows if r["residual"]], ["bb.6", "bb.23", "bb.34"])
         for row in rows:
