@@ -45,7 +45,8 @@ def compare(target, body, start, fields):
 
 def build():
     image = NODE.read_bytes()
-    assert hashlib.sha256(image).hexdigest() == DIGEST, "wrong node binary"
+    if not (hashlib.sha256(image).hexdigest() == DIGEST):
+        raise AssertionError("wrong node binary")
     loads = segments(image)
     records, bodies = [], []
     for start, item in FUNCTIONS:
@@ -55,16 +56,21 @@ def build():
         offset = next(start - va + off for va, off, size in loads if va <= start < va + size)
         target = image[offset:offset + len(body)]
         equal, masked, other, names = compare(target, body, start, fields)
-        assert not other, (hex(start), other)
+        if not (not other):
+            raise AssertionError((hex(start), other))
         read = lambda va, n: next(image[va - v + o:va - v + o + n] for v, o, size in loads if v <= va < v + size)
-        assert len(names) == len(OPERANDS[start])
+        if not (len(names) == len(OPERANDS[start])):
+            raise AssertionError()
         for va, use in zip(names, OPERANDS[start]):
             if isinstance(use, float):
-                assert struct.unpack("<d", read(va, 8))[0] == use, (hex(va), use)
+                if not (struct.unpack("<d", read(va, 8))[0] == use):
+                    raise AssertionError((hex(va), use))
             elif isinstance(use, str):
-                assert read(va, len(use)) == use.encode(), (hex(va), use)
+                if not (read(va, len(use)) == use.encode()):
+                    raise AssertionError((hex(va), use))
             else:
-                assert GOT.get(va, va) == use[1], (hex(va), use)
+                if not (GOT.get(va, va) == use[1]):
+                    raise AssertionError((hex(va), use))
         records.append(dict(
             start=start, end=start + len(body), length=len(body), item=item,
             target_body_sha256=hashlib.sha256(target).hexdigest(), body_sha256=hashlib.sha256(body).hexdigest(),
@@ -85,7 +91,8 @@ def controls(bodies):
             changed = bytearray(target)
             changed[i] ^= 1
             _, _, other, seen = compare(bytes(changed), body, start, fields)
-            assert other == [i] if i not in masked else seen != names, (hex(start), i)
+            if not (other == [i] if i not in masked else seen != names):
+                raise AssertionError((hex(start), i))
             rejected += 1
     return rejected
 
@@ -98,8 +105,10 @@ if __name__ == "__main__":
     if "--write" in sys.argv:
         path.write_text(text)
         (HERE / "bodies.bin").write_bytes(joined)
-    assert (HERE / "bodies.bin").read_bytes() == joined, "bodies.bin is stale"
-    assert path.read_text() == text, "records.json is stale"
+    if not ((HERE / "bodies.bin").read_bytes() == joined):
+        raise AssertionError("bodies.bin is stale")
+    if not (path.read_text() == text):
+        raise AssertionError("records.json is stale")
     for r in result["records"]:
         print(f"{r['start']:#x} {r['length']} bytes, {r['raw_equal_bytes']} raw equal, {r['relocation_bytes']} relocation bytes, 0 other")
     if "--controls" in sys.argv:
