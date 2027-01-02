@@ -69,7 +69,9 @@ def secondary(image, objects, addr, name, target):
             edge = dict(offset=pos, kind=k, destination=dest, symbol=key)
             if k == 9:
                 fixed = {**shared["FIXED"], "12handle_error": 0x141e264}
-                expected, = [v for s, v in fixed.items() if key.endswith(s)]
+                hits = [v for s, v in fixed.items() if key.endswith(s)]
+                require(len(hits) == 1, "allocation binding symbol")
+                expected = hits[0]
                 require(image.relative().get(dest) == expected, "allocation binding")
                 edge["resolved"] = expected
             elif key == "_Unwind_Resume":
