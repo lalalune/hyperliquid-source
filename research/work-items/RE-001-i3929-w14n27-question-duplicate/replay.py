@@ -106,7 +106,7 @@ def windows():
 
 def main():
     lines=(HERE/'MANIFEST.sha256').read_text().splitlines()
-    require({line.split('  ',1)[1] for line in lines} == {p.name for p in HERE.iterdir() if p.is_file() and p.name != 'MANIFEST.sha256'}, 'incomplete manifest')
+    require({line.split('  ',1)[1] for line in lines} == {p.name for p in sorted(HERE.iterdir()) if p.is_file() and p.name != 'MANIFEST.sha256'}, 'incomplete manifest')
     for line in lines:
         h,name=line.split('  ',1)
         require(digest((HERE/name).read_bytes())==h,'packet digest '+name)
