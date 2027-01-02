@@ -131,7 +131,7 @@ def alternate(tmp, cache):
     # Copy only the manifest and lock. Keep relative path identities of the real graph.
     dst = tmp / ROOT
     dst.mkdir(parents=True)
-    for sibling in ROOT.parent.iterdir():
+    for sibling in sorted(ROOT.parent.iterdir()):
         if sibling != ROOT and sibling.is_dir():
             (dst.parent / sibling.name).symlink_to(sibling.resolve())
     for name in ("vendor", "src", "tests"):
