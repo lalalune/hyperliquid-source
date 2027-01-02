@@ -22,7 +22,7 @@ TEXT_DELTA = 0x1000
 PC_RELATIVE = (2, 4, 9, 41, 42)  # PC32, PLT32, GOTPCREL, GOTPCRELX, REX_GOTPCRELX
 BIN = (ROOT / "artifacts/node/115/hl-node").read_bytes()
 assert hashlib.sha256(BIN).hexdigest() == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
-PACKETS = sorted(p.name for p in (ROOT / "research/work-items").glob("RE-001-node115-upper-twins*")
+PACKETS = sorted(p.name for p in sorted((ROOT / "research/work-items").glob("RE-001-node115-upper-twins*"))
                  if (p / "comparison.json").exists())
 
 
