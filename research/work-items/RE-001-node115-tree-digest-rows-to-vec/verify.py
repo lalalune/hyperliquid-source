@@ -36,6 +36,7 @@ def sha(b):
 
 
 def uleb(b, i):
+    assert i >= 0, 'negative ULEB128 index'
     v = s = 0
     while True:
         v |= (b[i] & 127) << s
