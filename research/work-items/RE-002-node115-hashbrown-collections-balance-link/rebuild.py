@@ -86,7 +86,7 @@ def compare(args):
     rows, raw = C["census"](p, args, facts, lambda r: r["family"] == "btree" and
         any(key in r["source_symbol"] for key in METHODS) and r["start"] not in (0x35b4b90, 0x4d1ba20))
     require(len(rows) == 20, "remaining Wave 12 methods")
-    files = sorted(f for f in args.build.glob("hl_w12_coll_bin-*.rcgu.o")
+    files = sorted(f for f in sorted(args.build.glob("hl_w12_coll_bin-*.rcgu.o"))
                    if f.name.split(".")[1].startswith(("hl_w12_", "core-", "std-", "alloc-")))
     p.symbols, _ = T["objects"](files)
     groups, compiled, predicted, controls = {}, {}, {}, set()
