@@ -50,7 +50,7 @@ def build(root):
     im = Image(folder/"tagged_arm_rmp")
     syms = {s.name:s["st_value"] for s in im.elf.get_section_by_name(".symtab").iter_symbols()}
     name, = [n for n in syms if n.endswith("19get_backtrace_style")]
-    path, = folder.glob("tagged_arm_rmp.std-*.rcgu.o")
+    path, = sorted(folder.glob("tagged_arm_rmp.std-*.rcgu.o"))
     with path.open("rb") as f:
         obj = section(ELFFile(f),".text."+name)
     extra, = [v for n,v in syms.items() if "3std3env6var_os17h" in n]
