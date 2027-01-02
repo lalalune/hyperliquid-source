@@ -18,10 +18,10 @@ class ReplicaCmdsMapper(unittest.TestCase):
         cls.target = (ROOT / 'artifacts/node/115/hl-node').read_bytes()
         cls.model = (PACKET / 'model.bin').read_bytes()
         cls.document = VERIFY.build(cls.target, cls.model)
-        cls.records = json.loads((PACKET / 'records.json').read_text())
+        cls.records = json.loads((PACKET / 'records.json').read_text(encoding='utf-8'))
 
     def test_manifest(self):
-        for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines():
+        for line in (PACKET / 'MANIFEST.sha256').read_text(encoding='utf-8').splitlines():
             expected, name = line.split(None, 1)
             data = (PACKET / name.lstrip('*')).read_bytes()
             self.assertEqual(hashlib.sha256(data).hexdigest(), expected, name)
