@@ -14,9 +14,9 @@ spec.loader.exec_module(scope)
 class ActionDispatchScope(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.records = json.loads((PACKET / "records.json").read_text())
-        cls.table = (PACKET / "scope.tsv").read_text()
-        cls.switches = (PACKET / "action-switches.tsv").read_text()
+        cls.records = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))
+        cls.table = (PACKET / "scope.tsv").read_text(encoding='utf-8')
+        cls.switches = (PACKET / "action-switches.tsv").read_text(encoding='utf-8')
         cls.facts = scope.Facts()
 
     def test_records_match_the_target(self):
