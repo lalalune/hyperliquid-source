@@ -15,8 +15,8 @@ class TrailingStop(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.node = h.d.read_target(h.d.NODE.read_bytes())
-        cls.packet = json.loads((HERE / "records.json").read_text())
-        cls.raw = bytes.fromhex((HERE / "rebuilt.hex").read_text())
+        cls.packet = json.loads((HERE / "records.json").read_text(encoding='utf-8'))
+        cls.raw = bytes.fromhex((HERE / "rebuilt.hex").read_text(encoding='utf-8'))
 
     def test_trace_pairs_and_guard_order(self):
         h.verify()
