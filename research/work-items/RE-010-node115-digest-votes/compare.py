@@ -27,7 +27,7 @@ def build(before=False):
         subprocess.run(rust + ['-Clto=thin', '-Ccodegen-units=16', '--emit=obj',
                                '--extern', 'recovery=librecovery.rlib', 'vote.rs'],
                        cwd=tmp, check=True)
-        for path in Path(tmp).glob('vote.vote.*rcgu.o'):
+        for path in sorted(Path(tmp).glob('vote.vote.*rcgu.o')):
             obj = path.read_bytes()
             for names, body, rels in ad.object_functions(obj):
                 for arm, name in NAMES.items():
