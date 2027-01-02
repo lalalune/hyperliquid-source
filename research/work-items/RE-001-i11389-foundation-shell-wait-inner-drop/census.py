@@ -9,8 +9,12 @@ WINDOW_PREFIX = "node115-i11389-shell-wait-inner-drop-"
 
 def build_delta(records, bodies_sha, census_sha):
     windows = []
+    seen = set()
     for k, r in enumerate(records):
         assert r["qualified"]
+        if r["start"] in seen:
+            raise ValueError(f"duplicate record start {r['start']:#x}")
+        seen.add(r["start"])
         windows.append(dict(
             id=WINDOW_PREFIX + "%x" % r["start"], component="foundation",
             label="Shell wait (model) core::ptr::drop_in_place::<foundation_spawn_wrapper::wait_inner::{closure#0}> (0x%x), drop of the inner future of the shell-wait poll that calls it from %s" % (r["start"], ", ".join(r["callers"])),
