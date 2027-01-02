@@ -457,6 +457,8 @@ def prologue_of(rows):
             break
     out, cur = {}, sum(n for _, n in seq)
     for va, n in seq:
+        if va in out:
+            raise ValueError(f"duplicate prologue address {va:#x}")
         out[va] = cur
         cur -= n
     return out
