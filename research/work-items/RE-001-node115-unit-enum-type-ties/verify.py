@@ -52,7 +52,10 @@ class Code:
         self.starts = sorted(t.fdes)
 
     def owner(self, at):
-        a = self.starts[D.bisect.bisect_right(self.starts, at) - 1]
+        i = D.bisect.bisect_right(self.starts, at) - 1
+        if i < 0:
+            return None
+        a = self.starts[i]
         return a if at < self.t.fdes[a] else None
 
     def loads(self, start):
