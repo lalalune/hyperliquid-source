@@ -180,6 +180,9 @@ def fields(rels):
 
 
 def zeroed(body, rels):
+    for r in rels:
+        if isinstance(r[0], bool) or not 0 <= r[0] <= len(body) - 4:
+            raise ValueError("relocation offset out of body: %r" % (r,))
     out = bytearray(body)
     for r in rels:
         out[r[0]:r[0] + 4] = bytes(4)
