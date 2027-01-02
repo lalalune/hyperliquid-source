@@ -139,7 +139,8 @@ class Sources:
         b = self.blobs[s['path']][o:o + length]
         if gone and sha(b) != s['body_sha256']:
             return None
-        assert sha(b) == s['body_sha256'], w['id']
+        if not (sha(b) == s['body_sha256']):
+            raise AssertionError(w['id'])
         return b
 
     def relocations(self, w):
@@ -235,7 +236,8 @@ def fill(group, rows, im, kept):
         if r['start'] in FROZEN:
             body, filled = so.body({'id': hex(r['start']), 'source': compiled, 'start': r['start'], 'end': r['end']}), []
         target = im.read(r['start'], n)
-        assert all(body[o:o + 4] == target[o:o + 4] for o in filled), hex(r['start'])
+        if not (all(body[o:o + 4] == target[o:o + 4] for o in filled)):
+            raise AssertionError(hex(r['start']))
         source = compiled
         if filled:
             offset = blob.find(body)
@@ -246,7 +248,8 @@ def fill(group, rows, im, kept):
             r['compiled_source'], r['filled_fields'] = compiled, filled
         r['source'], r['source_offset'], r['source_body_sha256'] = source, source.get('offset', 0), source['body_sha256']
         c = compare(body, target, r['relocations'])
-        assert c['relocation_qualified'], hex(r['start'])
+        if not (c['relocation_qualified']):
+            raise AssertionError(hex(r['start']))
         r.update({k: c[k] for k in STATS})
     path.write_bytes(bytes(blob))
 
@@ -449,7 +452,8 @@ def refill(group):
         if r['start'] in kept:
             print('kept as refreshed in place by', w['evidence'], hex(r['start']))
             continue
-        assert (w['start'], w['end'], w['component'], w['label']) == (r['start'], r['end'], r['component'], label(r, group)), hex(r['start'])
+        if not ((w['start'], w['end'], w['component'], w['label']) == (r['start'], r['end'], r['component'], label(r, group))):
+            raise AssertionError(hex(r['start']))
     doc['registered_elsewhere_since_search'] = sorted(set(doc['registered_elsewhere_since_search'])
                                                       | {r['start'] for r in doc['records'] if not free(r)})
     rows = settled(doc['records'], rows)
@@ -491,8 +495,9 @@ def register(group):
     path, rel = write(group, out, kept)
     reg = json.loads(REG.read_text())
     gone = {r['replaces_mismatch'] for r in live(rows) if 'replaces_mismatch' in r}
-    assert all(w['id'] not in gone for s in reg['shards'] if s != SHARDS[group]
-               for w in json.loads((ROOT / s).read_text())['windows']), 'a replaced window lives in a shard'
+    if not (all(w['id'] not in gone for s in reg['shards'] if s != SHARDS[group]
+               for w in json.loads((ROOT / s).read_text())['windows'])):
+        raise AssertionError('a replaced window lives in a shard')
     reg['windows'] = [w for w in reg['windows'] if w['id'] not in gone]
     if SHARDS[group] not in reg['shards']:
         reg['shards'].append(SHARDS[group])
@@ -513,7 +518,8 @@ def place(group, rules=('enum-names', 'owner-audit', 'own-name', 'recorded-move'
                and w['id'] not in own_ids()]
     owners = Owners(Image(), windows, [r['start'] for r in live(doc['records'])])
     by_start, kept = {w['start']: w for w in out['windows']}, refreshed(group)
-    assert len(by_start) == len(out['windows'])
+    if not (len(by_start) == len(out['windows'])):
+        raise AssertionError()
     for r in doc['records']:
         w = by_start.get(r['start'])
         if w is None or r['start'] in kept:
@@ -607,53 +613,74 @@ def check(group):
     kept = refreshed(group)
     controls, gone, moves = 0, 0, recorded_moves()
     first = sorted(s for s in FROZEN if s in {r['start'] for r in doc['records']})
-    assert [r['start'] for r in doc['records'][:len(first)]] == first, 'the FROZEN records lead, by address'
+    if not ([r['start'] for r in doc['records'][:len(first)]] == first):
+        raise AssertionError('the FROZEN records lead, by address')
     for r in doc['records']:
         a, s, n = r['twin_start'], r['start'], r['end'] - r['start']
         at = hex(s)
-        assert im.frames[s] == r['end'] and im.frames[a] - a == n, at
+        if not (im.frames[s] == r['end'] and im.frames[a] - a == n):
+            raise AssertionError(at)
         ra, rs = im.refs(a), im.refs(s)
-        assert ra[0] == rs[0], at
-        assert r['referents'] == [[o, k, x, y] for (o, k, x, _), (_, _, y, _) in zip(ra[1], rs[1])], at
-        assert (cmp.same(a, s) is None) == (group == 'strict'), at
+        if not (ra[0] == rs[0]):
+            raise AssertionError(at)
+        if not (r['referents'] == [[o, k, x, y] for (o, k, x, _), (_, _, y, _) in zip(ra[1], rs[1])]):
+            raise AssertionError(at)
+        if not ((cmp.same(a, s) is None) == (group == 'strict')):
+            raise AssertionError(at)
         if group == 'differing':
-            assert r['differing_fields'] == differences(im, cmp, a, s) != [], at
+            if not (r['differing_fields'] == differences(im, cmp, a, s) != []):
+                raise AssertionError(at)
         # Another packet has these functions. Their owner is no longer this packet's claim, and no rerun updates the record.
         past = r.get('replaced', False) or s in kept
         rule = None if past else r['owner_rule']
         if rule == 'vtable':
-            assert all(r['start'] in (im.rel.get(v), *(im.rel.get(v + 24 + 8 * i) for i in range(64)))
-                       for v, _, _ in r['owner_evidence']), at
+            if not (all(r['start'] in (im.rel.get(v), *(im.rel.get(v + 24 + 8 * i) for i in range(64)))
+                       for v, _, _ in r['owner_evidence'])):
+                raise AssertionError(at)
         if rule == 'reviewed':
             component, keys, chain = REVIEWED[s]
-            assert (r['component'], r['owner_evidence']) == (component, {'keys': keys, 'chain': list(chain)}), at
+            if not ((r['component'], r['owner_evidence']) == (component, {'keys': keys, 'chain': list(chain)})):
+                raise AssertionError(at)
             loads = {im.read(x, 1) for _, _, x, _ in im.refs(s)[1]}
-            assert all(k.encode() in loads for k in keys), at
+            if not (all(k.encode() in loads for k in keys)):
+                raise AssertionError(at)
             for callee, caller in zip((s, *chain), chain):
-                assert any(callee in (x, im.rel.get(x)) for _, _, x, _ in im.refs(caller)[1]), at
+                if not (any(callee in (x, im.rel.get(x)) for _, _, x, _ in im.refs(caller)[1])):
+                    raise AssertionError(at)
         if rule == 'own-name':
             component, dependency, kind, name = OWN_NAMED[s]
-            assert r['owner_evidence'] == {'kind': kind, 'name': name} and r['component'] == component, at
-            assert r.get('dependency') == dependency, at
+            if not (r['owner_evidence'] == {'kind': kind, 'name': name} and r['component'] == component):
+                raise AssertionError(at)
+            if not (r.get('dependency') == dependency):
+                raise AssertionError(at)
             data = [x for _, k, x, _ in im.refs(s)[1] if k == 'd']
             if kind == 'newtype':
-                assert any(im.read(x, len(name)) == name.encode() for x in data), at
+                if not (any(im.read(x, len(name)) == name.encode() for x in data)):
+                    raise AssertionError(at)
             elif kind == 'variants':
-                assert any(im.rel.get(x) and im.read(im.rel[x], len(name)) == name.encode() for x in data), at
+                if not (any(im.rel.get(x) and im.read(im.rel[x], len(name)) == name.encode() for x in data)):
+                    raise AssertionError(at)
             elif kind == 'decoded-variants':
-                assert name.split(': ')[1].split('/') in decoded_variants(im, s, name.count('/') + 1), at
+                if not (name.split(': ')[1].split('/') in decoded_variants(im, s, name.count('/') + 1)):
+                    raise AssertionError(at)
             else:
                 twin = next(w for w in load_registry(ROOT)['windows'] if w['id'] == r['twin'])
-                assert twin.get('dependency') == name, at
+                if not (twin.get('dependency') == name):
+                    raise AssertionError(at)
         if s in moves and rule not in (None, 'own-name', 'reviewed'):
-            assert (r['component'], r.get('dependency')) == moves[s], at
-        assert rule != 'recorded-move' or s in moves, at
+            if not ((r['component'], r.get('dependency')) == moves[s]):
+                raise AssertionError(at)
+        if not (rule != 'recorded-move' or s in moves):
+            raise AssertionError(at)
         if rule == 'callers':
             for f, _ in (e for e in r['owner_evidence'] if isinstance(e, list)):
-                assert any(s in (x, im.rel.get(x)) for _, _, x, _ in im.refs(f)[1]), at
+                if not (any(s in (x, im.rel.get(x)) for _, _, x, _ in im.refs(f)[1])):
+                    raise AssertionError(at)
         target, filled = im.read(s, n), r.get('filled_fields', [])
-        assert sha(target) == r['target_body_sha256'], at
-        assert ('compiled_source' in r) == bool(filled), at
+        if not (sha(target) == r['target_body_sha256']):
+            raise AssertionError(at)
+        if not (('compiled_source' in r) == bool(filled)):
+            raise AssertionError(at)
         # The packet that compiled a body may have rebuilt its file since. A filled body stays: PLACED[group] only grows.
         body = so.body({**r, 'id': at}, gone=past and not filled)
         compiled = so.body({**r, 'id': at, 'source': r.get('compiled_source', r['source'])}, gone=past)
@@ -664,31 +691,39 @@ def check(group):
             # The filled body is the compiled body plus placed(); a record without fields has nothing left to fill.
             # A window refreshed in place before its record was filled leaves the record with the compiled body.
             plain = s in FROZEN or past and not filled
-            assert ((compiled, []) if plain else placed(im, r, compiled)) == (body, filled), at
-            assert all(body[i] == compiled[i] for i in range(n) if not any(o <= i < o + 4 for o in filled)), at
+            if not (((compiled, []) if plain else placed(im, r, compiled)) == (body, filled)):
+                raise AssertionError(at)
+            if not (all(body[i] == compiled[i] for i in range(n) if not any(o <= i < o + 4 for o in filled))):
+                raise AssertionError(at)
         if filled:
             # Control: the source window's operand moved by any other distance misses the copy's field.
             o = filled[0]
             bad = bytearray(body)
             struct.pack_into('<i', bad, o, struct.unpack_from('<i', body, o)[0] + 8)
-            assert compare(bytes(bad), target, r['relocations'])['raw_equal_bytes'] < r['raw_equal_bytes'], at
+            if not (compare(bytes(bad), target, r['relocations'])['raw_equal_bytes'] < r['raw_equal_bytes']):
+                raise AssertionError(at)
             controls += 1
         c = compare(body, target, r['relocations'])
-        assert c['relocation_qualified'] and all(c[k] == r[k] for k in STATS), at
-        assert compare(body, im.read(a, n), r['relocations'])['relocation_qualified'], at
+        if not (c['relocation_qualified'] and all(c[k] == r[k] for k in STATS)):
+            raise AssertionError(at)
+        if not (compare(body, im.read(a, n), r['relocations'])['relocation_qualified']):
+            raise AssertionError(at)
         # Controls: a changed instruction byte is rejected, and so is a field sent four bytes away.
         masked = {o + k for o, _, _, _ in r['referents'] for k in range(4)}
         masked |= {o + k for x in r['relocations'] for o in [x['offset']] for k in range(-4 if 'relaxation' in x else 0, 12 if 'relaxation' in x else 4)}
         probe = next(i for i in range(n) if i not in masked)
         bad = bytearray(target)
         bad[probe] ^= 0xff
-        assert not compare(body, bytes(bad), r['relocations'])['relocation_qualified'], at
+        if not (not compare(body, bytes(bad), r['relocations'])['relocation_qualified']):
+            raise AssertionError(at)
         controls += 1
         calls = [(x, y) for _, k, x, y in r['referents'] if k == 'c' and y in im.frames]
         if calls:
-            assert cmp.code(calls[0][0], calls[0][1] + 4, DEPTH), at
+            if not (cmp.code(calls[0][0], calls[0][1] + 4, DEPTH)):
+                raise AssertionError(at)
             controls += 1
-    assert totals(doc['records']) == doc['summary']
+    if not (totals(doc['records']) == doc['summary']):
+        raise AssertionError()
     count = len(live(doc['records']))
     print(group, 'records', count, 'replaced', len(doc['records']) - count, 'bytes', doc['summary']['bytes'],
           'raw-equal bytes', doc['summary']['raw_equal_bytes'], 'controls rejected', controls)
