@@ -56,7 +56,7 @@ def harnesses(paths):
         if len(parts) < 3 or parts[:2] != ('research', 'work-items'):
             continue
         packet = ROOT.joinpath(*parts[:3])
-        tomls = sorted(Path(t).parent for t in glob.glob(str(packet / '**/Cargo.toml'), recursive=True))
+        tomls = sorted(Path(t).parent for t in sorted(glob.glob(str(packet / '**/Cargo.toml'), recursive=True)))
         tops = [t for t in tomls if not any(o != t and o in t.parents for o in tomls)]
         out.update(tops)
     return out
