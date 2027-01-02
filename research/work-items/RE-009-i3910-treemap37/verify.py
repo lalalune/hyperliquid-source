@@ -332,7 +332,7 @@ def propose(path, prior, result):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--objects", type=Path, help="retained positive ET_REL units")
     parser.add_argument("--negative", type=Path, help="retained mallocx-only ET_REL units")
     parser.add_argument("--export", type=Path, help="write recomputed evidence to an existing directory")
