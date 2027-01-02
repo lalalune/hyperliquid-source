@@ -81,6 +81,7 @@ def table(im, obj, sec, dest, owner, roots):
     require(obj.data[sec] == read(im, dest, len(data)) == data, 'table shape')
     refs = {}
     for p, k, d, (n, sc, v) in obj.operands(sec):
+        require(p in entries, 'table slot')
         addr = entries[p]
         label = symbol(obj, n, sc)
         require((k, d, v) == (1, 0, 0) and im.relative()[dest+p] == addr, 'table pointer')
