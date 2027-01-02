@@ -7,6 +7,15 @@ from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
 
+def _strict_object_pairs_270_0238(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
 PACKET = Path(__file__).resolve().parent
 ENGINE = "419d40ecefa51bc56ee2d1510579b3cc20b47910"
 DECODER = "e86354ccddec0b517ac5d239280d70adf520f355"
@@ -78,7 +87,7 @@ def verify(repo, scratch):
         observed = hashlib.sha256(path.read_bytes()).hexdigest()
         require(expected == observed, f"wrong {path.name} SHA-256")
         print(f"{observed}  {path.name}")
-    archive = json.loads(archived.read_bytes())
+    archive = json.loads(archived.read_bytes(), object_pairs_hook=_strict_object_pairs_270_0238)
     require(archive["height"] == 43 and archive["abci_block"]["parent_round"] == 40
             and archive["abci_block"]["round"] == 41, "wrong archive coordinates")
     require(archive["abci_block"]["hardfork"] == {"version": 5, "round": 40},
