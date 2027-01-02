@@ -17,8 +17,10 @@ arc.OUT = Path("work/re001-subscriber-channel")
 
 
 def locate(img):
-    pc, = [pc for pc, (name, size) in img.functions.items()
-           if "drop_in_place$LT$tokio..sync..mpsc..chan..Chan" in name and "bounded..Semaphore" in name]
+    hits = [pc for pc, (name, size) in img.functions.items()
+            if "drop_in_place$LT$tokio..sync..mpsc..chan..Chan" in name and "bounded..Semaphore" in name]
+    assert len(hits) == 1, 'one bounded channel drop'
+    pc = hits[0]
     assert img.functions[pc][1] == len(img.body(pc))
     return pc
 
