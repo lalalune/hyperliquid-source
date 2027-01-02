@@ -68,7 +68,10 @@ def word(data, off):
 
 
 def record(data, pos):
-    return data[pos:pos + 4 + word(data, pos)]
+    size = word(data, pos)
+    if size < 0 or pos + 4 + size > len(data):
+        raise ValueError('record length out of bounds')
+    return data[pos:pos + 4 + size]
 
 
 def unwind(cie, fde, lsda):
