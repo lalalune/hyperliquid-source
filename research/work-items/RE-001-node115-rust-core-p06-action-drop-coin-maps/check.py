@@ -13,7 +13,8 @@ collect.__globals__.update(CASES={0x38f74f0: ("coin-maps", "Action", 4108)},
 
 
 def register(doc):
-    assert HERE.parent == PACKETS.resolve()
+    if not (HERE.parent == PACKETS.resolve()):
+        raise AssertionError()
     R.REL = HERE.relative_to(R.ROOT).as_posix()
     R.PREFIX = "node115-rcp06-action-drop-coin-maps-"
     R.SHARD = R.ROOT / "research/byte-windows/rust-core-p06-action-drop-coin-maps.json"
@@ -38,7 +39,8 @@ if __name__ == "__main__":
         if args.write:
             meta.write_text(json.dumps(doc, separators=(",", ":")) + "\n")
             data.write_bytes(blob)
-        assert json.loads(meta.read_text()) == doc and data.read_bytes() == blob
+        if not (json.loads(meta.read_text()) == doc and data.read_bytes() == blob):
+            raise AssertionError()
     doc = json.loads(meta.read_text())
     check(doc, data.read_bytes())
     if args.register:
