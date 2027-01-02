@@ -5,6 +5,13 @@ from pathlib import Path
 import struct
 import sys
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 P = Path(__file__).resolve().parent
 sys.path.insert(0, "research/work-items/RE-008-staking-proposal-key")
 import verify as key
@@ -167,7 +174,7 @@ def compare(t, folder, a, offset):
     functions.extend((lib, f) for f in lib.funcs)
     children = helpers(t, functions, o, fn, destinations)
     assert len(children) == 14 and sum(r["qualified"] for r in children) == 8
-    assert all(not r.get("bad_operands") for r in children)
+    assert _strict_all(not r.get("bad_operands") for r in children)
     assert {r["target"] for r in children if r["qualified"]} >= {element, tag}
     assert {r["target"] for r in children if "source_bytes" in r and not r["qualified"]} == {copied, 0x30273d0}
     alt = choose(load(folder), a, binary=False)[1]
