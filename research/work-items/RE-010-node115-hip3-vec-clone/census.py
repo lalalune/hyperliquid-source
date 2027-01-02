@@ -48,7 +48,7 @@ def fields(elf, sc):
 
 
 def build(deps, source):
-    lib, = deps.glob("libtikv_jemallocator-*.rlib")
+    lib, = sorted(deps.glob("libtikv_jemallocator-*.rlib"))
     with tempfile.TemporaryDirectory(dir=ROOT / "work") as tmp:
         out = Path(tmp)
         (out / "rows.rs").write_text(source)
