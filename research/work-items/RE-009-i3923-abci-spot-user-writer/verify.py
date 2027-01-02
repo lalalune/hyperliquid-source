@@ -400,7 +400,7 @@ def controls(node, source):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(allow_abbrev=False, description=__doc__)
     parser.add_argument("--builds", nargs=2, type=Path, metavar=("LEFT", "RIGHT"))
     parser.add_argument("--write", action="store_true")
     args = parser.parse_args()
