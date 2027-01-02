@@ -43,6 +43,7 @@ def check_location(left, right):
 
 
 def check_helper(offset, left, right):
+    require(offset in (37, 111, 229, 293, 309), 'helper offset')
     # Compare call contracts separately from the lookup window. No helper credit.
     if offset == 37:
         require((len(left), len(right)) == (388, 363), "hash sizes")
