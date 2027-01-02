@@ -227,6 +227,8 @@ def reject(reason, fn, *args):
 
 
 def flip(data, i):
+    if not 0 <= i < len(data):
+        raise ValueError('flip index out of range')
     damaged = bytearray(data)
     damaged[i] ^= 1
     return damaged
