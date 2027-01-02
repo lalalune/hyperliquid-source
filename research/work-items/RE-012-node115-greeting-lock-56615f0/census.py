@@ -25,7 +25,7 @@ DEST = [-0x488, 0x5444fa0, 0x64e5be0, 0x64df4a0, 0x565be80,
 
 def extract(path):
     with tempfile.TemporaryDirectory(dir='work') as tmp:
-        for p in path.glob('driver.probe.*.o'):
+        for p in sorted(path.glob('driver.probe.*.o')):
             (Path(tmp)/p.name).symlink_to(p.resolve())
         objects = rep.readers.Objects(Path(tmp))
     obj, sym = pool.one_function(objects, '<StackJob<LatchRef<LockLatch>,')
