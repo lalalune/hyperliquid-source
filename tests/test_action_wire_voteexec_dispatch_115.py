@@ -15,15 +15,15 @@ from gnu_binutils import requires_gnu
 
 
 def rows(name):
-    return list(csv.DictReader((HERE / name).read_text().splitlines(), delimiter="\t"))
+    return list(csv.DictReader((HERE / name).read_text(encoding='utf-8').splitlines(), delimiter="\t"))
 
 
 class VoteDispatchTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.image = proof.Target(proof.NODE.read_bytes())
-        cls.probe = (HERE / "probe.tsv").read_text()
-        cls.records = json.loads((HERE / "records.json").read_text())
+        cls.probe = (HERE / "probe.tsv").read_text(encoding='utf-8')
+        cls.records = json.loads((HERE / "records.json").read_text(encoding='utf-8'))
         cls.names = {key: [cls.image.label(arrays[0]+16*i) for i in range(n)]
                      for key, (n, _, _, arrays) in proof.WRITER.items()}
 
