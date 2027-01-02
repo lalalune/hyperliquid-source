@@ -101,7 +101,7 @@ for trial in range(2):
         run("cargo", "build", "--offline", "--locked", "--release", "--target-dir", w,
             "--manifest-path", risk/"Cargo.toml", "-q")
         deps = w/"release/deps"
-        indexmap, = deps.glob("libindexmap-*.rlib")
+        indexmap, = sorted(deps.glob("libindexmap-*.rlib"))
         flags = ["rustc", "-O", "-C", "overflow-checks=yes", "-L", f"dependency={deps}"]
         run(*flags, "--edition=2021", "--crate-name=book", "--crate-type=rlib",
             "--extern", f"indexmap={indexmap}", source, "-o", w/"libbook.rlib")
