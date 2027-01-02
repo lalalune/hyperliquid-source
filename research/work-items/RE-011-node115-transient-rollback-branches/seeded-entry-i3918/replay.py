@@ -28,10 +28,10 @@ def build(d, harness, mutations):
     args=["rustc","--edition=2024","-O","-L",f"dependency={d}/release/deps"]
     for name,crate in [("physical","node115_transient_rollback_physical"),
                        ("foldhash","foldhash"),("hashbrown","hashbrown")]:
-        lib, = (d/"release/deps").glob(f"lib{crate}-*.rlib")
+        lib, = sorted((d/"release/deps").glob(f"lib{crate}-*.rlib"))
         args+=["--extern",f"{name}={lib}"]
     for old,new in [("",""),*mutations]:
-        for f in src.parent.glob("*.rs"):
+        for f in sorted(src.parent.glob("*.rs")):
             data=f.read_text()
             if old and f.name=="reserve.rs":
                 assert data.count(old)==1
