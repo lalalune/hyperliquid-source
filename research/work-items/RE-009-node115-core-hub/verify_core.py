@@ -106,7 +106,7 @@ class Fixture:
                 addr, size, _, name = line.split()
                 self.names.setdefault(int(addr, 16), {})[name] = int(size, 16)
         deps = binary.parent/"deps"
-        stem, = [p.name for p in deps.glob("core_hub-????????????????") if p.samefile(binary)]
+        stem, = [p.name for p in sorted(deps.glob("core_hub-????????????????")) if p.samefile(binary)]
         self.objects = []
         for path in sorted(deps.glob(stem+".*.rcgu.o")):
             if not any(s in path.name for s in ("core_hub.", "hub_ownership-", "hub_handles-", "anyhow-")):
