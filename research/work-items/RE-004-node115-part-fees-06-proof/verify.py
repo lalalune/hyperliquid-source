@@ -66,7 +66,7 @@ def show(i):
 
 def call(code, addr):
     i = code[addr]
-    assert i.mnemonic == "call" and i.operands[0].type == capstone.x86.X86_OP_IMM
+    assert i.mnemonic == "call" and i.operands and i.operands[0].type == capstone.x86.X86_OP_IMM
     show(i)
     return i.operands[0].imm
 
