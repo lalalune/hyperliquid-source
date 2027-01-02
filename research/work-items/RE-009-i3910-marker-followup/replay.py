@@ -217,7 +217,7 @@ def compare_links(matrix):
 
 
 def main():
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument("--work", type=Path, help="read fresh build reports instead of the saved comparison")
     args = parser.parse_args()
     matrix = read(args.work) if args.work else json.loads(gzip.decompress((HERE / "reports.json.gz").read_bytes()))
