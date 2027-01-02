@@ -55,6 +55,7 @@ class Frontier(Exception):
 
 
 def replay(image, cap, success, patches=None):
+    check(cap >= 0, "negative capacity")
     m = x.Machine(image, patches)
     m.real = {GROW, FINISH, ERROR}
     mem = m.memory
