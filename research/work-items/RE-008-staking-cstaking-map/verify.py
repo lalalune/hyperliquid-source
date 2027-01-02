@@ -118,8 +118,8 @@ def inspect(code, a, tables, read, custom, callee):
 
 
 def compiled(folder):
-    path, = (folder / "x86_64-unknown-linux-gnu/release/deps").glob(
-        "alt_state_decode_bin-*.alt_state_decode-*.alt_state_decode.*-cgu.00.rcgu.o.rcgu.o")
+    path, = sorted((folder / "x86_64-unknown-linux-gnu/release/deps").glob(
+        "alt_state_decode_bin-*.alt_state_decode-*.alt_state_decode.*-cgu.00.rcgu.o.rcgu.o"))
     obj = state.Obj(path)
     fn, = [f for f in obj.funcs if all(tag in f[0] for tag in
            ("8CStaking", "9visit_map", "9MapAccess", "13ReadRefReader"))]
