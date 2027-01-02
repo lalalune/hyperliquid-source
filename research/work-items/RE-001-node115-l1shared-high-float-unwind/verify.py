@@ -10,6 +10,7 @@ import tempfile
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 def module(name, relative):
+    if not (HERE.parent/relative).is_file(): raise ValueError('missing module ' + relative)
     spec = importlib.util.spec_from_file_location(name, HERE.parent/relative)
     out = importlib.util.module_from_spec(spec); spec.loader.exec_module(out)
     return out
