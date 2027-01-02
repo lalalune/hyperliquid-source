@@ -70,7 +70,7 @@ def build(control=False):
     base = ['rustc', '+1.95.0', '--edition=2021', '-O', '-Coverflow-checks=yes']
     args = [*base, '-Ccodegen-units=16', '-L', f'dependency={deps}', '--extern', 'support=libsupport.rlib']
     for crate in ('jsonrpsee_core', 'tikv_jemallocator'):
-        lib, = deps.glob(f'lib{crate}-*.rlib')
+        lib, = sorted(deps.glob(f'lib{crate}-*.rlib'))
         args.extend(['--extern', f'{crate}={lib}'])
     args += ['-Clto=thin', '-Clinker=true', '-Csave-temps', '-Cllvm-args=-inline-cold-callsite-threshold=60']
     with tempfile.TemporaryDirectory(dir='work') as tmp:
@@ -84,7 +84,7 @@ def build(control=False):
         subprocess.run([*base, '--crate-type=rlib', 'support.rs'], cwd=folder, check=True)
         subprocess.run([*args, 'wrapper.rs'], cwd=folder, check=True)
         funcs = {}
-        for path in folder.glob('wrapper.wrapper.*rcgu.o'):
+        for path in sorted(folder.glob('wrapper.wrapper.*rcgu.o')):
             obj = unwind.Object(path.read_bytes())
             for names, sec, pos, size in obj.functions():
                 for a, part in FUNCTIONS.items():
