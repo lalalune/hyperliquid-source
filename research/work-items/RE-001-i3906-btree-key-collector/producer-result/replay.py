@@ -29,7 +29,7 @@ def build(code):
         sp.run(flags,cwd=root,check=True)
         symbols = {}
         tables = []
-        for obj in root.glob("row.row.*.rcgu.o"):
+        for obj in sorted(root.glob("row.row.*.rcgu.o")):
             symbols.update(prior["extract"](obj,"^project$|3row4fill|6insert17"))
             data = obj.read_bytes()
             for s in prior["sections"](data):
