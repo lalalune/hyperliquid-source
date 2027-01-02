@@ -34,11 +34,15 @@ def helper_frame(t, obj, fn, frame):
     end = pos - 4 + struct.unpack_from('<I', eh, pos - 8)[0]
     base = frame['fde']
     n = 4 + int.from_bytes(t.read(base, 4), 'little')
-    assert end >= pos+9 and n >= 17
-    assert eh[pos+4:pos+9] == t.read(base+12, 5) == struct.pack('<IB', len(fn[1]), 0)
-    assert not any(pos < p < end for p in obj.relocs[i])
+    if not (end >= pos+9 and n >= 17):
+        raise AssertionError()
+    if not (eh[pos+4:pos+9] == t.read(base+12, 5) == struct.pack('<IB', len(fn[1]), 0)):
+        raise AssertionError()
+    if not (not any(pos < p < end for p in obj.relocs[i])):
+        raise AssertionError()
     code, original = eh[pos+9:end], t.read(base+17, n-17)
-    assert code == original
+    if not (code == original):
+        raise AssertionError()
     return dict(frame, lsda_hex='', cfi_hex=original.hex(), extra_source_nops=len(code)-len(original))
 
 
@@ -52,41 +56,54 @@ def direct_helpers(t, frames, objs, pairs, reader, visitor):
         for x, k, s, d in fn[2]:
             if k != 4:
                 continue
-            assert d == -4
+            if not (d == -4):
+                raise AssertionError()
             addr = dest(t, a, x)
             if addr == 0x63f0a50:
-                assert s.name == '_Unwind_Resume'
+                if not (s.name == '_Unwind_Resume'):
+                    raise AssertionError()
                 continue
-            assert addr in frames and frames[addr]['end'] == t.fde[addr]
+            if not (addr in frames and frames[addr]['end'] == t.fde[addr]):
+                raise AssertionError()
             g = resolve(objs, obj, s)
             rec = helper(t, addr, g)
-            assert rec['source_size'] == rec['target_size']
-            assert helpers.setdefault(hex(addr), rec) == rec
+            if not (rec['source_size'] == rec['target_size']):
+                raise AssertionError()
+            if not (helpers.setdefault(hex(addr), rec) == rec):
+                raise AssertionError()
             if hex(addr) not in metadata:
                 [owner] = [o for o in objs if any(item is g for item in o.funcs)]
                 cf = helper_frame(t, owner, g, frames[addr])
-                assert cf["extra_source_nops"] == 0
+                if not (cf["extra_source_nops"] == 0):
+                    raise AssertionError()
                 counts, bad, _ = c.operand_check(t, owner, g, addr)
-                assert not bad
+                if not (not bad):
+                    raise AssertionError()
                 metadata[hex(addr)] = dict(frame=cf, operands=counts, relocations=relocs(g))
             targets.setdefault(hex(addr), []).append(x)
-        assert len(targets) == expected
+        if not (len(targets) == expected):
+            raise AssertionError()
         calls[hex(a)] = targets
 
     missing = {int(a, 16): v['non_relocation_difference_offsets']
                for a, v in helpers.items() if not v['relocation_qualified']}
     if reader == 0x315a860:
-        assert missing == {0x30273d0: [26, 27], 0x30030e0: [38, 39]}
-        assert all(hex(a) not in calls[hex(visitor)] for a in missing)
+        if not (missing == {0x30273d0: [26, 27], 0x30030e0: [38, 39]}):
+            raise AssertionError()
+        if not (all(hex(a) not in calls[hex(visitor)] for a in missing)):
+            raise AssertionError()
         for addr, start, off in [(0x30273d0, 25, 8), (0x30030e0, 37, 16)]:
             obj, fn = pairs[reader]
             x = calls[hex(reader)][hex(addr)][0]
             [sym] = [s for pos, k, s, d in fn[2] if pos == x]
             code = resolve(objs, obj, sym)[1]
-            assert code[start:start+4] == bytes([0x48, 0x8b, 0x7f, off])
-            assert t.read(addr+start, 4) == bytes([0x48, 0x83, 0xc7, off])
+            if not (code[start:start+4] == bytes([0x48, 0x8b, 0x7f, off])):
+                raise AssertionError()
+            if not (t.read(addr+start, 4) == bytes([0x48, 0x83, 0xc7, off])):
+                raise AssertionError()
     else:
-        assert not missing
+        if not (not missing):
+            raise AssertionError()
 
     # The five equal-length SeqMap readers are not interchangeable. Follow
     # the pending specialization through its cleanup edge to the tree.
@@ -95,26 +112,34 @@ def direct_helpers(t, frames, objs, pairs, reader, visitor):
                       else (0x4adde80, 0x48608f0))
     for a in (inner, cleanup):
         rec = helpers[hex(a)]
-        assert 'BTreeSet<(alt_state_decode::Address, alt_state_decode::Time)>' in rec['symbol']
-        assert rec['relocation_qualified']
-    assert helpers[hex(inner)]['source_size'] == 2433
-    assert helpers[hex(cleanup)]['source_size'] == 300
+        if not ('BTreeSet<(alt_state_decode::Address, alt_state_decode::Time)>' in rec['symbol']):
+            raise AssertionError()
+        if not (rec['relocation_qualified']):
+            raise AssertionError()
+    if not (helpers[hex(inner)]['source_size'] == 2433):
+        raise AssertionError()
+    if not (helpers[hex(cleanup)]['source_size'] == 300):
+        raise AssertionError()
     obj, fn = pairs[reader]
     path = []
     for a, nxt in [(reader, inner), (inner, cleanup), (cleanup, tree)]:
         edges = [(x, s) for x, k, s, d in fn[2] if k == 4 and d == -4 and dest(t, a, x) == nxt]
-        assert edges
+        if not (edges):
+            raise AssertionError()
         for x, s in edges:
             g = resolve(objs, obj, s)
             if nxt == tree:
-                assert 'BTreeMap<(alt_state_decode::Address, alt_state_decode::Time)' in c.demangle([g[0]])[0]
+                if not ('BTreeMap<(alt_state_decode::Address, alt_state_decode::Time)' in c.demangle([g[0]])[0]):
+                    raise AssertionError()
             else:
-                assert helper(t, nxt, g) == helpers[hex(nxt)]
+                if not (helper(t, nxt, g) == helpers[hex(nxt)]):
+                    raise AssertionError()
             edge(t, a, a+x-1, nxt)
             path.append([hex(a+x-1), t.read(a+x-1, 5).hex(), hex(nxt)])
         fn = g
         [obj] = [o for o in objs if any(f is fn for f in o.funcs)]
-    assert len(metadata) == len(helpers) == 39
+    if not (len(metadata) == len(helpers) == 39):
+        raise AssertionError()
     return dict(helpers=helpers, fields=calls, pending_path=path, metadata=metadata)
 
 
@@ -132,70 +157,96 @@ def chain(t, frames, root, variant, offset):
     records = {}
     for a, (o, f) in pairs.items():
         n = SIZES[a]
-        assert len(f[1]) == n and frames[a]['end'] == t.fde[a] == a+n
+        if not (len(f[1]) == n and frames[a]['end'] == t.fde[a] == a+n):
+            raise AssertionError()
         target = t.read(a, n)
         result = c.byte_progress.compare(f[1], target, relocs(f))
-        assert result['relocation_qualified']
+        if not (result['relocation_qualified']):
+            raise AssertionError()
         counts, bad, _ = c.operand_check(t, o, f, a)
-        assert not bad
+        if not (not bad):
+            raise AssertionError()
         if a == READER:
-            assert counts['jump-table'] == 5
+            if not (counts['jump-table'] == 5):
+                raise AssertionError()
         records[hex(a)] = dict(result, source_sha256=sha(f[1]), target_sha256=sha(target),
                                 frame=unwind(t, o, f, frames[a]), symbol=c.demangle([f[0]])[0])
     caller, reader = pairs[READER]
     sites = {}
     for x, addr in [(4588, VISITOR), (8693, DROP), (12350, DROP)]:
         [s] = [s for off, k, s, d in reader[2] if off == x and k == 4 and d == -4]
-        assert resolve(objs, caller, s) == pairs[addr][1]
+        if not (resolve(objs, caller, s) == pairs[addr][1]):
+            raise AssertionError()
         edge(t, READER, READER+x-1, addr)
         sites[hex(READER+x-1)] = t.read(READER+x-1, 5).hex()
     o, f = pairs[DROP]
     rows, body = relocs(f), f[1]
-    assert len(rows) == 43
+    if not (len(rows) == 43):
+        raise AssertionError()
     fields, helpers = {}, {}
     for x, k, s, d in f[2]:
         a = dest(t, DROP, x)
-        assert d == -4 and k in (2, 4, 9)
+        if not (d == -4 and k in (2, 4, 9)):
+            raise AssertionError()
         fields[x] = hex(a)
         if k == 9:
-            assert t.rel[a] == GOT[a] and GOT[a] in t.fde
+            if not (t.rel[a] == GOT[a] and GOT[a] in t.fde):
+                raise AssertionError()
         elif k == 2:
             line, col = LOCS[a]
-            assert t.read(a+8, 16) == struct.pack('<QII', 69, line, col)
-            assert t.read(t.rel[a], 69).endswith(b'hashbrown-0.15.2/src/raw/mod.rs')
+            if not (t.read(a+8, 16) == struct.pack('<QII', 69, line, col)):
+                raise AssertionError()
+            if not (t.read(t.rel[a], 69).endswith(b'hashbrown-0.15.2/src/raw/mod.rs')):
+                raise AssertionError()
         elif a == 0x63f0a50:
-            assert s.name == '_Unwind_Resume'
+            if not (s.name == '_Unwind_Resume'):
+                raise AssertionError()
         else:
             g = resolve(objs, o, s)
             rec = helper(t, a, g)
             if a == tree:
-                assert 'BTreeMap<(alt_state_decode::Address, alt_state_decode::Time)' in rec['symbol']
-                assert rec['source_size'] == rec['target_size'] == 849
-                assert len(rec['non_relocation_difference_offsets']) == 14
+                if not ('BTreeMap<(alt_state_decode::Address, alt_state_decode::Time)' in rec['symbol']):
+                    raise AssertionError()
+                if not (rec['source_size'] == rec['target_size'] == 849):
+                    raise AssertionError()
+                if not (len(rec['non_relocation_difference_offsets']) == 14):
+                    raise AssertionError()
             else:
-                assert rec['relocation_qualified']
-            assert helpers.setdefault(hex(a), rec) == rec
-    assert len(helpers) == 8
-    assert fields[798] == fields[cleanup] == hex(tree)
-    assert t.read(DROP+790, 4) == bytes.fromhex('488d5f38')
-    assert t.read(DROP+815, 4) == bytes.fromhex('486bf038')
+                if not (rec['relocation_qualified']):
+                    raise AssertionError()
+            if not (helpers.setdefault(hex(a), rec) == rec):
+                raise AssertionError()
+    if not (len(helpers) == 8):
+        raise AssertionError()
+    if not (fields[798] == fields[cleanup] == hex(tree)):
+        raise AssertionError()
+    if not (t.read(DROP+790, 4) == bytes.fromhex('488d5f38')):
+        raise AssertionError()
+    if not (t.read(DROP+815, 4) == bytes.fromhex('486bf038')):
+        raise AssertionError()
     tcode = t.read(DROP, len(body))
     for i in (0, 793, 818, 797, cleanup-1):
         changed = bytearray(body)
         changed[i] ^= 1
-        assert not c.byte_progress.compare(changed, tcode, rows)['relocation_qualified']
+        if not (not c.byte_progress.compare(changed, tcode, rows)['relocation_qualified']):
+            raise AssertionError()
     for i in (798, cleanup):
         missing = [r for r in rows if r['offset'] != i]
-        assert not c.byte_progress.compare(body, tcode, missing)['relocation_qualified']
-        assert dest(t, DROP, i+1) != tree
-    assert DROP+1 not in t.fde
+        if not (not c.byte_progress.compare(body, tcode, missing)['relocation_qualified']):
+            raise AssertionError()
+        if not (dest(t, DROP, i+1) != tree):
+            raise AssertionError()
+    if not (DROP+1 not in t.fde):
+        raise AssertionError()
     if variant == 'owned':
         other = 0x18a1ab0
-        assert frames[other]['end'] == other+len(body)
+        if not (frames[other]['end'] == other+len(body)):
+            raise AssertionError()
         edge(t, 0x1a59020, 0x1a59020+8821, other)
         edge(t, 0x1a59020, 0x1a59020+12764, other)
         alt = c.byte_progress.compare(body, t.read(other, len(body)), rows)
-        assert alt['relocation_qualified'] and not c.operand_check(t, o, f, other)[1]
+        if not (alt['relocation_qualified'] and not c.operand_check(t, o, f, other)[1]):
+            raise AssertionError()
         records[hex(other)] = dict(alt, frame=unwind(t, o, f, frames[other]),
                                    destinations=[hex(dest(t, other, x)) for x, k, s, d in f[2]],
                                    target_sha256=sha(t.read(other, len(body))), source_sha256=sha(body))
@@ -206,21 +257,27 @@ def chain(t, frames, root, variant, offset):
             [(owner, fn)] = [(obj, g) for obj in objs for g in obj.funcs
                              if len(g[1]) == n and 'SeqMap' in g[0]]
             name = c.demangle([fn[0]])[0]
-            assert 'BTreeSet<(alt_state_decode::Address, alt_state_decode::Time)>' in name
-            assert ('Option<' in name) == (n == 328)
+            if not ('BTreeSet<(alt_state_decode::Address, alt_state_decode::Time)>' in name):
+                raise AssertionError()
+            if not (('Option<' in name) == (n == 328)):
+                raise AssertionError()
             for site in sites_in_parent:
                 edge(t, 0x1a59020, site, addr)
             target = t.read(addr, n)
-            assert frames[addr]['end'] == t.fde[addr] == addr+n
+            if not (frames[addr]['end'] == t.fde[addr] == addr+n):
+                raise AssertionError()
             q = c.byte_progress.compare(fn[1], target, relocs(fn))
-            assert q['relocation_qualified'] and not c.operand_check(t, owner, fn, addr)[1]
+            if not (q['relocation_qualified'] and not c.operand_check(t, owner, fn, addr)[1]):
+                raise AssertionError()
             direct = [dest(t, addr, x) for x,k,s,d in fn[2] if k == 4]
-            assert direct == [0x246fa80, 0x188fa10, 0x246fa80, 0x63f0a50]
+            if not (direct == [0x246fa80, 0x188fa10, 0x246fa80, 0x63f0a50]):
+                raise AssertionError()
             records[hex(addr)] = dict(q, frame=unwind(t, owner, fn, frames[addr]),
                                       symbol=name, target_sha256=sha(target), source_sha256=sha(fn[1]),
                                       direct=[hex(v) for v in direct], sites=[hex(v) for v in sites_in_parent])
     _, control = drop_pair(objects(root/'full'))
-    assert len(control[1]) == 1182
+    if not (len(control[1]) == 1182):
+        raise AssertionError()
     rec = records[hex(DROP)]
     w = dict(start=DROP, end=t.fde[DROP], offset=offset, dependency='rust-core', component='foundation',
              symbol='core::ptr::drop_in_place of L1 AgentTracker with ordered pending removals ('+variant+')',
@@ -236,7 +293,8 @@ def build(t, frames, root):
     w1, b1, r1, a = chain(t, frames, root, 'pending', 0)
     w2, b2, r2, b = chain(t, frames, root, 'owned', len(b1))
     prior = Path('research/work-items/RE-009-abci-agent-drop/bodies.bin')
-    assert prior.read_bytes() == b2
+    if not (prior.read_bytes() == b2):
+        raise AssertionError()
     return dict(target_sha256=c.SHA, comparisons=r1 | r2, windows=[w1], windows_total=1,
                 bytes_total=len(b1), raw_equal_bytes=w1['raw_equal_bytes'],
                 repeated=dict(path=str(prior), sha256=sha(b2), relocations=w2['relocations']),
@@ -247,9 +305,11 @@ def main():
     t = c.Target()
     imports(t)
     frames = {f['start']: f for f in fde_extents.eh_frame_records(t.raw)[1]}
-    assert Path(sys.argv[1]).resolve() != Path(sys.argv[2]).resolve()
+    if not (Path(sys.argv[1]).resolve() != Path(sys.argv[2]).resolve()):
+        raise AssertionError()
     doc, body = build(t, frames, Path(sys.argv[1]))
-    assert (doc, body) == build(t, frames, Path(sys.argv[2]))
+    if not ((doc, body) == build(t, frames, Path(sys.argv[2]))):
+        raise AssertionError()
     print('node115', c.SHA)
     for a, rec in doc['comparisons'].items():
         print(a, rec['bytes'], 'raw', rec['raw_equal_bytes'], 'outside fields', rec['non_relocation_bytes'],
@@ -267,7 +327,8 @@ def main():
         path = HERE/name
         if '--write' in sys.argv:
             path.write_bytes(blob)
-        assert path.read_bytes() == blob
+        if not (path.read_bytes() == blob):
+            raise AssertionError()
     c.HERE = HERE
     c.verify()
 
