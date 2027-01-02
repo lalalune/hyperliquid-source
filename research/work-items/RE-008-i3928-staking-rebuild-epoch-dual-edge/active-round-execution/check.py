@@ -22,7 +22,7 @@ impl From<[u8;20]> for Address {
 '''
 result = pair['build'](source)
 plans = pair['compare'](result)
-jem, = Path('work/i3928/model/target/release/build').glob('tikv-jemalloc-sys-*/out/lib/libjemalloc.a')
+jem, = sorted(Path('work/i3928/model/target/release/build').glob('tikv-jemalloc-sys-*/out/lib/libjemalloc.a'))
 print(jem.name,pair['r']['sha'](jem.read_bytes()))
 (out/'transitions.rs').write_bytes((here/'transitions.rs').read_bytes())
 args = ['rustc','+1.95.0','--edition=2024','-Copt-level=3','-Coverflow-checks=yes','-L','.',
