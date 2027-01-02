@@ -3,6 +3,13 @@ import json
 from pathlib import Path
 import sys
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 ROOT = Path.cwd()
 HERE = Path(__file__).resolve().parent
 WORK = ROOT / "work/l1-market-band"
@@ -61,7 +68,7 @@ def predict(t, funcs, data, band):
     assert [(x,k,d) for x,k,s,d in band[2]] == [
         (84,2,20),(101,2,-4),(120,2,20),(127,2,-4),(134,2,-4),(152,9,-4)]
     targets = [(sym[s.name]+d+4, s.name) for x,k,s,d in band[2]]
-    assert all(band[1][x:x+4] == bytes(4) for x,k,s,d in band[2])
+    assert _strict_all(band[1][x:x+4] == bytes(4) for x,k,s,d in band[2])
     linked = place(band[1], BAND, base.rows_for(band), targets)
 
     values, helpers = {}, {}
@@ -114,7 +121,7 @@ def main():
     assert [a for a in t.bylen[212] if t.read(a,212) == linked] == [BAND]
     row = compare(t, BAND, f)
     assert row["comparison"]["raw_equal_bytes"] == 188
-    assert all(resolve(t,BAND+r["offset"]) == d for r,(d,_) in
+    assert _strict_all(resolve(t,BAND+r["offset"]) == d for r,(d,_) in
                zip(row["fields"], evidence["targets"], strict=True))
     frame, = [r for r in eh_frame_records(t.raw)[1] if r["start"] == BAND]
     row["unwind"] = plain_unwind(obj, f, Image(t.raw), frame)
