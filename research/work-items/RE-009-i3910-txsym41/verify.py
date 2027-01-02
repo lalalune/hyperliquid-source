@@ -12,7 +12,7 @@ import sys
 import capstone as cs
 
 HERE = Path(__file__).resolve().parent
-ap = ArgumentParser(description=__doc__)
+ap = ArgumentParser(description=__doc__, allow_abbrev=False)
 ap.add_argument('--root',type=Path,default=HERE.parents[2])
 ap.add_argument('--export',type=Path,help='write a fresh report outside this packet')
 args = ap.parse_args()
