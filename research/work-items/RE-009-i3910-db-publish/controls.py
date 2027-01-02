@@ -16,7 +16,7 @@ def refused(fn, *args):
 
 
 def main():
-    p = argparse.ArgumentParser()
+    p = argparse.ArgumentParser(allow_abbrev=False)
     p.add_argument('--control-objects', type=Path, help='release/deps built with --control')
     args = p.parse_args()
     original = v.uw.load_target()
