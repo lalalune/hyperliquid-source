@@ -62,7 +62,7 @@ def main():
  require([p for p,v in sr]==[32,54,76,88,98]==[p for p,v in tr],'five operand fields')
  # Assert these are genuine compiler relocations, not invented masks.
  objects=[]
- for path in (P/'build-replay/release/deps').glob('*.o'):
+ for path in sorted((P/'build-replay/release/deps').glob('*.o')):
   if path.read_bytes()[:4]!=b'\x7fELF':continue
   obj=Image(path)
   for s in obj.syms:
