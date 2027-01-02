@@ -11,7 +11,7 @@ class AdjacentLast(unittest.TestCase):
  @classmethod
  def tearDownClass(cls):cls.im.close()
  def test_frozen(self):
-  d=json.loads((P/'proof.json').read_text())
+  d=json.loads((P/'proof.json').read_text(encoding='utf-8'))
   for file,key in [('inputs.hex','input_sha256'),('expected.jsonl','expected_sha256')]:self.assertEqual(hashlib.sha256((P/file).read_bytes()).hexdigest(),d[key])
   self.assertEqual((d['visited_bytes'],d['visited_instructions']),(308,73));self.assertEqual(d['callees'],[])
  def test_short_and_distinct_no_writes(self):
@@ -31,9 +31,9 @@ class AdjacentLast(unittest.TestCase):
   m.xmm[2]=m.xmm[0];ins=self.im.fetch(0x5b2d55b);m.two_byte(ins,ins.key,16,0,ins.va);self.assertEqual(m.xmm[2],bytes([255])*16)
   m.xmm[1]=bytes([255])*15+b'\x00';ins=self.im.fetch(0x5b2d55f);m.two_byte(ins,ins.key,16,0,ins.va);ins=self.im.fetch(0x5b2d563);m.two_byte(ins,ins.key,16,8,ins.va);self.assertEqual(m.get(n.cpu.R9,64),0x7fff);self.assertEqual(m.flags,flags)
  def test_controls(self):
-  d=json.loads((P/'native-controls.json').read_text());self.assertEqual(len(d['output_changes']),17);self.assertEqual(len(d['rejections']),2)
+  d=json.loads((P/'native-controls.json').read_text(encoding='utf-8'));self.assertEqual(len(d['output_changes']),17);self.assertEqual(len(d['rejections']),2)
   for c in d['output_changes']:self.assertNotEqual(c['original'],c['changed'])
  def test_sealed_sample_replay(self):
-  rows=(P/'inputs.hex').read_text().splitlines();gold=(P/'expected.jsonl').read_text().splitlines()
+  rows=(P/'inputs.hex').read_text(encoding='utf-8').splitlines();gold=(P/'expected.jsonl').read_text(encoding='utf-8').splitlines()
   for i in sorted({0,len(rows)-1,*range(0,len(rows),max(1,len(rows)//35))}):self.assertEqual(n.evaluate(self.im,rows[i])[0],json.loads(gold[i]))
 if __name__=='__main__':unittest.main()
