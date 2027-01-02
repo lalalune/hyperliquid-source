@@ -84,13 +84,13 @@ def main():
         with (OWNERS / 'proposed-moves.tsv').open() as fh:
             lines = fh.readlines()
         keep = [l for l in lines[1:] if l.split('\t')[3] == 'foundation' and l.split('\t')[6] == 'window has no real owner yet']
-        frozen.write_text(lines[0] + ''.join(keep))
+        frozen.write_text(lines[0] + ''.join(keep), encoding="utf-8")
     moves = list(csv.DictReader(frozen.open(), delimiter='\t'))
     sys.path.insert(0, str(ROOT / 'research/work-items/RE-001-node115-four-list-owner-moves'))
     from owner_moves import before  # the owners of the day of this review
     l1_shared_before = runpy.run_path(str(ROOT / "research/work-items/RE-001-node115-l1-shared-binary-inventory/l1_shared_moves.py"))["before"]  # owners before the moves of that packet
-    reg = json.loads((ROOT / 'research/byte-windows.json').read_text())
-    shards = {p: json.loads((ROOT / p).read_text()) for p in reg['shards']}
+    reg = json.loads((ROOT / 'research/byte-windows.json').read_text(encoding="utf-8"))
+    shards = {p: json.loads((ROOT / p).read_text(encoding="utf-8")) for p in reg['shards']}
     where = {}
     for p, d in shards.items():
         for i, w in enumerate(d.get('windows', [])):
@@ -164,7 +164,7 @@ def main():
     summary = {'target_sha256': SHA, 'verified_rows_at_their_owner': sum(r.get('applied') == 'yes' for r in rows), 'placeholders_listed': len(moves), 'verdicts': dict(sorted(tally.items())),
                'verified_windows': len(verified), 'verified_bytes': sum(w['end'] - w['start'] for _, w, _, _ in verified),
                'verified_per_owner': {k: {'windows': v[0], 'bytes': v[1]} for k, v in sorted(per.items())}}
-    (out / 'summary.json').write_text(json.dumps(summary, indent=1) + '\n')
+    (out / 'summary.json').write_text(json.dumps(summary, indent=1) + '\n', encoding="utf-8")
     print(json.dumps(summary))
     if apply:
         touched, moved = set(), []
@@ -179,9 +179,9 @@ def main():
             w['label'] = '%s of %s%s (%s)' % (m[1], t, m[2] or '', m[3])
             touched.add(p)
         for p in sorted(touched):
-            (ROOT / p).write_text(json.dumps(shards[p], separators=(',', ':')) + '\n')
+            (ROOT / p).write_text(json.dumps(shards[p], separators=(',', ':')) + '\n', encoding="utf-8")
         if moved:
-            (PACKET / 'moved.tsv').write_text('window_id\tstart_va\ttype\tcomponent\n' + ''.join(moved))
+            (PACKET / 'moved.tsv').write_text('window_id\tstart_va\ttype\tcomponent\n' + ''.join(moved), encoding="utf-8")
         print('rewrote', len(touched), 'shards; moved', len(moved))
 
 
