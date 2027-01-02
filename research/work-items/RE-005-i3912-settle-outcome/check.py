@@ -5,6 +5,13 @@ from pathlib import Path
 import runpy
 import sys
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 PACKETS = Path("research/work-items")
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(PACKETS / "RE-010-alt-action-serializers"))
@@ -40,7 +47,7 @@ def collect(folder):
         parent_obj, code, fields = fs[p]
         result = R.compare(code, image.body(parent), [q for q, _ in fields])
         assert result["relocation_qualified"]
-        assert all(R.refers(image, parent, q["offset"], ref) is not False for q, ref in fields)
+        assert _strict_all(R.refers(image, parent, q["offset"], ref) is not False for q, ref in fields)
         unwind = []
         for addr, file, name, body in [(parent, parent_obj, p, code), (a, obj, s, b)]:
             (_, raw, _, cie, cfi, lsda), = [x for x in U.object_frames(OBJ.Object(file.read_bytes()), {len(body)})
