@@ -8,19 +8,22 @@ from census import PACKET, v
 
 def check(first, second):
     t = v.state.Target()
-    assert __debug__ and v.sha(t.raw) == v.SHA
+    if not (__debug__ and v.sha(t.raw) == v.SHA):
+        raise AssertionError()
     print("node #115", v.SHA)
     frames = {f["start"]: f for f in v.eh_frame_records(t.raw)[1]}
     pattern = "map_rows_bin.map_rows.map_rows.*-cgu.1.rcgu.o.rcgu.o"
     a, = Path(first).glob(pattern)
     b, = Path(second).glob(pattern)
-    assert not a.samefile(b) and a.read_bytes() == b.read_bytes()
+    if not (not a.samefile(b) and a.read_bytes() == b.read_bytes()):
+        raise AssertionError()
     print("identical unit 1", v.sha(a.read_bytes()))
     obj = v.state.Obj(a)
     rows = {}
     for slug in ("RE-001-foundation-oracle-scalar", "RE-001-foundation-oracle-seq"):
         doc = json.loads((PACKET.parent / slug / "census.json").read_bytes())
-        assert doc["target_sha256"] == v.SHA
+        if not (doc["target_sha256"] == v.SHA):
+            raise AssertionError()
         rows.update({r["start"]: r for r in doc["records"]})
 
     for wave, va, seeds, raw, sha in [
@@ -34,29 +37,38 @@ def check(first, second):
         size = t.fde[va] - va
         start = old["source_offset"]
         original = (dep / "bodies.bin").read_bytes()[start:start+size]
-        assert v.sha(original) == old["source_body_sha256"] == sha
+        if not (v.sha(original) == old["source_body_sha256"] == sha):
+            raise AssertionError()
         fn, = [f for f in obj.funcs if "UnvalidatedReferenceOracleConfigChange" in f[0]
                and "deserialize_struct" in f[0] and f[1] == original]
         target = t.read(va, size)
-        assert v.sha(target) == old["target_body_sha256"]
+        if not (v.sha(target) == old["target_body_sha256"]):
+            raise AssertionError()
         counts, errors, _ = v.state.operand_check(t, obj, fn, va)
-        assert not errors
+        if not (not errors):
+            raise AssertionError()
         fields = [dict(offset=x, width=4, kind=k, addend=d) for x, k, _, d in fn[2]]
         stats = v.compare(fn[1], target, fields)
-        assert stats["relocation_qualified"] and stats["raw_equal_bytes"] == raw
+        if not (stats["relocation_qualified"] and stats["raw_equal_bytes"] == raw):
+            raise AssertionError()
         print(old["id"], sha, fn[0], counts, stats)
         v.unwind(obj, fn, t, frames[va])
         for entry in seeds:
             row = rows[entry]
             seed, = [f for f in obj.funcs if v.sha(f[1]) == row["source_body_sha256"]]
-            assert "UnvalidatedReferenceOracleConfigChange" in seed[0]
-            assert len(seed[1]) == t.fde[entry]-entry
-            assert not v.state.operand_check(t, obj, seed, entry)[1]
-            assert v.unwind(obj, seed, t, frames[entry]) == (row["cfi"], row["lsda"])
+            if not ("UnvalidatedReferenceOracleConfigChange" in seed[0]):
+                raise AssertionError()
+            if not (len(seed[1]) == t.fde[entry]-entry):
+                raise AssertionError()
+            if not (not v.state.operand_check(t, obj, seed, entry)[1]):
+                raise AssertionError()
+            if not (v.unwind(obj, seed, t, frames[entry]) == (row["cfi"], row["lsda"])):
+                raise AssertionError()
             x, = [x for x, k, s, d in seed[2] if k == 4 and s.name == fn[0]
                   and s["st_shndx"] == fn[3] and s["st_value"] == fn[4] and d == -4]
             call = t.read(entry+x-1, 5)
-            assert call[0] == 0xe8 and entry+x+4+v.i32(call, 1) == va
+            if not (call[0] == 0xe8 and entry+x+4+v.i32(call, 1) == va):
+                raise AssertionError()
             print(hex(entry), seed[0], hex(entry+x-1), call.hex(), hex(va))
 
 
