@@ -98,7 +98,7 @@ def compare(root):
             print(result)
     assert placed == body and len(helpers) == 6
 
-    [control] = [f for path in (root/'control').glob('hash*.o')
+    [control] = [f for path in sorted((root/'control').glob('hash*.o'))
                  for f in c.Obj(path).funcs if '5L1Map' in f[0] and '6remove' in f[0]
                  and f[0].startswith('_RNvM')]
     missed = c.byte_progress.compare(control[1], body, c.rows_for(control))
