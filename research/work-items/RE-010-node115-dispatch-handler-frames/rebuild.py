@@ -91,7 +91,7 @@ def serializers():
         libs = compiler.libraries(out, probe, 'private')
         live = program.link(probe, libs, out / 'retained')
         (WORK / 'lines').mkdir(exist_ok=True)
-        for obj in live.glob('hl.node.*.o'):
+        for obj in sorted(live.glob('hl.node.*.o')):
             shutil.copyfile(obj, WORK / 'lines' / obj.name)
 
 
