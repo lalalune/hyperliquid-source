@@ -15,7 +15,8 @@ VA = 0x27a9d00
 
 def build_delta(records, bodies_sha, census_sha):
     r, = records
-    assert (r["start"], r["end"]) == (VA, VA+705)
+    if not ((r["start"], r["end"]) == (VA, VA+705)):
+        raise AssertionError()
     info, body = str(PACKET / "census.json"), str(PACKET / "bodies.bin")
     window = dict(id=WINDOW_PREFIX + f"{VA:x}", start=VA, end=VA+705,
         label="SmallMap<NonZeroI64, Level<PerpMarket>> JSON map visitor (0x27a9d00)",
@@ -39,16 +40,19 @@ def edges(json_map, side):
 def main(first, second):
     c = l.c
     t = c.Target()
-    assert __debug__ and l.sha(t.raw) == c.SHA
+    if not (__debug__ and l.sha(t.raw) == c.SHA):
+        raise AssertionError()
     print("RE-001 #3906 #115", c.SHA)
     l.anchors(t)
     frames = {f["start"]: f for f in l.fde_extents.eh_frame_records(t.raw)[1]}
     deps, other = [Path(p) / "x86_64-unknown-linux-gnu/release/deps" for p in (first, second)]
     paths = sorted(c.objects(deps, "map_rows"))
-    assert len(paths) == 10
+    if not (len(paths) == 10):
+        raise AssertionError()
     for p in paths:
         q = other/p.name
-        assert not p.samefile(q) and p.read_bytes() == q.read_bytes()
+        if not (not p.samefile(q) and p.read_bytes() == q.read_bytes()):
+            raise AssertionError()
         print("identical", p.name, l.sha(p.read_bytes()))
     obj, = [c.Obj(p) for p in paths if "-cgu.05." in p.name]
     symbols = {}
@@ -63,21 +67,27 @@ def main(first, second):
         fn, = [f for f in obj.funcs if "MapVisitor" in f[0] and "visit_map" in f[0]
                and ("serde_json" in f[0]) == is_json]
         name, = c.demangle([fn[0]])
-        assert "NonZero<i64>" in name and "Level<alt_state_decode::book::PerpMarket>" in name
+        if not ("NonZero<i64>" in name and "Level<alt_state_decode::book::PerpMarket>" in name):
+            raise AssertionError()
         body = fn[1]
-        assert a+size == frames[a]["end"] == t.fde[a] == a+len(body)
+        if not (a+size == frames[a]["end"] == t.fde[a] == a+len(body)):
+            raise AssertionError()
         target = t.read(a, size)
         counts, bad, literals = c.operand_check(t, obj, fn, a)
-        assert not bad and b"duplicate key" in literals
+        if not (not bad and b"duplicate key" in literals):
+            raise AssertionError()
         want = edges(is_json, 1)
         fields = l.bindings(t, obj, fn, a, target, want)
         for f, dest in zip(fields, want, strict=True):
             if dest in (*l.LINKS[1], 0x2778250, 0x22ffc20, 0x1dbb2f0, 0x1b28c80, 0x64e2578, 0x1dbe400):
                 sym = f["symbol"]
-                assert ("NonZero<i64>" if dest in (0x1dbe400, 0x64e2578) else "PerpMarket") in sym
-                assert symbols.setdefault(dest, sym) == sym
+                if not (("NonZero<i64>" if dest in (0x1dbe400, 0x64e2578) else "PerpMarket") in sym):
+                    raise AssertionError()
+                if not (symbols.setdefault(dest, sym) == sym):
+                    raise AssertionError()
         stats = c.byte_progress.compare(body, target, fields)
-        assert stats["relocation_qualified"]
+        if not (stats["relocation_qualified"]):
+            raise AssertionError()
         unwind = l.unwind(t, obj, fn, frames[a])
         print(hex(a), name, l.sha(body), hex(site), t.read(site, 5).hex(), counts)
         print(stats, unwind)
@@ -85,7 +95,8 @@ def main(first, second):
             print(f)
         alt = edges(is_json, 0)
         diff = [i for i in range(len(want)) if want[i] != alt[i]]
-        assert [alt[i] for i in diff] == [0x1dbc350 if is_json else 0x1b31cf0, *l.LINKS[0]]
+        if not ([alt[i] for i in diff] == [0x1dbc350 if is_json else 0x1b31cf0, *l.LINKS[0]]):
+            raise AssertionError()
         l.bindings(t, obj, fn, twin, t.read(twin, size), alt)
         spans = list(zip([0]+[f["offset"]+4 for f in fields], [f["offset"] for f in fields]+[size]))
 
@@ -95,20 +106,25 @@ def main(first, second):
                             for f, d in zip(fields, want, strict=True)))
 
         same = sorted(x for x in t.bylen[size] if all(t.read(x+u, v-u) == body[u:v] for u, v in spans))
-        assert same == [a, twin] and matches(target)
-        assert not any(matches(b) for b in (t.read(a+1, size), target[:-1], target+b"\0"))
+        if not (same == [a, twin] and matches(target)):
+            raise AssertionError()
+        if not (not any(matches(b) for b in (t.read(a+1, size), target[:-1], target+b"\0"))):
+            raise AssertionError()
         for i in diff:
             x = fields[i]["offset"]
             wrong = bytearray(target)
             struct.pack_into("<i", wrong, x, alt[i]-a-x-4)
-            assert c.byte_progress.compare(body, wrong, fields)["relocation_qualified"] and not matches(wrong)
+            if not (c.byte_progress.compare(body, wrong, fields)["relocation_qualified"] and not matches(wrong)):
+                raise AssertionError()
         for i in range(size*8):
             wrong = bytearray(target)
             wrong[i//8] ^= 1 << (i%8)
-            assert not matches(wrong)
+            if not (not matches(wrong)):
+                raise AssertionError()
         print("rejected", hex(twin), [(hex(want[i]), hex(alt[i])) for i in diff], "bit flips", size*8)
         if not is_json:
-            assert l.sha(body) == "e5fdee131ff5b7678ee571e4ce61a863e53c614e8f691a50a6bef924263b5919"
+            if not (l.sha(body) == "e5fdee131ff5b7678ee571e4ce61a863e53c614e8f691a50a6bef924263b5919"):
+                raise AssertionError()
             print("same body as spot MessagePack map, no registration")
             continue
         record = dict(start=a, end=a+size, caller=caller, call_site=site, symbol=name,
@@ -119,7 +135,8 @@ def main(first, second):
     for name, data in [("census.json", (json.dumps(doc, indent=2)+"\n").encode()), ("bodies.bin", body)]:
         if "--write" in sys.argv:
             (PACKET/name).write_bytes(data)
-        assert (PACKET/name).read_bytes() == data
+        if not ((PACKET/name).read_bytes() == data):
+            raise AssertionError()
         print(name, l.sha(data))
 
 
