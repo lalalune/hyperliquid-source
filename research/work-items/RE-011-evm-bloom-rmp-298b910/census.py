@@ -35,7 +35,7 @@ def build(test):
                 "-Cllvm-args=-inline-threshold=180", "-Cllvm-args=-import-instr-limit=150",
                 "-Clto=thin", "-L", "dependency=" + str(deps)]
         for lib in ("serde", "rmp_serde", "alloy_primitives"):
-            path, = deps.glob("lib" + lib + "-*.rlib")
+            path, = sorted(deps.glob("lib" + lib + "-*.rlib"))
             args += ["--extern", lib + "=" + str(path)]
         sp.run(args + ["--out-dir", work, HERE/"probe.rs"], check=True)
         return fixed["extract"](work, "probe", 440)
