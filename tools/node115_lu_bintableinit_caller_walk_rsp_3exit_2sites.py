@@ -918,7 +918,7 @@ def main(argv=()):
         except Exception:
             skipped += 1
     # also scan this worktree's own merged-tree records (the worktree checkout itself)
-    for path in glob.glob(os.path.join(ROOT, "research", "work-items", "*", "records.json")):
+    for path in sorted(glob.glob(os.path.join(ROOT, "research", "work-items", "*", "records.json"))):
         if SLUG in path:
             continue
         try:
@@ -948,7 +948,7 @@ def main(argv=()):
 
     # ---------------------------------------------------------------- slug
     check("slug is the pinned reference packet", prior_corpus.is_reference_packet(ROOT, SLUG, rec))
-    own = [p for p in glob.glob(os.path.join(ROOT, "research", "work-items", SLUG))]
+    own = [p for p in sorted(glob.glob(os.path.join(ROOT, "research", "work-items", SLUG)))]
     check("slug only own dir", own == [PACKET], own)
 
     # ---------------------------------------------------------------- MANIFEST
