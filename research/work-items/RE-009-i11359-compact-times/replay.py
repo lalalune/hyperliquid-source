@@ -28,7 +28,7 @@ def run_preserved():
         (root / "research").symlink_to(ROOT / "research")
         src = root / "src"
         src.mkdir()
-        for sibling in (ROOT / "src").iterdir():
+        for sibling in sorted((ROOT / "src").iterdir()):
             if sibling.name != "hl-node":
                 (src / sibling.name).symlink_to(sibling)
         node = src / "hl-node"
