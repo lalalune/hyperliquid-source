@@ -21,7 +21,7 @@ PACKET_FILES = {'README.md', 'records.json', 'verify.py', 'MANIFEST.sha256'}
 
 def verify(packet=PACKET):
     packet = Path(packet)
-    subject.require(not packet.is_symlink(), 'Symlinked packet directory')
+    subject.require(packet.is_dir() and not packet.is_symlink(), 'Packet is not a directory')
     subject.require({p.name for p in packet.iterdir()} == PACKET_FILES,
                     'Packet file whitelist mismatch')
     manifest = packet / 'MANIFEST.sha256'
