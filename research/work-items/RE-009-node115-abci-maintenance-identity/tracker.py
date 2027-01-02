@@ -14,7 +14,7 @@ def build(out):
         subprocess.run(["cargo", "+1.95.0", "build", "--lib", "--locked", "--release", "--offline",
                         "--manifest-path", SRC.parent / "Cargo.toml", "--target-dir", out, "-j4"],
                        cwd=ROOT, check=True)
-    jemalloc, = deps.glob("libtikv_jemallocator-*.rlib")
+    jemalloc, = sorted(deps.glob("libtikv_jemallocator-*.rlib"))
     cmd = ["rustc", "+1.95.0", "--edition=2024", "-Copt-level=3", "-Coverflow-checks=yes",
            "-Ccodegen-units=1", "-Clto=off", "-L", f"dependency={deps}"]
     bridge = out / "libtracker_boundary.rlib"
@@ -24,7 +24,7 @@ def build(out):
         for kind in ("l1", "abci"):
             dest = out / (mode + "-" + kind)
             dest.mkdir(exist_ok=True)
-            for obj in dest.glob("boundary.boundary.*.rcgu.o"):
+            for obj in sorted(dest.glob("boundary.boundary.*.rcgu.o")):
                 obj.unlink()
             subprocess.run([*cmd, "--extern", f"bridge={bridge}", "--extern", f"tikv_jemallocator={jemalloc}",
                             "--crate-name", "boundary", HERE / "tracker.rs", "--cfg", mode, "--cfg", kind,
