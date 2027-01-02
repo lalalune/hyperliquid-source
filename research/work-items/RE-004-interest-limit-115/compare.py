@@ -148,7 +148,7 @@ def main(directory, write):
                        comparison=stats, masked_matches=twins)
 
     matches = []
-    for obj in directory.glob("gate.gate.*.rcgu.o"):
+    for obj in sorted(directory.glob("gate.gate.*.rcgu.o")):
         with obj.open("rb") as stream:
             if ELFFile(stream).get_section_by_name(".text.gate"):
                 matches.append(obj)
