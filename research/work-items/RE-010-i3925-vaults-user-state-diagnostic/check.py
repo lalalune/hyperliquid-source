@@ -22,7 +22,7 @@ WIDTHS = dict(outer=120, row=165, str=73, char=251, fmt=19)
 
 def objects(path, syms):
     found = {}
-    for file in path.glob('limited.limited.*.rcgu.o'):
+    for file in sorted(path.glob('limited.limited.*.rcgu.o')):
         elf = ELFFile(io.BytesIO(file.read_bytes()))
         tab = elf.get_section_by_name('.symtab')
         for name, role in syms.items():
