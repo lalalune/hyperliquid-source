@@ -40,10 +40,12 @@ def extract(objs):
         obj = objlib.Object(path.read_bytes())
         for sym, body, _, cie, cfi, lsda in u.object_frames(obj, set(SIZES.values())):
             start, = [a for a, size in SIZES.items() if size == len(body)]
-            assert start not in rows and "drop_in_place" in sym
+            if not (start not in rows and "drop_in_place" in sym):
+                raise AssertionError()
             if start == OUTER:
                 row, = copies["functions"](obj)
-                assert bytes.fromhex(row["body"]) == body
+                if not (bytes.fromhex(row["body"]) == body):
+                    raise AssertionError()
                 rels = row["relocations"]
                 tables = row["data"]
             else:
@@ -74,50 +76,70 @@ def build(control=False):
 def bindings(frames):
     elf = ELFFile(io.BytesIO(frames.image.blob))
     got = elf.get_section_by_name(".got")
-    assert got["sh_addr"] <= FREE <= got["sh_addr"] + got["sh_size"] - 8
-    assert frames.image.relative()[FREE] == 0x635DE30
+    if not (got["sh_addr"] <= FREE <= got["sh_addr"] + got["sh_size"] - 8):
+        raise AssertionError()
+    if not (frames.image.relative()[FREE] == 0x635DE30):
+        raise AssertionError()
     branch = frames.read(RESUME, 6)
-    assert branch[:2] == b"\xff\x25"
+    if not (branch[:2] == b"\xff\x25"):
+        raise AssertionError()
     slot = RESUME + 6 + struct.unpack_from("<i", branch, 2)[0]
-    assert slot == 0x64EE178
+    if not (slot == 0x64EE178):
+        raise AssertionError()
     plt = elf.get_section_by_name(".rela.plt")
     jump, = [r for r in plt.iter_relocations() if r["r_offset"] == slot]
-    assert jump["r_info_type"] == 7
-    assert elf.get_section(plt["sh_link"]).get_symbol(jump["r_info_sym"]).name == "_Unwind_Resume"
+    if not (jump["r_info_type"] == 7):
+        raise AssertionError()
+    if not (elf.get_section(plt["sh_link"]).get_symbol(jump["r_info_sym"]).name == "_Unwind_Resume"):
+        raise AssertionError()
     caller = 0x44AC610
-    assert frames.get(caller)["size"] == 1960
+    if not (frames.get(caller)["size"] == 1960):
+        raise AssertionError()
     cs = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
     code = list(cs.disasm_lite(frames.read(caller, 1960), caller))
-    assert (0x44ACB25, 5, "call", hex(OUTER)) in code
-    assert (0x44ACB13, 7, "mov", "word ptr [rsp + 0x60], 0xb0") in code
-    assert (0x44ACB20, 5, "lea", "rdi, [rsp + 0x60]") in code
+    if not ((0x44ACB25, 5, "call", hex(OUTER)) in code):
+        raise AssertionError()
+    if not ((0x44ACB13, 7, "mov", "word ptr [rsp + 0x60], 0xb0") in code):
+        raise AssertionError()
+    if not ((0x44ACB20, 5, "lea", "rdi, [rsp + 0x60]") in code):
+        raise AssertionError()
     print("0x44acb25 calls", hex(OUTER), "with tag 176, sdallocx GOT and unwind PLT verified")
 
 
 def verify_operands(row, rows, start, target, frames):
-    assert [r["offset"] for r in row["relocations"]] == OFFSETS[start]
+    if not ([r["offset"] for r in row["relocations"]] == OFFSETS[start]):
+        raise AssertionError()
     destinations = []
     for r in row["relocations"]:
         p, symbol = r["offset"], r["symbol"]
         dest = start + p + 4 + struct.unpack_from("<i", target, p)[0]
         if start == OUTER and p in TABLES:
             table, count = TABLES[p]
-            assert r["kind"] == 2 and dest == table
-            assert symbol.startswith(".rodata." + row["symbol"] + "+")
+            if not (r["kind"] == 2 and dest == table):
+                raise AssertionError()
+            if not (symbol.startswith(".rodata." + row["symbol"] + "+")):
+                raise AssertionError()
             offsets = row["tables"][str(p)]["table"]
             cells = struct.unpack(f"<{count}i", frames.read(table, 4*count))
-            assert offsets == [table + c - start for c in cells]
-            assert all(0 <= label < len(target) for label in offsets)
+            if not (offsets == [table + c - start for c in cells]):
+                raise AssertionError()
+            if not (all(0 <= label < len(target) for label in offsets)):
+                raise AssertionError()
         else:
-            assert r["addend"] == -4
+            if not (r["addend"] == -4):
+                raise AssertionError()
             if p in (309, 390, 453, 498, 768):
                 callee = IO if p in (309, 390, 453) else INNER
-                assert dest == callee and r["kind"] == 4
-                assert symbol.removeprefix(".text.") == rows[callee]["symbol"]
+                if not (dest == callee and r["kind"] == 4):
+                    raise AssertionError()
+                if not (symbol.removeprefix(".text.") == rows[callee]["symbol"]):
+                    raise AssertionError()
             elif p == len(target) - 4:
-                assert (symbol, r["kind"], dest) == ("_Unwind_Resume", 4, RESUME)
+                if not ((symbol, r["kind"], dest) == ("_Unwind_Resume", 4, RESUME)):
+                    raise AssertionError()
             else:
-                assert (symbol, r["kind"], dest) == ("_rjem_sdallocx", 9, FREE)
+                if not ((symbol, r["kind"], dest) == ("_rjem_sdallocx", 9, FREE)):
+                    raise AssertionError()
         destinations.append(hex(dest))
     return destinations
 
@@ -129,16 +151,21 @@ def report(rows, control):
     records = []
     for a, size in SIZES.items():
         native = frames.get(a)
-        assert native["size"] == size
+        if not (native["size"] == size):
+            raise AssertionError()
         row = rows[a]
         body = bytes.fromhex(row["body"])
-        assert len(body) == size
-        assert u.compare(native, frames.read, *(bytes.fromhex(row[k]) for k in ("cie", "cfi", "lsda"))) == 0
+        if not (len(body) == size):
+            raise AssertionError()
+        if not (u.compare(native, frames.read, *(bytes.fromhex(row[k]) for k in ("cie", "cfi", "lsda"))) == 0):
+            raise AssertionError()
         target = frames.read(a, size)
         rels = row["relocations"]
-        assert all(body[r["offset"]:r["offset"]+4] == bytes(4) for r in rels)
+        if not (all(body[r["offset"]:r["offset"]+4] == bytes(4) for r in rels)):
+            raise AssertionError()
         comparison = compare(body, target, rels)
-        assert comparison["relocation_qualified"]
+        if not (comparison["relocation_qualified"]):
+            raise AssertionError()
         dests = verify_operands(row, rows, a, target, frames)
         for i in range(size):
             corrupt = bytearray(target)
@@ -159,7 +186,8 @@ def report(rows, control):
         blob += body
     bad = control[OUTER]
     result = compare(bytes.fromhex(bad["body"]), frames.read(OUTER, 842), bad["relocations"])
-    assert result["non_relocation_difference_offsets"] == [300, 301, 381, 382, 449]
+    if not (result["non_relocation_difference_offsets"] == [300, 301, 381, 382, 449]):
+        raise AssertionError()
     print("225 jump labels equal. Control without io_drop rejected at",
           result["non_relocation_difference_offsets"])
     return blob, dict(target_sha256=d.SHA, records=records, control=result)
@@ -169,18 +197,22 @@ def verify_records(archived, replay):
     """Allow a bijective legacy Rust hash rename at the three declared roles."""
     expected = json.loads(archived)
     actual = json.loads(replay)
-    assert (json.dumps(actual, indent=2) + "\n").encode() == replay
+    if not ((json.dumps(actual, indent=2) + "\n").encode() == replay):
+        raise AssertionError()
     renames = {}
     before_hashes, after_hashes = set(), set()
     for old, new in zip(expected["records"], actual["records"], strict=True):
-        assert old["start"] == new["start"]
+        if not (old["start"] == new["start"]):
+            raise AssertionError()
         a, b = (re.fullmatch(r"(_ZN4core3ptr\d+drop_in_place\$LT\$.+\$GT\$17h)([0-9a-f]{16})E",
                              row["symbol"]) for row in (old, new))
-        assert a and b and a[1] == b[1], "changed drop role"
+        if not (a and b and a[1] == b[1]):
+            raise AssertionError("changed drop role")
         before_hashes.add(a[2])
         after_hashes.add(b[2])
         renames[new["symbol"]] = old["symbol"]
-    assert len(renames) == len(before_hashes) == len(after_hashes) == 3
+    if not (len(renames) == len(before_hashes) == len(after_hashes) == 3):
+        raise AssertionError()
     for row in actual["records"]:
         row["symbol"] = renames[row["symbol"]]
         for field in row["relocations"]:
@@ -188,9 +220,11 @@ def verify_records(archived, replay):
             for prefix in (".text.", ".rodata."):
                 if section.startswith(prefix):
                     name = section.removeprefix(prefix)
-                    assert name in renames, "unbound drop reference"
+                    if not (name in renames):
+                        raise AssertionError("unbound drop reference")
                     field["symbol"] = prefix + renames[name] + plus + suffix
-    assert (json.dumps(actual, indent=2) + "\n").encode() == archived
+    if not ((json.dumps(actual, indent=2) + "\n").encode() == archived):
+        raise AssertionError()
     print("verified three drop symbols and their section references")
 
 
@@ -200,7 +234,8 @@ if __name__ == "__main__":
     args = parser.parse_args()
     print(HERE.name, d.SHA, "capstone", capstone.__version__)
     compiled = build()
-    assert compiled == build(), "object rebuild differs"
+    if not (compiled == build()):
+        raise AssertionError("object rebuild differs")
     blob, doc = report(compiled, build(control=True))
     for name, content in [("bodies.bin", blob), ("records.json", (json.dumps(doc, indent=2)+"\n").encode())]:
         if args.write:
@@ -208,5 +243,6 @@ if __name__ == "__main__":
         if name == "records.json":
             verify_records((HERE / name).read_bytes(), content)
         else:
-            assert (HERE / name).read_bytes() == content
+            if not ((HERE / name).read_bytes() == content):
+                raise AssertionError()
     print("two clean builds and negative build verified")
