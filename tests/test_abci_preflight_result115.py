@@ -242,8 +242,8 @@ class BinaryEvidenceTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             out = Path(directory) / 'generated'
             result = subject.generate(self.data, out)
-            summary = json.loads((out / 'summary.json').read_text())
-            joins = json.loads((out / 'joins.json').read_text())
+            summary = json.loads((out / 'summary.json').read_text(encoding='utf-8'))
+            joins = json.loads((out / 'joins.json').read_text(encoding='utf-8'))
             self.assertEqual(result['fdes'], len(subject.FUNCTIONS))
             self.assertEqual(summary['selected_windows'], len(subject.WINDOWS))
             self.assertEqual(summary['selected_transfers'], len(subject.TRANSFERS))
