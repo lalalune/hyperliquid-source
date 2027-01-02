@@ -68,7 +68,7 @@ class TargetEvidence(unittest.TestCase):
         cls.doc = cls.c.document(cls.img, cls.raw, (PACKET / "swapped.bin").read_bytes())
 
     def test_replay_and_registry_pointers(self):
-        self.assertEqual(self.c.wire(self.doc), (PACKET / "comparison.json").read_text())
+        self.assertEqual(self.c.wire(self.doc), (PACKET / "comparison.json").read_text(encoding='utf-8'))
         proposal = self.c.shard(self.doc)
         self.assertEqual(len(proposal["windows"]), 2)
         for w in proposal["windows"]:
