@@ -9,13 +9,15 @@ from replay import compare
 from check import v, decode, rel, edge
 import fees_credit_caller_115 as x
 
-assert v.fde(0x3c10000) == (0x3c10000, 0x3c1128e)
+if not (v.fde(0x3c10000) == (0x3c10000, 0x3c1128e)):
+    raise AssertionError()
 ins = {}
 for a, b in [(0x3c1095f, 0x3c10aa0), (0x3c11111, 0x3c11136), (0x3c11256, 0x3c11264)]:
     ins.update(decode(a, b))
 for pc, slot in [(0x3c109e1, 0x64df498), (0x3c1125e, 0x64df498), (0x3c10a0f, 0x64df480)]:
     edge(ins[pc], slot, rel[slot][0])
-assert 0x3c10a61 + ins[0x3c10a5b].disp == 0x64df508
+if not (0x3c10a61 + ins[0x3c10a5b].disp == 0x64df508):
+    raise AssertionError()
 
 m = x.Machine(x.Image(v.b))
 r = m.regs
@@ -42,7 +44,8 @@ def start(side, kind, dst):
             if pc == 0x3c10a0f:
                 events.append(f"A{a} ")
             else:
-                assert pc == 0x3c10a5b
+                if not (pc == 0x3c10a5b):
+                    raise AssertionError()
                 events.append(f"C{a},{b},{c} ")
             for reg in x.VOLATILE + (x.RDX,):
                 r[reg] = x.POISON
