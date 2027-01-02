@@ -34,7 +34,7 @@ def build(source):
         root = Path(temp)
         (root / "row.rs").write_bytes(source)
         subprocess.run(FLAGS, cwd=root, check=True)
-        obj, = root.glob("row.row.*.rcgu.o")
+        obj, = sorted(root.glob("row.row.*.rcgu.o"))
         return obj.read_bytes()
 
 
