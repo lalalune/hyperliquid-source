@@ -72,6 +72,7 @@ def component_equal():
 
 
 def tally(target, rows):
+    assert len({r['start'] for r in rows}) == len(rows), 'duplicate tally row'
     out = defaultdict(Counter)
     for r in rows:
         fde, lsda = compare.record_bytes(target, int(r['start'], 16))
