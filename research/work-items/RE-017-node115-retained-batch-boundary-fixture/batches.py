@@ -4,6 +4,14 @@ import hashlib
 import json
 import subprocess
 
+def _strict_object_pairs_268_0134(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
 
 def require(condition, message):
     if not condition:
@@ -34,7 +42,7 @@ def run(manifest, digest, scratch, operations):
             current = wire_case.save(scratch, f"batch-{batch}-row-{index}.bin", raw)
             if prior is not None:
                 link = json.loads(subprocess.check_output([link_probe, scratch / prior["path"],
-                                                         scratch / current["path"]]))
+                                                         scratch / current["path"]]), object_pairs_hook=_strict_object_pairs_268_0134)
                 require(link["link_matches"], f"same-batch identity or fingerprint mismatch at {batch}/{index}")
                 links.append({"batch": batch, "previous": index - 1, "current": index,
                               "identity": link["observed_identity"], "fingerprint": link["observed_predecessor"]})
