@@ -22,7 +22,7 @@ class P20RevmTrieTests(unittest.TestCase):
     def setUpClass(cls):
         cls.image = census.Image()
         cls.blob = (PACKET / "bodies.bin").read_bytes()
-        cls.doc = json.loads((PACKET / "records.json").read_text())
+        cls.doc = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))
 
     def body(self, record):
         m = self.doc["models"][record["model"]]
@@ -31,7 +31,7 @@ class P20RevmTrieTests(unittest.TestCase):
     def test_population(self):
         self.assertEqual(census.check(self.image, self.blob, self.doc), (3, 2526, 2375, 28, 0))
         self.assertEqual(len(self.doc["models"]), 3)
-        shard = json.loads((ROOT / census.SHARD).read_text())
+        shard = json.loads((ROOT / census.SHARD).read_text(encoding='utf-8'))
         expected = census.windows(self.doc)
         self.assertEqual(len(shard["windows"]), len(expected["windows"]))
         # A later packet may own a window with a better body. It keeps this row.
@@ -82,7 +82,7 @@ class P20RevmTrieTests(unittest.TestCase):
             census.check(self.image, self.blob, doc)
 
     def test_manifest(self):
-        lines = (PACKET / "MANIFEST.sha256").read_text().splitlines()
+        lines = (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines()
         listed = dict(reversed(line.split("  ", 1)) for line in lines)
         files = {p.relative_to(PACKET).as_posix() for p in PACKET.rglob("*")
                  if p.is_file() and "__pycache__" not in p.parts and p.name != "MANIFEST.sha256"}
