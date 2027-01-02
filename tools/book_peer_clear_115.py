@@ -379,6 +379,60 @@ def decode(read, va):
             raise EvidenceError("unsupported shift at %#x" % va)
         value = immediate(1) & 0xFF
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
+    if not opsize and not rep and not repne and not rex and byte == 0x62 and window[pos] & 0x5F == 0x13 and window[pos + 1] == 0x7D and window[pos + 2] & 0x78 == 0x48 and window[pos + 2] & 7 and window[pos + 3] == 0x26 and window[pos + 4] >> 6 == 3:
+        # AVX512F vgetmantps (EVEX.512.66.0F3A.W0
+        # 26 /r ib, GNU as verified), masked
+        # register-source, source zmm16-31,
+        # dest zmm0-15: dest in reg extended
+        # by inverted EVEX.R only (EVEX.R'
+        # set, no +16), source in r/m low
+        # bits extended by inverted EVEX.X
+        # (clear, +16) and inverted EVEX.B
+        # (+8 when clear), m-mmmm=11 (0F3A),
+        # pp=01, W=0, U=1, EVEX.vvvv=1111 and
+        # V' set (reserved, P1 == 0x7D),
+        # EVEX.512 (L'L=10), b=0, writemask
+        # aaa=k1-k7, z zeroing, mod==3, imm8
+        # follows ModRM (size 7): dest
+        # float32 lane is the normalized
+        # mantissa of the source lane where
+        # the mask bit is set; clear bit
+        # keeps the old dest lane (merging)
+        # or gives zero with {z}, 16 lanes.
+        # imm8[1:0] interval 00 [1,2),
+        # 01 [0.5,2) (scale -1 iff unbiased
+        # source exponent odd), 10 [0.5,1),
+        # 11 [0.75,1.5) (scale -1 iff
+        # significand >= 1.5); imm8[3:2]
+        # sign control 00 source sign,
+        # 01 sign zero, 10/11 indefinite
+        # QNaN 0xFFC00000 for a negative
+        # nonzero source (incl -inf and
+        # negative subnormal), -0 keeping
+        # its sign under 10 and forced
+        # positive under 11; upper imm8
+        # bits ignored; NaN sources quieted
+        # with payload kept; zero and
+        # infinity give +/-1.0 under the
+        # sign control; subnormals
+        # normalized first. Source 0-15,
+        # dest above 15, memory, aaa=0,
+        # b set, L'L!=10, W/U/pp/mm/V'/
+        # vvvv/opcode mismatch, legacy/REX
+        # fall through. cc packs
+        # aaa | z << 3 | imm8 << 4; width 64.
+        evex_r = 0 if window[pos] & 0x80 else 8
+        evex_b = 0 if window[pos] & 0x20 else 8
+        aaa = window[pos + 2] & 7
+        z = window[pos + 2] >> 7
+        pos += 4
+        mod_rm = window[pos]
+        pos += 1
+        mod, reg, rm = mod_rm >> 6, (mod_rm >> 3) & 7, mod_rm & 7
+        imm8 = window[pos]
+        pos += 1
+        cc = aaa | z << 3 | imm8 << 4
+        return finish("vgetmantps", ("x", reg | evex_r), ("x", rm | evex_b | 16), 64, cc=cc)
     if byte == 0xC3:
         return finish("ret")
     if byte == 0xCC:
@@ -825,7 +879,7 @@ class Machine:
         self.real = frozenset()
         self.slots = {}
         self.regs = [0] * 16
-        self.xmm = [POISON | POISON << 64] * 16
+        self.xmm = [POISON | POISON << 64] * 32
         self.cf = self.zf = self.sf = self.of = self.pf = False
         self.seen = set()
         self.branch_edges = {}
@@ -920,7 +974,7 @@ class Machine:
             self.regs[reg] = POISON
         if not self.keep_rdx:
             self.regs[RDX] = POISON
-        self.xmm = [POISON | POISON << 64] * 16
+        self.xmm = [POISON | POISON << 64] * 32
 
     def run(self, entry, args, stack=()):
         self.regs = [POISON] * 16
@@ -1463,6 +1517,65 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op == "vgetmantps":
+            # AVX512F packed single normalized
+            # mantissa extraction (EVEX.512.66.
+            # 0F3A.W0 26 /r ib), masked
+            # register-source, source zmm16-31,
+            # dest zmm0-15 (cc packs
+            # aaa | z << 3 | imm8 << 4, width
+            # 64, b=0, EVEX.512). Set mask lane:
+            # normalized mantissa of source
+            # float32 lane per imm8 interval
+            # and sign control (see decode);
+            # clear lane keeps old dest
+            # (merging) or zero with {z}.
+            # Mask, old dest and source read
+            # before write, widen to 32,
+            # low128 synced.
+            if not hasattr(self, "k"):
+                self.k = [0] * 8
+            if not hasattr(self, "zmm"):
+                self.zmm = [0] * 32
+            if len(self.zmm) < 32:
+                self.zmm += [0] * (32 - len(self.zmm))
+            if len(self.xmm) < 32:
+                self.xmm += [0] * (32 - len(self.xmm))
+            def _full(idx):
+                return ((self.zmm[idx] & ~((1 << 128) - 1)) | (self.xmm[idx] & ((1 << 128) - 1))) & ((1 << 512) - 1)
+            def _getmant(bits, imm):
+                sign, exp, frac = bits >> 31, (bits >> 23) & 0xFF, bits & 0x7FFFFF
+                interv, sc = imm & 3, imm >> 2 & 3
+                if exp == 0xFF and frac:
+                    return bits | 0x00400000
+                if sc >= 2 and sign and (exp or frac):
+                    return 0xFFC00000
+                out_sign = sign if sc in (0, 2) else 0
+                if exp == 0xFF or (exp == 0 and frac == 0):
+                    return (out_sign << 31) | 0x3F800000
+                if exp:
+                    nfrac, unbiased = frac, exp - 127
+                else:
+                    bl = frac.bit_length()
+                    nfrac = (frac << (24 - bl)) & 0x7FFFFF
+                    unbiased = bl - 1 - 149
+                k = 0 if interv == 0 else (-1 if unbiased % 2 else 0) if interv == 1 else -1 if interv == 2 else (-1 if nfrac >= 0x400000 else 0)
+                return (out_sign << 31) | ((127 + k) << 23) | nfrac
+            src = _full(row.b[1])
+            old = _full(row.a[1])
+            mask = self.k[row.cc & 7]
+            imm8 = row.cc >> 4 & 0xFF
+            result = 0
+            for lane in range(16):
+                if mask >> lane & 1:
+                    lane_bits = _getmant((src >> (32 * lane)) & 0xFFFFFFFF, imm8)
+                elif row.cc >> 3 & 1:
+                    lane_bits = 0
+                else:
+                    lane_bits = (old >> (32 * lane)) & 0xFFFFFFFF
+                result |= lane_bits << (32 * lane)
+            self.zmm[row.a[1]] = result
+            self.xmm[row.a[1]] = result & ((1 << 128) - 1)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
