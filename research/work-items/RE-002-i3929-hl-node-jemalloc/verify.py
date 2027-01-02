@@ -96,6 +96,8 @@ def tsd_offset(elf):
 def tls_fields(want, have, delta):
     """Offsets of the 4-byte fields in which `have` names the same place in the TLS object as `want`, when
     those fields are the only differences; else None."""
+    if len(want) != len(have):
+        return None
     found, at = [], 0
     while at < len(want):
         if want[at] == have[at]:
