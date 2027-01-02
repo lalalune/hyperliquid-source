@@ -54,7 +54,7 @@ def main():
         check(text['sh_addr'] <= start < end <= text['sh_addr']+text['sh_size'], 'text extent')
         off = text['sh_offset']+start-text['sh_addr']
         return node[off:off+end-start]
-    for line in (P/'instructions.tsv').read_text().splitlines()[1:]:
+    for line in (P/'instructions.tsv').read_text(encoding="utf-8").splitlines()[1:]:
         va, raw, instruction = line.split('\t')
         va = int(va, 16); raw = bytes.fromhex(raw)
         off = text['sh_offset'] + va - text['sh_addr']
@@ -93,7 +93,7 @@ def main():
         subprocess.run(['cargo', '+1.95.0', 'test', '--locked', '--offline', '--manifest-path', str(P/'Cargo.toml'), '--target-dir', str(t/'tests'), '--', '--nocapture'], check=True)
         mutant = t/'mutant'; mutant.mkdir()
         for n in ['Cargo.toml', 'Cargo.lock']: (mutant/n).write_bytes((P/n).read_bytes())
-        (mutant/'range.rs').write_text((P/'range.rs').read_text().replace('row.key <= *endpoint', 'row.key < *endpoint'))
+        (mutant/'range.rs').write_text((P/'range.rs').read_text(encoding="utf-8").replace('row.key <= *endpoint', 'row.key < *endpoint'), encoding="utf-8")
         wrong, _ = build(t/'mutant-build', mutant)
         reject(lambda: compare(wrong))
         result = subprocess.run(['cargo', '+1.95.0', 'test', '--locked', '--offline', '--manifest-path', str(mutant/'Cargo.toml'), '--target-dir', str(t/'mutant-tests')], capture_output=True, text=True)
