@@ -113,6 +113,8 @@ def _load_ownership():
 
 
 def _parse_sections(raw: bytes) -> dict[str, tuple[int, int, int]]:
+    if len(raw) < 64:
+        raise ValueError("truncated ELF header")
     (e_shoff,) = struct.unpack_from("<Q", raw, 40)
     e_shentsize, e_shnum, e_shstrndx = struct.unpack_from("<HHH", raw, 58)
     (shstr_off,) = struct.unpack_from("<Q", raw, e_shoff + e_shstrndx * e_shentsize + 24)
