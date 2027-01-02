@@ -136,7 +136,7 @@ class ThunkCheckerWindowsTests(unittest.TestCase):
 
     def test_records_file_matches_rederive(self):
         expected = json.loads((packet.OUT / 'records.json')
-                              .read_text())
+                              .read_text(encoding='utf-8'))
         self.assertEqual(self.records, expected)
 
     def test_mutated_artifact_rejected(self):
