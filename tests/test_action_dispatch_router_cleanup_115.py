@@ -13,12 +13,12 @@ u = v['unwind']
 
 class CleanupRecords(unittest.TestCase):
     def test_manifest(self):
-        for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines():
+        for line in (PACKET / 'MANIFEST.sha256').read_text(encoding='utf-8').splitlines():
             digest, name = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
 
     def test_compiler_and_counterexamples(self):
-        saved = json.loads((PACKET / 'frames.json').read_text())
+        saved = json.loads((PACKET / 'frames.json').read_text(encoding='utf-8'))
         self.assertEqual(saved['target_sha256'], u.SHA256)
         self.assertEqual([r['start'] for r in saved['rows']], [0x54a2f90, 0x54a3a00, 0x55faa80])
         self.assertEqual([r['calls']['calls_checked'] for r in saved['rows']], [99, 99, 97])
