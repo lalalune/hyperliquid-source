@@ -24,7 +24,8 @@ for start,end in [(0x4551810,0x455192b),(0x4559a60,0x4559c27)]:
     if s['encoding']=='hex':
         blob=bytes.fromhex(blob.decode())
     body=blob[s['offset']:s['offset']+end-start]
-    assert body==image.blob[image.offset(start):image.offset(end)]
+    if not (body==image.blob[image.offset(start):image.offset(end)]):
+        raise AssertionError()
     print(row['id'],len(body),sha256(body).hexdigest())
 
 
@@ -51,9 +52,11 @@ class Member(Vote):
     def advance(self,pc):
         if pc in (0x368bdb6,0x4559aa2,0x4559b3e,0x4559b68,0x4559bcb,0x4559bf6):
             ins=x.decode(self.read_code,pc)
-            assert ins.op=='calli' and self.get(ins.a,8)==0x64dfb50
+            if not (ins.op=='calli' and self.get(ins.a,8)==0x64dfb50):
+                raise AssertionError()
             n=self.regs[x.RDX]
-            assert n==32
+            if not (n==32):
+                raise AssertionError()
             a,b=[self.memory.bytes_at(self.regs[i],n) for i in (x.RDI,x.RSI)]
             self.regs[x.RAX]=next((u-v for u,v in zip(a,b) if u!=v),0)&0xffffffff
             return ins.next
@@ -124,9 +127,11 @@ with TemporaryDirectory() as tmp:
     exe=tmp+'/probe'
     check_output(['rustc','--edition=2024','-O',here/'probe.rs',*args,'-o',exe])
     actual=check_output([exe],input=b''.join(cases)).decode().splitlines()
-assert len(actual)==len(expected)
+if not (len(actual)==len(expected)):
+    raise AssertionError()
 for i,(a,e) in enumerate(zip(actual,expected)):
-    assert a==e,(i,a,e)
+    if not (a==e):
+        raise AssertionError((i,a,e))
     print(i,e)
 for addr,v in [(0x368bca2,0x84),(0x368bab5,156),(0x368bdef,0x85)]:
     m=Member(image,{addr:v})
