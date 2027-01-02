@@ -338,7 +338,7 @@ def rebuild(img, write=False):
         os.environ["CARGO_HOME"] = home
         a, b = build(), build()
         ctl = [build(c) for _, c in CONTROLS]
-        fp.check(not any(Path(home).iterdir()), "CARGO_HOME stayed empty")
+        fp.check(not any(sorted(Path(home).iterdir())), "CARGO_HOME stayed empty")
     key = lambda fs: sorted((n, bytes(c)) for n, c, _ in fs)
     fp.check(key(a) == key(b), "two builds differ")
     outs = [fp.records(t, [WINDOW], lambda w, f=f: fp.pick(f, w)) for f in (a, b)]
