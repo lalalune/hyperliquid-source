@@ -10,6 +10,15 @@ Static only: the captured node binary is read, never executed.
 """
 import bisect, csv, glob, hashlib, importlib.util, json, os, shutil, struct, subprocess, sys
 from pathlib import Path
+
+
+def _rmtree_strict(path):
+    """rmtree that tolerates a missing path but surfaces real deletion errors."""
+    try:
+        shutil.rmtree(path)
+    except FileNotFoundError:
+        pass
+
 sys.path.insert(0, "tools")
 from byte_progress import compare, load_registry
 
@@ -40,7 +49,7 @@ def compile_probe(units, target):
                RUSTFLAGS="-C save-temps -C symbol-mangling-version=v0")
     if units:
         env["CARGO_PROFILE_RELEASE_CODEGEN_UNITS"] = str(units)
-    shutil.rmtree(target, ignore_errors=True)
+    _rmtree_strict(target)
     cmd = ["cargo", "+1.95.0", "build", "--release", "--locked", "--offline", "--manifest-path", str(HERE / "probe/Cargo.toml")]
     subprocess.run(cmd, check=True, env=env)
     fns = dict()
@@ -58,7 +67,7 @@ def compile_probe(units, target):
 def build(units=0, write=True):
     target = Path(os.environ.get("TMPDIR", "work")).resolve() / ("alloc-l1map-pair-vec-clone-target-%d" % units)
     fns = compile_probe(units, target)
-    shutil.rmtree(target, ignore_errors=True)
+    _rmtree_strict(target)
     if not write:
         print("codegen-units", units, "bodies", {k: len(v[1]) for k, v in fns.items()})
         return
