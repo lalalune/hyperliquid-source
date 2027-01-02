@@ -30,10 +30,12 @@ def main():
     data = (ROOT / uw['TARGET']).read_bytes()
     target = uw['Target'](data)
     specs = [s for s in census['load_all_specs']() if s[2] == 'info-api' and s[-1] is not None]
-    assert len(specs) == 41
+    if not (len(specs) == 41):
+        raise AssertionError()
     registry = json.loads((ROOT / 'research/byte-windows/fp-info-api.json').read_text())['windows']
     version = subprocess.check_output(['rustc', '+1.95.0', '--version'], text=True).strip()
-    assert version == 'rustc 1.95.0 (59807616e 2026-04-14)'
+    if not (version == 'rustc 1.95.0 (59807616e 2026-04-14)'):
+        raise AssertionError()
     flags = census['RUSTC_FLAGS']
     with tempfile.TemporaryDirectory(prefix='.replay-', dir=HERE) as temp:
         output = Path(temp) / 'fresh.o'
@@ -58,42 +60,57 @@ def main():
     rows = []
     for tokens, _, component, label, starts, _, literal in specs:
         hits = [s for s in obj.syms if s[1] == 2 and s[2] and all(t in s[0] for t in tokens)]
-        assert len(hits) == 1
+        if not (len(hits) == 1):
+            raise AssertionError()
         name, _, idx, value, size = hits[0]
-        assert value == 0 and size == 25
+        if not (value == 0 and size == 25):
+            raise AssertionError()
         body = obj.section(idx)
         frame = frames[idx]
-        assert frame['offset'] == 0 and frame['range'] == size
-        assert frame['cie'][8:12] == b'\x01zR\x00', 'only zR/no LSDA/no personality in scope'
+        if not (frame['offset'] == 0 and frame['range'] == size):
+            raise AssertionError()
+        if not (frame['cie'][8:12] == b'\x01zR\x00'):
+            raise AssertionError('only zR/no LSDA/no personality in scope')
         for start in starts:
             reg = [r for r in registry if r['start'] == start and r['end'] == start + size]
-            assert len(reg) == 1 and reg[0]['component'] == component
+            if not (len(reg) == 1 and reg[0]['component'] == component):
+                raise AssertionError()
             bound = uw['bind'](obj, idx, name, start, target, 'info-api-expecting')
             original = target.body(start, size)
             census['verify_expecting_rodata_target'](data, list(target.secs.values()), start, original, literal)
             # Validate the rebuilt relocation refers to the same exact string too.
-            assert len(obj.rel[idx]) == 1
+            if not (len(obj.rel[idx]) == 1):
+                raise AssertionError()
             off, kind, add, sym = obj.rel[idx][0]
-            assert kind == 2 and add == -4, (off, kind, add)
-            assert 0 <= off <= size - 4
+            if not (kind == 2 and add == -4):
+                raise AssertionError((off, kind, add))
+            if not (0 <= off <= size - 4):
+                raise AssertionError()
             _, _, stridx, strvalue, _ = obj.syms[sym]
-            assert obj.section(stridx)[strvalue:strvalue + len(literal)] == literal.encode()
+            if not (obj.section(stridx)[strvalue:strvalue + len(literal)] == literal.encode()):
+                raise AssertionError()
             tf = target.fdes[start]
-            assert tf['range'] == size and target.table[start] == tf['fde']
+            if not (tf['range'] == size and target.table[start] == tf['fde']):
+                raise AssertionError()
             fileoff = sec['offset'] + tf['fde'] - sec['address']
             n = struct.unpack_from('<I', data, fileoff)[0] + 4
             raw_target = data[fileoff:fileoff+n]
             object_offset, raw_source = full_frames[idx]
             cie_target = target.cies[tf['cie']]
-            assert normalize(raw_target) == normalize(raw_source)
-            assert cie_target == frame['cie']
-            assert tf['program'] == frame['program']
+            if not (normalize(raw_target) == normalize(raw_source)):
+                raise AssertionError()
+            if not (cie_target == frame['cie']):
+                raise AssertionError()
+            if not (tf['program'] == frame['program']):
+                raise AssertionError()
             rejected = []
             for description, at in [('range +1 bit', 12), ('CFI/padding bit', len(raw_source)-1)]:
                 bad = bytearray(raw_source); bad[at] ^= 1
-                assert normalize(bad) != normalize(raw_target)
+                if not (normalize(bad) != normalize(raw_target)):
+                    raise AssertionError()
                 rejected.append(description)
-            assert normalize(raw_source[:-1]) != normalize(raw_target)
+            if not (normalize(raw_source[:-1]) != normalize(raw_target)):
+                raise AssertionError()
             rejected.append('truncated record')
             rows.append(dict(registry_id=reg[0]['id'], label=label, start=hex(start), end=hex(start+size),
                 symbol=name, code_bytes=size, code_target_hex=original.hex(), code_source_hex=body.hex(),
@@ -123,7 +140,8 @@ def main():
     if '--write' in sys.argv:
         destination.write_text(json.dumps(doc, indent=2)+'\n')
     else:
-        assert json.loads(destination.read_text()) == doc, 'fresh build differs from measurements'
+        if not (json.loads(destination.read_text()) == doc):
+            raise AssertionError('fresh build differs from measurements')
     print(json.dumps(doc['summary'], sort_keys=True))
 
 if __name__ == '__main__':
