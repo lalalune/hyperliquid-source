@@ -95,7 +95,7 @@ def check(folder, im, relative, imports):
     stats = compare(body, target, masks)
     require(stats['relocation_qualified'] and stats['non_relocation_bytes'] == 1254, 'fixed bytes')
     helpers, data, names = {}, {}, []
-    data_file, = folder.glob('clone17.clone17.*-cgu.0.rcgu.o')
+    data_file, = sorted(folder.glob('clone17.clone17.*-cgu.0.rcgu.o'))
     with path.open('rb') as fh, data_file.open('rb') as dh:
         obj, data_obj = ELFFile(fh), ELFFile(dh)
         for (f, sym), (mask, ref), dest in zip(operands(obj, name), fields, EXPECTED, strict=True):
@@ -184,7 +184,7 @@ def main():
     path, body, row = check(first, im, rel, imports)
     _, other, repeated = check(second, im, rel, imports)
     require(body == other and row == repeated, 'repeat')
-    negative, = [b for p in control.glob('clone17.clone17.*.o') for n, b, _ in R.read_object(p)[0]
+    negative, = [b for p in sorted(control.glob('clone17.clone17.*.o')) for n, b, _ in R.read_object(p)[0]
                  if 'clone_subtree' in n and len(b) > 1000]
     require(len(negative) == 1337, '8 units')
     row.update(control_sha256=digest(negative), control_bytes=len(negative))
