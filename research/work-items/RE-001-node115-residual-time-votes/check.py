@@ -29,8 +29,8 @@ def sha(b):
 
 
 def extract(root, image):
-    unit, = (root/'x86_64-unknown-linux-gnu/release/deps').glob(
-        'alt_state_decode_bin-*.alt_state_decode-*.alt_state_decode.*-cgu.00.rcgu.o.rcgu.o')
+    unit, = sorted((root/'x86_64-unknown-linux-gnu/release/deps').glob(
+        'alt_state_decode_bin-*.alt_state_decode-*.alt_state_decode.*-cgu.00.rcgu.o.rcgu.o'))
     data = unit.read_bytes()
     elf = ELFFile(io.BytesIO(data))
     syms = elf.get_section_by_name('.symtab')
