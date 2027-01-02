@@ -321,7 +321,11 @@ def static_facts(image):
 
 def summarize(rows):
     statuses = {}
+    seen = set()
     for row in rows:
+        if row[0] in seen:
+            raise ValueError('duplicate summary row: ' + str(row[0]))
+        seen.add(row[0])
         statuses.setdefault(row[5], []).append(row[0])
     return statuses
 
