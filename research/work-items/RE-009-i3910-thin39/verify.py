@@ -263,7 +263,7 @@ def propose(folder, prior, result):
 
 def main():
     from variants import controls
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--objects", type=Path, help="use fresh rustc linker argument files")
     parser.add_argument("--variants", type=Path, help="compare fresh alternate builds")
     parser.add_argument("--export", type=Path, help="regenerate in an existing directory")
