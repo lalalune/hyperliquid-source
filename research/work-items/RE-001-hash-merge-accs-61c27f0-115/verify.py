@@ -38,6 +38,15 @@ import subprocess
 import sys
 from pathlib import Path
 
+def _strict_object_pairs_274_0435(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
 PACKET = Path(__file__).resolve().parent
 ROOT = PACKET.parents[2]
 DIGEST = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
@@ -212,7 +221,7 @@ def check_census():
 
 
 def check_records():
-    records = json.loads((PACKET / "records.json").read_text())
+    records = json.loads((PACKET / "records.json").read_text(), object_pairs_hook=_strict_object_pairs_274_0435)
     routine = records["routine"]
     check(records["task"] == "RE-001", "records task")
     check(records["artifact_sha256"] == DIGEST, "records digest")
