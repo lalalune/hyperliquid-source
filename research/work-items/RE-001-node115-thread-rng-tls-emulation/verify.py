@@ -237,6 +237,7 @@ def landing_pad(ip):
 
 
 def uleb(data, at):
+    assert 0 <= at < len(data), at
     value = shift = 0
     while True:
         byte = data[at]
