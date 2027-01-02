@@ -36,6 +36,8 @@ def sha(b):
 
 
 def uleb(b, i):
+    if isinstance(i, bool) or not 0 <= i < len(b):
+        raise ValueError("uleb start index out of range: %r" % (i,))
     v = s = 0
     while True:
         v |= (b[i] & 127) << s
