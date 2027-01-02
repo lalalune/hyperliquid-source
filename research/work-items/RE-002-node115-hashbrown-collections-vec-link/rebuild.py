@@ -76,7 +76,7 @@ def compare(args):
     rows, raw = C["census"](p, args, facts, lambda r: r["family"] == "vec")
     require(len(rows) == 214 and 0x5ca8b10 in rows, "Wave 12 Vec cohort")
     pools, extra = domains(p, rows, facts, fixed)
-    files = sorted(f for f in args.build.glob("hl_w12_coll_bin-*.rcgu.o")
+    files = sorted(f for f in sorted(args.build.glob("hl_w12_coll_bin-*.rcgu.o"))
                    if f.name.split(".")[1].startswith(("hl_w12_", "core-", "std-", "alloc-")))
     p.symbols, _ = T["objects"](files)
     compiled, predicted, controls, plan = {}, {}, set(), {}
