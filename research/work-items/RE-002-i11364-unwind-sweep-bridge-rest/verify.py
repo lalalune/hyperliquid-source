@@ -33,7 +33,9 @@ def sha(data):
 
 def steps():
     lines = (HERE / 'steps.tsv').read_text().splitlines()[1:]
-    return {int(a, 16): (packet, step) for a, packet, step, _ in (line.split('\t') for line in lines)}
+    rows = [(int(a, 16), packet, step) for a, packet, step, _ in (line.split('\t') for line in lines)]
+    assert len({a for a, _, _ in rows}) == len(rows), 'duplicate step address'
+    return {a: (packet, step) for a, packet, step in rows}
 
 
 def load():
