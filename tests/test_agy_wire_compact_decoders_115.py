@@ -35,11 +35,11 @@ class TestAgyWireCompactDecoders115(unittest.TestCase):
             text=True,
         )
         self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
-        lock_txt = (PACKET / "probe/Cargo.lock").read_text()
+        lock_txt = (PACKET / "probe/Cargo.lock").read_text(encoding='utf-8')
         self.assertNotIn("registry+", lock_txt)
 
     def test_shard_load_coverage_and_registry_pins(self):
-        reg = json.loads((ROOT / "research/byte-windows.json").read_text())
+        reg = json.loads((ROOT / "research/byte-windows.json").read_text(encoding='utf-8'))
         shard_rel = "research/byte-windows/agy-wire-compact-decoders.json"
         self.assertIn(shard_rel, reg["shards"])
         ev = reg.get("evidence_sha256", {})
@@ -70,9 +70,9 @@ class TestAgyWireCompactDecoders115(unittest.TestCase):
                                 "research/work-items/RE-010-node115-agy-wire-compact-decoders/bodies.bin",
                                 "research/work-items/RE-010-node115-agy-wire-compact-decoders/records.json",
                             }
-                            | {w["evidence"] for w in json.loads(SHARD.read_text())["windows"]}
-                            | {w["source"]["path"] for w in json.loads(SHARD.read_text())["windows"]}
-                            | {w["relocations"]["path"] for w in json.loads(SHARD.read_text())["windows"] if w.get("relocations")}
+                            | {w["evidence"] for w in json.loads(SHARD.read_text(encoding='utf-8'))["windows"]}
+                            | {w["source"]["path"] for w in json.loads(SHARD.read_text(encoding='utf-8'))["windows"]}
+                            | {w["relocations"]["path"] for w in json.loads(SHARD.read_text(encoding='utf-8'))["windows"] if w.get("relocations")}
                         )
                     },
                     "windows": [],
@@ -81,7 +81,7 @@ class TestAgyWireCompactDecoders115(unittest.TestCase):
                 json.dump(mini, tf)
                 tmp_rel = Path(tf.name).relative_to(ROOT).as_posix()
             try:
-                comps = json.loads((ROOT / "research/components.json").read_text())["components"]
+                comps = json.loads((ROOT / "research/components.json").read_text(encoding='utf-8'))["components"]
                 cov = byte_progress.load_coverage(ROOT, tmp_rel, comps)
                 self.assertEqual(len(cov["windows"]), 2)
                 for row in cov["windows"]:
