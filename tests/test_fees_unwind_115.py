@@ -11,7 +11,7 @@ TARGET = ROOT / "artifacts/node/115/hl-node"
 
 class FeesUnwind115Test(unittest.TestCase):
     def test_manifest(self) -> None:
-        for line in (PKT / "MANIFEST.sha256").read_text().splitlines():
+        for line in (PKT / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines():
             digest, rel = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PKT / rel).read_bytes()).hexdigest(), digest, rel)
 
