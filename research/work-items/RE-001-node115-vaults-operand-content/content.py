@@ -314,7 +314,7 @@ def main():
         for l in lines:
             if l[0] in sys.argv: print(*l, sep=' | ')
         return
-    table = '\t'.join(COLUMNS) + '\n' + ''.join('\t'.join(l) + '\n' for l in lines); c = counts(d, lines); c['controls'] = controls(d, img); text = json.dumps(c, indent=1, ensure_ascii=False) + '\n'
+    table = '\t'.join(COLUMNS) + '\n' + ''.join('\t'.join(l) + '\n' for l in lines); c = counts(d, lines); c['controls'] = controls(d, img); text = json.dumps(c, indent=1, ensure_ascii=False, sort_keys=True) + '\n'
     if '--write' in sys.argv:
         (V / 'operands.tsv.gz').write_bytes(gzip.compress(table.encode(), 9, mtime=0)); (V / 'counts.json').write_text(text)
     same = gzip.open(V / 'operands.tsv.gz').read() == table.encode() and (V / 'counts.json').read_text() == text
