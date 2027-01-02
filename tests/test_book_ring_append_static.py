@@ -58,12 +58,12 @@ class BookRingAppendStaticTests(unittest.TestCase):
                 'generate-rust-vectors.py', 'ring-vectors.tsv',
             }
             retained_files = sorted(
-                path.name for path in PACKET.iterdir()
+                path.name for path in sorted(PACKET.iterdir())
                 if path.name not in non_native_files
             )
             self.assertEqual(
                 retained_files,
-                sorted(path.name for path in output.iterdir()),
+                sorted(path.name for path in sorted(output.iterdir())),
             )
             for name in retained_files:
                 self.assertEqual(
