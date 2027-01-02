@@ -12,7 +12,7 @@ PKT = ROOT / "research/work-items/RE-011-node115-agy-evm-relocation-fields"
 
 class AgyEvmRelocationFields115Tests(unittest.TestCase):
     def test_manifest_sha256(self) -> None:
-        lines = [l.strip() for l in (PKT / "MANIFEST.sha256").read_text().splitlines() if l.strip()]
+        lines = [l.strip() for l in (PKT / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines() if l.strip()]
         self.assertGreaterEqual(len(lines), 6)
         for line in lines:
             digest, rel = line.split("  ", 1)
@@ -31,9 +31,9 @@ class AgyEvmRelocationFields115Tests(unittest.TestCase):
         self.assertIn("8/8 controls rejected", r.stdout)
 
     def test_registry_subset_promoted_raw_equal_with_prior_candidate(self) -> None:
-        recs = json.loads((PKT / "records.json").read_text())["records"]
+        recs = json.loads((PKT / "records.json").read_text(encoding='utf-8'))["records"]
         rec_by_id = {r["id"]: r for r in recs}
-        idx = json.loads((ROOT / "research/byte-windows.json").read_text())
+        idx = json.loads((ROOT / "research/byte-windows.json").read_text(encoding='utf-8'))
         ev_pins = idx["evidence_sha256"]
         self.assertEqual(
             ev_pins["research/work-items/RE-011-node115-agy-evm-relocation-fields/records.json"],
@@ -49,7 +49,7 @@ class AgyEvmRelocationFields115Tests(unittest.TestCase):
             if w["id"] in rec_by_id:
                 found[w["id"]] = w
         for sp in idx.get("shards", []):
-            sd = json.loads((ROOT / sp).read_text())
+            sd = json.loads((ROOT / sp).read_text(encoding='utf-8'))
             for w in sd.get("windows", []):
                 if w["id"] in rec_by_id:
                     found[w["id"]] = w
