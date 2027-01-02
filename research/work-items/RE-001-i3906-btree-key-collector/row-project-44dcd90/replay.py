@@ -56,7 +56,7 @@ def build(code):
         root = Path(tmp)
         (root / "row.rs").write_text(code)
         sp.run(flags, cwd=root, check=True)
-        obj, = root.glob("row.row.*.rcgu.o")
+        obj, = sorted(root.glob("row.row.*.rcgu.o"))
         return extract(obj, "^project$")["project"]
 
 
