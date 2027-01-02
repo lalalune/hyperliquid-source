@@ -3,6 +3,13 @@ import hashlib, json, struct, subprocess as sp, sys
 from pathlib import Path
 import capstone
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 obj, out = map(Path, sys.argv[1:])
 node = Path('artifacts/node/115/hl-node')
 data = node.read_bytes()
@@ -36,7 +43,7 @@ caller=block(0x53787be,0x53787db)
 assert caller[3].operands[0].imm==0x57fa7e0 and caller[-1].operands[0].imm==0x537890a
 calls=[i for i in block(0x57fa7e0,0x57fa991) if i.mnemonic=='call']
 assert [i.address for i in calls]==[0x57fa822,0x57fa8a9,0x57fa8cd,0x57fa93a,0x57fa95f]
-assert all(i.operands[0].imm==0x57d5580 for i in calls)
+assert _strict_all(i.operands[0].imm==0x57d5580 for i in calls)
 block(0x57d5580,0x57d55ce)
 block(0x57d5b32,0x57d5b40)
 entry=0x935244+4*(95-20)
