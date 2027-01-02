@@ -63,6 +63,7 @@ assert table == 0x486238
 
 
 def dispatch(raw):
+    assert len(raw) == 24, 'jump table extent'
     destinations = [table + d for d in struct.unpack("<6i", raw)]
     assert all(x in caller for x in destinations)
     if destinations[7 - 5] != base + 0x87CC:
