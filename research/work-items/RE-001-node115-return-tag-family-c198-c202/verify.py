@@ -13,6 +13,7 @@ def objdump_bytes():
     rows = {}; pattern = re.compile(r"^\s*([0-9a-f]+):\s*((?:[0-9a-f]{2}\s*)+)$")
     for line in (PACKET / "excerpts.objdump.txt").read_text().splitlines():
         match = pattern.match(line)
+        assert not (match and len(match.group(1)) > 1 and match.group(1).startswith('0')), 'leading-zero objdump address'
         if match: rows[int(match.group(1), 16)] = bytes.fromhex(match.group(2))
     return rows
 def main():
