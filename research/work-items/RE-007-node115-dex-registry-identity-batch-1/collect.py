@@ -44,7 +44,7 @@ def build(root, test=False):
                 "--extern", f"dex_registry={root}/release/libdex_registry.rlib",
                 "-L", f"dependency={root}/release/deps", "--extern", f"report={out}/liblarge.rlib"]
         subprocess.run(cmd + ["--emit=obj", "row.rs"], cwd=HERE, check=True)
-        results[start], = [(name, *body) for obj in out.glob("row.*.o")
+        results[start], = [(name, *body) for obj in sorted(out.glob("row.*.o"))
                            for name, body in elf.extract_compiled_functions(obj.read_bytes()).items()
                            if "3row4read17h" in name]
         if test:
@@ -55,7 +55,7 @@ def build(root, test=False):
     subprocess.run(["cargo", "+1.95.0", "build", "--release", "--offline", "--locked",
                     "-j4", "--target-dir", root / "stage"], cwd=stage, check=True)
     deps = root / "stage/release/deps"
-    allocator, = deps.glob("libtikv_jemallocator-*.rlib")
+    allocator, = sorted(deps.glob("libtikv_jemallocator-*.rlib"))
     for start, units, tag in [(REDUCE, 4, "8dedup_by17h"), (DROP, 1, "drop_in_place")]:
         out = root / f"reduce{units}"
         out.mkdir()
@@ -65,7 +65,7 @@ def build(root, test=False):
                         "-L", f"dependency={root}/release/deps",
                         "--extern", f"tikv_jemallocator={allocator}", "-L", f"dependency={deps}",
                         "--out-dir", out, "--emit=obj", "reduce.rs"], cwd=HERE, check=True)
-        (obj, name, body), = [(obj, name, body) for obj in out.glob("*.o")
+        (obj, name, body), = [(obj, name, body) for obj in sorted(out.glob("*.o"))
                            for name, body in elf.extract_compiled_functions(obj.read_bytes()).items()
                            if tag in name and len(body[0]) == LENGTHS[start]]
         results[start] = (name, *body)
@@ -73,7 +73,7 @@ def build(root, test=False):
         section = raw.split("'.rela.text." + name + "'", 1)[1].split("\n\n", 1)[0]
         names = [line.split()[4] for line in section.splitlines() if "R_X86_64_" in line]
         if start == REDUCE:
-            results[NARROW], = [(n, *v) for obj in out.glob("*.o")
+            results[NARROW], = [(n, *v) for obj in sorted(out.glob("*.o"))
                                 for n, v in elf.extract_compiled_functions(obj.read_bytes()).items()
                                 if tag in n and n != name]
             bp.require("drop_in_place" in names[2] and "Annotation" in names[2], "drop type")
