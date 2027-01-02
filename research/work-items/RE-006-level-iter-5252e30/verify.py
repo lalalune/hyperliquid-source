@@ -70,12 +70,12 @@ def book_build(folder, threshold):
     cmd = BOOK_FLAGS+[remap, '-Cllvm-args=-inline-threshold='+str(threshold)]
     for path, name in [(index, 'indexmap'), (folder, 'tikv_jemallocator')]:
         deps = path/'release/deps'
-        lib, = deps.glob('lib'+name+'-*.rlib')
+        lib, = sorted(deps.glob('lib'+name+'-*.rlib'))
         cmd += ['-L', 'dependency='+str(deps), '--extern', name+'='+str(lib)]
     with tempfile.TemporaryDirectory(dir=ROOT/'work') as tmp:
         subprocess.run(cmd+[str(HERE/'probe.rs')], cwd=tmp, check=True)
         locations, roots = {}, []
-        for path in Path(tmp).glob('probe.*rcgu.o'):
+        for path in sorted(Path(tmp).glob('probe.*rcgu.o')):
             obj = v.ELFFile(io.BytesIO(path.read_bytes()))
             st = obj.get_section_by_name('.symtab')
             for s in st.iter_symbols():
