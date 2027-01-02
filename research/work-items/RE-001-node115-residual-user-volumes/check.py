@@ -36,7 +36,8 @@ def body(t, a):
 def decode(t, a):
     raw = body(t, a)
     ins = {i.address: i for i in MD.disasm(raw, a)}
-    assert sum(i.size for i in ins.values()) == len(raw)
+    if not (sum(i.size for i in ins.values()) == len(raw)):
+        raise AssertionError()
     return ins
 
 
@@ -58,19 +59,23 @@ def routes(t):
     for start, sites in calls.items():
         ops = decode(t, start)
         for pc, dest in sites.items():
-            assert ops[pc].mnemonic == "call" and ops[pc].op_str == hex(dest) and dest in t.fde
+            if not (ops[pc].mnemonic == "call" and ops[pc].op_str == hex(dest) and dest in t.fde):
+                raise AssertionError()
             result.append(dict(parent=start, end=t.fde[start], site=pc, dest=dest,
                                call=ops[pc].bytes.hex()))
     ops = decode(t, 0x3bff1d0)
     for pc, key in zip([0x3bff31e, 0x3bff459, 0x3bff570], "bDS", strict=True):
-        assert ops[pc].bytes == bytes([0xc6, 4, 0x31, ord(key)])
+        if not (ops[pc].bytes == bytes([0xc6, 4, 0x31, ord(key)])):
+            raise AssertionError()
         result.append(dict(site=pc, key=key, store=ops[pc].bytes.hex()))
     for start, pc, key in [(0x3c13960, 0x3c13fa1, b"user_states"),
                            (0x44f8850, 0x44f886e, b"daily_exchange_scaled_and_raw_vlms")]:
         ops = decode(t, start)
-        assert ops[pc].mnemonic == "lea" and "rip" in ops[pc].op_str
+        if not (ops[pc].mnemonic == "lea" and "rip" in ops[pc].op_str):
+            raise AssertionError()
         va = pc+7+ops[pc].disp
-        assert ops[pc+7].op_str == "edx, "+hex(len(key)) and t.read(va, len(key)) == key
+        if not (ops[pc+7].op_str == "edx, "+hex(len(key)) and t.read(va, len(key)) == key):
+            raise AssertionError()
         result.append(dict(site=pc, key=key.decode(), address=va, load=t.read(pc, 12).hex()))
     return result
 
@@ -82,19 +87,26 @@ def peers(t):
     for a, b in PEERS.items():
         edges = []
         for x, y in zip(decode(t, a).values(), decode(t, b).values(), strict=True):
-            assert x.address-a == y.address-b and x.size == y.size
+            if not (x.address-a == y.address-b and x.size == y.size):
+                raise AssertionError()
             if x.mnemonic != "call":
-                assert x.bytes == y.bytes
+                if not (x.bytes == y.bytes):
+                    raise AssertionError()
                 continue
-            assert x.bytes[:-4] == y.bytes[:-4]
+            if not (x.bytes[:-4] == y.bytes[:-4]):
+                raise AssertionError()
             if x.bytes[0] == 0xe8:
                 u, v = x.operands[0].imm, y.operands[0].imm
-                assert PEERS[u] == v
+                if not (PEERS[u] == v):
+                    raise AssertionError()
             else:
-                assert x.bytes[:2] == b"\xff\x15"
+                if not (x.bytes[:2] == b"\xff\x15"):
+                    raise AssertionError()
                 u, v = x.address+6+x.disp, y.address+6+y.disp
-                assert u == v and u in (0x64df498, 0x64df580, 0x64df588, 0x64df590, 0x64df480)
-                assert t.rela[u][:2] == (8, 0) and t.rela[u][2] in t.fde
+                if not (u == v and u in (0x64df498, 0x64df580, 0x64df588, 0x64df590, 0x64df480)):
+                    raise AssertionError()
+                if not (t.rela[u][:2] == (8, 0) and t.rela[u][2] in t.fde):
+                    raise AssertionError()
             edges.append([x.address, u, y.address, v])
         out.append(dict(start=a, peer=b, length=len(body(t, a)), calls=edges,
                         sha256=sha(body(t, a)), peer_sha256=sha(body(t, b))))
@@ -110,28 +122,38 @@ def inspect(t, root):
     blob, records, helpers = b"", [], {}
     for a, (name, _, _, keys) in ROWS.items():
         raw = body(t, a)
-        assert scope[hex(a)][1:4] == [hex(t.fde[a]), str(len(raw)), ""]
+        if not (scope[hex(a)][1:4] == [hex(t.fde[a]), str(len(raw)), ""]):
+            raise AssertionError()
         sym, code, ops, obj = next(f for f in funcs if name+"$GT$9serialize" in f[0])
-        assert len(code) == len(raw)
+        if not (len(code) == len(raw)):
+            raise AssertionError()
         mask = prior["fields"](ops)
         stats = compare(code, raw, mask)
-        assert stats["relocation_qualified"]
+        if not (stats["relocation_qualified"]):
+            raise AssertionError()
         if a != BAL:
-            assert not compare(code, body(t, SR if a == AC else AC), mask)["relocation_qualified"]
+            if not (not compare(code, body(t, SR if a == AC else AC), mask)["relocation_qualified"]):
+                raise AssertionError()
         ins = decode(t, a)
         stores = [i.bytes[-1] for i in ins.values() if i.bytes[:3] == b"\xc6\x04\x31"]
-        assert bytes(stores) == b"".join(bytes([0xa1, ord(c)]) for c in keys)
+        if not (bytes(stores) == b"".join(bytes([0xa1, ord(c)]) for c in keys)):
+            raise AssertionError()
         masked, bindings = set(), []
         dests = [MAP, ARRAY]+[UINT]*len(keys)+[RESERVE]*(2*len(keys))
         for (q, kind, add, callee), dest in zip(ops, dests, strict=True):
-            assert (kind, add) == (4, -4) and code[q:q+4] == bytes(4)
-            assert ROLES[dest] in callee and ins[a+q-1].bytes[0] == 0xe8
-            assert ins[a+q-1].op_str == hex(dest) and t.dest(a, {"offset": q, "addend": add}) == dest
+            if not ((kind, add) == (4, -4) and code[q:q+4] == bytes(4)):
+                raise AssertionError()
+            if not (ROLES[dest] in callee and ins[a+q-1].bytes[0] == 0xe8):
+                raise AssertionError()
+            if not (ins[a+q-1].op_str == hex(dest) and t.dest(a, {"offset": q, "addend": add}) == dest):
+                raise AssertionError()
             masked.update(range(q, q+4))
             bad = bytearray(raw)
             bad[q] ^= 1
-            assert compare(code, bad, mask)["relocation_qualified"]
-            assert a+q+4+int.from_bytes(bad[q:q+4], "little", signed=True) != dest
+            if not (compare(code, bad, mask)["relocation_qualified"]):
+                raise AssertionError()
+            if not (a+q+4+int.from_bytes(bad[q:q+4], "little", signed=True) != dest):
+                raise AssertionError()
             bindings.append(dict(site=a+q-1, symbol=callee, target=dest))
             if dest not in helpers:
                 (_, child, child_ops, _), = [f for f in funcs if f[0] == callee]
@@ -141,11 +163,13 @@ def inspect(t, root):
                 if len(child) == len(other):
                     hmask = prior["fields"](child_ops)
                     helpers[dest].update(relocations=hmask, comparison=compare(child, other, hmask))
-            assert helpers[dest]["symbol"] == callee
+            if not (helpers[dest]["symbol"] == callee):
+                raise AssertionError()
         for q in set(range(len(raw)))-masked:
             bad = bytearray(raw)
             bad[q] ^= 1
-            assert not compare(code, bad, mask)["relocation_qualified"]
+            if not (not compare(code, bad, mask)["relocation_qualified"]):
+                raise AssertionError()
         records.append(dict(start=a, end=t.fde[a], symbol=sym, source_offset=len(blob),
                             source_body_sha256=sha(code), target_body_sha256=sha(raw),
                             target_hex=raw.hex(), relocations=mask, bindings=bindings, comparison=stats,
@@ -156,7 +180,8 @@ def inspect(t, root):
 
 
 def register(doc, files):
-    assert HERE.parent == ITEMS
+    if not (HERE.parent == ITEMS):
+        raise AssertionError()
     source, ev = map(str, files)
     pins = {str(p): sha(b) for p, b in files.items()}
     existing = load()["windows"]
@@ -167,7 +192,8 @@ def register(doc, files):
         key = f"node115-residual-user-volumes-{a:x}"
         for w in existing:
             if w["target"] == "node115" and w["start"] < end and w["end"] > a:
-                assert w["id"] == key
+                if not (w["id"] == key):
+                    raise AssertionError()
         groups.setdefault(owner, []).append(dict(
             id=key, component=owner, target="node115", start=a, end=end, evidence=ev,
             label=f"{label} sparse MessagePack writer ({a:#x})",
@@ -182,17 +208,21 @@ def register(doc, files):
 
 
 if __name__ == "__main__":
-    assert __debug__ and sys.argv[3:] in ([], ["--write"], ["--register"])
+    if not (__debug__ and sys.argv[3:] in ([], ["--write"], ["--register"])):
+        raise AssertionError()
     t = reader.Target()
     left, right = map(Path, sys.argv[1:3])
-    assert left.resolve() != right.resolve()
+    if not (left.resolve() != right.resolve()):
+        raise AssertionError()
     blob, doc = inspect(t, left)
-    assert (blob, doc) == inspect(t, right)
+    if not ((blob, doc) == inspect(t, right)):
+        raise AssertionError()
     files = {HERE/"bodies.bin": blob, HERE/"comparison.json": (json.dumps(doc, indent=2)+"\n").encode()}
     for path, data in files.items():
         if sys.argv[3:]:
             path.write_bytes(data)
-        assert path.read_bytes() == data
+        if not (path.read_bytes() == data):
+            raise AssertionError()
         print(sha(data), path.name)
     print("Linux x86-64 #115", reader.SHA)
     for r in doc["records"]:
