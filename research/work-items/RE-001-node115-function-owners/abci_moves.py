@@ -114,17 +114,22 @@ def main():
     want, total = {}, 0
     for s, (owner, caller) in sorted(MOVES.items()):
         w, c = window(s), window(caller)
-        assert w and w['start'] == s and c and c['start'] == caller, hex(s)
+        if not (w and w['start'] == s and c and c['start'] == caller):
+            raise AssertionError(hex(s))
         planned = (TYPE_MOVES[caller][0], '') if caller in TYPE_MOVES else (c['component'], c.get('dependency', ''))
         if s in TYPE_MOVES:   # the body is the type's own serializer: owner from type-owners.tsv, label names the type
-            assert TYPE_MOVES[s][0] == owner and TYPE_OWNERS[TYPE_MOVES[s][1]] == 'component:' + owner, hex(s)
+            if not (TYPE_MOVES[s][0] == owner and TYPE_OWNERS[TYPE_MOVES[s][1]] == 'component:' + owner):
+                raise AssertionError(hex(s))
             needle = TYPE_MOVES[s][2] if len(TYPE_MOVES[s]) > 2 else f'{TYPE_MOVES[s][1]} rmp_serde SerializeStruct'
-            assert needle in w['label'], (hex(s), w['label'])
+            if not (needle in w['label']):
+                raise AssertionError((hex(s), w['label']))
         else:
-            assert planned == (owner, ''), (hex(caller), planned)
+            if not (planned == (owner, '')):
+                raise AssertionError((hex(caller), planned))
         got = refs[s]
         callers = {caller, 0x5481900} if s == SPOT_CH[1] else {caller}
-        assert got and all(kind in ('call', 'jmp') and (window(a) or {}).get('start') in callers for a, kind in got), (hex(s), got)
+        if not (got and all(kind in ('call', 'jmp') and (window(a) or {}).get('start') in callers for a, kind in got)):
+            raise AssertionError((hex(s), got))
         size = w['end'] - w['start']
         total += size
         want[w['id']] = (w, owner)
