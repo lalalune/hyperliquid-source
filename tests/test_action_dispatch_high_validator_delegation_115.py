@@ -16,11 +16,11 @@ class ValidatorDelegation(unittest.TestCase):
     def test_registration(self):
         subprocess.run(["sha256sum", "-c", "MANIFEST.sha256"], cwd=PACKET, check=True)
         # The exchange copy is already counted. Compare only the target digest.
-        rows = json.loads((ROOT / "research/byte-windows/exact-copies.json").read_text())["windows"]
+        rows = json.loads((ROOT / "research/byte-windows/exact-copies.json").read_text(encoding='utf-8'))["windows"]
         row, = [w for w in rows if w["start"] == 0x55FBB50]
         self.assertEqual(row["end"], 0x55FBC6D)
-        body = bytes.fromhex((PACKET / "rebuilt.hex").read_text())
-        record = json.loads((PACKET / "records.json").read_text())
+        body = bytes.fromhex((PACKET / "rebuilt.hex").read_text(encoding='utf-8'))
+        record = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))
         for name, digest in record["source_sha256"].items():
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest)
         self.assertEqual(record["linked"]["body"], body.hex())
@@ -34,7 +34,7 @@ class ValidatorDelegation(unittest.TestCase):
         spec = importlib.util.spec_from_file_location("validator_delegation", PACKET / "verify.py")
         check = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(check)
-        link = json.loads((PACKET / "records.json").read_text())["linked"]
+        link = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))["linked"]
         node = check.target()
         self.assertEqual(check.compare(link, node), [59, 60, 61, 167, 168, 169])
         self.assertEqual(check.controls(link, node), 285)
