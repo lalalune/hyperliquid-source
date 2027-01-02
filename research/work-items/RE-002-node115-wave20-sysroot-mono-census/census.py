@@ -185,7 +185,7 @@ def object_functions(obj: bytes):
 
 
 def harness_objects(deps_dir: Path):
-    objs = sorted(p for p in deps_dir.glob('hl_w20_sm_bin-*.rcgu.o')
+    objs = sorted(p for p in sorted(deps_dir.glob('hl_w20_sm_bin-*.rcgu.o'))
                   if '.hl_w20_sm_lib-' in p.name or '.hl_w20_sm_bin.' in p.name)
     if not objs:
         raise SystemExit(f'No post-ThinLTO hl_w20_sm_bin objects found in {deps_dir}')
