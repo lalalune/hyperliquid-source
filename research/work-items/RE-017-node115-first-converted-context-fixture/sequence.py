@@ -4,6 +4,16 @@ import hashlib
 import json
 import subprocess
 
+def _strict_object_pairs_267_0104(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
+
 
 def require(condition, message):
     if not condition:
@@ -40,7 +50,7 @@ def run(manifest, sha256, scratch, wire_case, kit, cursor, probe, compare_case, 
         operands += [scratch / saved["path"], str(count)]
 
     output = subprocess.check_output(operands).splitlines()
-    trace = [json.loads(line) for line in output]
+    trace = [json.loads(line, object_pairs_hook=_strict_object_pairs_267_0104) for line in output]
     require(bool(trace), "cursor returned no observations")
     for index, event in enumerate(trace):
         require(event["index"] == index and index < len(records), "cursor trace is out of order")
