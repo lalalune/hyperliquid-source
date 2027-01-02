@@ -62,7 +62,7 @@ def build():
             (work/name).write_bytes(content)
     check_call(['cargo','build','-j4','--locked','--offline','--release'],cwd=work)
     deps = Path('target/release/deps')
-    lib, = (work/deps).glob('libtikv_jemallocator-*.rlib')
+    lib, = sorted((work/deps).glob('libtikv_jemallocator-*.rlib'))
     src = (here/'probe.rs').read_text()
     for name,code,mode in [
             ('jem',src,'thin'),('off',src,'off'),
