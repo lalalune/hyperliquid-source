@@ -29,13 +29,13 @@ class CentralOutcomeDeployTest(unittest.TestCase):
         cls.mod = load_verify()
         cls.aw = cls.mod.load_aw()
         cls.img = X.load_image()
-        cls.document = json.loads((PACKET / "records.json").read_text())
+        cls.document = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))
 
     def record(self, profile: str) -> dict:
         return next(row for row in self.document["profiles"] if row["profile"] == profile)
 
     def body(self, profile: str) -> bytes:
-        return bytes.fromhex((PACKET / self.mod.PROFILES[profile]["hex"]).read_text().strip())
+        return bytes.fromhex((PACKET / self.mod.PROFILES[profile]["hex"]).read_text(encoding='utf-8').strip())
 
     @staticmethod
     def fields(record: dict) -> list[tuple]:
@@ -57,7 +57,7 @@ class CentralOutcomeDeployTest(unittest.TestCase):
 
     def test_manifest_and_fresh_offline_rebuild(self) -> None:
         manifest = PACKET / "MANIFEST.sha256"
-        lines = [line for line in manifest.read_text().splitlines() if line]
+        lines = [line for line in manifest.read_text(encoding='utf-8').splitlines() if line]
         self.assertGreaterEqual(len(lines), 8)
         for line in lines:
             expected, name = line.split(None, 1)
@@ -65,7 +65,7 @@ class CentralOutcomeDeployTest(unittest.TestCase):
                              name)
         bodies, fresh, disassembly = self.mod.build_all(self.img)
         self.mod.verify_report((PACKET / "records.json").read_bytes(), fresh)
-        self.assertEqual(disassembly, (PACKET / "disassembly.tsv").read_text())
+        self.assertEqual(disassembly, (PACKET / "disassembly.tsv").read_text(encoding='utf-8'))
         for profile, body in bodies.items():
             self.assertEqual(body, self.body(profile), profile)
         self.assertFalse(fresh["registered"])
@@ -109,7 +109,7 @@ class CentralOutcomeDeployTest(unittest.TestCase):
 
     def test_authored_root_replaces_shared_root(self) -> None:
         source = self.mod.make_source()
-        authored = (PACKET / "outcome_deploy.rs").read_text().rstrip() + "\n"
+        authored = (PACKET / "outcome_deploy.rs").read_text(encoding='utf-8').rstrip() + "\n"
         self.assertIn(authored, source)
         self.assertEqual(source.count("pub fn e2b_deploy"), 1)
         self.assertIn("Ok(set) => set", source)
