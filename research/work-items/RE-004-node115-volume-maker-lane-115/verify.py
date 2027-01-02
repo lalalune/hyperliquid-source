@@ -263,6 +263,7 @@ def amounts(image, hip3):
 
 
 def raw(image, va, count):
+    require(count >= 0, "raw count must be non-negative")
     at = image.offset(va)
     return bytes(image.blob[at:at + count])
 
