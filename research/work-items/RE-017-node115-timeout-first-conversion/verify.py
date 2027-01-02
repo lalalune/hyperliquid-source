@@ -9,6 +9,15 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
+def _strict_object_pairs_271_0239(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
 PACKET = Path(__file__).resolve().parent
 CONVERSION = "b5c57efaa22b79029d113aa6094435cfb8dec488"
 PARENT = "3f1a007af8a16d5a9d3c3d185aa7ac88d1aaab72"
@@ -52,9 +61,9 @@ def tests(scratch, run, prepared):
     base = runner.fixture(scratch, kit, helper, hash_bytes)
     wire = (scratch / base["wire"]["path"]).read_bytes()
     require(wire[37:43] == bytes([0, 5, 40, 40, 4, 5]), "wrong clock/parent fixture boundary")
-    record = json.loads((scratch / base["archive"]["path"]).read_bytes())
+    record = json.loads((scratch / base["archive"]["path"]).read_bytes(), object_pairs_hook=_strict_object_pairs_271_0239)
     record["abci_block"]["round"] = 50
-    h1 = json.loads((scratch / base["reference_h_plus_one"]["path"]).read_bytes())
+    h1 = json.loads((scratch / base["reference_h_plus_one"]["path"]).read_bytes(), object_pairs_hook=_strict_object_pairs_271_0239)
     tree = h1["exchange_abci_hash"]
     tree[0][1][0][1][4][1] = hash_bytes(helper, kit["tree"], (50).to_bytes(8, "little"))
     h1["abci_digest"] = kit["tree"].digest(helper, kit["tree"].decode_tree(tree))
