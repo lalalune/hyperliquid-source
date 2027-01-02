@@ -4,6 +4,13 @@ from pathlib import Path
 import subprocess
 import sys
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent.relative_to(Path.cwd())
 sys.path.insert(0, str(HERE.with_name("RE-001-node115-foundation-header-index")))
 import verify as index
@@ -68,7 +75,7 @@ def main():
         pc = seen[va]
         assert a == repeat.body(pc) and index.metadata(src, pc) == index.metadata(repeat, pc)
         assert src.functions[pc] == repeat.functions[pc]
-        assert all(src.fields[pc+r["offset"]] == repeat.fields[pc+r["offset"]] for r in rec["relocations"])
+        assert _strict_all(src.fields[pc+r["offset"]] == repeat.fields[pc+r["offset"]] for r in rec["relocations"])
         rows.append(dict(id=f"node115-foundation-subscriber-drops-{va:x}",
                          label="Bounded sender map layout witness, " + label,
                          component="foundation", dependency=dep, target="node115",
@@ -93,14 +100,14 @@ def main():
     overlaps = [w for w in valid if any(w["start"] < r["end"] and w["end"] > r["start"] for r in rows)]
     pins = {str(k): arc.digest(v) for k, v in files.items()}
     if "--register" in sys.argv:
-        assert all(w in rows for w in overlaps), [w["id"] for w in overlaps]
+        assert _strict_all(w in rows for w in overlaps), [w["id"] for w in overlaps]
         for path, data in files.items():
             path.write_bytes(data)
         arc.upsert_windows(rows, shard=arc.SHARD, evidence=pins)
     else:
         assert sorted(overlaps, key=lambda w: w["id"]) == sorted(rows, key=lambda w: w["id"])
-        assert all(path.read_bytes() == data for path, data in files.items())
-        assert all(registry["evidence_sha256"][k] == v for k, v in pins.items())
+        assert _strict_all(path.read_bytes() == data for path, data in files.items())
+        assert _strict_all(registry["evidence_sha256"][k] == v for k, v in pins.items())
     print("four FDEs", len(bodies), "raw", sum(r["raw_equal_bytes"] for r in records),
           "outside", sum(r["unmasked_equal_bytes"] for r in records))
 
