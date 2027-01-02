@@ -40,7 +40,7 @@ class Image:
 
     def off(self, va, size=1):
         matches = [s for s in self.sections if s['type'] != 8 and
-                   s['address'] <= va and va + size <= s['address'] + s['size']]
+                   s['address'] <= va and va < s['address'] + s['size'] and va + size <= s['address'] + s['size']]
         require(len(matches) == 1, 'ambiguous or unbacked VA')
         return matches[0]['offset'] + va - matches[0]['address']
 
