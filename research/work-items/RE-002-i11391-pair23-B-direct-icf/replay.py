@@ -137,7 +137,7 @@ def compile_group(folder, ref, units, *, lib=False, sig=False, opt=3, checks="ye
         cmd.append("-Cllvm-args=--addrsig")
     sp.run([*cmd, HERE / "probe.rs", "--out-dir", folder], check=True)
     objects = sorted(folder.glob("*.rcgu.o"))
-    cgu = list(folder.glob("grouped.grouped.*.rcgu.o"))
+    cgu = list(sorted(folder.glob("grouped.grouped.*.rcgu.o")))
     assert cgu and all(p.with_suffix(".thin-lto-after-pm.bc").exists() != lib for p in cgu)
     walk = {}
     roots = {}
