@@ -12,7 +12,7 @@ from accessor_parents import (PACKET, SHA256, SIZE, STORE_BODIES, TARGET,
 
 
 def payload(path):
-    return json.loads(Path(path).read_text())
+    return json.loads(Path(path).read_text(encoding='utf-8'))
 
 
 class AccessorParentsTest(unittest.TestCase):
