@@ -26,7 +26,7 @@ class AlloyHeaderOwnedWriter(unittest.TestCase):
         cls.blob = (PACKET / "bodies.bin").read_bytes()
 
     def test_manifest(self):
-        for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
+        for line in (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines():
             digest, rel = line.split("  ", 1)
             self.assertEqual(hashlib.sha256((PACKET / rel).read_bytes()).hexdigest(), digest, rel)
 
