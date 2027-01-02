@@ -50,7 +50,10 @@ def load_fdes(binary):
         capture_output=True, text=True, check=True).stdout
     fdes = []
     for m in re.finditer(r"pc=([0-9a-f]+)\.\.([0-9a-f]+)", out):
-        fdes.append((int(m.group(1), 16), int(m.group(2), 16)))
+        start, end = int(m.group(1), 16), int(m.group(2), 16)
+        if end <= start:
+            raise ValueError('FDE end not after start')
+        fdes.append((start, end))
     fdes.sort()
     return fdes
 
