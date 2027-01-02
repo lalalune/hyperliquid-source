@@ -17,7 +17,7 @@ def text_bytes(va, n):
 
 class HistoryRecord(unittest.TestCase):
     def setUp(self):
-        self.doc = json.loads((P / 'compiled.json').read_text())
+        self.doc = json.loads((P / 'compiled.json').read_text(encoding='utf-8'))
         self.bodies = (P / 'bodies.bin').read_bytes()
 
     def test_two_records(self):
@@ -52,7 +52,7 @@ class HistoryRecord(unittest.TestCase):
         self.assertEqual(len(self.doc['controls']), 2)
 
     def test_windows(self):
-        w = json.loads((ROOT / 'research/byte-windows/abci-end-block-history.json').read_text())['windows']
+        w = json.loads((ROOT / 'research/byte-windows/abci-end-block-history.json').read_text(encoding='utf-8'))['windows']
         self.assertEqual([(x['start'], x['end'], x['component']) for x in w],
                          [(0x5A03FA0, 0x5A046EC, 'abci'), (0x5A046F0, 0x5A04E3C, 'abci')])
 
