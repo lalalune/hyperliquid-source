@@ -32,6 +32,7 @@ def fde(elf, address, start, size):
     frame = elf.get_section_by_name('.eh_frame')
     data = frame.data()
     i = address - frame['sh_addr']
+    require(0 <= i <= len(data) - 16, 'FDE outside eh_frame')
     _, back, offset, length = struct.unpack_from('<IIiI', data, i)
     cie = i + 4 - back
     # zR with DW_EH_PE_pcrel | DW_EH_PE_sdata4.
