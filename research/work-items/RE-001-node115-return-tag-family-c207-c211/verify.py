@@ -16,7 +16,7 @@ RECORDS = json.loads((PACKET / "records.json").read_text())
 
 def rows():
     out = {}
-    pattern = re.compile(r"^\s*([0-9a-f]+):\s*((?:[0-9a-f]{2}\s*)+)$")
+    pattern = re.compile(r"^\s*([0-9a-fA-F]+):\s*((?:[0-9a-fA-F]{2}\s*)+)$")
     for line in (PACKET / "excerpts.objdump.txt").read_text().splitlines():
         match = pattern.match(line)
         if match:
