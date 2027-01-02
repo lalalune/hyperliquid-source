@@ -31,12 +31,12 @@ def compile_inputs(root):
             "-Coverflow-checks=yes", "-Csave-temps", "--out-dir", root, "-Ldependency=" + str(deps)]
     flags = []
     for name in ("futures_channel", "futures_util"):
-        lib, = deps.glob("lib" + name + "-*.rlib")
+        lib, = sorted(deps.glob("lib" + name + "-*.rlib"))
         flags += ["--extern", f"{name}={lib}"]
     subprocess.run([*rust, "--crate-type=rlib", "--crate-name", "probe", *flags, HERE / "lib.rs"], check=True)
     subprocess.run([*rust, "--crate-name", "wake", "--extern", "probe=" + str(root / "libprobe.rlib"),
                     HERE / "main.rs", "-Clto=thin"], check=True)
-    objects = {o: q.extract(o) for o in root.glob("wake.probe.*.rcgu.o")}
+    objects = {o: q.extract(o) for o in sorted(root.glob("wake.probe.*.rcgu.o"))}
     raw = {}
     names = {}
     for a, key in [(MAP, "futures_util..future..future..map..Map"), (POLL, "15poll_next_unpin"),
