@@ -128,7 +128,7 @@ def run(tmp):
                relocations=fields, comparison=metrics)], caller=caller, references=helpers, rela=relas,
                sites={hex(a): ins[a].bytes.hex() for a in (0x4e04a01, 0x4e04a08, 0x4e04a9f, 0x4e04aa5, 0x4e04aa8)},
                vtable_hex=vt.hex(), template_hex=template.hex())
-    return raw, (json.dumps(doc, indent=2)+"\n").encode()
+    return raw, (json.dumps(doc, indent=2, sort_keys=True)+"\n").encode()
 
 
 def main(mode):
