@@ -51,6 +51,7 @@ def decode(body, start):
 
 
 def table_targets(start, table, data):
+    require(len(data) == 20, "jump table extent")
     targets = [table + d for d in struct.unpack("<5i", data)]
     require(targets == [start + i for i in (0x1870, 0x18DA, 0x1944, 0x19AE, 0x8DB)],
             "VIP rate destinations")
