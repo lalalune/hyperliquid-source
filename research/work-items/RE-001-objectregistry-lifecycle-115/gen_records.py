@@ -513,7 +513,7 @@ def main():
         ],
     }
     (PACKET / "records.json").write_text(
-        json.dumps(records, indent=1) + "\n")
+        json.dumps(records, indent=1, sort_keys=True) + "\n")
     print("wrote records.json: %d census targets, %d relocations, "
           "%d callers.tsv rows" % (
               len(targets), len(reloc_rows), len(rows)))
