@@ -51,7 +51,8 @@ LIB = [re.compile(x) for x in (r'(?:^|/)(library)()/(.+)$', r'(?:^|/)([A-Za-z0-9
 
 def library(path):
     """(crate, version, file) of library code on any machine, or None for a file of the program itself."""
-    return next((m.groups() for m in (x.search(path) for x in LIB) if m), None)
+    hit = next((m.groups() for m in (x.search(path) for x in LIB) if m), None)
+    return hit if hit and '..' not in hit[2].split('/') else None
 
 
 def fde_parts(sec, at):
