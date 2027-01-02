@@ -496,7 +496,7 @@ def generate(binary, out):
 
 def verify_manifest(packet):
     packet = Path(packet)
-    if {p.name for p in packet.iterdir()} != LOCAL_FILES | {'MANIFEST.sha256'}:
+    if {p.name for p in sorted(packet.iterdir())} != LOCAL_FILES | {'MANIFEST.sha256'}:
         raise ValueError('packet file whitelist changed')
     seen = set()
     for line in (packet / 'MANIFEST.sha256').read_text().splitlines():
