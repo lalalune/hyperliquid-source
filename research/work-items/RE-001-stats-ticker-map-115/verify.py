@@ -91,6 +91,8 @@ def load_segments(data):
     """(vaddr, file offset, file size) for PT_LOAD segments."""
     e_phoff = struct.unpack_from("<Q", data, 0x20)[0]
     e_phentsize, e_phnum = struct.unpack_from("<HH", data, 0x36)
+    if e_phnum and e_phentsize < 56:
+        fail("program header entry size too small: %d" % e_phentsize)
     out = []
     for i in range(e_phnum):
         off = e_phoff + i * e_phentsize
