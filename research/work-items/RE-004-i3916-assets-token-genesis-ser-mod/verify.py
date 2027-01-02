@@ -54,6 +54,8 @@ def sha(data: bytes) -> str:
 
 
 def sections(blob: bytes):
+    if len(blob) < 0x40:
+        raise ValueError("truncated ELF header")
     shoff, = struct.unpack_from("<Q", blob, 0x28)
     entsize, count, strndx = struct.unpack_from("<HHH", blob, 0x3A)
     rows = []
