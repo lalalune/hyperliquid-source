@@ -117,6 +117,8 @@ def objdump_range(start, stop):
 def raw_bytes(vaddr, size):
     data = BIN.read_bytes()
     # .text file offset == vaddr - 0x1000.
+    if vaddr < 0x1000 or size < 0:
+        raise ValueError("raw read below .text base: %#x" % vaddr)
     off = vaddr - 0x1000
     return data[off:off + size]
 
