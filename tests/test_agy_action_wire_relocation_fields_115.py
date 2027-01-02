@@ -16,7 +16,7 @@ import replaced_rows  # noqa: E402
 
 class AgyActionWireRelocationFields115Tests(unittest.TestCase):
     def test_manifest_sha256(self) -> None:
-        lines = [l.strip() for l in (PKT / "MANIFEST.sha256").read_text().splitlines() if l.strip()]
+        lines = [l.strip() for l in (PKT / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines() if l.strip()]
         self.assertGreaterEqual(len(lines), 6)
         for line in lines:
             digest, rel = line.split("  ", 1)
@@ -35,9 +35,9 @@ class AgyActionWireRelocationFields115Tests(unittest.TestCase):
         self.assertIn("8/8 controls rejected", r.stdout)
 
     def test_registry_subset_promoted_raw_equal_with_prior_candidate(self) -> None:
-        recs = json.loads((PKT / "records.json").read_text())["records"]
+        recs = json.loads((PKT / "records.json").read_text(encoding='utf-8'))["records"]
         rec_by_id = {r["id"]: r for r in recs}
-        idx = json.loads((ROOT / "research/byte-windows.json").read_text())
+        idx = json.loads((ROOT / "research/byte-windows.json").read_text(encoding='utf-8'))
         ev_pins = idx["evidence_sha256"]
         self.assertIn("research/work-items/RE-010-node115-agy-action-wire-relocation-fields/records.json", ev_pins)
         self.assertIn("research/work-items/RE-010-node115-agy-action-wire-relocation-fields/placed.bin", ev_pins)
@@ -56,7 +56,7 @@ class AgyActionWireRelocationFields115Tests(unittest.TestCase):
                 found[w["id"]] = w
         for sp in idx.get("shards", []):
             sp_rel = sp["path"] if isinstance(sp, dict) else sp
-            sd = json.loads((ROOT / sp_rel).read_text())
+            sd = json.loads((ROOT / sp_rel).read_text(encoding='utf-8'))
             for w in sd.get("windows", []):
                 if w["id"] in rec_by_id:
                     found[w["id"]] = w
@@ -89,16 +89,16 @@ class AgyActionWireRelocationFields115Tests(unittest.TestCase):
             self.assertEqual(hashlib.sha256(body).hexdigest(), w["target_body_sha256"])
 
     def test_byte_progress_load_coverage_raw_equal(self) -> None:
-        recs = json.loads((PKT / "records.json").read_text())["records"]
+        recs = json.loads((PKT / "records.json").read_text(encoding='utf-8'))["records"]
         rec_ids = {r["id"] for r in recs}
-        idx = json.loads((ROOT / "research/byte-windows.json").read_text())
+        idx = json.loads((ROOT / "research/byte-windows.json").read_text(encoding='utf-8'))
         subset_windows = []
         for w in idx.get("windows", []):
             if w["id"] in rec_ids:
                 subset_windows.append(w)
         for sp in idx.get("shards", []):
             sp_rel = sp["path"] if isinstance(sp, dict) else sp
-            sd = json.loads((ROOT / sp_rel).read_text())
+            sd = json.loads((ROOT / sp_rel).read_text(encoding='utf-8'))
             for w in sd.get("windows", []):
                 if w["id"] in rec_ids:
                     subset_windows.append(w)
@@ -124,11 +124,11 @@ class AgyActionWireRelocationFields115Tests(unittest.TestCase):
         subset_doc = {k: v for k, v in idx.items() if k not in ("windows", "shards", "evidence_sha256")}
         subset_doc["evidence_sha256"] = ev_pins
         subset_doc["windows"] = subset_windows
-        components = json.loads((ROOT / "research/catalogue/components.json").read_text())["components"]
+        components = json.loads((ROOT / "research/catalogue/components.json").read_text(encoding='utf-8'))["components"]
         (ROOT / "work").mkdir(exist_ok=True)
         with tempfile.TemporaryDirectory(dir=ROOT / "work") as td:
             sub_path = Path(td) / "subset-byte-windows.json"
-            sub_path.write_text(json.dumps(subset_doc))
+            sub_path.write_text(json.dumps(subset_doc), encoding='utf-8')
             cov = byte_progress.load_coverage(ROOT, sub_path, components)
         matched = [w for w in cov["windows"] if w["id"] in rec_ids]
         self.assertEqual(len(matched), len(rec_ids))
