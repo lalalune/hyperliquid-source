@@ -255,7 +255,7 @@ def check_records():
         fail("records census jump count mismatch")
     if records["field_order"]["trees"] != ["0x288", "0x258"]:
         fail("records tree order mismatch")
-    if len(records["field_order"]["strings"]) != 12:
+    if len(set(records["field_order"]["strings"])) != 12:
         fail("records string field count mismatch")
 
 
