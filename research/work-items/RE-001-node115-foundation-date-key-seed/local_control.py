@@ -28,21 +28,25 @@ for obj in objects:
             a = 0x5c56b60
         else:
             continue
-        assert a not in rows
+        if not (a not in rows):
+            raise AssertionError()
         rows[a] = obj, f
 
 for a, expected in [(0x3738670, 588), (0x3f47d40, 192), (0x44ebd10, 63), (0x5c56b60, 619)]:
     obj, f = rows[a]
     body = f[1]
     code = t.read(a, t.fde[a] - a)
-    assert len(body) == expected
+    if not (len(body) == expected):
+        raise AssertionError()
     print(hex(a), len(body), digest(body), len(code), digest(code))
     if len(code) == len(body):
         result = census.byte_progress.compare(body, code, census.rows_for(f))
-        assert result['relocation_qualified']
+        if not (result['relocation_qualified']):
+            raise AssertionError()
         print(result)
     else:
-        assert a in (0x3f47d40, 0x44ebd10)
+        if not (a in (0x3f47d40, 0x44ebd10)):
+            raise AssertionError()
         print('extent mismatch')
 
 # Displacements in the last control, the StrRead parser.
@@ -50,18 +54,25 @@ slots = [0x64df508, 0x5c55f50, 0x5c567c0, 0x5c57df0, 0x64df508,
          0x5c56600, 0x64c2438, 0x64df570, 0x64c2420, 0x64df570,
          0x64c2408, 0x64df570, 0x5c57df0, 0x64c23f0, 0x64df620]
 for (pos, kind, sym, add), slot in zip(f[2], slots, strict=True):
-    assert kind in (2, 4, 9) and add == -4
-    assert a + pos + 4 + struct.unpack_from('<i', code, pos)[0] == slot
+    if not (kind in (2, 4, 9) and add == -4):
+        raise AssertionError()
+    if not (a + pos + 4 + struct.unpack_from('<i', code, pos)[0] == slot):
+        raise AssertionError()
     print(hex(pos), kind, add, hex(slot))
     if kind == 4:
-        assert slot in t.fde
+        if not (slot in t.fde):
+            raise AssertionError()
     elif kind == 2:
         section, offset, _ = obj.referent(sym, 0)
         loc = struct.unpack_from('<II', obj.bytes(section), offset + 16)
-        assert t.rel[slot] == 0x4365e0
-        assert loc == struct.unpack('<II', t.read(slot + 16, 8))
+        if not (t.rel[slot] == 0x4365e0):
+            raise AssertionError()
+        if not (loc == struct.unpack('<II', t.read(slot + 16, 8))):
+            raise AssertionError()
         print('Location', *loc)
     elif slot == 0x64df508:
-        assert sym.name == 'memcpy'
+        if not (sym.name == 'memcpy'):
+            raise AssertionError()
     else:
-        assert t.rel[slot] == {0x64df570: 0x16817e0, 0x64df620: 0x1680cbf}[slot]
+        if not (t.rel[slot] == {0x64df570: 0x16817e0, 0x64df620: 0x1680cbf}[slot]):
+            raise AssertionError()
