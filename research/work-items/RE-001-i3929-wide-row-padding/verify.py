@@ -42,6 +42,13 @@ def sha(data):
 
 
 def encode(value):
+    def _no_sets(v):
+        check(not isinstance(v, (set, frozenset)), "evidence values must not be sets")
+        if isinstance(v, dict):
+            for x in v.values(): _no_sets(x)
+        elif isinstance(v, list):
+            for x in v: _no_sets(x)
+    _no_sets(value)
     return (json.dumps(value, ensure_ascii=False, separators=(",", ":")) + "\n").encode()
 
 
