@@ -42,7 +42,7 @@ def rebuilt(messages, work):
     shutil.rmtree(work, ignore_errors=True)
     subprocess.run(['python3', '-B', str(BUILD), str(messages), str(work)], check=True,
                    capture_output=True)
-    obj, = work.glob('locksbin.locks.locks.*cgu.00.rcgu.o.rcgu.o')
+    obj, = sorted(work.glob('locksbin.locks.locks.*cgu.00.rcgu.o.rcgu.o'))
     syms = subprocess.run(['nm', '-S', str(obj)], check=True, capture_output=True, text=True).stdout
     name, size = next((l.split()[3], int(l.split()[1], 16)) for l in syms.splitlines() if '7factory28_' in l)
     text = subprocess.run(['objdump', '-d', '-Mintel', '--no-show-raw-insn', '-j', '.text.' + name, str(obj)],
