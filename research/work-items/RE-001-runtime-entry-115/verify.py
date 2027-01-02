@@ -33,7 +33,7 @@ def read_json(path):
 def verify_packet_inventory(packet, expected):
     c.require(not packet.is_symlink() and packet.is_dir(), 'invalid packet directory')
     actual = set()
-    for path in packet.rglob('*'):
+    for path in sorted(packet.rglob('*')):
         c.require(not path.is_symlink(), 'packet symlink')
         c.require(path.is_file(), 'unexpected packet directory or non-file')
         actual.add(path.relative_to(packet).as_posix())
@@ -131,7 +131,7 @@ def main():
         fresh = c.export(args.binary, args.native_output)
         c.require(fresh == report, 'fresh export facts differ')
         verify_native(fresh, args.native_output)
-        for path in args.native_output.iterdir():
+        for path in sorted(args.native_output.iterdir()):
             if path.suffix == '.stderr':
                 c.require(path.read_bytes() == b'', 'unexpected fresh stderr')
                 continue
