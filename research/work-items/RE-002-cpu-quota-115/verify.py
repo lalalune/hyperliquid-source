@@ -15,7 +15,7 @@ def verify_packet_inventory(packet, expected):
     directories={p.as_posix()for name in expected for p in Path(name).parents if p.as_posix()!='.'}
     c.require(packet.is_dir() and not packet.is_symlink(),'invalid packet directory')
     files=set();dirs=set()
-    for path in packet.rglob('*'):
+    for path in sorted(packet.rglob('*')):
         c.require(not path.is_symlink(),'packet symlink')
         name=path.relative_to(packet).as_posix()
         if path.is_dir():dirs.add(name)
@@ -116,7 +116,7 @@ def main():
     if args.native_output:
         c.require(not args.native_output.resolve().is_relative_to(PACKET),'output inside packet')
         fresh=c.export(c.TARGET,args.native_output);c.require(fresh==report,'fresh static facts differ');verify_native(fresh,args.native_output)
-        for f in args.native_output.iterdir():c.require(f.read_bytes()==(PACKET/'static'/f.name).read_bytes(),'fresh export differs')
+        for f in sorted(args.native_output.iterdir()):c.require(f.read_bytes()==(PACKET/'static'/f.name).read_bytes(),'fresh export differs')
     print(json.dumps(dict(status='pass',fdes=4,static_bytes=6915,primary_bytes=6796,native_exports=exports,own_native_observations=14540,compiled_controls=8,archive=archive,captured_execution=False,whole_initializer_equivalence=False)))
 
 if __name__=='__main__':main()
