@@ -57,6 +57,8 @@ def check(pc, expected):
 
 
 def block(pc, *ops):
+    if not ops:
+        raise ValueError("block requires at least one expected op")
     for expected in ops:
         pc += check(pc, expected).size
     return pc
