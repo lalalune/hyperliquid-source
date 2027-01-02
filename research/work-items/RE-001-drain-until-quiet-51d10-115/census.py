@@ -47,6 +47,8 @@ LINE_RE = re.compile(r"^\s*([0-9a-f]+):\t([0-9a-f ]+?)(?:\t(.*))?$")
 
 def exec_segment(data):
     """Return (file offset, vaddr, file size) of the R E LOAD segment."""
+    if len(data) < 0x38:
+        raise ValueError('truncated ELF header')
     e_phoff = struct.unpack_from("<Q", data, 0x20)[0]
     e_phentsize, e_phnum = struct.unpack_from("<HH", data, 0x36)
     for i in range(e_phnum):
