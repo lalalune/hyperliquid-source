@@ -84,6 +84,6 @@ for s,e in bucket.items():
     fam[k]+=1; famb[k]+=n
 tot=sum(famb.values())
 rows=[{'family':k,'fdes':fam[k],'bytes':famb[k]} for k in sorted(fam)]
-json.dump({'bucket_fdes':len(bucket),'bucket_bytes':tot,'families':rows},open(OUT,'w'),indent=1)
+json.dump({'bucket_fdes':len(bucket),'bucket_bytes':tot,'families':rows},open(OUT,'w'),indent=1, sort_keys=True)
 for r in rows: print(f"| {r['family']} | {r['fdes']:,} | {r['bytes']:,} |")
 print(len(bucket),tot)
