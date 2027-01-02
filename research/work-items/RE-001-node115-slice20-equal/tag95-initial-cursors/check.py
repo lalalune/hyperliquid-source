@@ -13,7 +13,8 @@ sha = lambda b: hashlib.sha256(b).hexdigest()
 def images(obj):
     node = Path('artifacts/node/115/hl-node')
     data = node.read_bytes()
-    assert sha(data) == 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
+    if not (sha(data) == 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'):
+        raise AssertionError()
     print(sha(data), cs.__version__)
     frames = sp.check_output(['readelf','-wf',node], text=True).splitlines()
     table = sp.check_output(['objdump','-t',obj], text=True).splitlines()
@@ -22,14 +23,16 @@ def images(obj):
         ('5order',0x4e5c5a0,0x4e5cc94,0x4e02e2d,1699)]:
         fde, = [l for l in frames if f'pc={base:016x}..{end:016x}' in l]
         edge, = md.disasm(data[call-4096:call-4091], call)
-        assert edge.mnemonic == 'call' and edge.operands[0].imm == base
+        if not (edge.mnemonic == 'call' and edge.operands[0].imm == base):
+            raise AssertionError()
         row, = [l for l in table if ' F ' in l and symbol in l]
         print(fde,hex(call),edge.bytes.hex(),edge.op_str,row)
         pos,_,_,section,size,_ = row.split()
         out = obj.with_suffix('.bin')
         sp.check_call(['objcopy','-O','binary','-j',section,obj,out])
         raw = out.read_bytes()
-        assert int(pos,16)==0 and len(raw)==length==int(size,16)
+        if not (int(pos,16)==0 and len(raw)==length==int(size,16)):
+            raise AssertionError()
         original = data[base-4096:end-4096]
         print('full', len(original),sha(original),length,sha(raw))
         yield symbol,base,original,raw
@@ -37,16 +40,19 @@ def images(obj):
 
 def decode(blob):
     body = {i.address:i for i in md.disasm(blob,0)}
-    assert sum(i.size for i in body.values()) == len(blob)
+    if not (sum(i.size for i in body.values()) == len(blob)):
+        raise AssertionError()
     return body
 
 
 def reg(i,o):
-    assert o.type==1
+    if not (o.type==1):
+        raise AssertionError()
     name = i.reg_name(o.reg)
     if o.size==8:
         return name
-    assert o.size in (2,4)
+    if not (o.size in (2,4)):
+        raise AssertionError()
     return name[:-1] if name[1].isdigit() else 'r'+name[-2:]
 
 
@@ -67,8 +73,10 @@ def block(body,pc,state,stops,visited):
             continue
         if op.startswith('j'):
             yes,no = i.operands[0].imm,pc
-            assert flags is not None and op in ('je','jne','jb','jae')
-            assert flags[0]=='cmp' or op in ('je','jne')
+            if not (flags is not None and op in ('je','jne','jb','jae')):
+                raise AssertionError()
+            if not (flags[0]=='cmp' or op in ('je','jne')):
+                raise AssertionError()
             return effects, (op in ('jb','jae'),flags), ([no,yes] if op in ('jne','jae') else [yes,no])
 
         def read(o):
@@ -78,7 +86,8 @@ def block(body,pc,state,stops,visited):
             if o.type==2:
                 return o.imm
             m = o.mem
-            assert m.base and not m.segment and not m.index
+            if not (m.base and not m.segment and not m.index):
+                raise AssertionError()
             v = ('load',o.size,state[i.reg_name(m.base)],m.disp)
             effects.append(v)
             return v
@@ -89,15 +98,18 @@ def block(body,pc,state,stops,visited):
             continue
         name = reg(i,dst)
         if op=='xor':
-            assert dst.size==4 and i.operands[1].reg==dst.reg
+            if not (dst.size==4 and i.operands[1].reg==dst.reg):
+                raise AssertionError()
             state[name] = 0
             flags = None
         elif op in ('movzx','mov'):
             src = i.operands[1]
-            assert (dst.size,src.size)==((4,2) if op=='movzx' else (8,8))
+            if not ((dst.size,src.size)==((4,2) if op=='movzx' else (8,8))):
+                raise AssertionError()
             state[name] = read(src)
         else:
-            assert op in ('and','inc','add','sub') and dst.size==8
+            if not (op in ('and','inc','add','sub') and dst.size==8):
+                raise AssertionError()
             state[name] = (op,state[name],*(read(o) for o in i.operands[1:]))
             flags = ('zero',state[name])
     raise AssertionError('unterminated block')
@@ -118,20 +130,23 @@ def paired(bodies,starts,stops,inputs,outputs,show):
         states = [{r:('v',v) for r,v in pairs} for pairs in relation]
         x,y = [block(body,pc,s,end,used) for body,pc,s,end,used in
                zip(bodies,(a,b),states,stops,visited)]
-        assert x[:2]==y[:2], (hex(a),hex(b),x,y)
+        if not (x[:2]==y[:2]):
+            raise AssertionError((hex(a),hex(b),x,y))
         if show:
             print('pair',hex(a),hex(b),x[:2],list(zip(map(hex,x[2]),map(hex,y[2]))))
         if not x[2]:
             exits.add(x[1])
             if x[1]=='ready':
                 left,right = [[s[r] for r in names] for s,names in zip(states,outputs)]
-                assert left==right, (left,right)
+                if not (left==right):
+                    raise AssertionError((left,right))
             continue
         ids = {}
         relation = tuple(tuple((r,ids.setdefault(v,len(ids))) for r,v in sorted(s.items()))
                          for s in states)
         todo.extend((u,v,relation) for u,v in zip(x[2],y[2]))
-    assert exits==set(stops[0].values())
+    if not (exits==set(stops[0].values())):
+        raise AssertionError()
     return visited,len(seen)
 
 
