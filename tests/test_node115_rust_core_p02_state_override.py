@@ -16,21 +16,21 @@ class StateOverrideReader(unittest.TestCase):
         self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
 
     def test_shard_lists_the_census_windows(self):
-        census = json.loads((PACKET / "census.json").read_text())
-        shard = json.loads(SHARD.read_text())
+        census = json.loads((PACKET / "census.json").read_text(encoding='utf-8'))
+        shard = json.loads(SHARD.read_text(encoding='utf-8'))
         wins = [(w["start"], w["end"]) for w in census["windows"]]
         kept = [(w["start"], w["end"]) for w in shard["windows"]]
         self.assertTrue(kept and set(kept) <= set(wins), "shard must list census windows only")
         others = set()
         for f in (ROOT / "research/byte-windows").glob("*.json"):
             if f != SHARD:
-                others |= set((w["start"], w["end"]) for w in json.loads(f.read_text()).get("windows", []))
+                others |= set((w["start"], w["end"]) for w in json.loads(f.read_text(encoding='utf-8')).get("windows", []))
         self.assertEqual(set(wins) - set(kept), set(wins) & others - set(kept),
                          "each census window left out of the shard is registered by an earlier entry")
 
     def test_manifest(self):
         import hashlib
-        for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
+        for line in (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines():
             digest, name = line.split()
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
 
