@@ -40,7 +40,7 @@ def paths(probe, name):
 def mutex(folder, syms, guard, refs):
     lock = refs[535]
     assert 'RawMutex9lock_slow' in lock
-    obj, = [o for o in folder.glob('probe.parking_lot-*.o')
+    obj, = [o for o in sorted(folder.glob('probe.parking_lot-*.o'))
             if any(s.endswith(' T '+lock) for s in tcp.run('nm', '-S', o).splitlines())]
     sec = '.text.unlikely.'+lock
     raw = tcp.section(obj, sec)
