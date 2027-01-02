@@ -30,7 +30,7 @@ for start in (0x242dfc0, 0x242e150):
 
 def locations(root):
     result = {}
-    for obj in root.glob('main.main*.o'):
+    for obj in sorted(root.glob('main.main*.o')):
         with obj.open('rb') as f:
             elf = ELFFile(f)
             tab = elf.get_section_by_name('.symtab')
