@@ -68,62 +68,62 @@ class PacketIdentityTest(unittest.TestCase):
                            if p.name != 'MANIFEST.sha256')
             (packet / 'MANIFEST.sha256').write_text(''.join(
                 f"{hashlib.sha256((packet / n).read_bytes()).hexdigest()}"
-                f"  {n}\n" for n in names))
+                f"  {n}\n" for n in names), encoding='utf-8')
         return packet
 
     def test_packet_tampering_is_rejected_by_the_reader(self):
         def summary_float(p):
-            v = json.loads((p / 'summary.json').read_text())
+            v = json.loads((p / 'summary.json').read_text(encoding='utf-8'))
             v['selected_transfers'] = 169.0
             (p / 'summary.json').write_text(json.dumps(
-                v, indent=2, sort_keys=True) + '\n')
+                v, indent=2, sort_keys=True) + '\n', encoding='utf-8')
 
         def summary_drift(p):
-            v = json.loads((p / 'summary.json').read_text())
+            v = json.loads((p / 'summary.json').read_text(encoding='utf-8'))
             v['selected_transfers'] = 168
             (p / 'summary.json').write_text(json.dumps(
-                v, indent=2, sort_keys=True) + '\n')
+                v, indent=2, sort_keys=True) + '\n', encoding='utf-8')
 
         def duplicate_key(p):
-            text = (p / 'summary.json').read_text()
+            text = (p / 'summary.json').read_text(encoding='utf-8')
             (p / 'summary.json').write_text(
                 text.replace('"target_release": "115"',
                              '"target_release": "115", '
-                             '"target_release": "115"'))
+                             '"target_release": "115"'), encoding='utf-8')
 
         def nan_value(p):
-            text = (p / 'summary.json').read_text()
+            text = (p / 'summary.json').read_text(encoding='utf-8')
             (p / 'summary.json').write_text(
                 text.replace('"selected_transfers": 169',
-                             '"selected_transfers": NaN'))
+                             '"selected_transfers": NaN'), encoding='utf-8')
 
         def trailing_blank(p):
             with (p / 'windows.tsv').open('a') as handle:
                 handle.write('\n')
 
         def renamed_window(p):
-            text = (p / 'windows.tsv').read_text()
+            text = (p / 'windows.tsv').read_text(encoding='utf-8')
             (p / 'windows.tsv').write_text(
-                text.replace('context_root_mode', 'context_root_modex', 1))
+                text.replace('context_root_mode', 'context_root_modex', 1), encoding='utf-8')
 
         def constants_drift(p):
-            v = json.loads((p / 'constants.json').read_text())
+            v = json.loads((p / 'constants.json').read_text(encoding='utf-8'))
             v['derived']['pair_marker'] = 0x93
             (p / 'constants.json').write_text(json.dumps(
-                v, indent=2, sort_keys=True) + '\n')
+                v, indent=2, sort_keys=True) + '\n', encoding='utf-8')
 
         def body_drift(p):
-            v = json.loads((p / 'functions.json').read_text())
+            v = json.loads((p / 'functions.json').read_text(encoding='utf-8'))
             v[0]['body_hex'] = '00' + v[0]['body_hex'][2:]
             (p / 'functions.json').write_text(json.dumps(
-                v, indent=2, sort_keys=True) + '\n')
+                v, indent=2, sort_keys=True) + '\n', encoding='utf-8')
 
         def witness_drift(p):
-            lines = (p / 'unwind-witnesses.tsv').read_text().splitlines()
+            lines = (p / 'unwind-witnesses.tsv').read_text(encoding='utf-8').splitlines()
             cells = lines[1].split('\t')
             cells[3] = 'covered' if cells[3] != 'covered' else 'no_lsda'
             lines[1] = '\t'.join(cells)
-            (p / 'unwind-witnesses.tsv').write_text('\n'.join(lines) + '\n')
+            (p / 'unwind-witnesses.tsv').write_text('\n'.join(lines) + '\n', encoding='utf-8')
 
         for mutate in (summary_float, summary_drift, duplicate_key,
                        nan_value, trailing_blank, renamed_window,
@@ -134,11 +134,11 @@ class PacketIdentityTest(unittest.TestCase):
         # Manifest drift, extra file and a lone README are refused too.
         with self.assertRaises(ValueError):
             tree.read_packet(self._tampered(
-                lambda p: (p / 'README.md').write_text('tampered\n'),
+                lambda p: (p / 'README.md').write_text('tampered\n', encoding='utf-8'),
                 remanifest=False))
         with self.assertRaises(ValueError):
             tree.read_packet(self._tampered(
-                lambda p: (p / 'extra.txt').write_text('x\n'),
+                lambda p: (p / 'extra.txt').write_text('x\n', encoding='utf-8'),
                 remanifest=False))
         with self.assertRaises(ValueError):
             tree.read_packet(self._tampered(
@@ -399,7 +399,7 @@ class RenderAndEmitIdentityTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             tree.write_tsv(root / 'x.tsv', ['a', 'b'], [(1, 'x')])
-            self.assertEqual((root / 'x.tsv').read_text(), 'a\tb\n1\tx\n')
+            self.assertEqual((root / 'x.tsv').read_text(encoding='utf-8'), 'a\tb\n1\tx\n')
             tree.write_json(root / 'x.json', {'a': [1, True, None]})
             for call in (
                     lambda: tree.write_tsv(str(root / 'y.tsv'), ['a'], [(1,)]),
