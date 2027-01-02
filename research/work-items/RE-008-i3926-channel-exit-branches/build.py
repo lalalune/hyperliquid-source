@@ -37,7 +37,7 @@ def libraries(folder):
 
 def build(folder, deps, tests, units):
     folder.mkdir()
-    alloc, = deps.glob("libtikv_jemallocator-*.rlib")
+    alloc, = sorted(deps.glob("libtikv_jemallocator-*.rlib"))
     flags = libraries(folder)
     rust(*flags, f"-Ldependency={deps}", "--extern", f"tikv_jemallocator={alloc}",
          "--extern", f"messages={folder}/libmessages.rlib", "-Crelocation-model=pie",
