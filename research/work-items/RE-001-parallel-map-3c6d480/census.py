@@ -67,8 +67,10 @@ def helper(files, obj, ref, name, addr, frames, read):
         mask = set()
         for r in rel.iter_relocations() if rel else []:
             i = r["r_offset"]
-            assert r["r_info_type"] in (2, 4, 9) and r["r_addend"] == -4
-            assert code[i:i+4] == bytes(4)
+            if not (r["r_info_type"] in (2, 4, 9) and r["r_addend"] == -4):
+                raise AssertionError()
+            if not (code[i:i+4] == bytes(4)):
+                raise AssertionError()
             mask.update(range(i, i+4))
             fields.append([i, r["r_info_type"], prior.rel(target, i, addr)+4])
         diff = [i for i in range(size) if i not in mask and target[i] != code[i]]
@@ -80,10 +82,12 @@ def helper(files, obj, ref, name, addr, frames, read):
 def inspect(folder, key, frames, read, variant=None):
     a, size, _, stride, parent, pc, edges = CASES[key]
     frame = frames[a]
-    assert frame["end"] == a + size and parent <= pc < frames[parent]["end"]-4
+    if not (frame["end"] == a + size and parent <= pc < frames[parent]["end"]-4):
+        raise AssertionError()
     caller = read(parent, pc+5-parent)
     ins = list(md.disasm_lite(caller, parent))[-1]
-    assert ins == (pc, 5, "call", hex(a))
+    if not (ins == (pc, 5, "call", hex(a))):
+        raise AssertionError()
     files, (obj, sym) = par.units(folder/(variant or key))
     sec = par.function(obj, sym)
     code, target = sec.data(), read(a, size)
@@ -92,24 +96,30 @@ def inspect(folder, key, frames, read, variant=None):
     expected = [(9 if d in GOT else 4, role, d) for role, d in zip(roles, edges, strict=True)]
     fields, names = prior.extract(obj, sec, expected, read)
     calls = [pc+n-4-a for pc, n, op, _ in md.disasm_lite(target, a) if op == "call"]
-    assert calls == [f["offset"] for f in fields]
+    if not (calls == [f["offset"] for f in fields]):
+        raise AssertionError()
     for field in fields:
         off = field["offset"]
-        assert (target[off-2:off] == b"\xff\x15" if field["kind"] == 9 else target[off-1] == 232)
+        if not (target[off-2:off] == b"\xff\x15" if field["kind"] == 9 else target[off-1] == 232):
+            raise AssertionError()
 
     def accepts(buf):
         return prior.equal(a, buf, code, fields, edges)
 
-    assert accepts(target) and not accepts(target[:-1]) and not accepts(target+b"\0")
-    assert not accepts(read(a-1, size)) and not accepts(read(a+1, size))
+    if not (accepts(target) and not accepts(target[:-1]) and not accepts(target+b"\0")):
+        raise AssertionError()
+    if not (not accepts(read(a-1, size)) and not accepts(read(a+1, size))):
+        raise AssertionError()
     for i in range(size):
         bad = bytearray(target)
         bad[i] ^= 1
-        assert not accepts(bad)
+        if not (not accepts(bad)):
+            raise AssertionError()
     off = fields[5]["offset"]
     bad = bytearray(target)
     struct.pack_into("<i", bad, off, GOT[edges[5]]-a-off-4)
-    assert not accepts(bad)
+    if not (not accepts(bad)):
+        raise AssertionError()
     results = []
     calls = obj.get_section_by_name(".rela"+sec.name).iter_relocations()
     for r, name, d in zip(calls, names, edges, strict=True):
@@ -156,9 +166,11 @@ def main():
     parser.add_argument("builds", type=Path, nargs=2)
     parser.add_argument("--write", action="store_true")
     args = parser.parse_args()
-    assert len({p.resolve() for p in args.builds}) == 2
+    if not (len({p.resolve() for p in args.builds}) == 2):
+        raise AssertionError()
     image = Path("artifacts/node/115/hl-node").read_bytes()
-    assert prior.sha(image) == base.SHA
+    if not (prior.sha(image) == base.SHA):
+        raise AssertionError()
     elf = ELFFile(io.BytesIO(image))
     frames = {r["start"]: r for r in eh_frame_records(image)[1]}
     text = elf.get_section_by_name(".text")
@@ -170,31 +182,42 @@ def main():
            for r in elf.get_section_by_name(name).iter_relocations()}
     for slot, addr in GOT.items():
         r = dyn[slot]
-        assert (r["r_info_type"], r["r_info_sym"], r["r_addend"]) == (8, 0, addr)
+        if not ((r["r_info_type"], r["r_info_sym"], r["r_addend"]) == (8, 0, addr)):
+            raise AssertionError()
         print("RELATIVE", hex(slot), hex(addr))
     for slot, name in [(0x64dfb50, "memcmp"), (0x64ee178, "_Unwind_Resume")]:
         r = dyn[slot]
-        assert r["r_info_type"] == (7 if slot == 0x64ee178 else 6) and r["r_addend"] == 0
-        assert elf.get_section_by_name(".dynsym").get_symbol(r["r_info_sym"]).name == name
-    assert read(R, 6) == b"\xff\x25"+struct.pack("<i", 0x64ee178-R-6)
+        if not (r["r_info_type"] == (7 if slot == 0x64ee178 else 6) and r["r_addend"] == 0):
+            raise AssertionError()
+        if not (elf.get_section_by_name(".dynsym").get_symbol(r["r_info_sym"]).name == name):
+            raise AssertionError()
+    if not (read(R, 6) == b"\xff\x25"+struct.pack("<i", 0x64ee178-R-6)):
+        raise AssertionError()
     print("Python", sys.version.split()[0], "capstone", capstone.__version__, "pyelftools", elftools.__version__)
     rows, blob = [], bytearray()
     for key, (a, _, _, _, parent, _, _) in CASES.items():
         for addr in (a, parent):
-            assert text["sh_addr"] <= addr < frames[addr]["end"] <= text["sh_addr"]+text.data_size
+            if not (text["sh_addr"] <= addr < frames[addr]["end"] <= text["sh_addr"]+text.data_size):
+                raise AssertionError()
         code, row = inspect(args.builds[0], key, frames, read)
-        assert inspect(args.builds[1], key, frames, read) == (code, row)
+        if not (inspect(args.builds[1], key, frames, read) == (code, row)):
+            raise AssertionError()
         row["source_offset"] = len(blob)
         rows.append(row)
         blob.extend(code)
-    assert len(set(r["source_body_sha256"] for r in rows)) == len(rows)
+    if not (len(set(r["source_body_sha256"] for r in rows)) == len(rows)):
+        raise AssertionError()
     # Same 22-byte row stride, distinct validity constraints for the two final bytes.
     alt, model = inspect(args.builds[0], "flag", frames, read, "bools")
-    assert inspect(args.builds[1], "flag", frames, read, "bools") == (alt, model)
-    assert alt == blob[:len(alt)] and len(alt) == 412
-    assert rows[0]["helpers"][2]["differences"] == [164, 165]
+    if not (inspect(args.builds[1], "flag", frames, read, "bools") == (alt, model)):
+        raise AssertionError()
+    if not (alt == blob[:len(alt)] and len(alt) == 412):
+        raise AssertionError()
+    if not (rows[0]["helpers"][2]["differences"] == [164, 165]):
+        raise AssertionError()
     tree = model["helpers"][2]
-    assert tree["start"] == 0x3881c40 and tree["differences"] == []
+    if not (tree["start"] == 0x3881c40 and tree["differences"] == []):
+        raise AssertionError()
     print("Boolean control, supporting BTreeMap", json.dumps(tree, sort_keys=True))
     controls = []
     for folder in args.builds:
@@ -202,28 +225,36 @@ def main():
         sec = par.function(obj, sym)
         raw = sec.data()
         pair, = [r for r in rows if r["start"] == CASES["pair"][0]]
-        assert len(raw) == pair["end"]-pair["start"]
+        if not (len(raw) == pair["end"]-pair["start"]):
+            raise AssertionError()
         good = blob[pair["source_offset"]:pair["source_offset"]+len(raw)]
         diff = [i for i in range(len(raw)) if good[i] != raw[i]]
         rels = list(obj.get_section_by_name(".rela"+sec.name).iter_relocations())
-        assert rels[7]["r_info_type"] == 4 and pair["relocations"][7]["kind"] == 9
-        assert diff == [323, 324, 325, 326]
+        if not (rels[7]["r_info_type"] == 4 and pair["relocations"][7]["kind"] == 9):
+            raise AssertionError()
+        if not (diff == [323, 324, 325, 326]):
+            raise AssertionError()
         mask = {i for r in rels for i in range(r["r_offset"], r["r_offset"]+4)}
         target = bytes.fromhex(pair["raw_target"])
-        assert [i for i in range(len(raw)) if i not in mask and raw[i] != target[i]] == diff
+        if not ([i for i in range(len(raw)) if i not in mask and raw[i] != target[i]] == diff):
+            raise AssertionError()
         bad_symbol = obj.get_section_by_name(".symtab").get_symbol(rels[7]["r_info_sym"])
-        assert bad_symbol.name == "_Unwind_Resume"
+        if not (bad_symbol.name == "_Unwind_Resume"):
+            raise AssertionError()
         print("plain Vec", len(raw), "object differences", diff, "cleanup call", rels[7]["r_offset"])
-        assert not prior.equal(pair["start"], bytes.fromhex(pair["raw_target"]), raw,
-                               pair["relocations"], pair["destinations"])
+        if not (not prior.equal(pair["start"], bytes.fromhex(pair["raw_target"]), raw,
+                               pair["relocations"], pair["destinations"])):
+            raise AssertionError()
         controls.append(dict(body=raw.hex(), symbol=sym.name, differences=diff,
                              fields=[[r["r_offset"], r["r_info_type"], r["r_addend"]] for r in rels]))
-    assert controls[0] == controls[1]
+    if not (controls[0] == controls[1]):
+        raise AssertionError()
     doc = dict(target_sha256=base.SHA, records=rows, got=GOT, plain=controls[0])
     for name, data in [("bodies.bin", blob), ("census.json", (json.dumps(doc, indent=2)+"\n").encode())]:
         if args.write:
             (HERE/name).write_bytes(data)
-        assert (HERE/name).read_bytes() == data
+        if not ((HERE/name).read_bytes() == data):
+            raise AssertionError()
         print(name, prior.sha(data))
     print(len(blob), "bytes, raw", sum(r["raw_equal"] for r in rows),
           "outside", sum(r["outside"] for r in rows))
