@@ -1,6 +1,16 @@
 import json,capstone,sys
+
+def _strict_object_pairs_264_2334(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
 P='research/work-items/RE-002-i3929-p01-hyper-fork-near/'
-d=json.load(open(P+'census.json')); B=open(P+'bodies.bin','rb').read()
+d=json.load(open(P+'census.json'), object_pairs_hook=_strict_object_pairs_264_2334); B=open(P+'bodies.bin','rb').read()
 sys.path.insert(0,'tools')
 from elf_index import sections
 data=open('artifacts/node/115/hl-node','rb').read()
