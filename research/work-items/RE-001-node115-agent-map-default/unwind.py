@@ -25,7 +25,8 @@ def frame(pair):
         m=re.match(r'(\w+) \w+ \w+ FDE cie=(\w+) pc=(\w+)\.\.(\w+)',lines[0])
         if m and int(m[1],16)==off:
             start,end=int(m[3],16),int(m[4],16)
-            assert start==fn[4] and end-start==len(fn[1])
+            if not (start==fn[4] and end-start==len(fn[1])):
+                raise AssertionError()
             rows=[]
             for line in lines[1:]:
                 pc,rest=line.split(' ',1)
@@ -42,13 +43,16 @@ def programs(label):
 
 target=frames.read('artifacts/node/115/hl-node',SIZES)
 source=programs('tracker3-repeat')
-assert source==programs('tracker3-second')
+if not (source==programs('tracker3-second')):
+    raise AssertionError()
 for a in SIZES:
     print(hex(a),source[a]==target[a],source[a]['cie'][0],target[a]['cie'][0])
-assert source==target
+if not (source==target):
+    raise AssertionError()
 doc=dict(target_sha256=frames.base.SHA,programs={hex(a):target[a] for a in SIZES})
 path=HERE/'unwind.json'
 content=json.dumps(doc,indent=2,sort_keys=True)+'\n'
 if '--write' in sys.argv:
     path.write_text(content)
-assert path.read_text()==content
+if not (path.read_text()==content):
+    raise AssertionError()
