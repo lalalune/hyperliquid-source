@@ -180,7 +180,7 @@ def edges(t, target):
 
 def unlinked(target, directory):
     deps = directory / 'x86_64-unknown-linux-gnu/release/deps'
-    fn, = (f for p in deps.glob('row_reads-*.row_reads.*.rcgu.o')
+    fn, = (f for p in sorted(deps.glob('row_reads-*.row_reads.*.rcgu.o'))
            for f in census.Obj(p).funcs
            if all(x in f[0] for x in ('4Rows', 'visit_map', 'BoleUserState')))
     body = fn[1]
