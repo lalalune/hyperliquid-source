@@ -44,7 +44,7 @@ HINT = {GUARD:"InPlaceDrop$LT$app..Row", ROW:"drop_in_place$LT$app..Row",
 
 
 def build(tmp, deps, cmd):
-    jem, = deps.glob("libtikv_jemallocator-*.rlib")
+    jem, = sorted(deps.glob("libtikv_jemallocator-*.rlib"))
     subprocess.run(cmd.split() + ["-L", f"dependency={deps}", "--extern",
                    f"tikv_jemallocator={jem}", str(HERE.relative_to(ROOT)/"probe.rs"),
                    "--out-dir", tmp], cwd=ROOT, check=True)
