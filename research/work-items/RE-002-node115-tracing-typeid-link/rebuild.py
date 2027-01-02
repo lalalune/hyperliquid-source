@@ -171,7 +171,7 @@ def rebuild(args, tmp):
             and (offset, kind, index, value, add) == (8, 2, 16, 0, -4)
             and len(e.raw[data]) == 16 and section["alignment"] == 16, "relocation")
     directory = args.target_dir / "x86_64-unknown-linux-gnu/release/deps"
-    obj, = directory.glob("traceprobe-*.tracing_core-*-cgu.2.rcgu.o.rcgu.o")
+    obj, = sorted(directory.glob("traceprobe-*.tracing_core-*-cgu.2.rcgu.o.rcgu.o"))
     with obj.open("rb") as file:
         slot = ELFFile(file).get_section(index)
         require(slot.name == ".rodata.cst16" and slot["sh_flags"] == 0x12
