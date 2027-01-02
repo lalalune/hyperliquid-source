@@ -40,7 +40,8 @@ def main():
     for variant, edits in VARIANTS.items():
         text = source
         for old, new in edits:
-            assert old in text
+            if not (old in text):
+                raise AssertionError()
             text = text.replace(old, new)
         (work/'src/bin'/('l1map_copies_v_%s.rs' % variant)).write_text(text)
     env = {**os.environ, 'CARGO_TARGET_DIR': str(base/'target'), 'CARGO_INCREMENTAL': '0',
