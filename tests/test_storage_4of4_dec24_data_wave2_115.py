@@ -12,7 +12,7 @@ PACKET = ROOT / 'research/work-items/RE-009-node115-storage-4of4-dec24-data-wave
 
 class Data(unittest.TestCase):
     def test_manifest_covers_the_packet(self):
-        rows = [line.split('  ', 1) for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines()]
+        rows = [line.split('  ', 1) for line in (PACKET / 'MANIFEST.sha256').read_text(encoding='utf-8').splitlines()]
         for digest, name in rows:
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
         files = {str(p.relative_to(PACKET)) for p in PACKET.rglob('*') if p.is_file() and '__pycache__' not in p.parts}
@@ -20,10 +20,10 @@ class Data(unittest.TestCase):
 
     def test_lock_files_name_no_registry(self):
         for lock in PACKET.rglob('Cargo.lock'):
-            self.assertNotIn('registry+', lock.read_text(), lock)
+            self.assertNotIn('registry+', lock.read_text(encoding='utf-8'), lock)
 
     def test_the_shard_and_its_evidence_are_registered(self):
-        registry = json.loads((ROOT / 'research/data-windows.json').read_text())
+        registry = json.loads((ROOT / 'research/data-windows.json').read_text(encoding='utf-8'))
         self.assertIn('research/data-windows/fp-storage-4of4-dec24-data-wave2.json', registry['shards'])
         for name in ('compiled.bin', 'records.json'):
             digest = hashlib.sha256((PACKET / name).read_bytes()).hexdigest()
@@ -31,7 +31,7 @@ class Data(unittest.TestCase):
 
     @unittest.skipUnless((ROOT / 'artifacts/node/115/hl-node').exists(), 'node #115 binary required')
     def test_items_equal_the_node_and_controls_are_rejected(self):
-        self.assertEqual(len(json.loads((PACKET / 'records.json').read_text())), 9)
+        self.assertEqual(len(json.loads((PACKET / 'records.json').read_text(encoding='utf-8'))), 9)
         run = subprocess.run([sys.executable, '-B', PACKET / 'verify.py', '--self-test'], capture_output=True, text=True)
         self.assertEqual(run.returncode, 0, run.stderr)
         self.assertEqual(run.stdout.count('control rejected:'), 9)  # no jump table, so no control for one
