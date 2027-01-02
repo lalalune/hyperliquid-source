@@ -13,6 +13,16 @@ ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
 from elf_index import sections
 
+def _strict_object_pairs_264_2334(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
+
 TARGET = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 MARKERS = (("src/map.rs", "let entry = &self.as_entries()[i]", "self.as_entries"),
            ("src/map.rs", "let entry = &mut self.as_entries_mut()[i]", "self.as_entries_mut"),
@@ -75,7 +85,7 @@ def compare(versions, crates):
                 member = root + "/" + name
                 if member in members:
                     sources[name] = archive.extractfile(member).read()
-            revision = json.load(archive.extractfile(root + "/.cargo_vcs_info.json"))["git"]["sha1"]
+            revision = json.load(archive.extractfile(root + "/.cargo_vcs_info.json"), object_pairs_hook=_strict_object_pairs_264_2334)["git"]["sha1"]
         evidence = []
         for name, pattern, expression in MARKERS:
             lines = sources.get(name, b"").decode().splitlines()
@@ -117,7 +127,7 @@ if __name__ == "__main__":
     parser.add_argument("archives", type=Path)
     parser.add_argument("--write", action="store_true")
     args = parser.parse_args()
-    releases = json.loads((HERE / "versions.json").read_bytes())
+    releases = json.loads((HERE / "versions.json").read_bytes(), object_pairs_hook=_strict_object_pairs_264_2334)
     doc = compare(releases, args.archives)
     encoded = (json.dumps(doc, indent=2) + "\n").encode()
     report = HERE / "comparison.json"
