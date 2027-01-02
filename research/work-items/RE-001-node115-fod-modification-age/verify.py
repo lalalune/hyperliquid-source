@@ -6,6 +6,13 @@ from pathlib import Path
 from struct import iter_unpack, unpack
 import sys
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 PACKET = Path(__file__).resolve().parent
 ROOT = PACKET.parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -35,7 +42,7 @@ def main():
         0x5C842E0: 0x5C843A9,
     }
     ext = {r["entry"]: r["end"] for r in decoded}
-    assert all(ext[a] == z for a, z in extents.items())
+    assert _strict_all(ext[a] == z for a, z in extents.items())
     slots = {a: (info, t) for a, info, t in iter_unpack("<QQq", section(".rela.dyn"))}
 
     def target(addr, length, width=4):
