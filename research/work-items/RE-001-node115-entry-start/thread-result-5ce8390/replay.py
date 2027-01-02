@@ -14,7 +14,8 @@ prev = root.parent / "shutdown-detach-5cf3570"
 log = io.StringIO()
 with contextlib.redirect_stdout(log):
     parent = runpy.run_path(str(prev / "replay.py"))
-assert log.getvalue() == (prev / "offline.txt").read_text()
+if not (log.getvalue() == (prev / "offline.txt").read_text()):
+    raise AssertionError()
 h, ctx, s = (parent[k] for k in ("h", "ctx", "s"))
 print(ctx["digest"], "shutdown replay", hashlib.sha256(log.getvalue().encode()).hexdigest())
 edge, slot = h["edge"], h["slot"]
@@ -39,7 +40,8 @@ with tempfile.TemporaryDirectory() as tmp:
     exe = Path(tmp)/"test"
     subprocess.run(["rustc", "--edition=2021", "--test", "result.rs", "-o", exe],
                    cwd=root, check=True)
-    assert "1 passed; 0 failed" in subprocess.check_output([exe], text=True)
+    if not ("1 passed; 0 failed" in subprocess.check_output([exe], text=True)):
+        raise AssertionError()
     print("210 synthetic packet cases passed")
     obj = Path(tmp)/"result.o"
     cmd = ["rustc", "--edition=2021", "--crate-type=cdylib", "-O",
@@ -48,7 +50,8 @@ with tempfile.TemporaryDirectory() as tmp:
         subprocess.run(cmd+["-o", obj], cwd=root, check=True)
         return obj.read_bytes()
     data = build()
-    assert data == build()
+    if not (data == build()):
+        raise AssertionError()
     print(cmd, "two builds", hashlib.sha256(data).hexdigest())
 elf = ELFFile(io.BytesIO(data))
 names = [sec.name for sec in elf.iter_sections() if sec.name.startswith(".text.")]
@@ -63,7 +66,8 @@ for site, pad in [(0x5ce83a2, 0x5ce8476), (0x5ce83b8, 0x5ce8471),
     s["route"](rows, site, pad)
 outer = ctx["lsda"](a)[0]
 inner = h["stage"]["table"](b, 0x72bfdc)
-assert inner[4:8] == bytes([0x20, 5, 0x5a, 0])
+if not (inner[4:8] == bytes([0x20, 5, 0x5a, 0])):
+    raise AssertionError()
 for name, va, body, table, spec in [
     ("dispose", a, packet, outer, [
         (0x13, 4, process, 0x5cfc3e0), (0x2a, 9, "finish", 0x64ecc50),
@@ -79,9 +83,11 @@ for name, va, body, table, spec in [
     h["compare"](elf, ".text."+name, va, body, spec)
     data = elf.get_section_by_name(".gcc_except_table."+name).data()
     print(name, "object LSDA", data.hex(), "target", table.hex())
-    assert data == table
+    if not (data == table):
+        raise AssertionError()
     for i in range(len(data)):
         bad = bytearray(data)
         bad[i] ^= 1
-        assert bad != table
+        if not (bad != table):
+            raise AssertionError()
     print(len(data), "LSDA controls")
