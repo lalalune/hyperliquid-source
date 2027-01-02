@@ -44,9 +44,9 @@ def inputs(args):
 
 def objects(args):
     p = S["Placement"](args.wave3)
-    paths = list(args.wave3.glob("thinlto_w3_revm41-*.alloy_eip7702-*rcgu.o"))
+    paths = list(sorted(args.wave3.glob("thinlto_w3_revm41-*.alloy_eip7702-*rcgu.o")))
     for kind in (".thinlto_w3cs.*rcgu.o",".serde_core-*rcgu.o",".core-*rcgu.o"):
-        paths.extend(args.cs.glob("thinlto_w3cs-b1a98bfb0d6bd2d8"+kind))
+        paths.extend(sorted(args.cs.glob("thinlto_w3cs-b1a98bfb0d6bd2d8"+kind)))
     syms,secs = T["objects"](paths)
     p.symbols.update(syms)
     p.sections.update(secs)
