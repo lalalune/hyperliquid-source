@@ -243,7 +243,10 @@ def as_int(value):
     if isinstance(value, int):
         return value
     if isinstance(value, str) and value.startswith('0x'):
-        return int(value, 16)
+        try:
+            return int(value, 16)
+        except ValueError:
+            return 'bad'
     return 'bad'
 
 
