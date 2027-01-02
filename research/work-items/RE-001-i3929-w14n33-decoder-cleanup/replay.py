@@ -150,7 +150,7 @@ def main():
         digest, name = line.split('  ', 1)
         require(hashlib.sha256((PACKET / name).read_bytes()).hexdigest() == digest, 'manifest ' + name)
         listed.add(name)
-    require(listed == {p.name for p in PACKET.iterdir() if p.is_file() and p.name != 'MANIFEST.sha256'}, 'complete manifest')
+    require(listed == {p.name for p in sorted(PACKET.iterdir()) if p.is_file() and p.name != 'MANIFEST.sha256'}, 'complete manifest')
     print(json.dumps({'result': 'PASS', 'target_sha256': SHA,
           'full_fdes_inspected': 4, 'new_registered_bytes': 0,
           'live_registry_overlaps': ownership(), 'rejected_controls': rejected}, indent=2))
