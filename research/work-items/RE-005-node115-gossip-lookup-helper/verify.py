@@ -10,6 +10,7 @@ P=Path('research/work-items/RE-005-node115-gossip-lookup-helper')
 b=Path('artifacts/node/115/hl-node').read_bytes();assert hashlib.sha256(b).hexdigest()=='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 s,h=unwind_index(b);_,f=eh_frame_records(b,s);idx={(x['start'],x['fde']) for x in h};t=next(x for x in s if x['name']=='.text')
 def read(a,n):
+ if isinstance(n,bool) or isinstance(a,bool): raise ValueError('read address/length must be int, not bool')
  assert t['address']<=a and a+n<=t['address']+t['size'];p=t['offset']+a-t['address'];return b[p:p+n]
 bodies={0x4fac7e0:(0x4fac94a,'e56359a2f2faa2b075119fdb2d2ae25c47f9cd4bdd9a952012cf5be5850b8ae5'),0x5a5dbc0:(0x5a5e281,'5d9b8d4faa0106747b55edfc16afc1e706f6f7a0aeb979b95803bab4e6523320')}
 m=Cs(CS_ARCH_X86,CS_MODE_64);m.detail=True;ins={}
