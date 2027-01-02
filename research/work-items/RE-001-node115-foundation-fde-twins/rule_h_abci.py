@@ -26,7 +26,8 @@ REC = HERE / "windows-component.json"
 TEXT_DELTA = 0x1000
 PC_RELATIVE = (2, 4, 9, 41, 42)
 BIN = (ROOT / "artifacts/node/115/hl-node").read_bytes()
-assert hashlib.sha256(BIN).hexdigest() == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+if not (hashlib.sha256(BIN).hexdigest() == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"):
+    raise AssertionError()
 COMPONENT = "abci"
 REASON = ("rule (h): at least one relocation-masked site resolves to a different destination "
           "(callee, .rodata literal or data slot) than in the canonical window, so the canonical source does not describe this function")
@@ -46,14 +47,17 @@ def main():
         if comp_of.get(r["canonical"]) != COMPONENT:
             continue
         rels, dests = r["relocations"], r["relocation_destinations"]
-        assert len(rels) == len(dests), r["id"]
+        if not (len(rels) == len(dests)):
+            raise AssertionError(r["id"])
         sites = []
         for x, d in zip(rels, dests):
             kind = x.get("kind", x.get("type"))
-            assert kind in PC_RELATIVE and kind == d["kind"], (r["id"], x)
+            if not (kind in PC_RELATIVE and kind == d["kind"]):
+                raise AssertionError((r["id"], x))
             a = resolved(r["start"], x["offset"], x["addend"])
             b = resolved(r["canonical_start"], x["offset"], x["addend"])
-            assert (hex(a), hex(b)) == (d["va"], d["canonical_va"]), (r["id"], x["offset"], hex(a), hex(b), d)
+            if not ((hex(a), hex(b)) == (d["va"], d["canonical_va"])):
+                raise AssertionError((r["id"], x["offset"], hex(a), hex(b), d))
             sites.append(dict(offset=x["offset"], section=d["section"], twin=hex(a), canonical=hex(b), same=a == b))
         ok = all(s["same"] for s in sites)
         n = r["end"] - r["start"]
@@ -69,9 +73,11 @@ def main():
                 differ=len(differ), differ_bytes=sum(r["bytes"] for r in differ),
                 differ_raw_equal_bytes=sum(r["raw_equal_bytes"] for r in differ))
     print("summary", json.dumps(summ, sort_keys=True))
-    assert not differ, ("abci twins with differing destinations are still recorded", [r["id"] for r in differ])
+    if not (not differ):
+        raise AssertionError(("abci twins with differing destinations are still recorded", [r["id"] for r in differ]))
     ids = set(w["id"] for w in windows)
-    assert all(r["id"] in ids for r in same), "kept abci twin not registered"
+    if not (all(r["id"] in ids for r in same)):
+        raise AssertionError("kept abci twin not registered")
     print("every recorded abci twin resolves every masked site to the canonical destination")
 
 
