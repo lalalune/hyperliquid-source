@@ -988,8 +988,8 @@ def main(argv=()):
     check("slug packet present exactly once",
           slug_dirs == [SLUG] and os.path.isdir(PACKET))
     same_slug_elsewhere = False
-    for d in glob.glob("/home/hatch/workspace/hl-wt-calls*/research/"
-                       "work-items/" + SLUG + "/records.json"):
+    for d in sorted(glob.glob("/home/hatch/workspace/hl-wt-calls*/research/"
+                       "work-items/" + SLUG + "/records.json")):
         try:
             r2 = _parse_json(_read_file(d, "prior records"), "prior records")
             w2 = r2.get("window") if isinstance(r2, dict) else None
