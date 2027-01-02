@@ -57,10 +57,12 @@ class Build(Image):
         shim, = [pc for pc, (name, n) in self.functions.items()
                  if "drop_in_place$LT$alloc..sync..Arc$LT$" in name and tag in name and n == 15]
         body = self.body(shim)
-        assert body[9] == 0xe9 and len(body) == 15
+        if not (body[9] == 0xe9 and len(body) == 15):
+            raise AssertionError()
         pc = destination(body, shim, 10)
         name, n = self.functions[pc]
-        assert "9drop_slow" in name and n == len(self.body(pc))
+        if not ("9drop_slow" in name and n == len(self.body(pc))):
+            raise AssertionError()
         return pc
 
 
@@ -69,7 +71,8 @@ def unwind(img, pc):
     lsda, fde = frame["lsda"], frame["fde"]
     if img.read(lsda, 3) == b"\xff\xff\x01":
         size = img.read(lsda+3, 1)[0]
-        assert size < 128 and img.read(fde+16, 1) == b"\x04"
+        if not (size < 128 and img.read(fde+16, 1) == b"\x04"):
+            raise AssertionError()
         n, = struct.unpack("<I", img.read(fde, 4))
         return img.read(fde+21, n-17), img.read(lsda, 4+size)
     return img.unwind(pc)
@@ -84,7 +87,8 @@ def edges(img, caller, slot, va):
             if ins.address + ins.size + ins.disp == slot:
                 hits.append(ins.address)
                 print("caller", hex(ins.address), ins.bytes.hex(), hex(slot), "->", hex(va))
-    assert hits and img.slots[slot] == va
+    if not (hits and img.slots[slot] == va):
+        raise AssertionError()
     return hits
 
 
@@ -93,59 +97,76 @@ def compare(src, repeat, target, va, seen):
     pc = src.locate(tag)
     pc2 = repeat.locate(tag)
     a, b = src.body(pc), target.body(va)
-    assert len(a) == len(b) == end-va and a == repeat.body(pc2)
+    if not (len(a) == len(b) == end-va and a == repeat.body(pc2)):
+        raise AssertionError()
     for image, start in ((src, pc), (repeat, pc2), (target, va)):
         text = ELFFile(BytesIO(image.data)).get_section_by_name(".text")
-        assert text["sh_addr"] <= start < start + len(a) <= text["sh_addr"] + text["sh_size"]
+        if not (text["sh_addr"] <= start < start + len(a) <= text["sh_addr"] + text["sh_size"]):
+            raise AssertionError()
     print(hex(va), hex(end), label, src.functions[pc][0], hex(pc), digest(a))
     hits = edges(target, caller, slot, va)
     cfi, lsda = unwind(target, va)
     cf, ls = unwind(src, pc)
-    assert (cf, ls) == unwind(repeat, pc2) and ls == lsda
-    assert cfi.rstrip(b"\0") == cf.rstrip(b"\0")
+    if not ((cf, ls) == unwind(repeat, pc2) and ls == lsda):
+        raise AssertionError()
+    if not (cfi.rstrip(b"\0") == cf.rstrip(b"\0")):
+        raise AssertionError()
     print("FDE", hex(target.frames[va]["fde"]), "CFI target/source", cfi.hex(), cf.hex(),
           "LSDA", hex(target.frames[va]["lsda"]), lsda.hex())
     rels, bindings, mask = [], [], set()
-    assert {k-pc for k in src.fields if pc <= k < pc+len(a)} == set(expected)
+    if not ({k-pc for k in src.fields if pc <= k < pc+len(a)} == set(expected)):
+        raise AssertionError()
     for off, (stem, dest, ref) in expected.items():
         kind, name, value, add = src.fields[pc+off]
-        assert src.fields[pc+off] == repeat.fields[pc2+off]
-        assert destination(b, va, off) == dest
+        if not (src.fields[pc+off] == repeat.fields[pc2+off]):
+            raise AssertionError()
+        if not (destination(b, va, off) == dest):
+            raise AssertionError()
         actual = destination(a, pc, off)
-        assert seen.setdefault(dest, actual) == actual
+        if not (seen.setdefault(dest, actual) == actual):
+            raise AssertionError()
         if ref is not None:
-            assert kind == 9 and add == -4 and target.slots[dest] == ref
-            assert src.slots[actual] == value and ref in target.frames and value in src.frames
+            if not (kind == 9 and add == -4 and target.slots[dest] == ref):
+                raise AssertionError()
+            if not (src.slots[actual] == value and ref in target.frames and value in src.frames):
+                raise AssertionError()
             linked, target_pc = value, ref
         else:
-            assert kind == 4 and a[off-1] == 0xe8
+            if not (kind == 4 and a[off-1] == 0xe8):
+                raise AssertionError()
             if stem == "_Unwind_Resume":
                 for img, addr in ((src, actual), (target, dest)):
                     j = img.read(addr, 6)
-                    assert j[:2] == b"\xff\x25" and img.plt[destination(j, addr, 2)] == stem
+                    if not (j[:2] == b"\xff\x25" and img.plt[destination(j, addr, 2)] == stem):
+                        raise AssertionError()
             else:
-                assert actual == value + add + 4 and actual in src.frames and dest in target.frames
+                if not (actual == value + add + 4 and actual in src.frames and dest in target.frames):
+                    raise AssertionError()
                 if not name:  # Local .text section relocation with a section-relative addend.
                     name = src.functions[actual][0]
             linked, target_pc = actual, dest
-        assert stem in name
+        if not (stem in name):
+            raise AssertionError()
         lengths = None if stem == "_Unwind_Resume" else [len(src.body(linked)), len(target.body(target_pc))]
         print("field", off, kind, add, name, hex(actual), hex(dest), hex(target_pc), lengths)
         mask.update(range(off, off+4))
         rels.append(dict(offset=off, width=4, kind=kind, addend=add))
         bindings.append(dict(symbol=name, source=actual, target=dest, source_function=linked,
                              target_function=target_pc, source_target_lengths=lengths))
-    assert len(mask) == 4*len(rels)
+    if not (len(mask) == 4*len(rels)):
+        raise AssertionError()
 
     def accepts(buf):
         return (len(buf) == len(a) and all(x == y for i, (x, y) in enumerate(zip(a, buf)) if i not in mask)
                 and all(destination(buf, va, i) == item[1] for i, item in expected.items()))
 
-    assert accepts(b) and not accepts(b[:-1]) and not accepts(b+b"\0")
+    if not (accepts(b) and not accepts(b[:-1]) and not accepts(b+b"\0")):
+        raise AssertionError()
     for i in range(len(b)):
         bad = bytearray(b)
         bad[i] ^= 1
-        assert not accepts(bad)
+        if not (not accepts(bad)):
+            raise AssertionError()
     raw = sum(x == y for x, y in zip(a, b))
     print("raw", raw, "/", len(b), "outside", len(b)-len(mask), "rejected", len(b), "flips, short, long")
     return a, dict(start=va, end=end, source_body_sha256=digest(a), target_body_sha256=digest(b),
@@ -159,7 +180,8 @@ def main():
     print("RE-001 #3906 node #115", SHA, "capstone", capstone.__version__, "pyelftools", elftools.__version__)
     print(subprocess.check_output(["rustc", "+1.95.0", "-V"], text=True).strip())
     target = Image(prior.target_data())
-    assert digest(target.data) == SHA
+    if not (digest(target.data) == SHA):
+        raise AssertionError()
     subprocess.run(["bash", str(HERE / "build.sh")], check=True)
     src, repeat, control = map(Build, ("first", "repeat", "control"))
     seen, records, rows, bodies = {}, [], [], bytearray()
@@ -177,19 +199,22 @@ def main():
                          evidence=str(ev), relocations=dict(path=str(ev), pointer=["windows", len(records), "relocations"])))
         records.append(rec)
         bodies.extend(a)
-    assert len(set(seen.values())) == len(seen)
+    if not (len(set(seen.values())) == len(seen)):
+        raise AssertionError()
     va = 0x5a8f2e0
     alt = control.body(control.locate(CASES[va][1]))
     mask = {i+j for i in CASES[va][-1] for j in range(4)}
     diff = [i for i, (x, y) in enumerate(zip(alt, target.body(va), strict=True)) if x != y and i not in mask]
     print("RandomState control", len(alt), "differences outside fields", diff)
-    assert diff == [69, 79, 99, 140, 160]
+    if not (diff == [69, 79, 99, 140, 160]):
+        raise AssertionError()
     lock = src.slots[seen[LOCK[1]]]
     a, b = src.body(lock), target.body(LOCK[2])
     mask = {k-lock+j for k in src.fields if lock <= k < lock+len(a) for j in range(4)}
     diff = [i for i, (x, y) in enumerate(zip(a, b, strict=True)) if x != y and i not in mask]
     print("lock helper diagnostic", len(a), "unmasked differences", diff)
-    assert diff
+    if not (diff):
+        raise AssertionError()
     result = dict(target_sha256=SHA, windows=records)
     files = {ev: (json.dumps(result, indent=2)+"\n").encode(), binary: bytes(bodies)}
     pins = {str(path): digest(data) for path, data in files.items()}
@@ -197,16 +222,20 @@ def main():
     overlaps = [w for w in registry["windows"] if w["target"] == "node115"
                 and any(w["start"] < r["end"] and w["end"] > r["start"] for r in rows)]
     if "--register" in sys.argv:
-        assert all(any(all(w[k] == r[k] for k in ("id", "component", "start", "end",
+        if not (all(any(all(w[k] == r[k] for k in ("id", "component", "start", "end",
                                                     "target_body_sha256", "evidence"))
-                       for r in rows) for w in overlaps), [w["id"] for w in overlaps]
+                       for r in rows) for w in overlaps)):
+            raise AssertionError([w["id"] for w in overlaps])
         for path, data in files.items():
             path.write_bytes(data)
         upsert_windows(rows, shard=SHARD, evidence=pins)
     else:
-        assert sorted(overlaps, key=lambda w: w["start"]) == rows
-        assert all(path.read_bytes() == data for path, data in files.items())
-        assert all(registry["evidence_sha256"][key] == val for key, val in pins.items())
+        if not (sorted(overlaps, key=lambda w: w["start"]) == rows):
+            raise AssertionError()
+        if not (all(path.read_bytes() == data for path, data in files.items())):
+            raise AssertionError()
+        if not (all(registry["evidence_sha256"][key] == val for key, val in pins.items())):
+            raise AssertionError()
     print("verified", len(rows), "rust-alloc FDEs", len(bodies), "bytes",
           sum(r["raw_equal_bytes"] for r in records), "raw",
           sum(r["unmasked_equal_bytes"] for r in records), "outside")
