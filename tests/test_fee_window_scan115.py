@@ -11,7 +11,7 @@ class FeeWindow(unittest.TestCase):
  @classmethod
  def tearDownClass(cls):cls.im.close()
  def test_frozen(self):
-  d=json.loads((P/'proof.json').read_text());self.assertEqual((d['rows'],d['visited_bytes'],d['visited_instructions']),(6741,76,25));self.assertEqual(d['callees'],[])
+  d=json.loads((P/'proof.json').read_text(encoding='utf-8'));self.assertEqual((d['rows'],d['visited_bytes'],d['visited_instructions']),(6741,76,25));self.assertEqual(d['callees'],[])
   for f,k in [('inputs.jsonl','input_sha256'),('expected.jsonl','expected_sha256')]:self.assertEqual(hashlib.sha256((P/f).read_bytes()).hexdigest(),d[k])
  def test_exact_cursor(self):
   one=0x3ff0000000000000;two=0x4000000000000000
@@ -27,9 +27,9 @@ class FeeWindow(unittest.TestCase):
   for row in [[0,[0]],[1,[0]],[2,[0x7ff0000000000001]],[2,[0xfff0000000000001]],[2,[0]*33]]:
    with self.assertRaises(ValueError):n.evaluate(self.im,row)
  def test_controls(self):
-  d=json.loads((P/'native-controls.json').read_text());self.assertEqual(len(d['output_changes']),9);self.assertEqual(len(d['rejections']),3)
+  d=json.loads((P/'native-controls.json').read_text(encoding='utf-8'));self.assertEqual(len(d['output_changes']),9);self.assertEqual(len(d['rejections']),3)
   for c in d['output_changes']:self.assertNotEqual(c['original'],c['changed'])
  def test_sealed_replay(self):
-  rows=(P/'inputs.jsonl').read_text().splitlines();gold=(P/'expected.jsonl').read_text().splitlines()
+  rows=(P/'inputs.jsonl').read_text(encoding='utf-8').splitlines();gold=(P/'expected.jsonl').read_text(encoding='utf-8').splitlines()
   for i in sorted({0,len(rows)-1,*range(0,len(rows),max(1,len(rows)//41))}):self.assertEqual(n.evaluate(self.im,json.loads(rows[i]))[0],json.loads(gold[i]))
 if __name__=='__main__':unittest.main()
