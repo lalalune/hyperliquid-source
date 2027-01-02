@@ -51,6 +51,7 @@ def context(image):
 
 
 def unique(build, marker):
+    require(bool(marker), 'empty marker')
     name, = [s for s in build.functions if marker in s]
     return name
 
