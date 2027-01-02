@@ -41,7 +41,8 @@ def lift(code, site, flag, slots, stride):
             return addr
         if addr >= TABLE and addr != STEP:
             n, rem = divmod(addr-TABLE, 8*stride)
-            assert rem == 0 and op.size == 8
+            if not (rem == 0 and op.size == 8):
+                raise AssertionError()
             trace.append(f"L{n}")
             if slots[n] is None:
                 return 0
@@ -85,7 +86,8 @@ def lift(code, site, flag, slots, stride):
             if fn == 0x634eba0:
                 regs["rax"] = mem[DEPTH]
                 continue
-            assert fn in (0x6361170, 0x63c0450) and regs["rdi"] == context
+            if not (fn in (0x6361170, 0x63c0450) and regs["rdi"] == context):
+                raise AssertionError()
             query = fn == 0x63c0450
             n = ptrs[regs["rsi"] - (0x2998 if query else 0)]
             trace.append(("Q" if query else "V")+str(n))
@@ -102,14 +104,17 @@ with TARGET.open("rb") as stream:
     pair.body(elf, 0x387094, 0x6361170, 310)
     for i in depth.values():
         show(i)
-    assert depth[0x634eba4].address + 6 + depth[0x634eba4].disp == DEPTH
+    if not (depth[0x634eba4].address + 6 + depth[0x634eba4].disp == DEPTH):
+        raise AssertionError()
 seen = reachable(caller)
 for a, b in RANGES + [(0x63681f0, 0x6368269), (0x636893c, 0x63689ab)]:
-    assert a in seen
+    if not (a in seen):
+        raise AssertionError()
     for pc, i in caller.items():
         if a <= pc < b:
             show(i)
-assert dest(caller[0x6368264]) == dest(caller[0x63689a6]) == 0x63f17e0
+if not (dest(caller[0x6368264]) == dest(caller[0x63689a6]) == 0x63f17e0):
+    raise AssertionError()
 cases = {}
 for size in range(4):
     for slots in itertools.product([None, 0, 1, 99999999, 100000000, 100000001, 1 << 63, MASK],
@@ -118,7 +123,8 @@ for size in range(4):
             key = " ".join(map(str, [flag]+["-" if x is None else x for x in slots]))
             results = {lift(caller, site, flag, slots, stride)
                        for site in [0, 1] for stride in [1, 3]}
-            assert len(results) == 1, (key, results)
+            if not (len(results) == 1):
+                raise AssertionError((key, results))
             cases[key] = results.pop()
 pair.probe(HERE / "probe.rs", cases)
 for key in ["0 100000000 - 1", "128 100000000 - 1", "0 - 0 1"]:
@@ -131,5 +137,6 @@ for site, pc, flag in [(0, 0x6367fdb, 0), (1, 0x6368627, 0),
     changed = next(MD.disasm(bytes(raw), pc))
     altered = caller.copy()
     altered[pc] = changed
-    assert lift(altered, site, flag, [100000000, 1], 1) != cases[f"{flag} 100000000 1"]
+    if not (lift(altered, site, flag, [100000000, 1], 1) != cases[f"{flag} 100000000 1"]):
+        raise AssertionError()
     print("rejected", hex(pc), changed.mnemonic)
