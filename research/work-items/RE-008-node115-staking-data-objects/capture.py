@@ -12,6 +12,16 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from engine import *
 sys.path.insert(0, str(ROOT / "tools"))
 import unwind_compare_115 as U
+
+def _strict_object_pairs_265_0004(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
 FRAMES = {952: 0x241d410, 2469: 0x36c8a10, 4584: 0x36c93c0, 3409: 0x3c3c260, 2876: 0x4159450, 3480: 0x4224b30}
 H = Path(__file__).resolve().parent
 CAPS = Path(os.environ.get('CAPS', H / 'caps'))
@@ -45,7 +55,7 @@ def objects(paths):
 
 
 def main(name, paths):
-    CAPS.mkdir(exist_ok=True); node = Node(); users = json.load(open(H/"wanted.json")); want = sorted(int(t, 16) for t in users)
+    CAPS.mkdir(exist_ok=True); node = Node(); users = json.load(open(H/"wanted.json"), object_pairs_hook=_strict_object_pairs_265_0004); want = sorted(int(t, 16) for t in users)
     todo = {}
     for t, us in users.items():
         for u in us: todo.setdefault(u[1], {}).setdefault(int(u[0], 16), []).append(int(t, 16))
@@ -107,7 +117,7 @@ def main(name, paths):
     prev = set()
     for f in CAPS.glob("*.json"):
         if f.stem != name:
-            for r in json.load(open(f))["objects"].values(): prev |= {t for t in want if r["start"] <= t < r["start"] + r["size"]}
+            for r in json.load(open(f), object_pairs_hook=_strict_object_pairs_265_0004)["objects"].values(): prev |= {t for t in want if r["start"] <= t < r["start"] + r["size"]}
     new = [t for t in got if t not in prev]
     print(f"{name}: {len(pool.objs)} objects {nf} functions, matched windows with want {sorted(hex(v) for v in sizes if any(True for r in out.values() for u in r['users'] if u[0]==v))[:12]}")
     print(f"{name}: placed {len(got)} wanted, {len(new)} new: {[hex(t) for t in new][:40]}; total {len(prev | set(got))}/{len(want)}")
@@ -129,10 +139,10 @@ def todo_of(todo, va):
 
 
 def merge():
-    want=sorted(int(t,16) for t in json.load(open(H/'wanted.json')))
+    want=sorted(int(t,16) for t in json.load(open(H/'wanted.json'), object_pairs_hook=_strict_object_pairs_265_0004))
     objs,owners,builds={}, {}, set()
     for f in sorted(CAPS.glob('*.json'),key=lambda f:f.stem):
-        d=json.load(open(f))
+        d=json.load(open(f), object_pairs_hook=_strict_object_pairs_265_0004)
         for r in d['objects'].values():
             r['build']=d['name']; o=objs.get(r['start'])
             if o is None or (r['size']>o['size'] and r['users']): objs[r['start']]=r
@@ -140,7 +150,7 @@ def merge():
         for v,o in d['owners'].items(): owners.setdefault((d['name'],v),o)
     node=Node(); open_={}
     for f in sorted(CAPS.glob('*.json')):
-        d=json.load(open(f))
+        d=json.load(open(f), object_pairs_hook=_strict_object_pairs_265_0004)
         for a,us in d.get('sites',{}).items(): open_.setdefault(int(a),[]).extend([d['name'],u] for u in us)
     o=Obj(CAPS/'sites.o'); pool=Pool.__new__(Pool); pool.objs=[o]; pool.where={n:(o,k) for n,k in o.defs.items()}
     for a,us in sorted(open_.items()):               # Locations and LazyLock statics that the reader's own build cannot have
@@ -181,7 +191,7 @@ def merge():
     (H/'compiled.json').write_text(json.dumps(dict(owners=dict(sorted(own.items(),key=lambda x:int(x[0]))),objects=out),indent=0)+'\n')
     frames={}
     for f in sorted(CAPS.glob('*.json')):
-        d=json.load(open(f))
+        d=json.load(open(f), object_pairs_hook=_strict_object_pairs_265_0004)
         for v,x in d.get('frames',{}).items(): frames.setdefault(int(v),dict(start=int(v),build=d['name'],**x))
     (H/'unwind.json').write_text(json.dumps([frames[v] for v in sorted(frames)],indent=1)+'\n')
     print(len(out),'objects',len(own),'owners',sorted(builds),'covers',sum(any(r['start']<=t<r['start']+r['size'] for r in out) for t in want),'/',len(want))
