@@ -19,13 +19,15 @@ class Image:
                 Path('work/i17906', name, 'x86_64-unknown-linux-gnu/release/hl_wq115_bin'))
         self.f = path.open('rb')
         digest = file_digest(self.f, 'sha256').hexdigest()
-        assert not self.node or digest == SHA
+        if not (not self.node or digest == SHA):
+            raise AssertionError()
         print(name, digest)
         self.elf = ELFFile(self.f)
         section = self.elf.get_section_by_name
         hdr = section('.eh_frame_hdr')
         base = hdr['sh_addr']
-        assert hdr.data()[:4] == bytes.fromhex('011b033b')
+        if not (hdr.data()[:4] == bytes.fromhex('011b033b')):
+            raise AssertionError()
         self.index = {base+x: base+y for x, y in iter_unpack('<ii', hdr.data()[12:])}
         self.rel = {x: (i, v) for x, i, v in iter_unpack('<QQq', section('.rela.dyn').data())}
         self.symbols = {} if self.node else {
@@ -35,7 +37,8 @@ class Image:
     def get(self, section, addr, size):
         s = self.elf.get_section_by_name(section)
         off = addr - s['sh_addr']
-        assert 0 <= off <= s['sh_size'] - size
+        if not (0 <= off <= s['sh_size'] - size):
+            raise AssertionError()
         self.f.seek(s['sh_offset'] + off)
         return self.f.read(size)
 
@@ -44,19 +47,23 @@ class Image:
         print('slot', hex(slot), hex(info), hex(va))
         if info == 8:
             return va
-        assert info & 0xffffffff == 6 and va == 0
+        if not (info & 0xffffffff == 6 and va == 0):
+            raise AssertionError()
         name = self.elf.get_section_by_name('.dynsym').get_symbol(info >> 32).name
-        assert name == 'memcpy'
+        if not (name == 'memcpy'):
+            raise AssertionError()
         return name
 
     def scan(self, va):
         fde = self.index[va]
         delta, size = unpack_from('<iI', self.get('.eh_frame', fde, 16), 8)
-        assert fde + 8 + delta == va
+        if not (fde + 8 + delta == va):
+            raise AssertionError()
         b = self.get('.text', va, size)
         print('body', hex(va), hex(fde), size, b.hex())
         if not self.node:
-            assert self.symbols[va]['st_size'] == size
+            if not (self.symbols[va]['st_size'] == size):
+                raise AssertionError()
             print(self.symbols[va].name)
         targets, mask = [], []
         end = va
@@ -65,52 +72,64 @@ class Image:
             rip = any(o.type == X86_OP_MEM and o.mem.base == X86_REG_RIP for o in i.operands)
             if i.mnemonic == 'call':
                 if rip:
-                    assert i.bytes[:2] == b'\xff\x15'
+                    if not (i.bytes[:2] == b'\xff\x15'):
+                        raise AssertionError()
                     dest = self.resolve(end + i.disp)
                     field = i.disp_offset
                 else:
-                    assert i.bytes[0] == 0xe8
+                    if not (i.bytes[0] == 0xe8):
+                        raise AssertionError()
                     dest = i.operands[0].imm
                     field = i.imm_offset
                 print('call', hex(i.address), i.bytes.hex(), dest if isinstance(dest,str) else hex(dest))
                 mask.append(i.address - va + field)
                 targets.append(dest)
             else:
-                assert not rip
-        assert end == va + size
+                if not (not rip):
+                    raise AssertionError()
+        if not (end == va + size):
+            raise AssertionError()
         return (b, mask), targets
 
     def trace(self):
         pc = 0x41c57f0 if self.node else next(k for k,s in self.symbols.items()
                                             if 'wire_qty_to_string' in s.name)
         lea = self.get('.text', pc+741, 7)
-        assert lea[:3] == bytes.fromhex('488d05')
+        if not (lea[:3] == bytes.fromhex('488d05')):
+            raise AssertionError()
         vt = pc+748+unpack_from('<i', lea, 3)[0]
         print('writer', hex(pc+741), lea.hex(), hex(vt))
         s, (copy, one) = self.scan(self.resolve(vt+24))
         c, (two,) = self.scan(self.resolve(vt+32))
-        assert copy == 'memcpy'
-        assert one == two, 'reserve split'
+        if not (copy == 'memcpy'):
+            raise AssertionError()
+        if not (one == two):
+            raise AssertionError('reserve split')
         r, (err, grow, again) = self.scan(one)
-        assert err == again
+        if not (err == again):
+            raise AssertionError()
         g, calls = self.scan(grow)
-        assert len(set(calls)) == len(calls) == 4
+        if not (len(set(calls)) == len(calls) == 4):
+            raise AssertionError()
         return [s,c,r,g], err
 
 
 def compare(left, right):
     for (a, fields), (b, other) in zip(left, right, strict=True):
-        assert len(a) == len(b) and fields == other
+        if not (len(a) == len(b) and fields == other):
+            raise AssertionError()
         diff = [k for k in range(len(a)) if a[k] != b[k]]
         outside = set(diff) - {j for k in fields for j in range(k,k+4)}
         print('size',len(a),'raw',len(a)-len(diff),'fields',fields,'diff',diff,'outside',sorted(outside))
-        assert not outside
+        if not (not outside):
+            raise AssertionError()
 
 
 def main():
     target = Image('node')
     ref, err = target.trace()
-    assert err == 0x141e264
+    if not (err == 0x141e264):
+        raise AssertionError()
     for name in ('a','b'):
         candidate = Image(name)
         rows, _ = candidate.trace()
@@ -128,7 +147,8 @@ def main():
     try:
         candidate.trace()
     except AssertionError as exc:
-        assert str(exc) == 'reserve split'
+        if not (str(exc) == 'reserve split'):
+            raise AssertionError()
         print('rejected redirected write_char')
     else:
         raise RuntimeError('missed redirect')
