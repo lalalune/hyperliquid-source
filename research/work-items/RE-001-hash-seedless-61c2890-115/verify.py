@@ -66,6 +66,8 @@ def main():
         if len(parts) == 2:
             manifest[parts[1]] = parts[0]
     for name, want in manifest.items():
+        if not os.path.isfile(os.path.join(HERE, name)):
+            fail("manifest entry is not a file: %s" % name)
         got = hashlib.sha256(open(os.path.join(HERE, name), "rb").read()).hexdigest()
         if got != want:
             fail("manifest mismatch for %s" % name)
