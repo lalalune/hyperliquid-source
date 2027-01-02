@@ -39,7 +39,7 @@ IMPORTS = {0x64df508: "memcpy", 0x64df568: "memmove", 0x64dfb50: "memcmp"}
 
 
 def build(folder):
-    objs = [ELFFile(io.BytesIO(p.read_bytes())) for p in folder.glob("query.query.*.o")]
+    objs = [ELFFile(io.BytesIO(p.read_bytes())) for p in sorted(folder.glob("query.query.*.o"))]
     funcs = {s.name: (o, s) for o in objs for s in o.get_section_by_name(".symtab").iter_symbols()
              if s["st_info"]["type"] == "STT_FUNC" and s["st_size"]}
     n, = [n for n in funcs if "4sort9normalize17h" in n]
