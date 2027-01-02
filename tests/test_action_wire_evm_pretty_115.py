@@ -57,7 +57,7 @@ class PrettyPayload(unittest.TestCase):
             self.assertEqual(orig['source']['offset'], 0)
             file = ROOT/orig['source']['path']
             self.assertEqual(file, HERE/(role+'.hex'))
-            self.assertEqual(bytes.fromhex(file.read_text()), proof.validate(role, self.obj[role]))
+            self.assertEqual(bytes.fromhex(file.read_text(encoding='utf-8')), proof.validate(role, self.obj[role]))
             self.assertEqual(ROOT/orig['relocations']['path'], HERE/'compiler.json')
             self.assertEqual(orig['relocations']['pointer'], [role, 'fields'])
             self.assertEqual('reused for an additional' in orig['source_kind'], r['start'] != proof.PATHS[0][role])
