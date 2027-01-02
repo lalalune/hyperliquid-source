@@ -88,9 +88,9 @@ def windows():
 
 def covered():
     spans = []
-    index = json.loads((ROOT / "research/data-windows.json").read_text())
+    index = json.loads((ROOT / "research/data-windows.json").read_text(encoding="utf-8"))
     for f in [None] + index["shards"]:
-        doc = index if f is None else json.loads((ROOT / f).read_text())
+        doc = index if f is None else json.loads((ROOT / f).read_text(encoding="utf-8"))
         if f is not None and ROOT / f == SHARD:
             continue
         spans += [(w["address"], w["address"] + w["size"]) for w in doc.get("data_windows", []) if w.get("target") == "node115"]
@@ -100,7 +100,7 @@ def covered():
 def write_targets(img):
     starts, spans = windows(), covered()
     lines = ["vtable\tdrop\tdrop_window\tslot\tslot_window\tcomponent\tdependency\tslot_label"]
-    for row in CLOSURE.read_text().splitlines()[1:]:
+    for row in CLOSURE.read_text(encoding="utf-8").splitlines()[1:]:
         col = row.split("\t")
         mine = col[4].startswith("node115-fdc-debug-drop-vtable-")
         if not mine and (col[2] != "open" or col[3] != "pointer and word"):
@@ -113,7 +113,7 @@ def write_targets(img):
         if is_debug(w.get("label", "")):
             lines.append("\t".join([col[0], hex(drop), d["id"], hex(fn), w["id"], w.get("component") or "",
                                     w.get("dependency") or "", w.get("label", "").replace("\t", " ")[:160]]))
-    (HERE / "targets.tsv").write_text("\n".join(lines) + "\n")
+    (HERE / "targets.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 def build(img):
@@ -123,7 +123,7 @@ def build(img):
     keys = sorted(mine)
     blob = b"".join(mine[k]["vtable"] for k in keys)
     rows, refused = [], []
-    for line in (HERE / "targets.tsv").read_text().splitlines()[1:]:
+    for line in (HERE / "targets.tsv").read_text(encoding="utf-8").splitlines()[1:]:
         va_s, drop_s, dwin, slot_s, window, comp, dep, label = line.split("\t")
         va, drop, slot = int(va_s, 16), int(drop_s, 16), int(slot_s, 16)
         node = read(va, 32)
@@ -189,12 +189,12 @@ def main():
     text = json.dumps(records, indent=1) + "\n"
     doc = json.dumps(shard(rows), indent=1) + "\n"
     if args.write:
-        (HERE / "records.json").write_text(text)
+        (HERE / "records.json").write_text(text, encoding="utf-8")
         (HERE / "vtables.bin").write_bytes(blob)
-        SHARD.write_text(doc)
-    if (HERE / "records.json").read_text() != text or (HERE / "vtables.bin").read_bytes() != blob:
+        SHARD.write_text(doc, encoding="utf-8")
+    if (HERE / "records.json").read_text(encoding="utf-8") != text or (HERE / "vtables.bin").read_bytes() != blob:
         raise ValueError("records.json or vtables.bin differs from the recomputation")
-    if SHARD.read_text() != doc:
+    if SHARD.read_text(encoding="utf-8") != doc:
         raise ValueError("data-window shard differs from the recomputation")
     print("target", ownership.SHA)
     print("ours.elf", records["ours_elf_sha256"])
