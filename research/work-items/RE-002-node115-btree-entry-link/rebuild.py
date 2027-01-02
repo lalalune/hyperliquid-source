@@ -26,7 +26,7 @@ def sources(root, deps, overlay):
         directories = sorted(overlay.glob("**/release/deps")) + directories
     paths, by_file = {}, defaultdict(list)
     for directory in directories:
-        for path in directory.glob("*.rcgu.o"):
+        for path in sorted(directory.glob("*.rcgu.o")):
             paths.setdefault(path.name, path)
     for name, rows in pending.items():
         for identifier, r, raw in rows:
