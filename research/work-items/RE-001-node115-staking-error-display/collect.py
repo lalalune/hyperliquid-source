@@ -156,6 +156,7 @@ def selected(arms):
 
 
 def call_sites(data, text):
+    require(text['size'] > 0, 'empty .text section')
     blob = data[text['offset']:text['offset'] + text['size']]
     base = text['address']
     found = {}
