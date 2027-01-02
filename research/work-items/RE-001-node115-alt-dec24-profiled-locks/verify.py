@@ -259,6 +259,8 @@ def replay(node, rec, fs):
 def shard(rec):
     windows = []
     for i, m in enumerate(rec['models']):
+        if int(m['end'], 16) - int(m['address'], 16) != m['bytes'] or m['bytes'] < 0:
+            raise ValueError('model bytes disagree with address/end extent')
         windows.append({
             'id': 'node115-fa-dec24-profiled-lock-' + m['address'][2:],
             'label': 'Profiled lock closure: %s (%s)' % (m['label'], m['address']),
