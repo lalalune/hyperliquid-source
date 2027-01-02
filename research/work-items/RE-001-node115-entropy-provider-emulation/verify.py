@@ -117,6 +117,7 @@ class Rig(x.Machine):
         return '+%d' % (value - DEST) if DEST <= value <= DEST + 64 else hex(value)
 
     def fill(self, pointer, length, result):
+        need(result <= length, 'fill result exceeds length')
         count = min(result, length) if result > 0 else 0
         if count:
             data = bytes((0x5A + 7 * (self.produced + i)) & 0xFF for i in range(count))
