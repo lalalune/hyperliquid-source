@@ -50,7 +50,7 @@ def compare(folder):
     helpers = {0x29e3b10, 0x29eca70, 0x2e32040}
     sizes = {image.fdes[a]-a: a for a in helpers}
     target = unwind.load_target()
-    for p in files.glob("*.o"):
+    for p in sorted(files.glob("*.o")):
         data = p.read_bytes()
         if "deps_alloy_serde" not in p.name:
             continue
