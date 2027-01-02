@@ -12,13 +12,13 @@ TARGET = ROOT / "artifacts/node/115/hl-node"
 
 class ActionDispatchFunctionInventory115Test(unittest.TestCase):
     def test_manifest(self) -> None:
-        for line in (PKT / "MANIFEST.sha256").read_text().splitlines():
+        for line in (PKT / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines():
             digest, rel = line.split(None, 1)
             self.assertEqual(hashlib.sha256((PKT / rel).read_bytes()).hexdigest(), digest, rel)
 
     def test_progress_denominator_matches_inventory(self) -> None:
-        total = json.loads((PKT / "summary.json").read_text())["total_function_windows"]
-        row = json.loads((ROOT / "research/progress.json").read_text())["components"]["action-dispatch"]
+        total = json.loads((PKT / "summary.json").read_text(encoding='utf-8'))["total_function_windows"]
+        row = json.loads((ROOT / "research/progress.json").read_text(encoding='utf-8'))["components"]["action-dispatch"]
         self.assertEqual(row["total_function_windows"], total["functions"])
         self.assertLessEqual(row["raw_equal_bodies"] + row["normalized_only_bodies"], total["functions"])
         self.assertFalse(row["gates"]["identity"])
