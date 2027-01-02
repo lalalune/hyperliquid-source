@@ -79,7 +79,8 @@ def main():
         for va, kind in rows:
             i = bisect.bisect_right(starts, va) - 1
             s, e = ranges[i]
-            assert s <= va < e, hex(va)
+            if not (s <= va < e):
+                raise AssertionError(hex(va))
             lines.append(f"0x{va:x}\t{kind}\t0x{s:x}\t0x{e:x}")
         if "--write" in sys.argv:
             fname = "callers.tsv" if name == "main" else "helper_callers.tsv"
