@@ -19,7 +19,7 @@ WINDOW_PREFIX = "node115-info-subaccount-cleanup-"
 def read_objects(build):
     """Preserve section-symbol references as well as named externals."""
     result = {}
-    for p in (build / "release/deps").glob("response_rows-*.response_rows.*.rcgu.o"):
+    for p in sorted((build / "release/deps").glob("response_rows-*.response_rows.*.rcgu.o")):
         elf = ELFFile(io.BytesIO(p.read_bytes()))
         for s in elf.get_section_by_name(".symtab").iter_symbols():
             if s["st_info"]["type"] != "STT_FUNC" or not s["st_size"]:
