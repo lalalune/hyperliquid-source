@@ -25,7 +25,7 @@ class RemovalCompany(unittest.TestCase):
         cls.doc = cls.mod.verify()      # bytes, extents, digests and one flipped byte per window
 
     def test_manifest(self):
-        for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
+        for line in (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines():
             digest, rel = line.split("  ", 1)
             self.assertEqual(hashlib.sha256((PACKET / rel).read_bytes()).hexdigest(), digest, rel)
 
@@ -36,13 +36,13 @@ class RemovalCompany(unittest.TestCase):
         self.assertTrue(all("bulk_push" in w["symbol"] for w in self.doc["windows"]))
 
     def test_registered_once(self):
-        index = json.loads((ROOT / "research/byte-windows.json").read_text())
-        rows = [w for s in index["shards"] for w in json.loads((ROOT / s).read_text())["windows"]
+        index = json.loads((ROOT / "research/byte-windows.json").read_text(encoding='utf-8'))
+        rows = [w for s in index["shards"] for w in json.loads((ROOT / s).read_text(encoding='utf-8'))["windows"]
                 if w["id"].startswith("node115-alt-btrm-")]
         self.assertEqual(sorted(w["start"] for w in rows), [0x1d3e0d0, 0x35479c0, 0x4cc6a70])
 
     def test_log_states_the_control(self):
-        log = (PACKET / "offline.log").read_text()
+        log = (PACKET / "offline.log").read_text(encoding='utf-8')
         self.assertIn("verified 3 windows 5060 bytes 4784 raw-equal", log)
         for size in ("2667 B", "2439 B"):        # control harness: bulk_steal_left inlined
             self.assertIn("probe bulk_push " + size, log)
