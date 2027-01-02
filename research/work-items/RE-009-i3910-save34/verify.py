@@ -477,7 +477,7 @@ def run():
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument("--write", action="store_true")
     args = parser.parse_args()
     for name, expected in run().items():
