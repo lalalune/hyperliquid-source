@@ -183,7 +183,7 @@ def verify(binary):
             names.setdefault(int(a, 16), {})[name] = int(size, 16)
     selected, spawns = locate(node, linked, names, dis)
     deps = binary.parent/"deps"
-    stem, = [f.name for f in deps.glob("block_join-*") if f.samefile(binary)]
+    stem, = [f.name for f in sorted(deps.glob("block_join-*")) if f.samefile(binary)]
     objects = {}
     for f in sorted(deps.glob(stem+".block_join.*.o")):
         blob = f.read_bytes()
