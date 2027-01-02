@@ -46,6 +46,7 @@ def caller(im,b,sec):
     require(native==('base/src/crit_msg.rs',356,19),'native location')
     (off,kind,add,(_,ro,start)), = b.operands(sec)
     zero,length,line,col = struct.unpack('<QQII',b.data[sec])
+    require(line >= 1 and col >= 1, 'location line out of range')
     path = b.data[ro][start+add:start+add+length].decode()
     require((off,kind,zero)==(0,1,0) and path=='critical-operation/driver.rs','local location')
     src = (HERE/'driver.rs').read_text().splitlines()[line-1]
