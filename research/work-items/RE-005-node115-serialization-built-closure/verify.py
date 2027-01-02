@@ -20,6 +20,9 @@ def verify(root: pathlib.Path, pkt: pathlib.Path) -> dict:
     ser = [c for c in comp["components"] if c["id"] == "serialization"][0]
     expected_paths = set(ser["implementation_paths"])
     recorded_paths = {row["path"] for row in summary["crates"]}
+    extra = recorded_paths - expected_paths
+    if extra:
+        raise ValueError(f"crates beyond closure summary: {sorted(extra)}")
     missing = expected_paths - recorded_paths
     if missing:
         raise ValueError(f"crates missing from closure summary: {sorted(missing)}")
