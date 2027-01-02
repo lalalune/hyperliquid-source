@@ -9,7 +9,8 @@ import sys
 node = Path("artifacts/node/115/hl-node")
 b = node.read_bytes()
 digest = sha256(b).hexdigest()
-assert __debug__ and digest == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+if not (__debug__ and digest == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"):
+    raise AssertionError()
 print("RE-012 #3921 Linux x86-64 #115", digest, sys.version.split()[0])
 for tool in ("objdump", "rustc"):
     print(check_output([tool, "--version"], text=True).splitlines()[0])
@@ -28,15 +29,18 @@ def show(lo, hi):
 
 calls = [m.start()+4096 for m in re.compile(b"\xe8").finditer(b,0x1418300,0x63efa00)
          if m.start()+4101+unpack_from("<i", b, m.start()+1)[0] == 0x24a5d60]
-assert calls == [0x2aed824,0x2cb8e44]
+if not (calls == [0x2aed824,0x2cb8e44]):
+    raise AssertionError()
 limits = set()
 for va in calls:
     show(va-18, va+44)
     i = va-4096
-    assert b[i-10] == 0xbe and b[i+12:i+15] == b"\x48\x8d\x15"
+    if not (b[i-10] == 0xbe and b[i+12:i+15] == b"\x48\x8d\x15"):
+        raise AssertionError()
     label = va+19+unpack_from("<i",b,i+15)[0]
     length = unpack_from("<I",b,i+35)[0]
-    assert b[label:label+length] == b"info_handler_user_role_cache"
+    if not (b[label:label+length] == b"info_handler_user_role_cache"):
+        raise AssertionError()
     limit = unpack_from("<I",b,i-9)[0]
     limits.add(limit)
     print(hex(label),b[label:label+length],limit)
@@ -56,6 +60,8 @@ with TemporaryDirectory(dir="work") as tmp:
         exe = root/"probe"
         check_output(["rustc","+1.95.0","--edition=2021","-O",root/"boundary.rs","-o",exe])
         result = run([exe,str(limit)],stdout=PIPE,stderr=PIPE,text=True)
-        assert result.returncode == (101 if delta else 0)
-        assert expected in (result.stderr if delta else result.stdout)
+        if not (result.returncode == (101 if delta else 0)):
+            raise AssertionError()
+        if not (expected in (result.stderr if delta else result.stdout)):
+            raise AssertionError()
         print("delta",delta,"exit",result.returncode,expected if delta else result.stdout.strip())
