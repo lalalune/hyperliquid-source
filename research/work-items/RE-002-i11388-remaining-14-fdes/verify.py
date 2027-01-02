@@ -126,6 +126,7 @@ def load_json(path: pathlib.Path) -> dict:
 
 
 def covered_bytes(intervals: list[tuple[int, int]], start: int, end: int) -> int:
+    intervals = sorted(intervals)
     i = bisect.bisect_left(intervals, (start, -1))
     while i > 0 and intervals[i - 1][1] > start:
         i -= 1
