@@ -189,8 +189,10 @@ def main():
         (PACKET / "inventory.tsv").write_text(tsv)
         (PACKET / "summary.json").write_text(summ)
     else:
-        assert (PACKET / "inventory.tsv").read_text() == tsv, "inventory.tsv differs from a rebuild"
-        assert (PACKET / "summary.json").read_text() == summ, "summary.json differs from a rebuild"
+        if not ((PACKET / "inventory.tsv").read_text() == tsv):
+            raise AssertionError("inventory.tsv differs from a rebuild")
+        if not ((PACKET / "summary.json").read_text() == summ):
+            raise AssertionError("summary.json differs from a rebuild")
     print(summ, end="")
 
 
