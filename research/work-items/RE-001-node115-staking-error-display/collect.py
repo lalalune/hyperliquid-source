@@ -96,6 +96,7 @@ def instructions(objdump):
         if match:
             rows.append((int(match.group(1), 16), re.sub(r'\s+', ' ', match.group(2).strip())))
     require(rows and rows[0][0] == ENTRY, 'objdump missed the display entry')
+    require(all(ENTRY <= addr < END for addr, _ in rows), 'objdump row outside display body')
     return rows
 
 
