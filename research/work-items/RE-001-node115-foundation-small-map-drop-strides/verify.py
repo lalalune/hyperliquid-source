@@ -100,6 +100,8 @@ def build_census(objdirs):
 def shard(c):
     out = []
     for i, w in enumerate(c['windows']):
+        if w['length'] != w['end'] - w['start']:
+            raise ValueError('window length')
         out.append(dict(id=f"node115-fp-smds-{w['start']:x}", target='node115', component='foundation',
                         label=f"drop_in_place::<Result<SmallMap>> for the 64-entry pair map JSON reader ({w['start']:#x}) [layout stand-in types]",
                         source_kind='Independent Rust 1.95.0 layout model',
