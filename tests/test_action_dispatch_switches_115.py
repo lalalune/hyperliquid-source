@@ -16,9 +16,9 @@ SPEC.loader.exec_module(switches)
 class DispatchSwitches(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.records = json.loads((PACKET / "records.json").read_text())["records"]
+        cls.records = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))["records"]
         cls.central = cls.records[0]
-        cls.raw = bytes.fromhex((PACKET / "rebuilt.hex").read_text())
+        cls.raw = bytes.fromhex((PACKET / "rebuilt.hex").read_text(encoding='utf-8'))
         cls.source = cls.raw[:cls.central["source_bytes"]]
         with switches.NODE.open("rb") as node:
             node.seek(cls.central["file_offset"])
@@ -67,7 +67,7 @@ class DispatchSwitches(unittest.TestCase):
         direct = self.records[1]
         offset = direct["source_offset"]
         code = self.raw[offset:offset + direct["source_bytes"]]
-        rows = csv.DictReader((PACKET / "arms.tsv").read_text().splitlines(), delimiter="\t")
+        rows = csv.DictReader((PACKET / "arms.tsv").read_text(encoding='utf-8').splitlines(), delimiter="\t")
         site = next(row for row in rows if row["switch"] == "direct" and row["index"] == "28")
         path = switches.walk(switches.decode(code, 0), int(site["source_arm_offset"], 0))[2]
         self.assertEqual(switches.preparation(path, 28, True)[0], ("movzx", "esi, byte ptr [r12 + 8]"))
