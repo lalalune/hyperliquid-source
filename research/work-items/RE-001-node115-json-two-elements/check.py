@@ -12,7 +12,8 @@ import byte_progress as bp
 import unwind_compare_115 as u
 from vaults_registry_i3925 import load, upsert_windows
 
-assert __debug__ and u.SHA256 == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+if not (__debug__ and u.SHA256 == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"):
+    raise AssertionError()
 P = Path(__file__).resolve().parent.relative_to(Path.cwd())
 ITEMS = Path("research/work-items")
 T = u.load_target()
@@ -37,13 +38,17 @@ def verify_amount():
     d = ITEMS/"RE-012-info-amount-chain-115"
     row = json.loads((d/"census.json").read_bytes())["records"][1]
     va = row["start"]
-    assert va == 0x2edf980 and T.slots[0x64e5bd8] == "0x44a61d0"
+    if not (va == 0x2edf980 and T.slots[0x64e5bd8] == "0x44a61d0"):
+        raise AssertionError()
     raw = body(va)
     code = (d/"bodies.bin").read_bytes()[row["source_offset"]:][:len(raw)]
-    assert len(raw) == 227 and bp.digest(code) == row["source_body_sha256"]
+    if not (len(raw) == 227 and bp.digest(code) == row["source_body_sha256"]):
+        raise AssertionError()
     fields = row["relocations"]
-    assert len(fields) == 7 and u.same_code(code, [(f["offset"],4) for f in fields], raw)
-    assert all(destination(raw, va, f["offset"]) == int(f["dest"],16) for f in fields)
+    if not (len(fields) == 7 and u.same_code(code, [(f["offset"],4) for f in fields], raw)):
+        raise AssertionError()
+    if not (all(destination(raw, va, f["offset"]) == int(f["dest"],16) for f in fields)):
+        raise AssertionError()
     return dict(packet=str(d), source_sha256=bp.digest(code), target_sha256=bp.digest(raw),
                 relocations=fields)
 
@@ -58,8 +63,10 @@ def objects(root):
         for names, s, pos, size in o.functions():
             for name in names:
                 if size == 238 or "serialize" in name or "do_reserve_and_handle" in name:
-                    assert not pos and size == len(o.section(s))
-                    assert name not in out
+                    if not (not pos and size == len(o.section(s))):
+                        raise AssertionError()
+                    if not (name not in out):
+                        raise AssertionError()
                     out[name] = (o, s)
     return out
 
@@ -69,11 +76,14 @@ def helper(defs, name, va):
     code, raw = obj.section(sec), body(va)
     rels = [(off,4) for off in obj.relocations(sec)]
     same = u.same_code(code, rels, raw)
-    assert same == (va != 0x2edf980)
+    if not (same == (va != 0x2edf980)):
+        raise AssertionError()
     if same:
-        assert u.cause(obj.frame(sec,0), T.frame(va)) in ("equal","padding")
+        if not (u.cause(obj.frame(sec,0), T.frame(va)) in ("equal","padding")):
+            raise AssertionError()
     else:
-        assert len(code) == 258
+        if not (len(code) == 258):
+            raise AssertionError()
     return dict(symbol=name, start=va, length=len(code), target_length=len(raw),
                 code_sha256=bp.digest(code), same_outside_fields=same, offsets=[k for k,_ in rels])
 
@@ -82,43 +92,56 @@ def compare(defs, va):
     role, stride, row, caller, site, op = CASES[va]
     name, obj, s = next_array(defs, role)
     raw, code = body(va), obj.section(s)
-    assert len(code) == len(raw) == 238 and code[63] == stride
+    if not (len(code) == len(raw) == 238 and code[63] == stride):
+        raise AssertionError()
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
     ops = list(md.disasm_lite(body(caller), caller))
-    assert [ip for ip, _, m, arg in ops if m == op and arg == hex(va)] == [site]
-    assert sum(n for _, n, _, _ in ops) == len(body(caller))
+    if not ([ip for ip, _, m, arg in ops if m == op and arg == hex(va)] == [site]):
+        raise AssertionError()
+    if not (sum(n for _, n, _, _ in ops) == len(body(caller))):
+        raise AssertionError()
     rel = obj.relocations(s)
-    assert sorted(rel) == OFFSETS
+    if not (sorted(rel) == OFFSETS):
+        raise AssertionError()
     bindings = []
     for off in OFFSETS:
         kind, idx, add = rel[off]
         sym = obj.symbol(idx)
-        assert (kind, add) == (4,-4) and code[off-1:off+4] == b"\xe8"+bytes(4)
+        if not ((kind, add) == (4,-4) and code[off-1:off+4] == b"\xe8"+bytes(4)):
+            raise AssertionError()
         if off < 100:
-            assert role in sym and "serialize" in sym
+            if not (role in sym and "serialize" in sym):
+                raise AssertionError()
             dest = row
         else:
-            assert "RawVecInner" in sym and "do_reserve_and_handle" in sym
+            if not ("RawVecInner" in sym and "do_reserve_and_handle" in sym):
+                raise AssertionError()
             dest = RESERVE
         bindings.append(dict(offset=off, kind=kind, width=4, addend=add, symbol=sym, symbol_va=dest))
-    assert len({r["symbol"] for r in bindings}) == 2
+    if not (len({r["symbol"] for r in bindings}) == 2):
+        raise AssertionError()
     helpers = [helper(defs, r["symbol"], r["symbol_va"]) for r in (bindings[0], bindings[2])]
 
     def accepts(data):
         return u.same_code(code, MASKS, data) and all(
             destination(data, va, r["offset"]) == r["symbol_va"] for r in bindings)
 
-    assert accepts(raw) and not accepts(raw[:-1]) and not accepts(raw+b"\0")
+    if not (accepts(raw) and not accepts(raw[:-1]) and not accepts(raw+b"\0")):
+        raise AssertionError()
     for i in range(len(raw)):
         bad = bytearray(raw)
         bad[i] ^= 1
-        assert not accepts(bad)
+        if not (not accepts(bad)):
+            raise AssertionError()
     result = bp.compare(code, raw, bindings)
-    assert result["relocation_qualified"] and result["equal_non_relocation_bytes"] == 218
+    if not (result["relocation_qualified"] and result["equal_non_relocation_bytes"] == 218):
+        raise AssertionError()
     hits = [hex(a) for a,f in T.fdes.items() if f["end"]-a == 238 and u.same_code(code, MASKS, body(a))]
     frame = T.frame(va)
-    assert frame["lsda"] is None and u.cause(obj.frame(s,0), frame) == "equal"
-    assert u.cause(obj.frame(s,0), dict(frame, range=237)) == "range"
+    if not (frame["lsda"] is None and u.cause(obj.frame(s,0), frame) == "equal"):
+        raise AssertionError()
+    if not (u.cause(obj.frame(s,0), dict(frame, range=237)) == "range"):
+        raise AssertionError()
     return code, dict(start=va, end=va+238, role=role, stride=stride, symbol=name, caller=caller,
                       site=site, edge=T.body(site,5).hex(), masked_matches=hits, helpers=helpers,
                       source_body_sha256=bp.digest(code), target_body_sha256=bp.digest(raw),
@@ -137,23 +160,28 @@ def build(root):
               ("Cargo.toml","Cargo.lock","src/main.rs","src/lib.rs")}
     defs = objects(root)
     (a, left), (b, right) = [compare(defs, va) for va in CASES]
-    assert [i for i in range(len(a)) if a[i] != b[i]] == [63]
-    assert not u.same_code(a, MASKS, body(right["start"]))
-    assert not u.same_code(b, MASKS, body(left["start"]))
+    if not ([i for i in range(len(a)) if a[i] != b[i]] == [63]):
+        raise AssertionError()
+    if not (not u.same_code(a, MASKS, body(right["start"]))):
+        raise AssertionError()
+    if not (not u.same_code(b, MASKS, body(left["start"]))):
+        raise AssertionError()
     left["source_offset"], right["source_offset"] = 0, len(a)
     return a+b, dict(inputs=inputs, records=[left,right])
 
 
 def register(code, doc, report):
-    assert P.parent == ITEMS
+    if not (P.parent == ITEMS):
+        raise AssertionError()
     ev, src = str(P/"comparison.json"), str(P/"bodies.bin")
     registry = load()["windows"]
     windows = []
     for i, r in enumerate(doc["records"]):
         va = r["start"]
         key = f"node115-json-array-two-{va:x}"
-        assert all(w["id"] == key for w in registry if w["target"] == "node115"
-                   and w["start"] < r["end"] and w["end"] > va)
+        if not (all(w["id"] == key for w in registry if w["target"] == "node115"
+                   and w["start"] < r["end"] and w["end"] > va)):
+            raise AssertionError()
         windows.append(dict(id=key, target="node115", start=va, end=r["end"], component="info-api",
             dependency="vendored-crates", label=f"serde_core Serialize for [T; 2], JSON {r['role']} layout",
             boundary_basis="Full FDE and serde_core STT_FUNC, map entry edge, element targets and equal unwind",
@@ -166,22 +194,27 @@ def register(code, doc, report):
 
 
 if __name__ == "__main__":
-    assert sys.argv[3:] in ([], ["--write"], ["--register"])
+    if not (sys.argv[3:] in ([], ["--write"], ["--register"])):
+        raise AssertionError()
     a, b = map(Path, sys.argv[1:3])
-    assert a.resolve() != b.resolve()
+    if not (a.resolve() != b.resolve()):
+        raise AssertionError()
     code, doc = build(a)
-    assert (code, doc) == build(b)
+    if not ((code, doc) == build(b)):
+        raise AssertionError()
     with (ITEMS/"RE-001-node115-fde-residual-ledger-s3/residual.tsv").open() as f:
         ledger = [r for r in csv.reader(f, delimiter="\t") if r[0] in {hex(i) for i in CASES}]
     for va, r in zip(CASES, ledger, strict=True):
-        assert r[:4] == [hex(va),hex(va+238),"238",""] and not r[-1]
+        if not (r[:4] == [hex(va),hex(va+238),"238",""] and not r[-1]):
+            raise AssertionError()
     doc.update(target_sha256=u.SHA256, amount=verify_amount())
     report = (json.dumps(doc, indent=1, default=bytes.hex)+"\n").encode()
     print("Linux x86-64 #115",u.SHA256)
     for path, blob in [(P/"bodies.bin", code), (P/"comparison.json", report)]:
         if "--write" in sys.argv:
             path.write_bytes(blob)
-        assert path.read_bytes() == blob
+        if not (path.read_bytes() == blob):
+            raise AssertionError()
         print(path.name, bp.digest(blob))
     for r in doc["records"]:
         print(hex(r["start"]), r["comparison"]["raw_equal_bytes"], "/238 raw, 218/218 stable, equal unwind",
