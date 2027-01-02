@@ -88,7 +88,8 @@ def resolve_target_binary(explicit: str | None = None) -> Path | None:
 
 
 def _parse_elf64_object(data: bytes):
-    assert data[:4] == b"\x7fELF" and data[4] == 2 and data[5] == 1, "not ELF64 LE"
+    if not (data[:4] == b"\x7fELF" and data[4] == 2 and data[5] == 1):
+        raise AssertionError("not ELF64 LE")
     e_shoff = struct.unpack_from("<Q", data, 40)[0]
     e_shentsize, e_shnum, e_shstrndx = struct.unpack_from("<HHH", data, 58)
     secs = [
@@ -131,11 +132,13 @@ def _find_rust_bin() -> str | None:
 
 def rebuild_and_extract():
     rbin = _find_rust_bin()
-    assert rbin, "rustc 1.95.0 toolchain not found"
+    if not (rbin):
+        raise AssertionError("rustc 1.95.0 toolchain not found")
     env = os.environ.copy()
     env["PATH"] = f"{rbin}:{env.get('PATH', '')}"
     ver = subprocess.check_output(["rustc", "--version"], env=env, text=True).strip()
-    assert ver == "rustc 1.95.0 (59807616e 2026-04-14)", f"unexpected rustc: {ver}"
+    if not (ver == "rustc 1.95.0 (59807616e 2026-04-14)"):
+        raise AssertionError(f"unexpected rustc: {ver}")
     with tempfile.TemporaryDirectory(prefix="hl_4820920_") as td:
         env["CARGO_HOME"] = str(Path(td) / "cargo-home")
         env["CARGO_NET_OFFLINE"] = "true"
@@ -195,12 +198,14 @@ def rebuild_and_extract():
                                         break
                             break
                     hits.append((name, body, rels, cfa, lsda))
-        assert len(hits) == 1, f"expected 1 visit_seq symbol, found {len(hits)}"
+        if not (len(hits) == 1):
+            raise AssertionError(f"expected 1 visit_seq symbol, found {len(hits)}")
         return hits[0]
 
 
 def compare_bytes(cbody: bytes, rels: list[dict], tbody: bytes) -> dict:
-    assert len(cbody) == len(tbody) == TARGET_SIZE
+    if not (len(cbody) == len(tbody) == TARGET_SIZE):
+        raise AssertionError()
     mask = set()
     for r in rels:
         mask.update(range(r["offset"], r["offset"] + 4))
@@ -221,15 +226,20 @@ def compare_bytes(cbody: bytes, rels: list[dict], tbody: bytes) -> dict:
 
 
 def _check_relocs(rels: list[dict], tbody: bytes | None) -> None:
-    assert len(rels) == len(EXPECTED_RELOCS), f"reloc count {len(rels)} != {len(EXPECTED_RELOCS)}"
+    if not (len(rels) == len(EXPECTED_RELOCS)):
+        raise AssertionError(f"reloc count {len(rels)} != {len(EXPECTED_RELOCS)}")
     for r, (eoff, etype, eadd, etgt, _) in zip(rels, EXPECTED_RELOCS):
-        assert r["offset"] == eoff, f"reloc offset {hex(r['offset'])} != {hex(eoff)}"
-        assert r["type"] == etype, f"reloc type {r['type']} != {etype} at +{hex(eoff)}"
-        assert r["addend"] == eadd, f"reloc addend {r['addend']} != {eadd} at +{hex(eoff)}"
+        if not (r["offset"] == eoff):
+            raise AssertionError(f"reloc offset {hex(r['offset'])} != {hex(eoff)}")
+        if not (r["type"] == etype):
+            raise AssertionError(f"reloc type {r['type']} != {etype} at +{hex(eoff)}")
+        if not (r["addend"] == eadd):
+            raise AssertionError(f"reloc addend {r['addend']} != {eadd} at +{hex(eoff)}")
         if tbody is not None:
             (disp,) = struct.unpack_from("<i", tbody, eoff)
             dest = TARGET_VA + eoff + 4 + disp
-            assert dest == etgt, f"reloc target {hex(dest)} != {hex(etgt)} at +{hex(eoff)}"
+            if not (dest == etgt):
+                raise AssertionError(f"reloc target {hex(dest)} != {hex(etgt)} at +{hex(eoff)}")
 
 
 def run_negative_controls(cbody: bytes, rels: list[dict], cfa: bytes, lsda: bytes, tbody: bytes | None) -> int:
@@ -247,7 +257,8 @@ def run_negative_controls(cbody: bytes, rels: list[dict], cfa: bytes, lsda: byte
         else:
             if hashlib.sha256(bytes(mut)).hexdigest() != COMPILED_BODY_SHA256:
                 flip_ok += 1
-    assert flip_ok == len(literal), f"literal flip control: {flip_ok}/{len(literal)}"
+    if not (flip_ok == len(literal)):
+        raise AssertionError(f"literal flip control: {flip_ok}/{len(literal)}")
     rejected += 1
     # 2) Truncated body length rejected
     if len(cbody[:-1]) != TARGET_SIZE:
@@ -270,52 +281,68 @@ def run_negative_controls(cbody: bytes, rels: list[dict], cfa: bytes, lsda: byte
     bad_lsda[0] ^= 0x01
     if bytes(bad_lsda).hex() != TARGET_LSDA_HEX:
         rejected += 1
-    assert rejected == 6
+    if not (rejected == 6):
+        raise AssertionError()
     return rejected
 
 
 def verify(hl_node: str | None = None, rebuild: bool = False, controls: bool = False, offline: bool = False, quiet: bool = False):
     ev = json.loads((HERE / "evidence.json").read_text(encoding="utf-8"))
     hex_body = read_body_hex(HERE / "body.hex")
-    assert len(hex_body) == TARGET_SIZE
-    assert hashlib.sha256(hex_body).hexdigest() == COMPILED_BODY_SHA256
+    if not (len(hex_body) == TARGET_SIZE):
+        raise AssertionError()
+    if not (hashlib.sha256(hex_body).hexdigest() == COMPILED_BODY_SHA256):
+        raise AssertionError()
 
     if rebuild:
         sym, cbody, rels, cfa, lsda = rebuild_and_extract()
-        assert cbody == hex_body, "rebuilt body differs from committed body.hex"
+        if not (cbody == hex_body):
+            raise AssertionError("rebuilt body differs from committed body.hex")
     else:
         cbody = hex_body
         rels = ev["compiled"]["relocations"]
         cfa = bytes.fromhex(ev["compiled"]["cfa_hex"])
         lsda = bytes.fromhex(ev["compiled"]["lsda_hex"])
 
-    assert cfa.hex() == TARGET_CFA_HEX, "CFA mismatch"
-    assert lsda.hex() == TARGET_LSDA_HEX, "LSDA mismatch"
+    if not (cfa.hex() == TARGET_CFA_HEX):
+        raise AssertionError("CFA mismatch")
+    if not (lsda.hex() == TARGET_LSDA_HEX):
+        raise AssertionError("LSDA mismatch")
 
     node = None if offline else resolve_target_binary(hl_node)
     tbody = None
     if node is not None:
         raw = node.read_bytes()
-        assert hashlib.sha256(raw).hexdigest() == TARGET_NODE_SHA256, "node #115 SHA-256 mismatch"
+        if not (hashlib.sha256(raw).hexdigest() == TARGET_NODE_SHA256):
+            raise AssertionError("node #115 SHA-256 mismatch")
         tbody = raw[TARGET_FILE_OFF : TARGET_FILE_OFF + TARGET_SIZE]
-        assert hashlib.sha256(tbody).hexdigest() == TARGET_BODY_SHA256, "target body SHA-256 mismatch"
+        if not (hashlib.sha256(tbody).hexdigest() == TARGET_BODY_SHA256):
+            raise AssertionError("target body SHA-256 mismatch")
         _check_relocs(rels, tbody)
         cmp_res = compare_bytes(cbody, rels, tbody)
-        assert cmp_res["relocation_qualified"], f"non-reloc diffs: {cmp_res['non_relocation_difference_offsets']}"
+        if not (cmp_res["relocation_qualified"]):
+            raise AssertionError(f"non-reloc diffs: {cmp_res['non_relocation_difference_offsets']}")
         # Verify direct E8 caller sites
         for cva in DIRECT_CALLERS:
             coff = cva - 0x1000  # .text VA - file offset == 0x1000
-            assert raw[coff] == 0xE8, f"expected E8 call at {hex(cva)}"
+            if not (raw[coff] == 0xE8):
+                raise AssertionError(f"expected E8 call at {hex(cva)}")
             (disp,) = struct.unpack_from("<i", raw, coff + 1)
-            assert cva + 5 + disp == TARGET_VA, f"caller {hex(cva)} does not target {hex(TARGET_VA)}"
+            if not (cva + 5 + disp == TARGET_VA):
+                raise AssertionError(f"caller {hex(cva)} does not target {hex(TARGET_VA)}")
     else:
         _check_relocs(rels, None)
         cmp_res = ev["comparison"]
-        assert cmp_res["bytes"] == TARGET_SIZE
-        assert cmp_res["non_relocation_bytes"] == 348
-        assert cmp_res["equal_non_relocation_bytes"] == 348
-        assert cmp_res["relocation_qualified"] is True
-        assert cmp_res["non_relocation_difference_offsets"] == []
+        if not (cmp_res["bytes"] == TARGET_SIZE):
+            raise AssertionError()
+        if not (cmp_res["non_relocation_bytes"] == 348):
+            raise AssertionError()
+        if not (cmp_res["equal_non_relocation_bytes"] == 348):
+            raise AssertionError()
+        if not (cmp_res["relocation_qualified"] is True):
+            raise AssertionError()
+        if not (cmp_res["non_relocation_difference_offsets"] == []):
+            raise AssertionError()
 
     rejected = run_negative_controls(cbody, rels, cfa, lsda, tbody) if controls else 0
     if not quiet:
