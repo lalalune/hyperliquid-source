@@ -90,7 +90,11 @@ def differences(a, b):
     return [j for j, (x, y) in enumerate(zip(a, b, strict=True)) if x != y]
 
 def mask(rs):
-    return {j for r in rs for j in range(r["offset"], r["offset"] + r["width"])}
+    out = set()
+    for r in rs:
+        assert r["offset"] >= 0 and r["width"] > 0, "relocation field"
+        out.update(range(r["offset"], r["offset"] + r["width"]))
+    return out
 
 def frame(row):
     start, end = row["start"], row["end"]
