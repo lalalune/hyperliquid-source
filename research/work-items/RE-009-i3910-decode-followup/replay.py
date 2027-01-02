@@ -167,7 +167,7 @@ def check_unwind(proof, meta, want):
 
 
 def main():
-    cli = argparse.ArgumentParser(description=__doc__)
+    cli = argparse.ArgumentParser(allow_abbrev=False, description=__doc__)
     cli.add_argument("--built", type=Path, help="Linux x86_64 release directory with decode-reference and deps/")
     cli.add_argument("--write", action="store_true", help="record a fresh build")
     args = cli.parse_args()
