@@ -60,6 +60,7 @@ def key_u64(n):
 
 
 def memcmp20(a, b):
+    assert len(a) == len(b) == 20, 'memcmp20 operands must be 20 bytes'
     for x0, y0 in zip(a, b):
         if x0 != y0:
             return (x0 - y0) & M64
