@@ -39,7 +39,7 @@ cs.detail = True
 def objects(path):
     result = {}
     for crate, pattern in (("meter", "4pair17h"), ("drain", "ArcInner$LT$tokio")):
-        for file in path.glob(f"{crate}.{crate}.*.o"):
+        for file in sorted(path.glob(f"{crate}.{crate}.*.o")):
             obj = ELFFile(io.BytesIO(file.read_bytes()))
             for sym in obj.get_section_by_name(".symtab").iter_symbols():
                 if not sym["st_size"] or pattern not in sym.name:
