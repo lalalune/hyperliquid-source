@@ -22,11 +22,11 @@ FUNC = {WRITER: '6writer17h', UPDATE: '11fill_update17h'}
 
 def assemble(out):
     src = create(out)
-    text = once(src.read_text(), 'pub struct Book {', '#[derive(Default)]\npub struct Book {')
+    text = once(src.read_text(encoding="utf-8"), 'pub struct Book {', '#[derive(Default)]\npub struct Book {')
     text = once(text, 'tail: [u64; 4],', 'tail: L1Map<usize, u64>,')
-    text = once(text, '#[cfg(not(replay))]', (HERE / 'entry.rs').read_text() + '\n#[cfg(not(replay))]')
+    text = once(text, '#[cfg(not(replay))]', (HERE / 'entry.rs').read_text(encoding="utf-8") + '\n#[cfg(not(replay))]')
     (out / 'hl_num.rs').write_bytes(NUM.read_bytes())
-    src.write_text(text)
+    src.write_text(text, encoding="utf-8")
     return src
 
 
