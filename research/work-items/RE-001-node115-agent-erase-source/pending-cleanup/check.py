@@ -1,5 +1,12 @@
 import capstone, hashlib, json, random, subprocess
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 b=open('artifacts/node/115/hl-node','rb').read()
 assert hashlib.sha256(b).hexdigest()=='a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 cs=capstone.Cs(capstone.CS_ARCH_X86,capstone.CS_MODE_64)
@@ -54,5 +61,5 @@ raw=subprocess.check_output(['work/pending-probe'],input=data.encode())
 results=list(map(json.loads,raw.splitlines()))
 assert [expected(v) for v in cases]==results
 controls=[sum(expected(v,m)!=o for v,o in zip(cases,results)) for m in range(1,5)]
-assert all(controls)
+assert _strict_all(controls)
 print(json.dumps(dict(equal=len(results),changed=controls,raw_sha256=hashlib.sha256(raw).hexdigest())))
