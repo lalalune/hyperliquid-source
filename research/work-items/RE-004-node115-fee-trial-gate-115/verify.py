@@ -298,6 +298,8 @@ def current(case):
 
 
 def stake_discount(level):
+    if level != level:
+        raise ValueError("stake level is NaN")
     discount = 0.0
     for bps, value in STAKE:
         if bps > level:
