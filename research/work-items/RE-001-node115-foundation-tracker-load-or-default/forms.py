@@ -12,7 +12,7 @@ import re, shutil, subprocess, sys
 from pathlib import Path
 P = Path('research/work-items/RE-001-node115-foundation-tracker-load-or-default')
 SRC = P / 'base/src/file_mod_time_tracker.rs'
-CURRENT = SRC.read_text()
+CURRENT = SRC.read_text(encoding="utf-8")
 SWITCH = CURRENT[CURRENT.index('        macro_rules! fallback {'):CURRENT.index('            loaded.unwrap_or_else(fallback!())\n        }\n') + len('            loaded.unwrap_or_else(fallback!())\n        }\n')]
 PLAIN = """        Self::load(file.path).unwrap_or_else(move |error| {
             report(LogFields::default(), format_args!("{}", LimitedDisplay(format_args!(
@@ -100,21 +100,21 @@ def run(name):
     text = ORIG
     shape, _, units = name.partition('@')
     toml = P / 'harness/Cargo.toml'
-    torig = toml.read_text()
+    torig = toml.read_text(encoding="utf-8")
     if units:
-        toml.write_text(torig.replace('codegen-units = 16', f'codegen-units = {units}'))
+        toml.write_text(torig.replace('codegen-units = 16', f'codegen-units = {units}'), encoding="utf-8")
     for old, new in V[shape]:
         assert text.count(old) == 1, (name, old[:40])
         text = text.replace(old, new)
-    SRC.write_text(text)
+    SRC.write_text(text, encoding="utf-8")
     work = Path(f'work/tld-form-{name}')
     if work.exists():
         shutil.rmtree(work)
     try:
         r = subprocess.run([sys.executable, '-B', str(P / 'compare.py'), str(work)], capture_output=True, text=True)
     finally:
-        SRC.write_text(CURRENT)
-        toml.write_text(torig)
+        SRC.write_text(CURRENT, encoding="utf-8")
+        toml.write_text(torig, encoding="utf-8")
     shutil.rmtree(work, ignore_errors=True)
     print(f'== {name}')
     for line in r.stdout.splitlines():
@@ -133,17 +133,17 @@ if sys.argv[1:2] == ['--markers']:
         text = ORIG
         for old, new in V[name]:
             text = text.replace(old, new)
-        SRC.write_text(text)
+        SRC.write_text(text, encoding="utf-8")
         target = Path(f'work/tld-ir-{name}').resolve()
         env = dict(os.environ, CARGO_TARGET_DIR=str(target))
         try:
             subprocess.run(['cargo', '+1.95.0', 'rustc', '--release', '--offline', '--locked', '--bin', 'tracker-harness', '--',
                             '--emit=llvm-ir,link'], cwd=P / 'harness', env=env, capture_output=True, check=True)
         finally:
-            SRC.write_text(CURRENT)
+            SRC.write_text(CURRENT, encoding="utf-8")
         print('==', name)
         for ll in sorted((target / 'release/deps').glob('tracker_harness-*.ll')):
-            for body in re.findall(r'^define [^\n]*15load_or_default17h.*?^}', ll.read_text(), re.S | re.M):
+            for body in re.findall(r'^define [^\n]*15load_or_default17h.*?^}', ll.read_text(encoding="utf-8"), re.S | re.M):
                 if 'FileModTimeTracker$LT$T$GT$4load17h' not in body:
                     continue
                 for line in body.splitlines():
