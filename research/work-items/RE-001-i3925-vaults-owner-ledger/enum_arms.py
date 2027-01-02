@@ -3,6 +3,13 @@ import re
 import runpy
 from pathlib import Path
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 v = runpy.run_path(str(Path(__file__).resolve().parent / "verify.py"))
 SIZE = {"byte": 1, "word": 2, "dword": 4, "qword": 8, "xmmword": 16}
 
@@ -46,7 +53,7 @@ want = {"status": ["dword ptr [rdi + rsi], 0x74617473", "word ptr [rdi + rsi + 4
         "ok": ["word ptr [rdi + rsi], 0x6b6f"], "err": ["word ptr [rdi + rsi], 0x7265", "byte ptr [rdi + rsi + 2], 0x72"],
         "response": ["movabs rax, 0x65736e6f70736572"]}
 for key, parts in want.items():
-    assert all(any(t.endswith(w) for t in env) for w in parts), key
+    assert _strict_all(any(t.endswith(w) for t in env) for w in parts), key
 print("0x5922bd0 writes inline keys", sorted(want))
 assert 0x4d8ead0 in v["facts"](0x5922bd0)[0]
 print("result: 0x4d8ead0 is the msgpack writer of the 15-label success enum under the status/response envelope 0x5922bd0")
