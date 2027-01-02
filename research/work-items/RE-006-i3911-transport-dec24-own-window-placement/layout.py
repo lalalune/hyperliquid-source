@@ -80,14 +80,14 @@ def build(name, folder, moves=None):
     if name == 'listener-frame-poll':  # its manifest names the reader crates of the first packet
         shutil.copytree(WI / (PREFIX + 'frame-poll') / 'source', folder / (PREFIX + 'frame-poll') / 'source')
     source = folder / (PREFIX + name) / 'source'
-    for path in folder.rglob('Cargo.toml'):  # vendored crates and other packets by absolute path
+    for path in sorted(folder.rglob('Cargo.toml')):  # vendored crates and other packets by absolute path
         def absolute(match):
             real = Path(os.path.normpath(WI / path.parent.relative_to(folder) / match[1]))
-            if any(real.is_relative_to(WI / p.name) for p in folder.iterdir()):
+            if any(real.is_relative_to(WI / p.name) for p in sorted(folder.iterdir())):
                 real = folder / real.relative_to(WI)
             return f'"{real}"'
         path.write_text(re.sub(r'"((?:\.\./)+[^"]*)"', absolute, path.read_text()))
-    for path in folder.rglob('Cargo.lock'):
+    for path in sorted(folder.rglob('Cargo.lock')):
         if 'registry+' in path.read_text():
             raise ValueError(f'{name}: registry source in Cargo.lock')
     for which in (name, 'frame-poll') if name == 'listener-frame-poll' else (name,):
