@@ -58,7 +58,8 @@ def compile_objects(directory):
                 if key not in s.name:
                     continue
                 sec = obj.get_section(s["st_shndx"])
-                assert a not in result and s["st_value"] == 0 and s["st_size"] == sec.data_size
+                if not (a not in result and s["st_value"] == 0 and s["st_size"] == sec.data_size):
+                    raise AssertionError()
                 rels = obj.get_section_by_name(".rela" + sec.name)
                 syms = obj.get_section(rels["sh_link"])
                 fields = []
@@ -67,33 +68,41 @@ def compile_objects(directory):
                     name = sym.name or obj.get_section(sym["st_shndx"]).name
                     if name.startswith(".LCPI"):
                         pos = sym["st_value"]
-                        assert obj.get_section(sym["st_shndx"]).data()[pos:pos+16] == (2).to_bytes(16, "little")
+                        if not (obj.get_section(sym["st_shndx"]).data()[pos:pos+16] == (2).to_bytes(16, "little")):
+                            raise AssertionError()
                     fields.append(dict(offset=r["r_offset"], width=4, kind=r["r_info_type"],
                                        symbol=name, addend=r["r_addend"]))
                 result[a] = (s.name, sec.data(), fields)
-    assert set(result) == set(ROLES.values())
+    if not (set(result) == set(ROLES.values())):
+        raise AssertionError()
     return result
 
 
 def qualify(a, raw, native, fields):
-    assert len(raw) == len(native), "boundary"
+    if not (len(raw) == len(native)):
+        raise AssertionError("boundary")
     metrics = compare(raw, native, fields)
-    assert metrics["relocation_qualified"], "literal"
+    if not (metrics["relocation_qualified"]):
+        raise AssertionError("literal")
     insns = prior.insns(native, a)
     ends = {i.address+i.size: i for i in insns}
     for r in fields:
         k, dest = destination(r["symbol"], STARTS.index(a))
         off = r["offset"]
-        assert r["kind"] == k and r["addend"] == -4 and raw[off:off+4] == bytes(4)
+        if not (r["kind"] == k and r["addend"] == -4 and raw[off:off+4] == bytes(4)):
+            raise AssertionError()
         i = ends[a+off+4]
-        assert (i.imm_offset if k == 4 else i.disp_offset) == i.size-4
-        assert prior.target(i) == dest, "destination"
+        if not ((i.imm_offset if k == 4 else i.disp_offset) == i.size-4):
+            raise AssertionError()
+        if not (prior.target(i) == dest):
+            raise AssertionError("destination")
         r["destination"] = hex(dest)
     return metrics
 
 
 def run(directory):
-    assert sha(prior.NODE.read_bytes()) == prior.SHA
+    if not (sha(prior.NODE.read_bytes()) == prior.SHA):
+        raise AssertionError()
     objects = compile_objects(directory)
     ledger = HERE.parent / "RE-001-node115-fde-residual-ledger-s3/residual.tsv"
     with ledger.open() as f:
@@ -103,20 +112,25 @@ def run(directory):
     with prior.NODE.open("rb") as f:
         elf = ELFFile(f)
         body, names = prior.check_node(elf)
-        assert len(body(0x5bce4d0)) == 348
+        if not (len(body(0x5bce4d0)) == 348):
+            raise AssertionError()
         pos, = elf.address_offsets(0x452990, 16)
         f.seek(pos)
-        assert f.read(16) == (2).to_bytes(16, "little")
-        assert (0x64df4a0, 8, 0x635de30) in struct.iter_unpack("<QQq", elf.get_section_by_name(".rela.dyn").data())
+        if not (f.read(16) == (2).to_bytes(16, "little")):
+            raise AssertionError()
+        if not ((0x64df4a0, 8, 0x635de30) in struct.iter_unpack("<QQq", elf.get_section_by_name(".rela.dyn").data())):
+            raise AssertionError()
         keys = [0, 2, 1, *range(3, 16)]
         for j, a in enumerate(STARTS):
             symbol, raw, fields = objects[a]
             native = body(a)
-            assert bounds[a] == a+len(native)
+            if not (bounds[a] == a+len(native)):
+                raise AssertionError()
             metrics = qualify(a, raw, native, fields)
             if j < 8:
                 label = "reth-chainspec builder inserts " + " and ".join(names[k] for k in keys[2*j:2*j+2])
-                assert sum(r["destination"] == "0x5bce630" for r in fields) == 2
+                if not (sum(r["destination"] == "0x5bce630" for r in fields) == 2):
+                    raise AssertionError()
             else:
                 label = "core::ptr::drop_in_place of reth " + ("builder" if j == 8 else "fork collections")
             records.append(dict(start=a, end=bounds[a], label=label, symbol=symbol, source_offset=len(blob),
@@ -125,7 +139,8 @@ def run(directory):
             blob.extend(raw)
             print(hex(a), label, metrics["raw_equal_bytes"], "/", len(raw), "raw,", len(fields), "fields")
             if j == 7:
-                assert blob == bytes.fromhex((PRIOR / "compiler.hex").read_text())
+                if not (blob == bytes.fromhex((PRIOR / "compiler.hex").read_text())):
+                    raise AssertionError()
             if j == 8:
                 for off, why in [(0, "literal"), (fields[1]["offset"], "destination"), (None, "boundary")]:
                     bad = bytearray(native)
@@ -136,14 +151,16 @@ def run(directory):
                     try:
                         qualify(a, raw, bad, fields)
                     except AssertionError as e:
-                        assert str(e) == why
+                        if not (str(e) == why):
+                            raise AssertionError()
                         print("rejected", why, off)
                     else:
                         raise AssertionError("accepted corrupt builder")
         for a in [0x5bcf6e0, 0x5bd2f30]:
             symbol, raw, fields = objects[a]
             m = compare(raw, body(a), fields)
-            assert m["relocation_qualified"]
+            if not (m["relocation_qualified"]):
+                raise AssertionError()
             controls.append(dict(start=a, symbol=symbol, comparison=m, body_sha256=sha(raw)))
     summary = summarize([r["comparison"] for r in records])
     print(sha(blob), summary)
@@ -171,20 +188,24 @@ def registry(register):
     for w in windows:
         hits = [v for v in current["windows"] if v["target"] == "node115" and
                 v["start"] < w["end"] and w["start"] < v["end"]]
-        assert hits == [w] or (register and not hits), (w["id"], hits)
+        if not (hits == [w] or (register and not hits)):
+            raise AssertionError((w["id"], hits))
     if register:
         for group, shard in [(windows[:8], "vendored-crates-06"), (windows[8:], "rust-core-02")]:
             upsert_windows(group, shard=f"research/byte-windows/dep-{shard}.json", evidence=pins)
     else:
-        assert pins.items() <= current["evidence_sha256"].items()
+        if not (pins.items() <= current["evidence_sha256"].items()):
+            raise AssertionError()
 
 
 if __name__ == "__main__":
     option, directory = sys.argv[1:]
-    assert option in ("--record", "--register", "--check")
+    if not (option in ("--record", "--register", "--check")):
+        raise AssertionError()
     for path, content in zip(FILES, run(Path(directory)), strict=True):
         if option == "--record":
             path.write_bytes(content)
-        assert path.read_bytes() == content
+        if not (path.read_bytes() == content):
+            raise AssertionError()
     if option != "--record":
         registry(option == "--register")
