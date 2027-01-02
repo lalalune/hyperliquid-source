@@ -12,7 +12,8 @@ prev = root.parent / "stage-cleanup-15dc090"
 log = io.StringIO()
 with contextlib.redirect_stdout(log):
     stage = runpy.run_path(str(prev / "replay.py"))
-assert log.getvalue() == (prev / "offline.txt").read_text()
+if not (log.getvalue() == (prev / "offline.txt").read_text()):
+    raise AssertionError()
 print(stage["ctx"]["digest"], "stage replay", hashlib.sha256(log.getvalue().encode()).hexdigest())
 record, edge, slot, compare = (stage[k] for k in ("record", "edge", "slot", "compare"))
 spawn = stage["spawn"]
@@ -21,7 +22,8 @@ with tempfile.TemporaryDirectory() as tmp:
     test = Path(tmp) / "check"
     subprocess.run(["rustc", "--edition=2021", "--test", "trailer.rs", "-o", test],
                    cwd=root, check=True)
-    assert "1 passed; 0 failed" in subprocess.check_output([test], text=True)
+    if not ("1 passed; 0 failed" in subprocess.check_output([test], text=True)):
+        raise AssertionError()
     print("synthetic strong/weak counts, panic, sentinel and four layouts passed")
 slot(0x64dfdc0, 0x5ce8580)
 slot(0x64df4c0, 0x1680cab)
@@ -41,9 +43,12 @@ for caller, base, offset in [(0x146fa10, 0x1471d30, 0x39b3f8),
              (101, 4, resume, 0x63f0a50), (107, 9, panic, 0x64df4c0)])
     rows = spawn["landing"](base, 0xca6ed8 + offset)
     raw, _ = stage["ctx"]["lsda"](base)
-    assert raw == elf.get_section_by_name(".gcc_except_table.destroy").data()
-    assert rows[0] == (base+20, base+23, base+66, 0)
-    assert rows[2] == (base+88, base+97, base+105, 1)
+    if not (raw == elf.get_section_by_name(".gcc_except_table.destroy").data()):
+        raise AssertionError()
+    if not (rows[0] == (base+20, base+23, base+66, 0)):
+        raise AssertionError()
+    if not (rows[2] == (base+88, base+97, base+105, 1)):
+        raise AssertionError()
     for off in [52, 91]:
         edge(base + off, 0x64dfdc0)
     edge(base + 100, 0x63f0a50)
@@ -56,8 +61,10 @@ compare(elf, ".text.slow", 0x5ce8580, slow,
          (148, 4, resume, 0x63f0a50)])
 compare(elf, weak, 0x5ce7e00, cleanup, [(75, 9, "release", 0x64df4a0)])
 lsda = stage["table"](0x5ce8580, 0x72c1c8)
-assert lsda == bytes.fromhex("ffff010928028201002a6e0000")
-assert elf.get_section_by_name(".gcc_except_table.slow").data() == lsda + bytes(3)
+if not (lsda == bytes.fromhex("ffff010928028201002a6e0000")):
+    raise AssertionError()
+if not (elf.get_section_by_name(".gcc_except_table.slow").data() == lsda + bytes(3)):
+    raise AssertionError()
 for site, dest in [(0x5ce85f6, 0x64df4a0), (0x5ce7e49, 0x64df4a0),
                    (0x5ce860b, 0x5ce7e00), (0x5ce8613, 0x63f0a50)]:
     edge(site, dest)
