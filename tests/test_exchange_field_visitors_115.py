@@ -30,7 +30,7 @@ class ExchangeFieldVisitors(unittest.TestCase):
         self.assertEqual(self.doc["bytes_total"], 46767)
 
     def test_manifest(self):
-        for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
+        for line in (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines():
             digest, rel = line.split("  ", 1)
             self.assertEqual(hashlib.sha256((PACKET / rel).read_bytes()).hexdigest(), digest, rel)
 
@@ -56,7 +56,7 @@ class ExchangeFieldVisitors(unittest.TestCase):
             self.assertIn(b"struct Exchange with 59 elements", texts, hex(reader))
 
     def test_source_has_the_target_names(self):
-        source = (PACKET / "harness/l/src/lib.rs").read_text()
+        source = (PACKET / "harness/l/src/lib.rs").read_text(encoding='utf-8')
         self.assertEqual(len(re.findall(r"pub \w+: Opaque", source)), 59)
         for name in ("default_perp_dex_limits", "hip3_isolated_only"):
             self.assertIn(name, source)
