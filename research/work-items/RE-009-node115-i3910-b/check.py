@@ -10,6 +10,16 @@ from capstone import Cs, CS_ARCH_X86, CS_MODE_64
 from capstone.x86 import X86_REG_RIP, X86_OP_MEM, X86_OP_IMM
 from elftools.elf.elffile import ELFFile
 
+def _strict_object_pairs_266_0034(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
+
 assert __debug__
 sha = hashlib.sha256
 data = Path('artifacts/node/115/hl-node').read_bytes()
@@ -21,7 +31,7 @@ section = elf.get_section_by_name('.text')
 base = section['sh_addr'] - section['sh_offset']
 fde = {int(r['start_va'], 16): int(r['end_va'], 16)
        for r in csv.DictReader(open('work/index/node-115-fde.tsv'), delimiter='\t')}
-windows = {w['start']: w for w in json.load(open('research/catalogue/byte-coverage.json'))['windows']}
+windows = {w['start']: w for w in json.load(open('research/catalogue/byte-coverage.json'), object_pairs_hook=_strict_object_pairs_266_0034)['windows']}
 cs = Cs(CS_ARCH_X86, CS_MODE_64)
 cs.detail = True
 ins = {}
