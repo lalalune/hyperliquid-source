@@ -7,6 +7,13 @@ from pathlib import Path
 
 import capstone
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 packet = Path(__file__).resolve().parent
 source = Path("src/node115-date-time-display/src")
 
@@ -57,7 +64,7 @@ def verify():
         assert sum(i.size for i in code.values()) == size
         jumps = [i for i in code.values() if i.group(capstone.CS_GRP_JUMP)
                  and i.operands[0].type == capstone.CS_OP_IMM]
-        assert all(i.operands[0].imm in code for i in jumps)
+        assert _strict_all(i.operands[0].imm in code for i in jumps)
         print(f"FDE {fde:#x} [{start:#x},{end:#x}) {size} bytes",
               hashlib.sha256(body).hexdigest(), len(jumps), "local direct branches")
         instructions.update(code)
