@@ -81,8 +81,12 @@ def fde_containing(fdes, starts, va):
     i = bisect.bisect_right(starts, va) - 1
     if i < 0:
         return None
-    s = starts[i]
-    return (s, fdes[s]) if s <= va < fdes[s] else None
+    while i >= 0:
+        s = starts[i]
+        if s <= va < fdes[s]:
+            return (s, fdes[s])
+        i -= 1
+    return None
 
 
 def raw_scan(text_va, text):
