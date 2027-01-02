@@ -27,7 +27,7 @@ g['EDGES'][BUILD] = [
 
 
 def functions(path):
-    file, = path.glob('main.main.*-cgu.0.rcgu.o')
+    file, = sorted(path.glob('main.main.*-cgu.0.rcgu.o'))
     obj = uw.Object(file.read_bytes())
     return {name: (obj, sec, n) for names, sec, pos, n in obj.functions() if pos == 0
             for name in names}
