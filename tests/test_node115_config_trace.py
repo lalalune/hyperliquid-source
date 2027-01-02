@@ -299,8 +299,8 @@ class ConfigTraceTests(unittest.TestCase):
             left, right = root/'one', root/'two'
             trace.write_outputs(self.record, left)
             trace.write_outputs(self.record, right)
-            self.assertEqual(sorted(p.name for p in left.iterdir()), sorted(p.name for p in right.iterdir()))
-            for first in left.iterdir():
+            self.assertEqual(sorted(p.name for p in sorted(left.iterdir())), sorted(p.name for p in sorted(right.iterdir())))
+            for first in sorted(left.iterdir()):
                 second = right / first.name
                 self.assertEqual(hashlib.sha256(first.read_bytes()).digest(),
                                  hashlib.sha256(second.read_bytes()).digest())
