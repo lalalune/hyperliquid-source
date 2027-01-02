@@ -51,6 +51,8 @@ def program(decoder, bodies, log=False):
     for start, raw in bodies.items():
         pc = start
         for ins in decoder.disasm(raw, start):
+            if ins.size <= 0:
+                raise ValueError("program instruction size must be positive")
             assert pc == ins.address
             pc += ins.size
             args = []
