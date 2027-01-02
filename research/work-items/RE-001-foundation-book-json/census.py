@@ -29,7 +29,8 @@ def build_delta(records, bodies_sha, census_sha):
     windows = []
     for i, (row, a) in enumerate(zip(records, CASES, strict=True)):
         size, label = 826, PLAN[a][0]
-        assert row["start"] == a and row["end"] == a + size
+        if not (row["start"] == a and row["end"] == a + size):
+            raise AssertionError()
         windows.append(dict(id=WINDOW_PREFIX + f"{a:x}", start=a, end=a+size,
             label=f"L1Map JSON Rows::visit_map, User to {label} ({a:#x})",
             component="foundation", target="node115",
@@ -48,9 +49,11 @@ maps.loader.exec_module(m)
 
 
 def main(first, second):
-    assert __debug__ and len({Path(x).resolve() for x in (first, second)}) == 2
+    if not (__debug__ and len({Path(x).resolve() for x in (first, second)}) == 2):
+        raise AssertionError()
     t = v.state.Target()
-    assert v.sha(t.raw) == v.SHA
+    if not (v.sha(t.raw) == v.SHA):
+        raise AssertionError()
     print("RE-001 #3906 #115", v.SHA, "pyelftools", v.elftools.__version__, "Python", sys.version.split()[0])
     print(v.subprocess.check_output(["rustc", "+1.95.0", "-vV"], text=True).strip())
     frames = {f["start"]: f for f in v.eh_frame_records(t.raw)[1]}
@@ -58,8 +61,10 @@ def main(first, second):
         elf = v.ELFFile(file)
         for sec, slot, kind, name in [(".rela.plt", 0x63f0a56 + v.i32(t.read(0x63f0a50, 6), 2), 7, "_Unwind_Resume")]:
             r, = [r for r in elf.get_section_by_name(sec).iter_relocations() if r["r_offset"] == slot]
-            assert r["r_info_type"] == kind and r["r_addend"] == 0
-            assert elf.get_section_by_name(".dynsym").get_symbol(r["r_info_sym"]).name == name
+            if not (r["r_info_type"] == kind and r["r_addend"] == 0):
+                raise AssertionError()
+            if not (elf.get_section_by_name(".dynsym").get_symbol(r["r_info_sym"]).name == name):
+                raise AssertionError()
             print(hex(slot), name, kind)
     objects = []
     for i in range(16):
@@ -68,7 +73,8 @@ def main(first, second):
                 f"alt_state_decode_bin-probe.alt_state_decode.alt_state_decode.*-cgu.{i:02}.rcgu.o.rcgu.o")
             return path
         p, q = unit(first), unit(second)
-        assert not p.samefile(q) and p.read_bytes() == q.read_bytes()
+        if not (not p.samefile(q) and p.read_bytes() == q.read_bytes()):
+            raise AssertionError()
         print("equal objects", i, v.sha(p.read_bytes()))
         objects.append(v.state.Obj(p))
     from paths import trace
@@ -84,33 +90,43 @@ def main(first, second):
         trace(v, t, objects, frames, fn)
         name, code, fields, _, _ = fn
         n = len(code)
-        assert caller <= site <= frames[caller]["end"]-5
+        if not (caller <= site <= frames[caller]["end"]-5):
+            raise AssertionError()
         b = t.read(site, 5)
-        assert b[0] == 0xe8 and site+5+v.i32(b, 1) == a
+        if not (b[0] == 0xe8 and site+5+v.i32(b, 1) == a):
+            raise AssertionError()
         print(hex(caller), hex(site), b.hex())
-        assert frames[a]["end"] == t.fde[a] == a+n
+        if not (frames[a]["end"] == t.fde[a] == a+n):
+            raise AssertionError()
         cfi, lsda = v.unwind(obj, fn, t, frames[a])
         counts, errors, _ = v.state.operand_check(t, obj, fn, a)
-        assert not errors, errors
+        if not (not errors):
+            raise AssertionError(errors)
         print(counts)
         target = t.read(a, n)
         rels, refs = [], []
         for (x, k, s, add), dest in zip(fields, edges, strict=True):
             label = s.name or obj.sections[s["st_shndx"]].name
-            assert bindings.setdefault(label, dest) == dest
-            assert add == -4 and k in (2, 4, 9) and a+x+4+v.i32(target, x) == dest
+            if not (bindings.setdefault(label, dest) == dest):
+                raise AssertionError()
+            if not (add == -4 and k in (2, 4, 9) and a+x+4+v.i32(target, x) == dest):
+                raise AssertionError()
             resolved = dest
             if k == 9:
                 resolved = t.rel[dest]
-                assert resolved == GOT[dest] and resolved in frames
+                if not (resolved == GOT[dest] and resolved in frames):
+                    raise AssertionError()
             elif dest == 0x63f0a50:
-                assert label == "_Unwind_Resume"
+                if not (label == "_Unwind_Resume"):
+                    raise AssertionError()
             elif dest not in frames:
-                assert k == 2
+                if not (k == 2):
+                    raise AssertionError()
                 m.data(t, obj, s, dest, objects[0])
             helpers = m.child(t, objects, label, resolved) if resolved in frames else []
             if dest in (0x1db9350, 0x285f6c0, 0x64e6728, 0x22fae90, 0x2777da0, 0x2e322d0):
-                assert any(row[-1] for row in helpers), (hex(dest), helpers)
+                if not (any(row[-1] for row in helpers)):
+                    raise AssertionError((hex(dest), helpers))
             print("child unit, source size, target size, qualified", helpers)
             print(hex(x), k, add, hex(dest), hex(resolved), label)
             refs.append(dict(symbol=label, destination=dest, resolved=resolved, helpers=helpers))
@@ -121,45 +137,56 @@ def main(first, second):
             return (len(b) == n and all(b[l:r] == code[l:r] for l, r in spans)
                     and all(a+x+4+v.i32(b, x) == d for (x, *_), d in zip(fields, edges, strict=True)))
 
-        assert matches(target) and not matches(t.read(a+1, n))
-        assert not matches(target[:-1]) and not matches(target+b"\0")
+        if not (matches(target) and not matches(t.read(a+1, n))):
+            raise AssertionError()
+        if not (not matches(target[:-1]) and not matches(target+b"\0")):
+            raise AssertionError()
         same_layout = [p for p in t.bylen[n] if all(t.read(p+l, r-l) == code[l:r] for l, r in spans)]
         # matches() is anchored to a. For other starts use their own PC.
         exact = [p for p in same_layout if all(p+x+4+v.i32(t.read(p+x, 4), 0) == d
                  for (x, *_), d in zip(fields, edges, strict=True))]
-        assert exact == [a] and same_layout == [a, 0x27b1410]
+        if not (exact == [a] and same_layout == [a, 0x27b1410]):
+            raise AssertionError()
         twin = 0x27b1410
         b = t.read(twin, n)
-        assert v.compare(code, b, rels)["relocation_qualified"]
+        if not (v.compare(code, b, rels)["relocation_qualified"]):
+            raise AssertionError()
         delta = {x: twin+x+4+v.i32(b, x) for (x, *_), dst in zip(fields, edges, strict=True)
                  if twin+x+4+v.i32(b, x) != dst}
-        assert delta == {0x13c: 0x1dba810, 0x1d8: 0x64e65e0, 0x21e: 0x22fadc0,
-                         0x263: 0x2da9cc0, 0x2cc: 0x27757f0, 0x2ed: 0x22fadc0, 0x328: 0x2777cf0}
-        assert t.rel[delta[0x1d8]] == GOT[0x64e6728]
+        if not (delta == {0x13c: 0x1dba810, 0x1d8: 0x64e65e0, 0x21e: 0x22fadc0,
+                         0x263: 0x2da9cc0, 0x2cc: 0x27757f0, 0x2ed: 0x22fadc0, 0x328: 0x2777cf0}):
+            raise AssertionError()
+        if not (t.rel[delta[0x1d8]] == GOT[0x64e6728]):
+            raise AssertionError()
         print("rejected twin", hex(twin), [(hex(x), hex(d)) for x, d in delta.items()])
         print("same layout", [hex(p) for p in same_layout], "with all destinations", [hex(p) for p in exact])
         x = fields[0][0]
         wrong = bytearray(target)
         struct.pack_into("<i", wrong, x, 0x1d75560-a-x-4)
-        assert v.compare(code, wrong, rels)["relocation_qualified"] and not matches(wrong)
+        if not (v.compare(code, wrong, rels)["relocation_qualified"] and not matches(wrong)):
+            raise AssertionError()
         for i in range(8*n):
             bad = bytearray(target)
             bad[i//8] ^= 1 << (i%8)
-            assert not matches(bad)
+            if not (not matches(bad)):
+                raise AssertionError()
         stats = v.compare(code, target, rels)
-        assert stats["relocation_qualified"]
+        if not (stats["relocation_qualified"]):
+            raise AssertionError()
         print("Rejected alternate edge, shift, length +/-1 and", 8*n, "bit flips", stats)
         records.append(dict(start=a, end=a+n, frame=frames[a], callers=[[caller, site]], symbol=name,
                             source_offset=len(bodies), source_body_sha256=v.sha(code),
                             target_body_sha256=v.sha(target), relocations=rels, references=refs,
                             cfi=cfi, lsda=lsda, comparison=stats))
         bodies += code
-    assert len({r["source_body_sha256"] for r in records}) == len(CASES)
+    if not (len({r["source_body_sha256"] for r in records}) == len(CASES)):
+        raise AssertionError()
     info = json.dumps(dict(target_sha256=v.SHA, records=records), indent=2)+"\n"
     for name, b in [("census.json", info.encode()), ("bodies.bin", bodies)]:
         if "--write" in sys.argv:
             (PACKET/name).write_bytes(b)
-        assert (PACKET/name).read_bytes() == b
+        if not ((PACKET/name).read_bytes() == b):
+            raise AssertionError()
         print(name, v.sha(b))
 
 
