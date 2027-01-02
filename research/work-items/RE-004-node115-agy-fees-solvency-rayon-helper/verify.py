@@ -122,7 +122,7 @@ def compare_bytes(src: bytes, tgt: bytes, relocs: list[dict]) -> tuple[int, int,
     mask = [False] * len(src)
     for r in relocs:
         off, sz = r["offset"], r["size"]
-        if off < 0 or off + sz > len(src):
+        if off < 0 or sz < 0 or off + sz > len(src):
             raise RuntimeError(f"relocation out of bounds: {r}")
         for i in range(off, off + sz):
             if mask[i]:
