@@ -56,6 +56,7 @@ def numeric(data):
 
 
 def rip(i):
+    check(len(i.operands) >= 2, hex(i.address))
     mem = i.operands[1].mem
     check(mem.base == cs.x86.X86_REG_RIP, hex(i.address))
     return i.address + i.size + mem.disp
