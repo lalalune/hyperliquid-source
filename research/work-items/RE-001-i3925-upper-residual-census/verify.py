@@ -19,7 +19,7 @@ LEDGER = ROOT / 'research/work-items/RE-001-i3925-vaults-owner-ledger/ledger.tsv
 def registrations():
     out = []
     for p in [ROOT / 'research/byte-windows.json', *sorted((ROOT / 'research/byte-windows').glob('*.json'))]:
-        for w in json.loads(p.read_text()).get('windows', []):
+        for w in json.loads(p.read_text(encoding="utf-8")).get('windows', []):
             if w.get('target') == 'node115':
                 out.append(dict(id=w['id'], start=w['start'], end=w['end'],
                                 target_body_sha256=w['target_body_sha256'],
@@ -47,8 +47,8 @@ def main():
     if args.write:
         windows = [w for w in live_before if any(w['start'] < int(r['end'],16)
                     and int(r['start'],16) < w['end'] for r in rows)]
-        (HERE / 'registry-snapshot.json').write_text(json.dumps(windows, indent=2)+'\n')
-    windows = json.loads((HERE / 'registry-snapshot.json').read_text())
+        (HERE / 'registry-snapshot.json').write_text(json.dumps(windows, indent=2)+'\n', encoding="utf-8")
+    windows = json.loads((HERE / 'registry-snapshot.json').read_text(encoding="utf-8"))
     records, controls = [], 0
     for r in rows:
         s,e = int(r['start'],16),int(r['end'],16)
@@ -81,8 +81,8 @@ def main():
              scope='upper-half body/derive/decoder rows of historical owner ledger; incomplete candidate set',
              counts=dict(counts),negative_controls=controls,records=records,new_byte_credit=0)
     if args.write:
-        (HERE/'records.json').write_text(json.dumps(doc,indent=2)+'\n')
-    assert doc == json.loads((HERE/'records.json').read_text())
+        (HERE/'records.json').write_text(json.dumps(doc,indent=2)+'\n', encoding="utf-8")
+    assert doc == json.loads((HERE/'records.json').read_text(encoding="utf-8"))
     print('Node #115',V['SHA'])
     print('Candidate FDEs',len(records),'counts',dict(counts),'negative controls',controls)
     print('Unregistered upper candidates:')
