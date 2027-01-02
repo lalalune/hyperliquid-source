@@ -9,6 +9,13 @@ from pathlib import Path
 
 from elftools.elf.elffile import ELFFile
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 HERE = Path(__file__).resolve().parent.relative_to(Path.cwd())
 sys.path.insert(0, str(Path("research/work-items") / "RE-001-node115-genesis-account-cleanup"))
 from rebuild import check, prior, sha, fde_extents, load, upsert_windows
@@ -91,7 +98,7 @@ def run(out):
                release, error, release, drop, panic, release, drop, (0x5b272d0, "drop_in_place"), resume, panic]
     fields = operands(obj, sec, targets, links)
     children = {r["destination"]: r["symbol"] for r in fields}
-    assert all(children[r["destination"]] == r["symbol"] for r in fields)
+    assert _strict_all(children[r["destination"]] == r["symbol"] for r in fields)
     assert "map..Map" in children[NEXT] and "GenericShunt" in children[DROP]
     linked = HERE.parent / "RE-002-node115-wave20-mono-link" / "linked-code.bin"
     assert fdes[TREE]["end"] == TREE+938 and read(TREE, 938) == linked.read_bytes()[312296:313234]
@@ -116,7 +123,7 @@ def run(out):
         assert len(data) == cs["st_size"] == size and cs["st_value"] == 0
         assert fdes[dest]["end"] == dest+size and (fdes[dest]["lsda"] or 0) == table_va
         refs = operands(co, part, expected, links)
-        assert all(r["symbol"] == children[TREE] for r in refs if r["destination"] == TREE)
+        assert _strict_all(r["symbol"] == children[TREE] for r in refs if r["destination"] == TREE)
         ex = b""
         if dest == NEXT:
             ex = co.get_section_by_name(".gcc_except_table." + cs.name.split(".llvm.")[0]).data()
