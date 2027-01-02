@@ -35,7 +35,7 @@ def records():
     lock = (out / "Cargo.lock").read_text()
     home = os.environ.get("CARGO_HOME", os.path.expanduser("~/.cargo"))
     for name, have in CACHED.items():
-        crates = glob.glob("%s/registry/cache/*/%s-%s.crate" % (home, name, have))
+        crates = sorted(glob.glob("%s/registry/cache/*/%s-%s.crate" % (home, name, have)))
         if not crates:
             continue        # the locked version is expected in the cache instead
         digest = hashlib.sha256(Path(crates[0]).read_bytes()).hexdigest()
