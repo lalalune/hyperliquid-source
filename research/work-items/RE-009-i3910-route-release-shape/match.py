@@ -18,6 +18,16 @@ sys.path.insert(0, os.path.join(ROOT, 'tools'))
 from byte_progress import load_registry  # noqa: E402
 from elf_index import sections, unwind_index  # noqa: E402
 
+def _strict_object_pairs_265_0004(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON key: %r" % (key,))
+        obj[key] = value
+    return obj
+
+
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 TARGET = os.path.join(ROOT, 'artifacts/node/115/hl-node')
 BIN = os.path.join(HERE, 'route-rebuilt.bin')
@@ -181,7 +191,7 @@ def main():
         with open(OUT, 'w') as f:
             json.dump(doc, f, indent=1)
             f.write('\n')
-    doc = json.load(open(OUT))
+    doc = json.load(open(OUT), object_pairs_hook=_strict_object_pairs_265_0004)
     blob = open(BIN, 'rb').read()
     rels_by_n = dict()
     for rec in doc['records']:
