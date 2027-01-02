@@ -7,7 +7,7 @@ def load(objdir):
     pk=objdir.rstrip('/')+'.pkl'
     if os.path.exists(pk): return pickle.load(open(pk,'rb'))
     out=[]
-    for p in glob.glob(objdir+'/*.o'):
+    for p in sorted(glob.glob(objdir+'/*.o')):
         if open(p,'rb').read(4)!=b'\x7fELF': continue
         e=ELFFile(open(p,'rb')); st=e.get_section_by_name('.symtab')
         for s in st.iter_symbols():
