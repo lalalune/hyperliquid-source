@@ -20,7 +20,7 @@ from replaced_rows import ReplacedRows  # noqa: E402
 
 class PlacedInsertMatched115(unittest.TestCase):
     def test_manifest(self):
-        lines = [ln for ln in (PACKET / "MANIFEST.sha256").read_text().splitlines() if ln.strip()]
+        lines = [ln for ln in (PACKET / "MANIFEST.sha256").read_text(encoding='utf-8').splitlines() if ln.strip()]
         self.assertGreaterEqual(len(lines), 8)
         for line in lines:
             digest, name = line.split(None, 1)
@@ -40,11 +40,11 @@ class PlacedInsertMatched115(unittest.TestCase):
             "2168/2168 non-relocation bytes equal, 0 non-relocation diffs, 2168 byte flips rejected",
             run.stdout,
         )
-        self.assertIn(run.stdout, (PACKET / "offline.log").read_text())
+        self.assertIn(run.stdout, (PACKET / "offline.log").read_text(encoding='utf-8'))
 
     def test_corruption_is_rejected(self):
         bodies = (PACKET / "bodies.bin").read_bytes()
-        doc = json.loads((PACKET / "records.json").read_text())
+        doc = json.loads((PACKET / "records.json").read_text(encoding='utf-8'))
         self.assertEqual(len(doc["records"]), 2)
         for rec in doc["records"]:
             self.assertEqual(rec["non_relocation_difference_offsets"], [])
