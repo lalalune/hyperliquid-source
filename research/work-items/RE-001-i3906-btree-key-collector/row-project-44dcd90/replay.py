@@ -11,6 +11,13 @@ import tempfile
 
 import capstone
 
+
+def _strict_all(iterable):
+    """strict-all: like all(), but an empty iterable is False, not vacuously True."""
+    items = list(iterable)
+    return bool(items) and all(items)
+
+
 sys.path.insert(0, "tools")
 from byte_progress import compare
 from elf_index import sections
@@ -43,7 +50,7 @@ ops = list(decoder.disasm(target, start))
 assert sum(i.size for i in ops) == len(target) and ops[-1].mnemonic == "ret"
 assert [(i.address, i.op_str) for i in ops if i.mnemonic == "call"] == [
     (start+off-1, hex(dest)) for off, _, dest in calls]
-assert all(int(i.op_str, 16) in {j.address for j in ops} for i in ops if i.mnemonic.startswith("j"))
+assert _strict_all(int(i.op_str, 16) in {j.address for j in ops} for i in ops if i.mnemonic.startswith("j"))
 parent = {i.address: i for i in decoder.disasm(image[caller+delta:bounds[caller]+delta], caller)}
 assert parent[0x371320f].mnemonic == "call" and parent[0x371320f].op_str == hex(start)
 assert parent[0x3713214].op_str == "byte ptr [rsp + 0x40], 2"
