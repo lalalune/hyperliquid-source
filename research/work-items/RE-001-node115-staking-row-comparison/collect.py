@@ -47,6 +47,7 @@ def anchors(data):
     for address, raw in CONFIG.get('data_anchors', {}).items():
         require(read(data, int(address, 16), len(bytes.fromhex(raw)))[1].hex() == raw, 'changed native data')
     for table in CONFIG['tables']:
+        require(table['raw'], 'empty dispatch table')
         base = int(table['va'], 16)
         raw = read(data, base, len(bytes.fromhex(table['raw'])))[1]
         require(raw.hex() == table['raw'], 'changed dispatch data')
