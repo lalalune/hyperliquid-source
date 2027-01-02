@@ -288,6 +288,8 @@ def relative_slots():
         parts = line.split()
         if len(parts) >= 4 and parts[2] == "R_X86_64_RELATIVE":
             try:
+                if int(parts[0], 16) in slots:
+                    fail("duplicate RELATIVE slot: %s" % parts[0])
                 slots[int(parts[0], 16)] = int(parts[3], 16)
             except ValueError:
                 pass
